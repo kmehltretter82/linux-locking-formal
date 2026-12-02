@@ -4,7 +4,10 @@ Formal models and counterexample studies (TLA+/TLC, CBMC, and planned LKMM `herd
 
 This repository is a **research and verification workspace**, not a patch queue. Mathematical results hold only for the stated models and explicit bounds; claims about a running Linux kernel additionally require line-by-line source correspondence against a pinned tree (**Linux `v7.4-rc5`, `fe6ff8d5d67`**) and empirical kernel reproduction.
 
-See [PLAN.md](PLAN.md) for the **22-item prioritized roadmap (`P0`–`P4`)**, known prototype limitations under active remediation, mathematical target formulation, and binding upstream maintainer constraints.
+See [PLAN.md](PLAN.md) for:
+- the **Phase 1 foundation checklist (`P0`–`P4`, 22 items)** and open prototype remediation items,
+- the **Phase 2 research architecture (`P5`–`P10`)** spanning an execution-context type-and-effect calculus, ownership-conserving allocator models, Dartagnan/GenMC/LKMM multi-architecture weak-memory verification, guarded lock-dependency analysis + CEGIS policy synthesis, UPPAAL/`rtla` latency verification, and trace/RV conformance, and
+- companion links to [`kmehltretter82/fragma`](https://github.com/kmehltretter82/fragma) (Frama-C deductive C contracts), [`kmehltretter82/linux-rv-lean`](https://github.com/kmehltretter82/linux-rv-lean) (Lean 4 RV foundations), and [`brauner/linux-formal`](https://github.com/brauner/linux-formal) (VFS formal models).
 
 ---
 

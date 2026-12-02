@@ -34,7 +34,26 @@ Formal model -> Counterexample -> Source correspondence -> Kernel reproduction -
 
 ---
 
-## 1. Architecture: Bounded Tool Roles & Source Correspondence Layer
+## 1. How This Project Helps Upstream BPF (Alexei's Goals)
+
+Rather than pushing against BPF's allocator design, our research and upstream deliverables are explicitly aligned around what BPF actually needs in production:
+
+1. **Zero regressions and zero fast-path overhead for `bpf_arena` and `!RT`:**
+   - Common-case `bpf_arena_alloc_pages(uaddr=NULL)` must remain zero-`kmalloc` in `range_tree_clear()`, and sleepable arena allocations/faults under `memory.max` must keep reclaiming cleanly.
+2. **Concrete, high-value verification & regression tests for `kernel/bpf/range_tree.c` and `arena.c` (`P2` -> `P3.3`):**
+   - Compiling the **actual** `kernel/bpf/range_tree.c` + dual RB-trees (`it_root` + `range_size_root`) under CBMC against a reference bitmap + best-fit oracle directly audits invariants BPF relies on (`3941710a504a`, `b51b058999e0`, `u32` boundary preconditions, best-fit gap reuse, fault rollback) — without touching production BPF code unless a real bug is proved.
+   - Turning verified coverage gaps (e.g., `-ENOMEM` rollback under `memory.max` and sleepable `uaddr == NULL` reclaim) into small, self-contained BPF selftests / KUnit tests gives `bpf-next` immediate, low-risk value.
+3. **Answering the open technical question on Alexei's preferred RT direction (Option c vs. Option e) with hard evidence (`P1` + `P3` + `P4.3`):**
+   - On Sep 25, Alexei chose **Option (c)** (*MM detects unsafe scheduler-lock contexts and returns `NULL`, preserving ordinary `raw_spinlock_t` callers*), while Vlastimil asked *how* to detect them and Harry noted lock-tracking overhead.
+   - Our job is to answer both sides rigorously before anyone proposes MM/locking code again:
+     - **For Option (c):** Establish empirically (not just on paper) whether `hrtimer_cpu_base->lock` and other locks under `rq->lock` can actually hang a non-lockdep `PREEMPT_RT` kernel, giving an exact minimal characterization of which contexts truly must return `NULL`.
+     - **For Option (e) (`raw_local_trylock_t` fast path on SLUB sheaves + memcg stocks):** Evaluate whether a bounded non-`rtmutex` per-CPU fast path can do **strictly better for BPF** than Option (c) — allowing the ~99% per-CPU sheaf fast path of `bpf_task_storage_get(..., F_CREATE)`, `bpf_stream_vprintk()`, `bpf_task_work_schedule_*()`, and `bpf_arena` to **succeed** even inside `sched_waking`, `arena->spinlock`, hardirq, and NMI on `PREEMPT_RT` (returning `NULL` only on a sheaf miss when non-preemptible), with **zero lock-tracking overhead** and **no `bpf_mem_alloc` preallocation waste**.
+4. **Auditing BPF's other `kmalloc_nolock()` callers (`bpf_local_storage`, `bpf_stream_vprintk`, `bpf_task_work`):**
+   - Ensure error/cleanup paths and interactions with ongoing BPF work (such as Emil Tsalapatis's `kmalloc` vs `kmalloc_nolock` selection series) are tested on both `!RT` and `PREEMPT_RT`.
+
+---
+
+## 2. Architecture: Bounded Tool Roles & Source Correspondence Layer
 
 Each formal and empirical method has a strictly bounded role, joined by an explicit **Source Correspondence Layer** (`docs/SOURCE-CORRESPONDENCE.md`):
 
@@ -49,7 +68,7 @@ Each formal and empirical method has a strictly bounded role, joined by an expli
 
 ---
 
-## 2. Open Review Findings on Prototype `1f5b978` (Must Fix in P0–P2)
+## 3. Open Review Findings on Prototype `1f5b978` (Must Fix in P0–P2)
 
 A technical audit of commit `1f5b978` against Linux `v7.4-rc5` (`fe6ff8d5d67`) identified the following concrete gaps that take priority over adding new models:
 
@@ -88,7 +107,7 @@ A technical audit of commit `1f5b978` against Linux `v7.4-rc5` (`fe6ff8d5d67`) i
 
 ---
 
-## 3. Target Mathematical Formulation (Track P4 — Lean 4)
+## 4. Target Mathematical Formulation (Track P4 — Lean 4)
 
 To generalize beyond one tracepoint or lock pair, let:
 - $G = (V, E)$ be the kernel lock-dependency graph (initially assumed complete for raw/sleeping wait edges and acyclic on valid kernel executions),
@@ -107,7 +126,7 @@ guarantees that the augmented dependency graph $G' = (V, E \cup (H \times A))$ r
 
 ---
 
-## 4. Prioritized 22-Item Execution Roadmap (`P0` -> `P4`)
+## 5. Prioritized 22-Item Execution Roadmap (`P0` -> `P4`)
 
 The earlier broad five-track exploration is temporarily sequenced behind `P0`–`P2` so verification integrity and kernel fidelity come first.
 

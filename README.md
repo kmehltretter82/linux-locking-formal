@@ -11,7 +11,7 @@ See [PLAN.md](PLAN.md) for the **22-item prioritized roadmap (`P0`–`P4`)**, kn
 ## Current prototype models (baseline `v7.4-rc5`)
 
 > [!IMPORTANT]
-> Commit `1f5b978` established initial runnable prototypes. Before relying on these models for general kernel guarantees, see [PLAN.md §2](PLAN.md#2-open-review-findings-on-prototype-1f5b978-must-fix-in-p0p2) for open `P0`–`P2` fidelity items (strict exit-code/JSON property checking in `check_all.sh`, `task->pi_lock` + priority-aware `rt_mutex_steal()` + decoupled `HAS_WAITERS` + explicit prior-owner handoff in TLA+, and best-fit `-ENOENT` oracle + unguarded `u32` boundary arithmetic + compiling actual `range_tree.c` in CBMC).
+> Commit `1f5b978` established initial runnable prototypes. Before relying on these models for general kernel guarantees, see [PLAN.md §3](PLAN.md#3-open-review-findings-on-prototype-1f5b978-must-fix-in-p0p2) for open `P0`–`P2` fidelity items (strict exit-code/JSON property checking in `check_all.sh`, `task->pi_lock` + priority-aware `rt_mutex_steal()` + decoupled `HAS_WAITERS` + explicit prior-owner handoff in TLA+, and best-fit `-ENOENT` oracle + unguarded `u32` boundary arithmetic + compiling actual `range_tree.c` in CBMC).
 
 ### 1. `PREEMPT_RT` `rt_spin_trylock()` / `rt_spin_unlock()` lock-order model (TLA+ / TLC)
 

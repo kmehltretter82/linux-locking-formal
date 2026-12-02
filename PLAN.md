@@ -1,177 +1,144 @@
 # Research & Formal Verification Plan (`linux-locking-formal`)
 
-Date: 2026-12-02
-Scope: **Evidence-driven formal modeling, kernel code auditing, and empirical validation for Linux kernel locking, `PREEMPT_RT`, and no-lock allocators (`kmalloc_nolock`, `kfree_nolock`, `alloc_pages_nolock`, `free_pages_nolock`, `local_trylock_t`, `bpf_arena` / `range_tree`).**
+Date: 2026-12-02 (Updated after technical review of initial prototype `1f5b978`)
+Pinned Kernel Reference: **Linux `v7.4-rc5` (`fe6ff8d5d67`)** (plus `slab/for-next` `94fa741f681` for upstream comparison)
+Scope: **Depth-first formal verification, explicit kernel source correspondence, and empirical reproduction for Linux kernel locking, `PREEMPT_RT`, and no-lock allocators.**
 
 ---
 
-## 0. Ground Rules & Epistemic Discipline
+## 0. Strategic Principle & Epistemic Rules
 
-This repository exists to build **deep, verified understanding** *before* proposing kernel changes.
+We prioritize **depth of verification over breadth of models**. Two rigorously validated models with ironclad source correspondence, reproducible kernel counterexamples, and deterministic regression tests are worth far more than ten loosely connected abstract specs.
 
-1. **Separate model theorems from running-kernel claims.**
-   - A TLC counterexample or CBMC proof holds for the formal model.
-   - Any claim about the running Linux kernel additionally requires direct source verification (file, line, commit SHA) and empirical reproduction (e.g., QEMU/KVM, lockdep, live GDB, or KUnit/BPF selftest).
-2. **Separate lockdep warnings from observed runtime hangs.**
-   - Lockdep proves a lock-order cycle exists in the lock graph; a runtime deadlock additionally requires a reachable concurrent interleaving (which a formal model can prove and GDB can confirm).
-3. **Permanent Upstream Maintainer Constraints (Binding).**
-   Derived directly from public LKML/BPF/MM/RT reviews (Sep–Dec 2026):
-   - **Never restore `!preemptible()` in `can_spin_trylock()` on `PREEMPT_RT`.** Rejected twice by Alexei Starovoitov (`DLJHZEZMLW0F.27OPPS218CX9Q@gmail.com`, `DN9YC72FH4X6.2K5BIJGDYC6HB@gmail.com`); commit `073d5f156292` intentionally relaxed `99a3e3a1cfc9` after SLUB removed cpu-slab `local_lock_irqsave()`.
-   - **Preserve ordinary non-preemptible / leaf `raw_spinlock_t` callers** (e.g., BPF arena `arena->spinlock`, kprobes, `bpf_spin_lock`).
-   - **Do not restore `bpf_mem_alloc` in BPF local storage alone** (`DLO3RV3IQUOV.21BNLF4QS9T4W@gmail.com`: `bpf_arena_alloc_pages()`, `bpf_stream_vprintk()`, `bpf_task_work_schedule_*()` also call `kmalloc_nolock()`).
-   - **Do not add hardirq-atomic / non-PI owners or waiters to `rtmutex` core** (`20261020152708.3atPlnSl@linutronix.de` — rejected by Sebastian Andrzej Siewior; also Harry Yoo `asZ8jmWNoGk5tYce@thinkpad`).
-   - **Never introduce new failure paths or fast-path regressions on `!RT`** (caught by `bot+bpf-ci` `512e79b4496e5fce49ead171f27601bf869950e7ae54704276e47ff50a2963e2@mail.kernel.org` and Alexei on v3 Patch 1: sleepable `bpf_arena_alloc_pages(uaddr=NULL)` at `memory.max` previously reclaimed without touching `kmalloc_nolock()`).
-   - **Do not duplicate merged upstream work** (e.g., Harry Yoo's 7-patch `slab/for-7.5/kmalloc_nolock` series merged in `slab/for-next` `94fa741f681`, which covers `obj_cgroup_release` deferral, `memcg_alloc_abort_single`, and `kfree_nolock` `init_on_free`; Yuan Chen's `3941710a504a` & `b51b058999e0` for `range_tree` `-ENOMEM` rollback; Gregory Price's Dec 1 takeover of skipping `mempolicy` in `kmalloc_nolock()`).
-4. **Anti-Premature-Patch Gate.**
-   - Do **not** draft or submit a kernel RFC/patch from this repo until:
-     1. Every binding constraint above is satisfied,
-     2. The model matches exact mainline C semantics line-for-line,
-     3. The concrete runtime behavior is empirically validated on a clean current kernel (`torvalds/master` / `bpf-next` / `slab/for-next`), and
-     4. The human author has independently reviewed and approved every line of reasoning.
-
----
-
-## 1. Upstream Design-Space Map (As of December 2026)
-
-Public discussions between August and December 2026 show **no upstream consensus yet** on fixing `PREEMPT_RT` `kmalloc_nolock()` deadlocks under scheduler locks. Instead, three distinct architectural directions are competing:
-
-| Direction | Proponent(s) | Core Idea | Key Public References | Open Technical Question |
-|---|---|---|---|---|
-| **Direction 1: Transitive lock-context detection in MM (Option c)** | Alexei Starovoitov | Keep `kmalloc_nolock()` callable from any context; preserve ordinary `raw_spinlock_t` callers; return `NULL` only when scheduler locks (`pi_lock`, `rq->lock`) are held. | Sep 19 `DLJHZEZMLW0F.27OPPS218CX9Q@gmail.com`, Sep 25 `DLO3RV3IQUOV.21BNLF4QS9T4W@gmail.com` | (a) Tracking locks adds overhead everywhere (Harry Yoo, Nov 24 `awWRZ9xCzWLnj_R6@thinkstation`); (b) **Incomplete against transitive raw locks below `rq->lock`**, e.g. `hrtimer_cpu_base->lock` (proved in Track 1!). |
-| **Direction 2: Consolidate `local_lock` variants + `raw_local_trylock_t` (Option e)** | Vlastimil Babka, Harry Yoo, Sebastian Andrzej Siewior | Consolidate existing `local_lock` variants first, then give O(1)-bounded per-CPU allocator fast paths (`cpu_sheaves`, `memcg` stocks) a non-`rtmutex` trylock so fast-path `kmalloc_nolock()` / `kfree_nolock()` / `kfree_rcu_sheaf()` never enter `rt_mutex->wait_lock` or `rt_spin_unlock()` wakeup; refuse `rtmutex` slowpaths (`n->list_lock`, `zone->lock`) in unsafe contexts. | Sep 25 `c2f8eb01-7a10-4ccb-92f1-eece29c06cd4@kernel.org`, `arZVV6Vq-ZJuCyun@thinkstation`, `20260925143157._HIZ9lrl@linutronix.de`; Oct 20 `20261020152708.3atPlnSl@linutronix.de`; Aug 31 `5541d897584` (`kvfree_call_rcu` `pi_lock` revert) | Are **all** critical sections of `cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, `obj_stock.lock` strictly O(1) bounded for `PREEMPT_RT`? What happens on sheaf miss and in `alloc_pages_nolock()`? |
-| **Direction 3: Tracepoint/context classification + RT/`!RT` parity** | Peter Zijlstra (with David Hildenbrand criticizing `kmalloc_nolock` fragility) | Locking constructs must behave identically on RT and `!RT`; explicitly classify tracepoints/contexts where allocation is permitted instead of allowing arbitrary allocation under arbitrary locks. | Nov 25–26 `20261125140902.GE2668804`, `20261125160409.GF2668804`, `20261126094403.GA49833`, `aecebb39-47c9-4b0f-a076-ac0ddc7724d9@kernel.org` | Conflicts with Alexei's desire for a single universal "callable anywhere, NULL is normal" allocator API. |
-
----
-
-## 2. Five-Track Research & Formal Verification Roadmap
-
-### Track 1 — `PREEMPT_RT` `rt_spin_trylock` / `rt_spin_unlock` Transitive Lock-Order Closure
-**Core Question:** *What is the exact set of raw spinlocks under which calling an `rt_mutex`-backed `spin_trylock()` / `local_trylock()` on `PREEMPT_RT` can deadlock — and is detecting only `{pi_lock, rq->lock}` (Option c) provably incomplete?*
-
-- **Milestone 1.1 (Implemented & TLC-verified):**
-  - Model: `tla/RtSpinTrylockDeadlock.tla` mapped directly to `v7.4-rc5` (`kernel/sched/core.c:597-602`, `kernel/locking/spinlock_rt.c:78-130`, `kernel/locking/rtmutex.c:1370-1485`).
-  - Verified 5 configurations with TLC:
-    - `Cfg1_V74rc5_PiLock`: reproduces the exact 1-CPU `p->pi_lock` self-deadlock via `__rt_mutex_slowtrylock()` stealing an unowned lock with `HAS_WAITERS` set, matching live GDB `boot-09`.
-    - `Cfg2_OptionC_HrtimerSelfDeadlock`: proves Option (c) (`{pi_lock, rq_lock}` blocked) **still admits a 1-CPU `hrtimer_cpu_base->lock` self-deadlock** via `rt_spin_unlock()` -> `try_to_wake_up()` -> CFS/RT/DL bandwidth `hrtimer_start()`.
-    - `Cfg3_OptionC_SlowTrylock3CPU`: proves Option (c) **still admits a 2-CPU ABBA deadlock (`hrtimer_lock` <-> `pi_lock`)** even when `rt_spin_unlock()` itself never invokes `hrtimer_start()`.
-    - `Cfg4_NoRtMutexUnderRaw`: proves 0 raw-lock deadlocks when `rt_mutex`-backed trylock is forbidden under raw locks.
-    - `Cfg5_OptionC_ArenaLockSafe`: proves 0 raw-lock deadlocks for a true leaf raw spinlock (`arena_lock`) outside the scheduler lock closure — pinpointing the exact mathematical boundary (**downward transitive closure of `rt_mutex->wait_lock` and `try_to_wake_up()`**, not `{pi_lock, rq_lock}` and not all raw locks indiscriminately).
-- **Milestone 1.2 (Static + Lockdep Closure Enumeration):**
-  - Systematically enumerate every `raw_spinlock_t` acquirable under:
-    1. `rt_mutex_slowlock()` / `rt_mutex_adjust_prio_chain()` / `mark_wakeup_next_waiter()`, and
-    2. `rt_mutex_wake_up_q()` -> `try_to_wake_up()` -> `ttwu_queue()` -> `enqueue_task_*()` (CFS, RT, DL, `sched_ext`).
-  - Document the full lock-order DAG (`wait_lock -> pi_lock -> rq->lock -> {hrtimer_cpu_base->lock, cfs_b->lock, rt_b->rt_runtime_lock, clockevents_lock, smp_call_function / csd, ...}`) with exact file:line citations in `v7.4-rc5`.
-- **Milestone 1.3 (Multi-Task PI Chain & 3-CPU Stealing Model):**
-  - Extend `RtSpinTrylockDeadlock.tla` to include `rt_mutex_adjust_prio_chain()` PI boosting (where `T2` holding `wait_lock` acquires a *different* task's `pi_lock`) and verify the pure 3-CPU `slowtrylock` stealing cycle (`T1: hrtimer -> wait_lock`, `T2: wait_lock -> pi_lock`, `T3: pi_lock -> rq_lock -> hrtimer`).
-- **Milestone 1.4 (Empirical Kernel Revalidation — Clean Kernels Only):**
-  - Re-run the existing `sched_waking` `PREEMPT_RT` reproducer (`dmabug2/v7.4-rc3-sched-waking-retest-20261120`) on clean `v7.4-rc5` and `slab/for-next` (`94fa741f681`) to confirm what Harry's 7-patch series fixes vs. leaves open.
-  - Test empirically whether `tp_btf/hrtimer_start` + CFS/DL bandwidth + `kmalloc-cg-192` churn reproduces a real non-lockdep hang on `PREEMPT_RT`, validating Milestone 1.1's `Cfg2`/`Cfg3` predictions in hardware/KVM.
-
----
-
-### Track 2 — `local_lock` Consolidation & `raw_local_trylock_t` (Option e)
-**Core Question:** *Can SLUB's per-CPU sheaves (`s->cpu_sheaves->lock`) and memcg per-CPU stocks (`memcg_stock.lock`, `obj_stock.lock`) use a non-`rtmutex` per-CPU lock (`raw_local_trylock_t`) on `PREEMPT_RT` with strictly O(1) latency bounds, eliminating `rt_mutex` involvement from the nolock fast path (and restoring `kfree_rcu_sheaf()` on RT)?*
-
-- **Milestone 2.1 (`local_lock` Variant Inventory — Sebastian's Sep 25 Prerequisite):**
-  - Catalog every `local_lock` variant, macro, `_Generic()` dispatch, and lockdep annotation in `include/linux/local_lock*.h` and its callers tree-wide.
-  - Review the 2024–2026 lore history of `localtry_lock_t` / `local_trylock_t` (including the `_Generic()` + `__seg_gs` bug fix) to understand exactly what consolidation Sebastian wants before any new variant is even discussed.
-- **Milestone 2.2 (Exhaustive Critical-Section Latency & Nesting Audit):**
-  - Audit **every single caller** of:
-    - `s->cpu_sheaves->lock` (`mm/slub.c`: all ~12 `local_lock`/`local_trylock` sites — `alloc_from_pcs`, `alloc_from_pcs_bulk`, `free_to_pcs`, `__pcs_replace_empty_main`, `__pcs_replace_full_main`, `__kfree_rcu_sheaf`, flush/drain/teardown paths),
-    - `barn->lock` (`mm/slub.c:3173-3365` — currently O(1) list ops, but nested *inside* `cpu_sheaves->lock`),
-    - `memcg_stock.lock` and `obj_stock.lock` (`mm/memcontrol.c` — check `css_put()` at line 2182, `obj_cgroup_put()` post-`ac6615d926a`, `drain_local_*_stock`).
-  - Classify every critical section as:
-    - `O(1)` raw-safe,
-    - `O(sheaf_capacity)` bounded (check RT latency acceptability), or
-    - Nested sleeping lock / non-raw-safe (must be moved outside lock or refused).
-- **Milestone 2.3 (Formal Concurrency Verification of `raw_local_trylock_t`):**
-  - Write `tla/RawLocalTrylock.tla` modeling single-CPU nested execution (`Task1`, `Task2` via preemption, `SoftIRQ`, `HardIRQ`, `NMI`) + `preempt_disable()` / `local_irq_save()` + `acquired` flag + sheaf operations.
-  - Verify mutual exclusion, sheaf object conservation (no double-alloc, no leak), zero `rt_mutex` entry in raw/IRQ/NMI contexts, and deadlock freedom.
-  - Write **LKMM `herd7` litmus tests** (`litmus/`) verifying exact `READ_ONCE`/`WRITE_ONCE`/barrier ordering for per-CPU `acquired` flag across interrupt/NMI reentrancy and compiler reordering (matching `tools/memory-model/`).
-- **Milestone 2.4 (Slowpath & `alloc_pages_nolock()` Gap Analysis):**
-  - Explicitly model what happens when `raw_local_trylock_t` fast path **misses** (empty sheaf / debug cache / >`KMALLOC_MAX_CACHE_SIZE` / `alloc_pages_nolock()` needing `pcp->lock` or `zone->lock`).
-  - Determine how a two-tier nolock allocator interacts with:
-    - BPF arena (`arena_alloc_pages()` / `arena_vm_fault()` already preallocate pages outside `arena->spinlock`, but non-sleepable BPF progs still call `alloc_pages_nolock()` under preemption-disabled contexts),
-    - `kfree_nolock()` (already falls back cleanly to lockless `irq_work` `defer_free()`!),
-    - `kfree_rcu_sheaf()` (currently completely disabled on `PREEMPT_RT` by `5541d897584` because of `set_cpus_allowed_force()`'s `pi_lock`!).
-
----
-
-### Track 3 — Context Classification Lattice & RT / `!RT` Parity (Peter Zijlstra's Direction)
-**Core Question:** *Can we formalize the complete matrix of Linux execution contexts vs. allocator operations across `!RT` and `PREEMPT_RT`, exposing every divergence and hidden assumption?*
-
-- **Milestone 3.1 (Formal Context-Safety Lattice):**
-  - Define an explicit state-machine / lattice specification (in TLA+ / Quint and optionally Lean 4 in the style of `linux-rv-lean`):
-    - Context states: `Preemptible`, `MigrateDisabled`, `RcuReadLocked`, `BhDisabled`, `PreemptDisabled`, `LeafRawLock`, `SchedClosureRawLock`, `HardIRQ`, `NMI`.
-    - Operations: `kmalloc(GFP_KERNEL)`, `kmalloc(GFP_NOWAIT)`, `kmalloc_nolock()`, `kfree_nolock()`, `kfree_rcu_nolock()`, `alloc_pages_nolock()`, `free_pages_nolock()`.
-  - Encode exact `!RT` vs `PREEMPT_RT` legality, blocking, wakeup, and lock-nesting rules in machine-checkable form.
-- **Milestone 3.2 (Divergence & Tracepoint-Class Audit):**
-  - Audit all BPF-attachable scheduler and timer tracepoints (`sched_waking`, `sched_wakeup`, `sched_switch`, `hrtimer_start`, `hrtimer_expire_entry`, etc.) to document which raw spinlocks are held at each callsite.
-  - Evaluate whether tracepoint classification (Peter's Nov 25 suggestion) is feasible for BPF or whether non-tracepoint hooks (`kprobe`/`fentry` inside arbitrary raw-lock functions) make pure tracepoint classification insufficient on its own.
-
----
-
-### Track 4 — `kernel/bpf/range_tree.c` & Arena Failure-Path Verification -> Upstream Tests
-**Core Question:** *Are there any remaining interval-tree corruption or failure-path bugs in `range_tree.c` / `arena.c`, and what minimal deterministic upstream tests close the confirmed coverage gaps?*
-
-- **Milestone 4.1 (Implemented & CBMC-verified):**
-  - Harness: `cbmc/range_tree_harness.c` checking `range_tree_clear()`, `range_tree_set()`, and `range_tree_find()` against a reference bitmask under arbitrary nondeterministic operation sequences and injected `-ENOMEM` failures.
-  - Verifies:
-    1. Disjointness, sortedness, validity, and maximal coalescing,
-    2. Exact equivalence to reference bitmask,
-    3. `-ENOMEM` rollback atomicity (`3941710a504a`, `b51b058999e0`),
-    4. Zero-allocation guarantee after `range_tree_find()` (and reproduces v3 Patch 1's `!RT` failure under `-DTEST_V3_PREALLOC_BUG`).
-- **Milestone 4.2 (Extended Edge-Case & Rollback Verification):**
-  - Extend CBMC harness to cover `u32` boundary arithmetic (`start == 0` where `start - 1` underflows to `UINT32_MAX` in `range_tree_set()`! **Wait — check `kernel/bpf/range_tree.c:247` (`start - 1`) and `last + 1` wraparound in real kernel code!**), `last == UINT32_MAX`, and `arena_vm_fault()` rollback (`range_tree_clear` followed by `apply_to_page_range` failure -> `range_tree_set`).
-  - *(Note: checking `start == 0` underflow `start - 1 = 0xFFFFFFFFU` in `range_it_iter_first(rt, start - 1, start - 1)` when `max_entries` is near 4G is a real concrete edge case to audit!)*
-- **Milestone 4.3 (Upstream Test Candidate Design — Only After Full Verification):**
-  - Design focused, small upstream test candidates:
-    - KUnit suite for `kernel/bpf/range_tree.c` (split, left/right/3-way merge, overlapping clear+set, `-ENOMEM` rollback), and/or
-    - BPF selftest extending `arena_memcg.c` / `verifier_arena_large.c` for sleepable `bpf_arena_alloc_pages(uaddr=NULL)` reclaim under `memory.max` + fixed-address split consistency.
-
----
-
-### Track 5 — `kmalloc_nolock` Side-Path Audits, Existing Follow-Ups & Tooling
-- **Milestone 5.1 (Existing High-Value Standalone Follow-Up):**
-  - Revalidate `mm/page_alloc: fix shuffling and reporting for no-lock frees` v2 (`20261022062523.97082-1-kmehltretter@gmail.com`, `Acked-by: Zi Yan`) against `v7.4-rc5` / `akpm/mm-everything`; evaluate Zi's optional shared per-CPU PRNG helper suggestion.
-- **Milestone 5.2 (`kmalloc_nolock` / `alloc_pages_nolock` Side-Path Audit):**
-  - Audit every helper reachable from `kmalloc_nolock()`, `kfree_nolock()`, `alloc_pages_nolock()`, and `free_pages_nolock()` on `slab/for-next` for hidden locks/seqlocks/wait-context bugs (`mempolicy`, `memcg`, `irq_work` on RT, `kasan`, `kmemleak`, `alloc_tagging`, `slab_debug`).
-- **Milestone 5.3 (Verification Tooling Upgrades):**
-  - Currently running locally: **TLC 2.19** (`tla2tools.jar` + OpenJDK 21), **CBMC 6.10.0**, **Z3 4.16.0**, **Lean 4 / Lake**.
-  - Planned additions when needed for Tracks 2–3:
-    - **Quint** (typed modern TLA+ frontend + Apalache SMT checker) for larger multi-layer RT locking protocols,
-    - **LKMM `herd7`** (`opam install herdtools7`) for `tools/memory-model/` litmus tests on `raw_local_trylock_t`,
-    - **GenMC** for stateless model checking of small C prototypes under LKMM/C11.
-
----
-
-## 3. Repository Layout
+Every investigation aims to establish the complete chain:
 
 ```text
-linux-locking-formal/
-├── README.md                              # Overview, verified results table, reproduction commands
-├── PLAN.md                                # This multi-track research & verification roadmap
-├── docs/
-│   └── DESIGN-SPACE.md                    # Distilled maintainer review timeline & constraints
-├── tla/
-│   ├── RtSpinTrylockDeadlock.tla          # Track 1: PREEMPT_RT rt_spin_trylock/unlock lock closure
-│   ├── Cfg1_V74rc5_PiLock.cfg             # Expects violation (1-CPU pi_lock self-deadlock)
-│   ├── Cfg2_OptionC_HrtimerSelfDeadlock.cfg # Expects violation (1-CPU hrtimer_lock under Option c)
-│   ├── Cfg3_OptionC_SlowTrylock3CPU.cfg   # Expects violation (2-CPU ABBA under Option c)
-│   ├── Cfg4_NoRtMutexUnderRaw.cfg         # Expects PASS (no rt_mutex under raw locks)
-│   └── Cfg5_OptionC_ArenaLockSafe.cfg     # Expects PASS (leaf arena_lock outside sched closure)
-├── cbmc/
-│   └── range_tree_harness.c               # Track 4: range_tree invariants, -ENOMEM rollback, uaddr==0
-├── litmus/                                # Track 2 (planned): LKMM herd7 litmus tests
-└── scripts/
-    └── check_all.sh                       # Reproducible runner for all TLC + CBMC checks
+Formal model -> Counterexample -> Source correspondence -> Kernel reproduction -> Regression test -> Upstream fix
 ```
+
+### Binding Epistemic & Upstream Rules
+
+1. **Separate model theorems from running-kernel claims.**
+   - A TLC result or CBMC proof holds only for the stated model and bounds.
+   - Claims about Linux require an explicit source-correspondence audit against a pinned commit (`v7.4-rc5`, `fe6ff8d5d67`) and empirical kernel validation (QEMU/KVM, lockdep, live GDB, KUnit, or BPF selftests).
+2. **Separate lockdep cycles, static graph reachability, and runtime deadlocks.**
+   - Static lock-graph cycles and lockdep splats do not automatically prove a runtime hang when guard conditions are mutually exclusive; conversely, absence of 3-thread cycles in an abstract model does not prove starvation freedom, progress, or bounded real-time latency.
+3. **Permanent Upstream Maintainer Constraints (Binding — Sep–Dec 2026):**
+   - **Never restore `!preemptible()` in `can_spin_trylock()` on `PREEMPT_RT`.** Rejected twice by Alexei Starovoitov (`DLJHZEZMLW0F.27OPPS218CX9Q@gmail.com`, `DN9YC72FH4X6.2K5BIJGDYC6HB@gmail.com`); `073d5f156292` intentionally relaxed `99a3e3a1cfc9` after SLUB removed cpu-slab `local_lock_irqsave()`.
+   - **Preserve ordinary non-preemptible / leaf `raw_spinlock_t` callers** (BPF arena `arena->spinlock`, kprobes, `bpf_spin_lock`).
+   - **Do not restore `bpf_mem_alloc` in BPF local storage alone** (`DLO3RV3IQUOV.21BNLF4QS9T4W@gmail.com`: `bpf_arena_alloc_pages()`, `bpf_stream_vprintk()`, and `bpf_task_work_schedule_*()` also call `kmalloc_nolock()`).
+   - **Do not add hardirq-atomic / non-PI owners or waiters to `rtmutex` core** (`20261020152708.3atPlnSl@linutronix.de` — rejected by Sebastian Andrzej Siewior; also Harry Yoo `asZ8jmWNoGk5tYce@thinkpad`).
+   - **Never introduce new failure paths or fast-path regressions on `!RT`** (`bot+bpf-ci` `512e79b4496e5fce49ead171f27601bf869950e7ae54704276e47ff50a2963e2@mail.kernel.org` and Alexei on v3 Patch 1: sleepable `bpf_arena_alloc_pages(uaddr=NULL)` at `memory.max` previously reclaimed without touching `kmalloc_nolock()`).
+   - **Do not duplicate merged upstream work** (`slab/for-7.5/kmalloc_nolock` `94fa741f681` covering `obj_cgroup_release`, `memcg_alloc_abort_single`, and `init_on_free`; Yuan Chen's `3941710a504a` & `b51b058999e0`; Gregory Price's Dec 1 `mempolicy` skip in `kmalloc_nolock()`).
+4. **Anti-Premature-Patch Gate:** No mailing-list submissions until P0–P3 gates are passed and independently reviewed by the human author.
 
 ---
 
-## 4. Immediate Next Execution Order
+## 1. Architecture: Bounded Tool Roles & Source Correspondence Layer
 
-1. **Finish Track 1.2 + Track 4.2** (audit the `start == 0` underflow check in `range_tree_set()`, and map the full `raw_spinlock_t` closure under `try_to_wake_up()` on `v7.4-rc5`).
-2. **Execute Track 2.1 + 2.2** (complete audit of `local_lock` variants + every `cpu_sheaves->lock` / `memcg_stock.lock` / `obj_stock.lock` critical section) and write `tla/RawLocalTrylock.tla`.
-3. **Execute Track 1.4** (revalidate the `sched_waking` reproducer on `slab/for-next` `94fa741f681` and test the `hrtimer_start` prediction empirically).
-4. **Decide with Karl** whether any single, narrow upstream deliverable (e.g., the already-acked Oct 22 `mm/page_alloc` follow-up, a `Tested-by:` on `slab/for-next`, or a focused `range_tree` KUnit/BPF selftest) is ready — keeping the larger RT locking architecture strictly in research mode until fully understood.
+Each formal and empirical method has a strictly bounded role, joined by an explicit **Source Correspondence Layer** (`docs/SOURCE-CORRESPONDENCE.md`):
+
+| Layer / Tool | Bounded Responsibility | What It Cannot Prove Alone |
+| --- | --- | --- |
+| **TLA+ / TLC** | Lock-acquisition/release protocols, wakeup interleavings, priority/stealing rules, safety & liveness/progress properties | C pointer/integer bugs, weak memory ordering, unmodeled kernel callgraphs |
+| **CBMC** | Bounded verification of actual C algorithms (`range_tree.c` + `rbtree`), `u32` wraparound arithmetic, memory safety, `-ENOMEM` rollback | Unbounded input sizes, multi-CPU weak memory ordering |
+| **LKMM (`herd7`)** | Memory ordering (`READ_ONCE`, `WRITE_ONCE`, `cmpxchg`, barriers) for per-CPU/atomic primitives (`raw_local_trylock_t`) | High-level scheduler/PI state machines |
+| **Lean 4** | Unbounded mathematical theorems (lock-closure acyclicity theorem, unbounded interval-algebra invariants) | Correspondence with C code without an explicit refinement audit |
+| **Source Correspondence (`docs/SOURCE-CORRESPONDENCE.md`)** | Maps every TLA+ action / CBMC assumption to exact `v7.4-rc5` (`fe6ff8d5d67`) functions, `file:line`, locks held on entry/exit, branch conditions, and intentional abstractions | Runtime reachability on real hardware |
+| **KUnit / BPF selftests & QEMU/KVM** | Concrete runtime reproduction on unmodified `PREEMPT_RT` / `!RT` kernels and deterministic upstream regression tests | Exhaustive schedule coverage |
+
+---
+
+## 2. Open Review Findings on Prototype `1f5b978` (Must Fix in P0–P2)
+
+A technical audit of commit `1f5b978` against Linux `v7.4-rc5` (`fe6ff8d5d67`) identified the following concrete gaps that take priority over adding new models:
+
+### A. Verification Runner Integrity (`scripts/check_all.sh` — **Critical / P0**)
+- **Arbitrary nonzero exit status accepted on negative controls:** `expect == "fail" && rc -ne 0` treats syntax errors, missing Java/JARs, tool crashes, timeouts, and unrelated assertion failures as passing counterexample checks (both for TLC and `cbmc -DTEST_V3_PREALLOC_BUG`).
+- **Discarded logs & optional CBMC:** CBMC is skipped if missing instead of failing CI; passing outputs and counterexample traces are deleted instead of retained with tool versions and hashes; TLC runs with `-deadlock`, so acceptance must explicitly verify TLC exit code `12` (`EC.TLC_INVARIANT_VIOLATED_BEHAVIOR`) and the exact violated invariant name.
+
+### B. TLA+ `PREEMPT_RT` Model Fidelity (`tla/RtSpinTrylockDeadlock.tla` — **High / P1**)
+1. **Missing `pi_lock` acquisitions inside `rtmutex.c`:**
+   - `try_to_take_rt_mutex()` (`kernel/locking/rtmutex.c:1184-1193`) acquires `raw_spin_lock(&task->pi_lock)` under `lock->wait_lock` when taking over a lock that has waiters (`rt_mutex_has_waiters(lock)`), inserting the top waiter into `task->pi_waiters`.
+   - `task_blocks_on_rt_mutex()` (`rtmutex.c:1242-1291`) acquires both `task->pi_lock` (line 1242) and `owner->pi_lock` (line 1276) under `lock->wait_lock`.
+   - `mark_wakeup_next_waiter()` (`rtmutex.c:1331-1367`) acquires `raw_spin_lock(&current->pi_lock)` under `lock->wait_lock`.
+   - Omitting these nested `pi_lock` acquisitions can both hide deadlocks and alter counterexample reachability.
+2. **Unconditional lock stealing vs. `rt_mutex_steal()` (`rtmutex.c:436-451, 1158`):**
+   - Under `RT_MUTEX_BUILD_SPINLOCKS`, `rt_mutex_steal()` allows stealing only when the stealer has strictly higher priority (or earlier DL deadline), **or** equal priority for non-RT/DL (`!rt_or_dl_prio`) tasks — equal-priority lateral steals by RT/DL tasks are explicitly rejected (`rtmutex.c:447-448`). The model must represent scheduling classes/priorities and `CanSteal(task, topWaiter)`.
+3. **`RT_MUTEX_HAS_WAITERS` conflated with `rtWaiters # {}` (`rtmutex.c:1167-1175, 1353, 1379`):**
+   - Linux stores `RT_MUTEX_HAS_WAITERS` as a bit in `lock->owner` that can remain transiently set when the waiter RB-tree is empty (e.g., before `fixup_rt_mutex_waiters()` or `unlock_rt_mutex_safe()`), forcing contenders into `rt_mutex_slowtrylock()` where line 1174 (`goto takeit`) skips `task->pi_lock`. `hasWaitersBit` must be a separate state variable linked by transition rules and invariants.
+4. **Synthetic `T2_PriorHolderReleased` shortcut & missing CPU/IRQ state:**
+   - `T2_PriorHolderReleased` injects the handoff-race state directly instead of deriving it from a complete prior-owner execution from `Init`. Replace it with an explicit prior owner thread and model CPU assignment, IRQ masking, and preemption state so minimum-CPU claims are proved rather than assumed.
+5. **Scope of `Cfg5` and `NoRawLockDeadlock`:**
+   - `Cfg5_OptionC_ArenaLockSafe` builds in the assumption that `arena_lock` is never acquired beneath scheduler/wakeup paths; leaf-lock status requires independent kernel source verification.
+   - `NoRawLockDeadlock` only checks ≤3-thread raw-spinlock wait cycles; add separate invariants/temporal properties for mutual exclusion, state consistency, no abandoned waiters, and eventual progress under weak fairness.
+
+### C. CBMC `range_tree` Harness Fidelity (`cbmc/range_tree_harness.c` — **High / P2**)
+1. **Search algorithm mismatch (`range_tree.c:55-104`):**
+   - `range_tree_harness.c` picks the fitting interval with the lowest `rn_start` and returns `int` / `-ESRCH`.
+   - Upstream `range_tree_find()` (`range_tree.c:74-82`) uses `__find_range()` over `rt->range_size_root` (best-fit: smallest `rn_size >= len`, returning `s64` and `-ENOENT`).
+2. **Missing `range_tree_find()` correctness oracle & negative control:**
+   - Currently assertions only fire when `start >= 0`, so a broken `return -ENOENT;` mutation would pass all checks! Must assert: failure iff no fitting interval exists in the reference bitmap, returned range is completely set, its size equals the minimal fitting interval size in the tree, and `start` equals an interval start — plus a `-DTEST_BROKEN_FIND` negative control.
+3. **Boundedness (`UNIVERSE=6, MAX_NODES=4, NUM_STEPS=3` from full):**
+   - Bounds must be stated prominently alongside every claim, and supplemented by an **inductive 1-step harness** starting from an *arbitrary* canonical interval state (covering all valid states up to `UNIVERSE` regardless of operation depth).
+4. **Guarded boundary arithmetic vs. `u32` wraparound (`range_tree.c:212-213`, `arena.c:302-304`):**
+   - Upstream `range_tree_set()` evaluates `start - 1` and `last + 1` unguarded in `u32` (`start == 0` -> `0xFFFFFFFFU`; `last == 0xFFFFFFFFU` -> `0`). In `bpf_arena`, `arena_map_alloc()` (`arena.c:302-304`) caps `max_entries <= SZ_4G / PAGE_SIZE <= 2^20`, preventing slot `0xFFFFFFFFU` from ever being set; the harness must test unguarded `u32` arithmetic directly and establish exact caller preconditions (`max_entries < UINT32_MAX` vs `0xFFFFFFFFU`).
+5. **Abstract array vs. actual dual RB-trees (`it_root` + `range_size_root`):**
+   - Array modeling cannot catch augmented interval-tree propagation bugs (`__rn_subtree_last`), `rb_root_cached` leftmost corruption, dual-tree desynchronization, or node UAF. Add a second CBMC harness compiling the **actual kernel `kernel/bpf/range_tree.c` + `rbtree`** checked against the bitmap + best-fit oracle.
+
+---
+
+## 3. Target Mathematical Formulation (Track P4 — Lean 4)
+
+To generalize beyond one tracepoint or lock pair, let:
+- $G = (V, E)$ be the kernel lock-dependency graph (initially assumed complete for raw/sleeping wait edges and acyclic on valid kernel executions),
+- $A \subseteq V$ be the set of locks potentially acquired during a nolock allocator operation (including both `trylock` slowpaths such as `rt_mutex->wait_lock` / `task->pi_lock` and `unlock` wakeup paths such as `waiter->pi_lock`, `rq->lock`, `hrtimer_cpu_base->lock`),
+- $H \subseteq V$ be the set of locks held by the caller on entry.
+
+Define the reflexive transitive reachability closure from $A$:
+$$F = \bigcup_{a \in A} \operatorname{Reach}^*_G(a)$$
+
+**Sufficient Graph-Level Safety Theorem (Target for Lean 4):**
+If $G$ is acyclic and the allocator operation introduces dependencies only from $H$ to $A$ (and internal edges already in $G$), then
+$$H \cap F = \varnothing$$
+guarantees that the augmented dependency graph $G' = (V, E \cup (H \times A))$ remains acyclic.
+
+**Planned Refinement:** Because static lock-class graphs over-approximate mutually incompatible runtime conditions, extend $G$ toward a **context-sensitive dependency graph** incorporating scheduling class (`SCHED_NORMAL` vs `RT`/`DL`), CPU locality (`this_cpu` vs remote `rq`), interrupt masking, and lock-instance identity (`current->pi_lock` vs `p->pi_lock`).
+
+---
+
+## 4. Prioritized 22-Item Execution Roadmap (`P0` -> `P4`)
+
+The earlier broad five-track exploration is temporarily sequenced behind `P0`–`P2` so verification integrity and kernel fidelity come first.
+
+### P0 — Verification Integrity (`scripts/check_all.sh` & `evidence/`)
+- [ ] **P0.1** Reject unrelated tool failures (distinguish parse/runtime/timeout/unwind errors from expected counterexamples).
+- [ ] **P0.2** Check exact property violations: require TLC exit code `12` + exact invariant name; require CBMC `--json-ui` exact failing property ID with `0` failures on all other properties (including `--unwinding-assertions`, bounds, pointer, and overflow checks) and fail if CBMC is absent.
+- [ ] **P0.3** Pin kernel baseline (`v7.4-rc5` `fe6ff8d5d67`) and record exact tool versions (`TLC`, `Java`, `CBMC`, `Z3`, `Lean`) in runner output.
+- [ ] **P0.4** Preserve verification logs, counterexample traces, and SHA-256 digests under `evidence/` (with deterministic verification mode).
+
+### P1 — Correct the `PREEMPT_RT` TLA+ Model & Source Correspondence
+- [ ] **P1.1** Model acquiring/blocking/unlocking tasks' `pi_lock` acquisitions (`rtmutex.c:1184`, `1242`, `1276`, `1331`) and create `docs/SOURCE-CORRESPONDENCE.md` mapping every TLA+ action to `v7.4-rc5` `file:line`.
+- [ ] **P1.2** Introduce scheduling classes (`NORMAL`, `RT`, `DL`), effective priorities, PI boosting, and `CanSteal(task, topWaiter)` matching `rt_mutex_steal()` (`rtmutex.c:436-451`), including the RT/DL lateral-stealing prohibition.
+- [ ] **P1.3** Separate `hasWaitersBit` (`RT_MUTEX_HAS_WAITERS`) from `rtWaiters` queue emptiness (`rtmutex.c:1167-1175, 1353, 1379`), modeling transient empty-queue `HAS_WAITERS` states and `fixup_rt_mutex_waiters()`.
+- [ ] **P1.4** Remove synthetic `T2_PriorHolderReleased`; derive the wakeup handoff race from an explicit prior owner thread starting from `Init`, and add explicit CPU IDs + IRQ/preemption state.
+- [ ] **P1.5** Add mutual-exclusion, state-consistency, no-abandoned-waiter, and weak-fairness progress properties; recheck all configurations (`Cfg1`–`Cfg5`, plus RT vs `SCHED_NORMAL` priority regimes) and verify `arena->spinlock` leaf status in kernel source.
+
+### P2 — Strengthen `range_tree` CBMC Verification
+- [ ] **P2.1** Implement exact best-fit reference oracle (`__find_range` semantics, `s64` return, `-ENOENT` on miss).
+- [ ] **P2.2** Add full `range_tree_find()` correctness assertions (iff-existence, set-membership, minimal fitting size, interval start) plus a `-DTEST_BROKEN_FIND` negative control that must fail on the exact oracle assertion ID.
+- [ ] **P2.3** Test unguarded `u32` boundary arithmetic (`start == 0` -> `start - 1 == UINT32_MAX`, `last == UINT32_MAX` -> `last + 1 == 0`) and formalize the exact caller precondition (`max_entries <= SZ_4G / PAGE_SIZE` in `arena.c:302-304` vs full `u32` space).
+- [ ] **P2.4** Add an **inductive 1-step CBMC harness** over arbitrary valid initial bitmaps/canonical trees so verification covers all states within `UNIVERSE` independent of operation depth (and state all bounds prominently in `README.md`).
+- [ ] **P2.5** Add a second CBMC harness compiling the **actual Linux `v7.4-rc5` `kernel/bpf/range_tree.c` + `rbtree`** implementation against the bitmap & best-fit oracle (verifying dual RB-tree consistency, `__rn_subtree_last` augmentation, `rb_root_cached`, and node lifetime).
+
+### P3 — Kernel Validation & Upstream Regression Tests
+- [ ] **P3.1** Revalidate the `sched_waking` -> `kmalloc_nolock()` `PREEMPT_RT` deadlock reproducer on clean `v7.4-rc5` and `slab/for-next` (`94fa741f681`), separating lockdep warnings from non-lockdep production hangs.
+- [ ] **P3.2** Validate empirical feasibility of the `hrtimer_cpu_base->lock` counterexamples (`Cfg2`/`Cfg3`) on a clean `PREEMPT_RT` kernel (`tp_btf/hrtimer_start` + CFS/DL bandwidth + cross-CPU slab churn).
+- [ ] **P3.3** Translate verified `range_tree` edge cases (`-ENOMEM` rollback on split/set, best-fit gap filling, sleepable `uaddr == NULL` under `memory.max`) into deterministic kernel KUnit / BPF selftest candidates.
+- [ ] **P3.4** Document exact source-level kernel execution paths and check status of the already-acked standalone `mm/page_alloc: fix shuffling and reporting for no-lock frees` v2 patch (`20261022062523.97082-1-kmehltretter@gmail.com`).
+
+### P4 — Generalization (`Lean 4`, `raw_local_trylock_t`, `LKMM`)
+- [ ] **P4.1** Formalize the lock-closure acyclicity theorem ($H \cap F = \varnothing$) and unbounded `range_tree` interval algebra in Lean 4.
+- [ ] **P4.2** Extend static lock-closure analysis to context-sensitive dependency graphs (priority class, CPU locality, IRQ state, per-instance `pi_lock`) and execution-context classification (Peter Zijlstra's Nov 25 direction).
+- [ ] **P4.3** Audit all `local_lock` variants (`include/linux/local_lock*.h`) and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section for O(1) RT latency bounds; develop `tla/RawLocalTrylock.tla` (Option e).
+- [ ] **P4.4** Add LKMM (`herd7`) litmus tests (`litmus/`) for per-CPU `raw_local_trylock_t` memory ordering across task, hardirq, and NMI reentrancy.

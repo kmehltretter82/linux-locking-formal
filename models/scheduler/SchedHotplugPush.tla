@@ -175,8 +175,13 @@ AffSetter_UpdateMask ==
 --------------------------------------------------------------------------------
 \* 3. Load balancing (takes rq->lock ONLY, NOT p->pi_lock!) and task p execution on CPU B
 
-\* Regular load_balance() or active_load_balance_cpu_stop() moving queued p between A and B.
-\* Checks cpu_active(dst) and dst \in p->cpus_mask, NOT cpu_preferred(dst) and NOT p->pi_lock!
+\* Load balancing / active load balancing moving queued p between A and B.
+\* Specifically, B -> A while CPU A is running the stopper maps to an in-flight
+\* __active_load_balance_cpu_stop() (kernel/sched/fair.c) running on migration/B
+\* with busiest_rq->push_cpu == A (queued before A became non-preferred):
+\* it checks cpu_active(target_cpu) (NOT cpu_preferred(target_cpu)), never takes
+\* p->pi_lock, preempts p on B (supplying Task_PreemptOnB automatically), and
+\* detaches/attaches p onto rqA before CPU A acquires rq_lock(rqA).
 LoadBalance_Move(src, dst) ==
     /\ src # dst
     /\ src \in {"A", "B"} /\ dst \in {"A", "B"}

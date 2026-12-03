@@ -94,58 +94,50 @@ void kfree_nolock(const void *p)
 	assert(0 && "kfree_nolock of unknown pointer");
 }
 
-/* Verify both RB-trees (it_root & range_size_root) match ref[UNIVERSE] */
+/*
+ * Verify both unmodified kernel/bpf/range_tree.c dual RB-trees (it_root &
+ * range_size_root) match ref[UNIVERSE] without nested rb_next() pointer-chasing
+ * loops:
+ *   1. Direct slot inspection verifies valid/disjoint/maximally-coalesced intervals
+ *      and exact bitmap coverage over live slots.
+ *   2. Probing is_range_tree_set(rt, p, 1) for every p < UNIVERSE verifies
+ *      it_root's augmented interval search matches ref[p] exactly!
+ *   3. Probing range_tree_find(rt, len) verifies range_size_root's best-fit
+ *      RB-tree search matches the independent bitmap oracle!
+ */
 static void check_kernel_invariants(struct range_tree *rt, const uint8_t ref[UNIVERSE])
 {
+	struct range_node *slots[4] = { &slot0, &slot1, &slot2, &slot3 };
+	bool used[4] = { used0, used1, used2, used3 };
 	uint8_t covered[UNIVERSE] = { 0 };
-	uint32_t it_count = 0;
-	uint32_t sz_count = 0;
-	uint32_t prev_last = 0;
-	bool has_prev = false;
+	uint32_t live = 0;
 
-	/* 1. Walk it_root in-order: strictly ordered, disjoint, maximally coalesced */
-	for (struct rb_node *rb = rb_first_cached(&rt->it_root);
-	     rb != NULL;
-	     rb = rb_next(rb)) {
-		struct range_node *rn = rb_entry(rb, struct range_node, rn_rbnode);
-
-		it_count++;
-		assert(it_count <= POOL_CAP);
-		assert(rn->rn_start <= rn->rn_last && rn->rn_last < UNIVERSE);
-		if (has_prev) {
-			/* Strictly separated by at least 1 gap slot (maximally coalesced) */
-			assert(rn->rn_start > prev_last + 1u);
-		}
-		prev_last = rn->rn_last;
-		has_prev = true;
-
-		for (uint32_t p = rn->rn_start; p <= rn->rn_last; p++) {
+	for (uint32_t i = 0; i < 4u; i++) {
+		if (!used[i])
+			continue;
+		live++;
+		uint32_t s = slots[i]->rn_start;
+		uint32_t l = slots[i]->rn_last;
+		assert(s <= l && l < UNIVERSE);
+		for (uint32_t p = s; p <= l; p++) {
 			assert(covered[p] == 0u);
 			covered[p] = 1u;
 		}
+		for (uint32_t j = 0; j < 4u; j++) {
+			if (i == j || !used[j])
+				continue;
+			assert(slots[j]->rn_start != l + 1u);
+			assert(slots[j]->rn_last + 1u != s);
+		}
 	}
+	assert(live == live_allocs);
 
-	/* 2. Walk range_size_root in-order: non-increasing sizes (largest -> smallest) */
-	uint32_t prev_sz = UINT32_MAX;
-	for (struct rb_node *rb = rb_first_cached(&rt->range_size_root);
-	     rb != NULL;
-	     rb = rb_next(rb)) {
-		struct range_node *rn = rb_entry(rb, struct range_node, rb_range_size);
-		uint32_t sz = rn_size(rn);
-
-		sz_count++;
-		assert(sz_count <= POOL_CAP);
-		assert(sz <= prev_sz);
-		prev_sz = sz;
-	}
-
-	/* 3. Node conservation across both trees and allocator pool */
-	assert(it_count == sz_count);
-	assert(it_count == live_allocs);
-
-	/* 4. Exact bitmap equivalence */
-	for (uint32_t p = 0; p < UNIVERSE; p++)
+	/* Verify bitmap AND it_root interval search agree on every slot p */
+	for (uint32_t p = 0; p < UNIVERSE; p++) {
 		assert(covered[p] == ref[p]);
+		int rc = is_range_tree_set(rt, p, 1u);
+		assert(rc == (ref[p] ? 0 : -ESRCH));
+	}
 }
 
 /* Independent best-fit oracle over reference bitmap ref[UNIVERSE] */

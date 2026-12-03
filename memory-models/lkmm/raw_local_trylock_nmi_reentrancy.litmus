@@ -1,0 +1,36 @@
+C raw_local_trylock_nmi_reentrancy
+(*
+ * Result: Never
+ *
+ * LKMM litmus test (P4.4) for per-CPU raw_local_trylock_t (Option e):
+ * Models a Task/HardIRQ critical section acquiring per-CPU `acquired` via
+ * atomic_cmpxchg_acquire(0 -> 1), writing sheaf metadata `sheaf_data`, and
+ * releasing via atomic_set_release(&acquired, 0), racing against a same-CPU
+ * NMI (modeled as P1) that attempts atomic_cmpxchg_acquire(0 -> 1).
+ *
+ * Verify with herd7 (requires linux-kernel.cat from tools/memory-model/):
+ *   herd7 -conf linux-kernel.cfg memory-models/lkmm/raw_local_trylock_nmi_reentrancy.litmus
+ *)
+{}
+
+P0(int *acquired, int *sheaf_data)
+{
+	int r0 = atomic_cmpxchg_acquire(acquired, 0, 1);
+	if (r0 == 0) {
+		WRITE_ONCE(*sheaf_data, 1);
+		atomic_set_release(acquired, 0);
+	}
+}
+
+P1(int *acquired, int *sheaf_data)
+{
+	int r1 = atomic_cmpxchg_acquire(acquired, 0, 1);
+	int r2 = 0;
+	if (r1 == 0) {
+		r2 = READ_ONCE(*sheaf_data);
+		WRITE_ONCE(*sheaf_data, 2);
+		atomic_set_release(acquired, 0);
+	}
+}
+
+exists (0:r0=0 /\ 1:r1=0 /\ 1:r2=0 /\ sheaf_data=1)

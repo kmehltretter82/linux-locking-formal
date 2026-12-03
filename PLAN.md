@@ -120,12 +120,12 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
 - [ ] **P3.4** Document source-level execution paths and check status of the already-acked standalone `mm/page_alloc` v2 patch (`20261022062523.97082-1-kmehltretter@gmail.com`).
 
 ### P4 — Initial Generalization (`Lean 4`, `RawLocalTrylock`, `LKMM`)
-- [ ] **P4.1** Prove the strengthened graph-level **iff** lock-closure theorem in Lean 4: for acyclic $G = (V, E)$, held locks $H \subseteq V$, and acquired locks $A \subseteq V$,
+- [x] **P4.1** Prove the strengthened graph-level **iff** lock-closure theorem in Lean 4: for acyclic $G = (V, E)$, held locks $H \subseteq V$, and acquired locks $A \subseteq V$,
   $$\operatorname{Acyclic}\big(G \cup (H \times A)\big) \iff H \cap \operatorname{Reach}^*_G(A) = \varnothing$$
   followed by weaker conditions for partial and context-guarded edge insertion, `IntervalAlgebra` for `range_tree`, and a **`FieldStabilization` kernel-invariant pilot** (formalizing which `is_cpu_allowed(p, cpu)` predicates are stabilized by `p->pi_lock` + RCU vs. `p->pi_lock` + `rq->lock`).
-- [ ] **P4.2** Extend static lock-closure analysis to context-sensitive graphs and run **Apalache** symbolically against `RtSpinTrylockDeadlock.tla`.
-- [ ] **P4.3** Audit `include/linux/local_lock*.h` variants and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section; build `RawLocalTrylock.tla` (Option e).
-- [ ] **P4.4** Add LKMM (`herd7`) litmus tests for per-CPU `raw_local_trylock_t` across task, hardirq, and NMI reentrancy.
+- [ ] **P4.2** Extend static lock-closure analysis to context-sensitive graphs *(Z3 guarded lock-closure analyzer `tools/lockclosure/analyze_lockclosure.py` verified across 16 cases)* and run **Apalache** symbolically against `RtSpinTrylockDeadlock.tla` *(pending `apalache-mc` installation)*.
+- [ ] **P4.3** Audit `include/linux/local_lock*.h` variants and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section *(source audit pending)*; build `RawLocalTrylock.tla` (Option e) *(`models/raw-local-trylock/RawLocalTrylock.tla` verified in TLC: safe + NMI negative control)*.
+- [ ] **P4.4** Add LKMM (`herd7`) litmus tests for per-CPU `raw_local_trylock_t` across task, hardirq, and NMI reentrancy *(litmus files added under `memory-models/lkmm/`; pending `herd7` execution)*.
 
 ---
 

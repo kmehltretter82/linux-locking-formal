@@ -1,0 +1,24 @@
+import LockClosure
+import IntervalAlgebra
+import FieldStabilization
+
+#print axioms LockClosure.acyclic_union_product_iff
+#print axioms LockClosure.acyclic_union_guarded_sufficient
+#print axioms LockClosure.acyclic_add_single_edge_iff
+#print axioms LockClosure.baseEdge_acyclic
+#print axioms LockClosure.hrtimer_under_wait_lock_deadlocks
+#print axioms LockClosure.arena_leaf_under_wait_lock_acyclic
+
+#print axioms IntervalAlgebra.clear_at_interval_start_no_split
+#print axioms IntervalAlgebra.clear_find_hits_no_other_disjoint
+#print axioms IntervalAlgebra.clear_split_requires_strict_interior
+#print axioms IntervalAlgebra.u32_adj_zero_no_wraparound_under_arena_bound
+#print axioms IntervalAlgebra.u32_adj_last_no_wraparound_under_arena_bound
+#print axioms IntervalAlgebra.u32_adj_wraparound_witness
+
+#print axioms FieldStabilization.allowed_with_mig_enabled_implies_active
+#print axioms FieldStabilization.pi_lock_rcu_stabilizes_active_cpu
+#print axioms FieldStabilization.pi_lock_and_rqlock_stabilizes_mig_disabled
+#print axioms FieldStabilization.exists_pre_rqlock_aba_violation
+
+#eval IO.println "AXIOM_AUDIT_OK"

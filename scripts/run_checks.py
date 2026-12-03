@@ -545,6 +545,16 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         tlc_suite.append({"id": cid, "tla": shp_tla, "cfg": req(shp_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
+    # 1d. Option (e) per-CPU raw_local_trylock_t across Task / HardIRQ / NMI (P4.3).
+    rlt_dir = ROOT / "models" / "raw-local-trylock"
+    rlt_tla = req(rlt_dir / "RawLocalTrylock.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_raw_local_safe", "Cfg_RawLocalSafe.cfg", "pass", None),
+        ("tlc_raw_local_broken_no_flag", "Cfg_BrokenNoAcquiredFlag.cfg", "invariant_violation", "MutualExclusion"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": rlt_tla, "cfg": req(rlt_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
     # 2. CBMC range_tree harness.
     rt_cbmc = req(ROOT / "cbmc" / "range_tree_harness.c")
     cbmc_registry = ROOT / "cbmc" / "checks.json"
@@ -621,6 +631,16 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
             "req": ["AXIOM_AUDIT_OK"],
             "forbid": ["sorryAx"],
         })
+
+    lockclosure_py = req(ROOT / "tools/lockclosure/analyze_lockclosure.py")
+    cmd_suite.append({
+        "id": "z3_guarded_lockclosure",
+        "tool": "z3-python",
+        "cmd": [sys.executable, str(lockclosure_py)],
+        "cwd": ROOT,
+        "req": ["LOCKCLOSURE_ANALYSIS_OK"],
+        "forbid": ["Traceback"],
+    })
 
     return tlc_suite, cbmc_suite, cmd_suite
 

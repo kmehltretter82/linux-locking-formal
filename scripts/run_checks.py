@@ -537,10 +537,11 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
     shp_tla = req(shp_dir / "SchedHotplugPush.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_sched_hp_cfg1_normal_safe", "Cfg1_NormalHotplugSafe.cfg", "pass", None),
-        ("tlc_sched_hp_cfg2_npc_aba", "Cfg2_NpcPush_MigrateDisableABA.cfg", "invariant_violation", "NoMoveToOfflineRq"),
+        ("tlc_sched_hp_cfg2_npc_aba", "Cfg2_NpcPush_MigrateDisableABA.cfg", "invariant_violation", "NoStrandedTaskOnDyingCpu"),
         ("tlc_sched_hp_cfg3_under_rqlock_safe", "Cfg3_NpcPush_UnderRqLockSafe.cfg", "pass", None),
         ("tlc_sched_hp_cfg4_recheck_safe", "Cfg4_NpcPush_MigrateTaskRecheckSafe.cfg", "pass", None),
         ("tlc_sched_hp_cfg5_balance_push_safe", "Cfg5_BalancePush_DirectMoveSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg6_unbound_kthread_aba", "Cfg6_UnboundKthread_NpcABA.cfg", "invariant_violation", "NoStrandedTaskOnDyingCpu"),
     ]:
         tlc_suite.append({"id": cid, "tla": shp_tla, "cfg": req(shp_dir / cfg_name),
                           "expect": expect, "prop": prop})

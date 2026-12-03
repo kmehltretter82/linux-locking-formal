@@ -3,90 +3,122 @@
  * Kernel-faithful TLA+ model of Linux v7.4-rc5 (fe6ff8d5d67) scheduler push
  * stoppers (__balance_push_cpu_stop and sched_non_preferred_cpu_push_stop),
  * select_fallback_rq() / is_cpu_allowed(), lockless migrate_disable()/enable(),
- * load balancing (rq->lock without p->pi_lock), and CPU hotplug teardown
- * (sched_cpu_deactivate() + synchronize_rcu() + sched_set_rq_offline()).
+ * __active_load_balance_cpu_stop() (kernel/sched/fair.c:14090-14165), and
+ * full CPU hotplug teardown through sched_cpu_deactivate() -> synchronize_rcu()
+ * -> sched_set_rq_offline() -> sched_cpu_wait_empty() -> takedown_cpu() ->
+ * stop_machine(take_cpu_down) -> sched_cpu_dying() (WARN "Dying CPU not
+ * properly vacated!").
  *
  * Kernel source references (Linux v7.4-rc5, fe6ff8d5d67):
- *   - kernel/sched/core.c:2565-2595  is_cpu_allowed()
+ *   - kernel/sched/core.c:2543-2595  task_can_migrate_to_preferred(), is_cpu_allowed()
+ *   - kernel/sched/core.c:2620-2638  move_queued_task()
+ *   - kernel/sched/core.c:2666-2678  __migrate_task()
+ *   - kernel/sched/core.c:2877-2898  set_cpus_allowed_force()
  *   - kernel/sched/core.c:3626-3670  select_fallback_rq()
  *   - kernel/sched/core.c:8455-8475  __balance_push_cpu_stop()
+ *   - kernel/sched/core.c:8749-8910  sched_cpu_deactivate(), sched_cpu_wait_empty(), sched_cpu_dying()
  *   - kernel/sched/core.c:11355-11395 sched_non_preferred_cpu_push_stop()
+ *   - kernel/sched/fair.c:11133-11220 can_migrate_task()
+ *   - kernel/sched/fair.c:14090-14165 __active_load_balance_cpu_stop()
+ *   - kernel/cpu.c:1304-1325          takedown_cpu() -> stop_machine(take_cpu_down)
+ *   - kernel/cgroup/cpuset.c:4299-4312 cpuset_cpus_allowed_fallback() -> set_cpus_allowed_force()
  *
- * Verifies:
- *   1. Cfg1: Peter Zijlstra's p->pi_lock + synchronize_rcu() argument holds
- *      for normal affinity updates and CPU hotplug when migrate_disable() is
- *      absent (NoMoveToOfflineRq PASSES).
- *   2. Cfg2: With direct move_queued_task() and select_fallback_rq() outside
- *      rq->lock in sched_non_preferred_cpu_push_stop(), lockless
- *      migrate_disable()/migrate_enable() + load-balance ABA lets
- *      select_fallback_rq() pick a dying CPU C already past synchronize_rcu()
- *      (rq->online == 0, cpu_online == true), violating NoMoveToOfflineRq!
- *   3. Cfg3: Moving __select_fallback_rq() inside rq_lock(rq) (when p is
- *      confirmed queued and not running) eliminates the ABA race completely
- *      (NoMoveToOfflineRq PASSES).
- *   4. Cfg4: Upstream v7.4-rc5's __migrate_task() is_cpu_allowed() recheck
- *      under rq->lock also prevents the bug (NoMoveToOfflineRq PASSES).
- *   5. Cfg5: __balance_push_cpu_stop() is not exposed because !cpu_active(A)
- *      prevents active_load_balance from returning p to A, and cpus_write_lock
- *      prevents a second CPU C from offlining concurrently (PASSES).
+ * Configurations verified:
+ *   1. Cfg1_NormalHotplugSafe:
+ *        Peter's p->pi_lock + synchronize_rcu() holds for normal affinity updates,
+ *        steal_governor cpu_preferred flips, and CPU hotplug when migrate_disable()
+ *        is absent (PASS).
+ *   2. Cfg2_NpcPush_MigrateDisableABA:
+ *        sched_non_preferred_cpu_push_stop() with pre-rq_lock select_fallback_rq()
+ *        + direct move_queued_task() + lockless migrate_disable()/enable() +
+ *        in-flight __active_load_balance_cpu_stop(B -> A) moves FAIR task p onto
+ *        dying CPU C past sched_cpu_wait_empty(), triggering sched_cpu_dying(C)
+ *        WARN("Dying CPU not properly vacated!") and stranding p on offline rq(C)
+ *        (VIOLATION: NoStrandedTaskOnDyingCpu, exit 12).
+ *   3. Cfg3_NpcPush_UnderRqLockSafe:
+ *        Moving __select_fallback_rq() inside rq_lock(rq) (when p is confirmed
+ *        queued on A and !is_migration_disabled(p)) eliminates BOTH offline-rq
+ *        migration and dying-CPU stranding (PASS).
+ *   4. Cfg4_NpcPush_MigrateTaskRecheckSafe:
+ *        Upstream v7.4-rc5 __migrate_task() is_cpu_allowed() recheck under
+ *        rq->lock prevents the bug (PASS).
+ *   5. Cfg5_BalancePush_DirectMoveSafe:
+ *        __balance_push_cpu_stop() is immune because !cpu_active(A) blocks
+ *        __active_load_balance_cpu_stop(B -> A) and cpus_write_lock prevents a
+ *        second CPU C from offlining concurrently (PASS).
+ *   6. Cfg6_UnboundKthread_NpcABA:
+ *        Unbound FAIR kthread (PF_KTHREAD && !kthread_is_per_cpu) is ALSO
+ *        exposed to the exact same migrate_disable() ABA bug in npc push
+ *        because is_migration_disabled(p) short-circuits before cpu_dying(C)
+ *        at core.c:2574 (VIOLATION: NoStrandedTaskOnDyingCpu, exit 12).
  *)
 EXTENDS FiniteSets
 
 CONSTANTS
     Mode,                 \* "direct_move_pre_rqlock" | "select_under_rqlock" | "recheck_in_migrate_task"
-    PushKind,             \* "npc" (sched_non_preferred_cpu_push_stop) | "balance" (__balance_push_cpu_stop)
-    EnableMigrateDisable  \* TRUE to model lockless migrate_disable() / migrate_enable() on running task p
+    PushKind,             \* "npc" | "balance"
+    EnableMigrateDisable, \* TRUE to model lockless migrate_disable() / migrate_enable()
+    IsUnboundKthread      \* FALSE = regular user FAIR task (!PF_KTHREAD); TRUE = unbound FAIR kthread
 
 CPUs == {"A", "B", "C"}
 NONE == "NONE"
 
-\* Which CPU is undergoing hotplug teardown (serialized by cpus_write_lock):
-\*   - In "npc" mode, A is active & !preferred, while a third CPU C is going offline.
-\*   - In "balance" mode, A itself is going offline (so !cpu_active(A), and no other CPU can offline).
+\* Hotplug CPU (serialized by cpus_write_lock): C in "npc" mode, A in "balance" mode.
 HotplugCpu == IF PushKind = "npc" THEN "C" ELSE "A"
 
 VARIABLES
     \* Locks
-    piLockOwner,         \* NONE | "stopper" | "aff_setter"
+    piLockOwner,         \* NONE | "stopper"
     rqLockOwner,         \* [CPUs -> NONE | "stopper"]
 
-    \* CPU hotplug & preferred masks
-    hpStage,             \* "active" | "deactivated" | "rq_offline" | "offline"
+    \* Multi-stage CPU hotplug & preferred masks
+    hpStage,             \* "active" | "deactivated" | "rq_offline" | "takedown_stop" | "dying_warn" | "offline"
     cpuActive,           \* [CPUs -> BOOLEAN]
     cpuDying,            \* [CPUs -> BOOLEAN]
     cpuOnline,           \* [CPUs -> BOOLEAN]
     rqOnline,            \* [CPUs -> BOOLEAN]
     cpuPreferred,        \* [CPUs -> BOOLEAN]
-    rcuMustWaitStopper,  \* TRUE if stopper held pi_lock (IRQs/preempt off) when hp deactivated
+    rcuMustWaitStopper,  \* TRUE if stopper held pi_lock when HotplugCpu deactivated
 
-    \* FAIR task p (!PF_KTHREAD)
+    \* FAIR task p
     taskRq,              \* CPUs
     taskState,           \* "queued" | "running"
-    taskMigDisabled,     \* BOOLEAN (p->migration_disabled; locklessly updated while running!)
+    taskMigDisabled,     \* BOOLEAN (p->migration_disabled; locklessly updated while running)
     taskCpusMask,        \* SUBSET CPUs (p->cpus_mask; protected by p->pi_lock)
+
+    \* Explicit in-flight __active_load_balance_cpu_stop() on migration/B targeting push_cpu=A
+    \* (queued before A lost cpu_preferred, or while A is active)
+    albBtoAQueued,       \* BOOLEAN
 
     \* Push stopper on CPU A
     stopperPc,           \* "idle" | "have_pi" | "selected" | "have_rq" | "done"
     chosenCpu,           \* CPUs \cup {NONE}
-    movedToOfflineRq,    \* BOOLEAN (violation witness: move_queued_task moved p onto !rqOnline CPU)
-    movedToSelfNpc       \* BOOLEAN (bonus witness: select_fallback_rq picked A itself in npc mode)
+    movedToOfflineRq,    \* Witness: move_queued_task() moved p onto a CPU with rqOnline = FALSE
+    dyingCpuNotVacated,  \* Witness: sched_cpu_dying(C) fired WARN("Dying CPU not properly vacated!")
+    movedToSelfNpc       \* Witness: npc push selected A itself when preferred active CPU exists
 
 vars == <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying, cpuOnline,
           rqOnline, cpuPreferred, rcuMustWaitStopper, taskRq, taskState,
-          taskMigDisabled, taskCpusMask, stopperPc, chosenCpu,
-          movedToOfflineRq, movedToSelfNpc>>
+          taskMigDisabled, taskCpusMask, albBtoAQueued, stopperPc, chosenCpu,
+          movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
 --------------------------------------------------------------------------------
-\* Exact model of kernel/sched/core.c:is_cpu_allowed(p, cpu) for a FAIR task (!PF_KTHREAD)
+\* Exact model of kernel/sched/core.c:2543-2595
 TaskCanMigrateToPreferred(cpu) ==
     /\ ~cpuPreferred[cpu]
+    /\ taskRq \in taskCpusMask
     /\ \E pref \in taskCpusMask : cpuPreferred[pref] /\ cpuActive[pref]
 
 IsCpuAllowed(cpu) ==
     IF cpu \notin taskCpusMask THEN FALSE
-    ELSE IF taskMigDisabled THEN cpuOnline[cpu]   \* core.c:2574-2575 bypasses cpu_active & cpu_dying!
-    ELSE IF TaskCanMigrateToPreferred(cpu) THEN FALSE
-    ELSE cpuActive[cpu]
+    ELSE IF taskMigDisabled THEN cpuOnline[cpu]   \* core.c:2574-2575: bypasses cpu_active & cpu_dying!
+    ELSE IF ~IsUnboundKthread THEN
+        IF TaskCanMigrateToPreferred(cpu) THEN FALSE ELSE cpuActive[cpu]
+    ELSE
+        \* Unbound FAIR kthread (PF_KTHREAD && !kthread_is_per_cpu, core.c:2585-2595)
+        IF cpuDying[cpu] THEN FALSE
+        ELSE IF TaskCanMigrateToPreferred(cpu) THEN FALSE
+        ELSE cpuOnline[cpu]
 
 --------------------------------------------------------------------------------
 Init ==
@@ -100,34 +132,32 @@ Init ==
     /\ cpuPreferred       = [c \in CPUs |-> IF c = "A" THEN FALSE ELSE TRUE]
     /\ rcuMustWaitStopper = FALSE
     /\ taskRq             = "A"
-    /\ taskState          = "queued"   \* Push stopper (migration/A) is running on A, so p is queued
+    /\ taskState          = "queued"   \* Push stopper (migration/A) is running on A
     /\ taskMigDisabled    = FALSE
     /\ taskCpusMask       = CPUs
+    /\ albBtoAQueued      = TRUE       \* An active_load_balance_cpu_stop on B with push_cpu=A may be pending
     /\ stopperPc          = "idle"
     /\ chosenCpu          = NONE
     /\ movedToOfflineRq   = FALSE
+    /\ dyingCpuNotVacated = FALSE
     /\ movedToSelfNpc     = FALSE
 
 --------------------------------------------------------------------------------
-\* 1. CPU Hotplug teardown on HotplugCpu (sched_cpu_deactivate -> synchronize_rcu -> offline)
+\* 1. Multi-stage CPU hotplug teardown (core.c:8749-8910, kernel/cpu.c:1304-1325)
 
-\* cpuhp_set_state + sched_cpu_deactivate() before synchronize_rcu():
-\* Sets cpu_dying=TRUE, cpu_preferred=FALSE, cpu_active=FALSE.
-\* Captures whether the stopper is currently inside its non-preemptible pi_lock RCU section.
+\* sched_cpu_deactivate(): sets cpu_dying, !cpu_preferred, !cpu_active, balance_push_set(true).
 Hp_Deactivate ==
     /\ hpStage = "active"
-    /\ hpStage' = "deactivated"
+    /\ hpStage'      = "deactivated"
     /\ cpuDying'     = [cpuDying     EXCEPT ![HotplugCpu] = TRUE]
     /\ cpuPreferred' = [cpuPreferred EXCEPT ![HotplugCpu] = FALSE]
     /\ cpuActive'    = [cpuActive    EXCEPT ![HotplugCpu] = FALSE]
     /\ rcuMustWaitStopper' = (piLockOwner = "stopper")
     /\ UNCHANGED <<piLockOwner, rqLockOwner, cpuOnline, rqOnline, taskRq,
-                   taskState, taskMigDisabled, taskCpusMask, stopperPc,
-                   chosenCpu, movedToOfflineRq, movedToSelfNpc>>
+                   taskState, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   stopperPc, chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* synchronize_rcu() completes once any pre-existing RCU reader (stopper holding pi_lock)
-\* has exited, then sched_set_rq_offline() sets rq->online = 0 while cpu_online() stays TRUE
-\* during smpboot_park_threads() / sched_cpu_wait_empty().
+\* synchronize_rcu() completes (only when ~rcuMustWaitStopper) -> sched_set_rq_offline()
 Hp_FinishSyncRcuAndOfflineRq ==
     /\ hpStage = "deactivated"
     /\ ~rcuMustWaitStopper
@@ -135,33 +165,48 @@ Hp_FinishSyncRcuAndOfflineRq ==
     /\ rqOnline' = [rqOnline EXCEPT ![HotplugCpu] = FALSE]
     /\ UNCHANGED <<piLockOwner, rqLockOwner, cpuActive, cpuDying, cpuOnline,
                    cpuPreferred, rcuMustWaitStopper, taskRq, taskState,
-                   taskMigDisabled, taskCpusMask, stopperPc, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskMigDisabled, taskCpusMask, albBtoAQueued, stopperPc,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* take_cpu_down() clears cpu_online() once sched_cpu_wait_empty() sees no task on HotplugCpu
-Hp_TakeCpuDown ==
+\* sched_cpu_wait_empty() returns once rq is empty -> takedown_cpu() queues
+\* stop_machine_cpuslocked(take_cpu_down, ..., cpumask_of(HotplugCpu)).
+\* Note: cpu_online(HotplugCpu) is STILL TRUE here, and multi_cpu_stop on CPU A
+\* queues behind any already-running stopper on CPU A!
+Hp_WaitEmptyAndEnterTakedown ==
     /\ hpStage = "rq_offline"
     /\ taskRq # HotplugCpu
-    /\ hpStage'   = "offline"
-    /\ cpuOnline' = [cpuOnline EXCEPT ![HotplugCpu] = FALSE]
+    /\ hpStage' = "takedown_stop"
+    /\ UNCHANGED <<piLockOwner, rqLockOwner, cpuActive, cpuDying, cpuOnline,
+                   rqOnline, cpuPreferred, rcuMustWaitStopper, taskRq,
+                   taskState, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   stopperPc, chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
+
+\* Once CPU A's stopper finishes ("done") or hasn't started ("idle"), stop_machine
+\* enters take_cpu_down(HotplugCpu) -> __cpu_disable() (clears cpu_online) ->
+\* sched_cpu_dying(HotplugCpu): fires WARN("Dying CPU not properly vacated!") if
+\* any task (besides migration/HotplugCpu) is enqueued on rq(HotplugCpu)!
+Hp_TakeCpuDownAndDyingCheck ==
+    /\ hpStage = "takedown_stop"
+    /\ stopperPc \in {"idle", "done"}
+    /\ hpStage'            = "offline"
+    /\ cpuOnline'          = [cpuOnline EXCEPT ![HotplugCpu] = FALSE]
+    /\ dyingCpuNotVacated' = (dyingCpuNotVacated \/ (taskRq = HotplugCpu))
     /\ UNCHANGED <<piLockOwner, rqLockOwner, cpuActive, cpuDying, rqOnline,
                    cpuPreferred, rcuMustWaitStopper, taskRq, taskState,
-                   taskMigDisabled, taskCpusMask, stopperPc, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskMigDisabled, taskCpusMask, albBtoAQueued, stopperPc,
+                   chosenCpu, movedToOfflineRq, movedToSelfNpc>>
 
 --------------------------------------------------------------------------------
 \* 2. Concurrent steal_governor & affinity updates
 
-\* steal_governor.c: decrease_preferred_cpus() updates cpu_preferred without synchronize_rcu()
 Governor_TogglePreferredB ==
     /\ cpuActive["B"]
     /\ cpuPreferred' = [cpuPreferred EXCEPT !["B"] = ~@]
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, rcuMustWaitStopper, taskRq, taskState,
-                   taskMigDisabled, taskCpusMask, stopperPc, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskMigDisabled, taskCpusMask, albBtoAQueued, stopperPc,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* __set_cpus_allowed_ptr_locked(): requires p->pi_lock; keeps at least one active CPU allowed
 AffSetter_UpdateMask ==
     /\ piLockOwner = NONE
     /\ \E newMask \in (SUBSET CPUs) :
@@ -169,36 +214,29 @@ AffSetter_UpdateMask ==
         /\ taskCpusMask' = newMask
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskRq, taskState, taskMigDisabled, stopperPc, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskRq, taskState, taskMigDisabled, albBtoAQueued, stopperPc,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
 --------------------------------------------------------------------------------
-\* 3. Load balancing (takes rq->lock ONLY, NOT p->pi_lock!) and task p execution on CPU B
+\* 3. Load balancing & __active_load_balance_cpu_stop() (fair.c:14090-14165)
 
-\* Load balancing / active load balancing moving queued p between A and B.
-\* Specifically, B -> A while CPU A is running the stopper maps to an in-flight
-\* __active_load_balance_cpu_stop() (kernel/sched/fair.c) running on migration/B
-\* with busiest_rq->push_cpu == A (queued before A became non-preferred):
-\* it checks cpu_active(target_cpu) (NOT cpu_preferred(target_cpu)), never takes
-\* p->pi_lock, preempts p on B (supplying Task_PreemptOnB automatically), and
-\* detaches/attaches p onto rqA before CPU A acquires rq_lock(rqA).
-LoadBalance_Move(src, dst) ==
-    /\ src # dst
-    /\ src \in {"A", "B"} /\ dst \in {"A", "B"}
-    /\ taskRq = src
+\* CPU B pulls queued p from CPU A via sched_balance_rq() / sched_balance_newidle()
+\* (takes rq locks only, never p->pi_lock).
+LoadBalance_PullAtoB ==
+    /\ taskRq = "A"
     /\ taskState = "queued"
     /\ ~taskMigDisabled
-    /\ rqLockOwner[src] = NONE
-    /\ rqLockOwner[dst] = NONE
-    /\ dst \in taskCpusMask
-    /\ cpuActive[dst]
-    /\ taskRq' = dst
+    /\ rqLockOwner["A"] = NONE
+    /\ rqLockOwner["B"] = NONE
+    /\ "B" \in taskCpusMask
+    /\ cpuActive["B"]
+    /\ taskRq' = "B"
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskState, taskMigDisabled, taskCpusMask, stopperPc,
-                   chosenCpu, movedToOfflineRq, movedToSelfNpc>>
+                   taskState, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   stopperPc, chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* Task p runs on CPU B (cannot run on A while stopper is running on A)
+\* Task p runs on CPU B
 Task_StartRunningOnB ==
     /\ taskRq = "B"
     /\ taskState = "queued"
@@ -206,10 +244,10 @@ Task_StartRunningOnB ==
     /\ taskState' = "running"
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskRq, taskMigDisabled, taskCpusMask, stopperPc,
-                   chosenCpu, movedToOfflineRq, movedToSelfNpc>>
+                   taskRq, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   stopperPc, chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* Lockless migrate_disable() fast path while p runs on CPU B (does NOT touch pi_lock!)
+\* Lockless migrate_disable() fast path while p runs on CPU B (zero locks!)
 Task_MigrateDisable ==
     /\ EnableMigrateDisable
     /\ taskRq = "B"
@@ -218,10 +256,10 @@ Task_MigrateDisable ==
     /\ taskMigDisabled' = TRUE
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskRq, taskState, taskCpusMask, stopperPc, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskRq, taskState, taskCpusMask, albBtoAQueued, stopperPc,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* Lockless migrate_enable() fast path (p->cpus_ptr == &p->cpus_mask; does NOT touch pi_lock!)
+\* Lockless migrate_enable() fast path while p runs on CPU B (p->cpus_ptr == &p->cpus_mask)
 Task_MigrateEnable ==
     /\ EnableMigrateDisable
     /\ taskRq = "B"
@@ -230,20 +268,32 @@ Task_MigrateEnable ==
     /\ taskMigDisabled' = FALSE
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskRq, taskState, taskCpusMask, stopperPc, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskRq, taskState, taskCpusMask, albBtoAQueued, stopperPc,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* Task p is preempted back to queued on CPU B (note: lazy cpus_ptr stays &cpus_mask if enabled)
-Task_PreemptOnB ==
+\* In-flight __active_load_balance_cpu_stop() on migration/B with push_cpu = A
+\* (kernel/sched/fair.c:14090-14165):
+\*   - Preempts p on CPU B (automatically making p queued / !task_on_cpu)
+\*   - Checks cpu_active(B) && cpu_active(A) — NOT cpu_preferred(A)!
+\*   - Never takes p->pi_lock!
+\*   - Detaches p via detach_one_task() (can_migrate_task checks cpus_ptr) and
+\*     attaches p onto rqA via attach_one_task(rqA, p) (acquiring rqA->lock only).
+ActiveLB_StopperMoveBtoA ==
+    /\ albBtoAQueued
     /\ taskRq = "B"
-    /\ taskState = "running"
-    /\ ~taskMigDisabled  \* If preempted while mig_disabled, migrate_disable_switch takes pi_lock
+    /\ ~taskMigDisabled
     /\ rqLockOwner["B"] = NONE
-    /\ taskState' = "queued"
+    /\ rqLockOwner["A"] = NONE
+    /\ "A" \in taskCpusMask
+    /\ cpuActive["B"]
+    /\ cpuActive["A"]
+    /\ taskRq'        = "A"
+    /\ taskState'     = "queued"
+    /\ albBtoAQueued' = FALSE
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskRq, taskMigDisabled, taskCpusMask, stopperPc,
-                   chosenCpu, movedToOfflineRq, movedToSelfNpc>>
+                   taskMigDisabled, taskCpusMask, stopperPc, chosenCpu,
+                   movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
 --------------------------------------------------------------------------------
 \* 4. Push stopper on CPU A (sched_non_preferred_cpu_push_stop / __balance_push_cpu_stop)
@@ -255,11 +305,9 @@ Stopper_AcquirePiLock ==
     /\ stopperPc'   = "have_pi"
     /\ UNCHANGED <<rqLockOwner, hpStage, cpuActive, cpuDying, cpuOnline,
                    rqOnline, cpuPreferred, rcuMustWaitStopper, taskRq,
-                   taskState, taskMigDisabled, taskCpusMask, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskState, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* Pre-rq_lock select_fallback_rq(rq->cpu, p) (core.c:3640, 8464, 11373):
-\* Iterates nodemask / cpus_ptr and returns ANY allowed CPU (without holding rq->lock).
 Stopper_SelectFallbackPreRqLock ==
     /\ Mode \in {"direct_move_pre_rqlock", "recheck_in_migrate_task"}
     /\ stopperPc = "have_pi"
@@ -269,8 +317,8 @@ Stopper_SelectFallbackPreRqLock ==
     /\ stopperPc' = "selected"
     /\ UNCHANGED <<piLockOwner, rqLockOwner, hpStage, cpuActive, cpuDying,
                    cpuOnline, rqOnline, cpuPreferred, rcuMustWaitStopper,
-                   taskRq, taskState, taskMigDisabled, taskCpusMask,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskRq, taskState, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
 Stopper_AcquireRqLock ==
     /\ \/ (Mode \in {"direct_move_pre_rqlock", "recheck_in_migrate_task"} /\ stopperPc = "selected")
@@ -280,10 +328,9 @@ Stopper_AcquireRqLock ==
     /\ stopperPc'   = "have_rq"
     /\ UNCHANGED <<piLockOwner, hpStage, cpuActive, cpuDying, cpuOnline,
                    rqOnline, cpuPreferred, rcuMustWaitStopper, taskRq,
-                   taskState, taskMigDisabled, taskCpusMask, chosenCpu,
-                   movedToOfflineRq, movedToSelfNpc>>
+                   taskState, taskMigDisabled, taskCpusMask, albBtoAQueued,
+                   chosenCpu, movedToOfflineRq, dyingCpuNotVacated, movedToSelfNpc>>
 
-\* Execute migration check & move_queued_task() under rq_lock(rqA) + p->pi_lock, then release both.
 Stopper_CheckAndMove ==
     /\ stopperPc = "have_rq"
     /\ LET canMoveBase ==
@@ -293,7 +340,6 @@ Stopper_CheckAndMove ==
        IN
        IF Mode = "select_under_rqlock" THEN
            IF canMoveBase THEN
-               \* Under rq_lock(rqA) + p->pi_lock, p is queued on A and cannot be running!
                \E d \in CPUs :
                    /\ IsCpuAllowed(d)
                    /\ taskRq'           = d
@@ -327,21 +373,22 @@ Stopper_CheckAndMove ==
            /\ rcuMustWaitStopper' = FALSE
            /\ stopperPc'        = "done"
     /\ UNCHANGED <<hpStage, cpuActive, cpuDying, cpuOnline, rqOnline,
-                   cpuPreferred, taskState, taskMigDisabled, taskCpusMask>>
+                   cpuPreferred, taskState, taskMigDisabled, taskCpusMask,
+                   albBtoAQueued, dyingCpuNotVacated>>
 
 --------------------------------------------------------------------------------
 Next ==
     \/ Hp_Deactivate
     \/ Hp_FinishSyncRcuAndOfflineRq
-    \/ Hp_TakeCpuDown
+    \/ Hp_WaitEmptyAndEnterTakedown
+    \/ Hp_TakeCpuDownAndDyingCheck
     \/ Governor_TogglePreferredB
     \/ AffSetter_UpdateMask
-    \/ LoadBalance_Move("A", "B")
-    \/ LoadBalance_Move("B", "A")
+    \/ LoadBalance_PullAtoB
     \/ Task_StartRunningOnB
     \/ Task_MigrateDisable
     \/ Task_MigrateEnable
-    \/ Task_PreemptOnB
+    \/ ActiveLB_StopperMoveBtoA
     \/ Stopper_AcquirePiLock
     \/ Stopper_SelectFallbackPreRqLock
     \/ Stopper_AcquireRqLock
@@ -352,12 +399,13 @@ Spec == Init /\ [][Next]_vars
 --------------------------------------------------------------------------------
 \* Safety Invariants
 
-\* Primary invariant: move_queued_task() NEVER moves a FAIR task onto a CPU
-\* whose runqueue is already offline (rq->online == 0, past synchronize_rcu()).
+\* 1. move_queued_task() never moves p onto a CPU whose runqueue is already offline
 NoMoveToOfflineRq == ~movedToOfflineRq
 
-\* Secondary invariant: in npc mode, move_queued_task() never moves p to A itself
-\* when a preferred active CPU exists.
+\* 2. sched_cpu_dying() never sees a stranded task ("Dying CPU not properly vacated!")
+NoStrandedTaskOnDyingCpu == ~dyingCpuNotVacated
+
+\* 3. npc push never selects A itself when a preferred active CPU exists
 NoSelfMoveToNpc == ~movedToSelfNpc
 
 ================================================================================

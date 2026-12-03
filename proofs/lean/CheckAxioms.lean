@@ -16,9 +16,13 @@ import FieldStabilization
 #print axioms IntervalAlgebra.u32_adj_last_no_wraparound_under_arena_bound
 #print axioms IntervalAlgebra.u32_adj_wraparound_witness
 
-#print axioms FieldStabilization.allowed_with_mig_enabled_implies_active
-#print axioms FieldStabilization.pi_lock_rcu_stabilizes_active_cpu
+#print axioms FieldStabilization.allowed_user_mig_enabled_implies_active
+#print axioms FieldStabilization.allowed_unbound_kthread_mig_enabled_implies_active
+#print axioms FieldStabilization.pi_lock_rcu_stabilizes_user_task
+#print axioms FieldStabilization.pi_lock_rcu_stabilizes_unbound_kthread
+#print axioms FieldStabilization.steal_governor_preferred_flip_preserves_rqOnline
 #print axioms FieldStabilization.pi_lock_and_rqlock_stabilizes_mig_disabled
 #print axioms FieldStabilization.exists_pre_rqlock_aba_violation
+#print axioms FieldStabilization.exists_unbound_kthread_aba_violation
 
 #eval IO.println "AXIOM_AUDIT_OK"

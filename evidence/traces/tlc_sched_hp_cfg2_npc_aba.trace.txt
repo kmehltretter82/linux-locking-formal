@@ -1,0 +1,250 @@
+Error: Invariant NoMoveToOfflineRq is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> TRUE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "A"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "idle"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> FALSE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "active"
+
+State 2: <Hp_Deactivate line 118, col 5 to line 126, col 64 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "A"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "idle"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "deactivated"
+
+State 3: <Hp_FinishSyncRcuAndOfflineRq line 132, col 5 to line 139, col 53 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "A"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "idle"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "rq_offline"
+
+State 4: <LoadBalance_Move line 181, col 5 to line 194, col 64 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "idle"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "rq_offline"
+
+State 5: <Task_StartRunningOnB line 198, col 5 to line 205, col 64 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "running"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "idle"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "rq_offline"
+
+State 6: <Stopper_AcquirePiLock line 247, col 5 to line 254, col 53 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "running"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "have_pi"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "rq_offline"
+
+State 7: <Task_MigrateDisable line 209, col 5 to line 217, col 53 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "running"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = TRUE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "have_pi"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "rq_offline"
+
+State 8: <Stopper_SelectFallbackPreRqLock line 259, col 5 to line 268, col 53 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "running"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = TRUE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "selected"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "C"
+/\ hpStage = "rq_offline"
+
+State 9: <Task_MigrateEnable line 221, col 5 to line 229, col 53 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "running"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "selected"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "C"
+/\ hpStage = "rq_offline"
+
+State 10: <Task_PreemptOnB line 233, col 5 to line 241, col 64 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "selected"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "C"
+/\ hpStage = "rq_offline"
+
+State 11: <LoadBalance_Move line 181, col 5 to line 194, col 64 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "A"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "selected"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "C"
+/\ hpStage = "rq_offline"
+
+State 12: <Stopper_AcquireRqLock line 271, col 5 to line 279, col 53 of module SchedHotplugPush>
+/\ piLockOwner = "stopper"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "A"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "have_rq"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "stopper", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "C"
+/\ hpStage = "rq_offline"
+
+State 13: <Stopper_CheckAndMove line 283, col 5 to line 325, col 75 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "queued"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "C"
+/\ movedToOfflineRq = TRUE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "done"
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "C"
+/\ hpStage = "rq_offline"
+
+12045 states generated, 2074 distinct states found, 50 states left on queue.

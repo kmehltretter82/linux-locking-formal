@@ -1,0 +1,27 @@
+Error: Invariant NoLostRange is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ deferredRelease = {}
+/\ pageAlloc = {}
+/\ physPageLive = {}
+/\ reserved = {}
+/\ inRangeTree = {"S1", "S2"}
+/\ mapped = {}
+
+State 2: <Reserve_Success line 55, col 5 to line 58, col 69 of module BpfArenaLifecycle>
+/\ deferredRelease = {}
+/\ pageAlloc = {}
+/\ physPageLive = {}
+/\ reserved = {"S1"}
+/\ inRangeTree = {"S2"}
+/\ mapped = {}
+
+State 3: <PageAlloc_FailRollback line 75, col 5 to line 78, col 69 of module BpfArenaLifecycle>
+/\ deferredRelease = {}
+/\ pageAlloc = {}
+/\ physPageLive = {}
+/\ reserved = {}
+/\ inRangeTree = {"S2"}
+/\ mapped = {}
+
+15 states generated, 10 distinct states found, 4 states left on queue.

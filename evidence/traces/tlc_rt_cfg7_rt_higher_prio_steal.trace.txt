@@ -60,23 +60,8 @@ State 4: <T2_SlowLockAcquireTaskPi line 521, col 5 to line 527, col 63 of module
 /\ wokenWaiter = "NONE"
 /\ preemptDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 
-State 5: <T0_UnlockSlowLockWait line 178, col 5 to line 185, col 53 of module RtSpinTrylockDeadlock>
-/\ waitRaw = [T0 |-> "wait_lock", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
-/\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "T2", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
-/\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
-/\ pc = [T0 |-> "t0_hold_rt", T1 |-> "idle", T2 |-> "t2_slow_enqueue", T3 |-> "idle"]
-/\ rtWaiters = {}
-/\ hasWaitersBit = TRUE
-/\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RTLOCK_WAIT", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
-/\ wakeTarget = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
-/\ t2BoostOwner = "NONE"
-/\ rtOwner = "T0"
-/\ wokenWaiter = "NONE"
-/\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
-
-State 6: <T2_SlowLockRelTaskPi line 530, col 5 to line 535, col 60 of module RtSpinTrylockDeadlock>
-/\ waitRaw = [T0 |-> "wait_lock", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+State 5: <T2_SlowLockRelTaskPi line 530, col 5 to line 535, col 60 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
 /\ pc = [ T0 |-> "t0_hold_rt",
@@ -86,15 +71,15 @@ State 6: <T2_SlowLockRelTaskPi line 530, col 5 to line 535, col 60 of module RtS
 /\ rtWaiters = {"T2"}
 /\ hasWaitersBit = TRUE
 /\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RTLOCK_WAIT", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
+/\ irqDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 /\ wakeTarget = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ t2BoostOwner = "T0"
 /\ rtOwner = "T0"
 /\ wokenWaiter = "NONE"
-/\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
+/\ preemptDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 
-State 7: <T2_SlowLockAcquireOwnerPi line 539, col 5 to line 543, col 83 of module RtSpinTrylockDeadlock>
-/\ waitRaw = [T0 |-> "wait_lock", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+State 6: <T2_SlowLockAcquireOwnerPi line 539, col 5 to line 543, col 83 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "T2", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
 /\ pc = [ T0 |-> "t0_hold_rt",
@@ -104,44 +89,44 @@ State 7: <T2_SlowLockAcquireOwnerPi line 539, col 5 to line 543, col 83 of modul
 /\ rtWaiters = {"T2"}
 /\ hasWaitersBit = TRUE
 /\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RTLOCK_WAIT", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
+/\ irqDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 /\ wakeTarget = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ t2BoostOwner = "T0"
 /\ rtOwner = "T0"
 /\ wokenWaiter = "NONE"
-/\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
+/\ preemptDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 
-State 8: <T2_SlowLockBoostRelOwnerPi line 546, col 5 to line 551, col 60 of module RtSpinTrylockDeadlock>
-/\ waitRaw = [T0 |-> "wait_lock", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+State 7: <T2_SlowLockBoostRelOwnerPi line 546, col 5 to line 551, col 60 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 50, T1 |-> 40, T2 |-> 50, T3 |-> 120]
 /\ pc = [T0 |-> "t0_hold_rt", T1 |-> "idle", T2 |-> "t2_slow_rel_wait", T3 |-> "idle"]
 /\ rtWaiters = {"T2"}
 /\ hasWaitersBit = TRUE
 /\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RTLOCK_WAIT", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
+/\ irqDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 /\ wakeTarget = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ t2BoostOwner = "NONE"
 /\ rtOwner = "T0"
 /\ wokenWaiter = "NONE"
-/\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
+/\ preemptDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> TRUE, T3 |-> FALSE]
 
-State 9: <T2_SlowLockRelWait line 554, col 5 to line 559, col 53 of module RtSpinTrylockDeadlock>
-/\ waitRaw = [T0 |-> "wait_lock", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+State 8: <T2_SlowLockRelWait line 554, col 5 to line 559, col 53 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 50, T1 |-> 40, T2 |-> 50, T3 |-> 120]
 /\ pc = [T0 |-> "t0_hold_rt", T1 |-> "idle", T2 |-> "t2_blocked", T3 |-> "idle"]
 /\ rtWaiters = {"T2"}
 /\ hasWaitersBit = TRUE
 /\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RTLOCK_WAIT", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
+/\ irqDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 /\ wakeTarget = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ t2BoostOwner = "NONE"
 /\ rtOwner = "T0"
 /\ wokenWaiter = "NONE"
-/\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
+/\ preemptDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 10: <T0_UnlockSlowLockWait line 178, col 5 to line 185, col 53 of module RtSpinTrylockDeadlock>
+State 9: <T0_UnlockSlowLockWait line 178, col 5 to line 185, col 53 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T0", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 50, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -156,7 +141,7 @@ State 10: <T0_UnlockSlowLockWait line 178, col 5 to line 185, col 53 of module R
 /\ wokenWaiter = "NONE"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 11: <T0_UnlockMarkAcquirePi line 200, col 5 to line 204, col 83 of module RtSpinTrylockDeadlock>
+State 10: <T0_UnlockMarkAcquirePi line 200, col 5 to line 204, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "T0", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T0", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 50, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -174,7 +159,7 @@ State 11: <T0_UnlockMarkAcquirePi line 200, col 5 to line 204, col 83 of module 
 /\ wokenWaiter = "NONE"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 12: <T0_UnlockMarkRelPi line 209, col 5 to line 217, col 85 of module RtSpinTrylockDeadlock>
+State 11: <T0_UnlockMarkRelPi line 209, col 5 to line 217, col 85 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T0", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -192,25 +177,22 @@ State 12: <T0_UnlockMarkRelPi line 209, col 5 to line 217, col 85 of module RtSp
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 13: <T1_EnterOuter line 261, col 5 to line 267, col 53 of module RtSpinTrylockDeadlock>
+State 12: <T0_UnlockDropWait line 220, col 5 to line 225, col 70 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
-/\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T0", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "NONE", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
-/\ pc = [ T0 |-> "t0_unlock_drop_wait",
-  T1 |-> "t1_check_guard",
-  T2 |-> "t2_blocked",
-  T3 |-> "idle" ]
+/\ pc = [T0 |-> "t0_wake_pi", T1 |-> "idle", T2 |-> "t2_blocked", T3 |-> "idle"]
 /\ rtWaiters = {"T2"}
 /\ hasWaitersBit = TRUE
 /\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RTLOCK_WAIT", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
+/\ irqDisabled = [T0 |-> FALSE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 /\ wakeTarget = [T0 |-> "T2", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ t2BoostOwner = "NONE"
 /\ rtOwner = "NONE"
 /\ wokenWaiter = "T2"
-/\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
+/\ preemptDisabled = [T0 |-> TRUE, T1 |-> FALSE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 14: <T0_UnlockDropWait line 220, col 5 to line 225, col 70 of module RtSpinTrylockDeadlock>
+State 13: <T1_EnterOuter line 261, col 5 to line 267, col 53 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -228,7 +210,7 @@ State 14: <T0_UnlockDropWait line 220, col 5 to line 225, col 70 of module RtSpi
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 15: <T1_CheckGuard line 270, col 5 to line 277, col 50 of module RtSpinTrylockDeadlock>
+State 14: <T1_CheckGuard line 270, col 5 to line 277, col 50 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -243,7 +225,7 @@ State 15: <T1_CheckGuard line 270, col 5 to line 277, col 50 of module RtSpinTry
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 16: <T1_TrylockSlowEnter line 313, col 5 to line 319, col 83 of module RtSpinTrylockDeadlock>
+State 15: <T1_TrylockSlowEnter line 313, col 5 to line 319, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -261,7 +243,7 @@ State 16: <T1_TrylockSlowEnter line 313, col 5 to line 319, col 83 of module RtS
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 17: <T1_TrylockSlowStealAcquirePi line 339, col 5 to line 346, col 74 of module RtSpinTrylockDeadlock>
+State 16: <T1_TrylockSlowStealAcquirePi line 339, col 5 to line 346, col 74 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "T1", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -279,7 +261,7 @@ State 17: <T1_TrylockSlowStealAcquirePi line 339, col 5 to line 346, col 74 of m
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 18: <T1_TrylockSlowStealRelPi line 349, col 5 to line 354, col 63 of module RtSpinTrylockDeadlock>
+State 17: <T1_TrylockSlowStealRelPi line 349, col 5 to line 354, col 63 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -297,7 +279,7 @@ State 18: <T1_TrylockSlowStealRelPi line 349, col 5 to line 354, col 63 of modul
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 19: <T1_TrylockSlowStealDropWait line 357, col 5 to line 361, col 74 of module RtSpinTrylockDeadlock>
+State 18: <T1_TrylockSlowStealDropWait line 357, col 5 to line 361, col 74 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -312,7 +294,7 @@ State 19: <T1_TrylockSlowStealDropWait line 357, col 5 to line 361, col 74 of mo
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 20: <T1_UnlockSlowLockWait line 384, col 5 to line 389, col 83 of module RtSpinTrylockDeadlock>
+State 19: <T1_UnlockSlowLockWait line 384, col 5 to line 389, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -330,7 +312,7 @@ State 20: <T1_UnlockSlowLockWait line 384, col 5 to line 389, col 83 of module R
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 21: <T1_UnlockMarkAcquirePi line 403, col 5 to line 407, col 83 of module RtSpinTrylockDeadlock>
+State 20: <T1_UnlockMarkAcquirePi line 403, col 5 to line 407, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "T1", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -348,7 +330,7 @@ State 21: <T1_UnlockMarkAcquirePi line 403, col 5 to line 407, col 83 of module 
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 22: <T1_UnlockMarkRelPi line 410, col 5 to line 418, col 85 of module RtSpinTrylockDeadlock>
+State 21: <T1_UnlockMarkRelPi line 410, col 5 to line 418, col 85 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -366,7 +348,7 @@ State 22: <T1_UnlockMarkRelPi line 410, col 5 to line 418, col 85 of module RtSp
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 23: <T1_UnlockDropWait line 421, col 5 to line 424, col 83 of module RtSpinTrylockDeadlock>
+State 22: <T1_UnlockDropWait line 421, col 5 to line 424, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -381,7 +363,7 @@ State 23: <T1_UnlockDropWait line 421, col 5 to line 424, col 83 of module RtSpi
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 24: <T1_WakeAcquirePi line 428, col 5 to line 432, col 83 of module RtSpinTrylockDeadlock>
+State 23: <T1_WakeAcquirePi line 428, col 5 to line 432, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "T1", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -396,7 +378,7 @@ State 24: <T1_WakeAcquirePi line 428, col 5 to line 432, col 83 of module RtSpin
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 25: <T1_WakeAcquireRq line 435, col 5 to line 439, col 72 of module RtSpinTrylockDeadlock>
+State 24: <T1_WakeAcquireRq line 435, col 5 to line 439, col 72 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "T1", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "T1", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -414,7 +396,7 @@ State 25: <T1_WakeAcquireRq line 435, col 5 to line 439, col 72 of module RtSpin
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 26: <T1_WakeAcquireHrtimer line 443, col 5 to line 447, col 83 of module RtSpinTrylockDeadlock>
+State 25: <T1_WakeAcquireHrtimer line 443, col 5 to line 447, col 83 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "hrtimer_lock", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "T1", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "T1", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 40, T2 |-> 50, T3 |-> 120]
@@ -432,4 +414,4 @@ State 26: <T1_WakeAcquireHrtimer line 443, col 5 to line 447, col 83 of module R
 /\ wokenWaiter = "T2"
 /\ preemptDisabled = [T0 |-> TRUE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-407 states generated, 195 distinct states found, 14 states left on queue.
+394 states generated, 187 distinct states found, 12 states left on queue.

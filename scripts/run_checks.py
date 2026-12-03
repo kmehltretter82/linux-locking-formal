@@ -577,6 +577,26 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
                           "cfg": req(deferred_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
+    # 1g. Execution-context type-and-effect state machine (P5).
+    ec_dir = ROOT / "models" / "execution-context"
+    ec_tla = req(ec_dir / "ExecutionContext.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_exec_context_safe", "Cfg_ExecutionContextSafe.cfg", "pass", None),
+        ("tlc_exec_context_broken_rt_under_raw", "Cfg_ExecutionContextBrokenRtUnderRaw.cfg", "invariant_violation", "NoRtLockUnderRawLock"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": ec_tla, "cfg": req(ec_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1h. BPF arena end-to-end virtual-range & page lifecycle (P6.5).
+    arena_dir = ROOT / "models" / "bpf-arena"
+    arena_tla = req(arena_dir / "BpfArenaLifecycle.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_bpf_arena_lifecycle_safe", "Cfg_BpfArenaLifecycleSafe.cfg", "pass", None),
+        ("tlc_bpf_arena_broken_rollback", "Cfg_BpfArenaBrokenRollback.cfg", "invariant_violation", "NoLostRange"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": arena_tla, "cfg": req(arena_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
     # 2. CBMC range_tree harness.
     rt_cbmc = req(ROOT / "cbmc" / "range_tree_harness.c")
     cbmc_registry = ROOT / "cbmc" / "checks.json"
@@ -662,6 +682,46 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         "cwd": ROOT,
         "req": ["LOCKCLOSURE_ANALYSIS_OK"],
         "forbid": ["Traceback"],
+    })
+
+    kunit_sh = req(ROOT / "runtime/kunit/run_kunit_host.sh")
+    cmd_suite.append({
+        "id": "c_range_tree_kunit_candidate",
+        "tool": "clang-asan-ubsan",
+        "cmd": ["bash", str(kunit_sh)],
+        "cwd": ROOT,
+        "req": ["RANGE_TREE_KUNIT_CANDIDATE_OK"],
+        "forbid": ["ERROR: AddressSanitizer", "runtime error:", "KUNIT FAIL"],
+    })
+
+    cegis_py = req(ROOT / "tools/policy-synthesis/synthesize_policy.py")
+    cmd_suite.append({
+        "id": "z3_cegis_policy_synthesis",
+        "tool": "z3-python",
+        "cmd": [sys.executable, str(cegis_py)],
+        "cwd": ROOT,
+        "req": ["CEGIS_SYNTHESIS_OK"],
+        "forbid": ["Traceback"],
+    })
+
+    trace_py = req(ROOT / "tools/trace-validator/validate_trace.py")
+    cmd_suite.append({
+        "id": "trace_simulation_validator",
+        "tool": "trace-validator",
+        "cmd": [sys.executable, str(trace_py)],
+        "cwd": ROOT,
+        "req": ["TRACE_VALIDATOR_SUITE_OK"],
+        "forbid": ["Traceback", "FAIL:"],
+    })
+
+    rv_py = req(ROOT / "runtime/monitors/check_monitors.py")
+    cmd_suite.append({
+        "id": "rv_monitors_validation",
+        "tool": "rv-validator",
+        "cmd": [sys.executable, str(rv_py)],
+        "cwd": ROOT,
+        "req": ["RV_MONITORS_OK"],
+        "forbid": ["Traceback", "FAIL:"],
     })
 
     return tlc_suite, cbmc_suite, cmd_suite

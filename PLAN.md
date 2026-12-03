@@ -121,7 +121,7 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
 ### P3 — Kernel Validation & Upstream Regression Tests
 - [ ] **P3.1** Revalidate `sched_waking` -> `kmalloc_nolock()` `PREEMPT_RT` reproducer on clean `v7.4-rc5` and `slab/for-next` (`94fa741f681`).
 - [ ] **P3.2** Empirically test `hrtimer_cpu_base->lock` counterexample feasibility (`Cfg2`/`Cfg3`) on clean `PREEMPT_RT` (`tp_btf/hrtimer_start` + CFS/DL bandwidth + slab churn).
-- [ ] **P3.3** Generate deterministic KUnit / BPF selftest candidates for `range_tree` `-ENOMEM` rollback, best-fit gap reuse, and sleepable `uaddr == NULL` under `memory.max`.
+- [ ] **P3.3** Generate deterministic KUnit / BPF selftest candidates for `range_tree` `-ENOMEM` rollback, best-fit gap reuse, and sleepable `uaddr == NULL` under `memory.max` *(host-verified deterministic `range_tree` KUnit candidate added in `runtime/kunit/range_tree_kunit_candidate.c`; sleepable `arena.c` BPF selftest candidate under `memory.max` pending kernel VM run)*.
 - [ ] **P3.4** Document source-level execution paths and check status of the already-acked standalone `mm/page_alloc` v2 patch (`20261022062523.97082-1-kmehltretter@gmail.com`).
 
 ### P4 — Initial Generalization (`Lean 4`, `RawLocalTrylock`, `LKMM`)

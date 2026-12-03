@@ -60,22 +60,22 @@ State 4: <T1_TrylockFast line 281, col 5 to line 288, col 95 of module RtSpinTry
 /\ wokenWaiter = "NONE"
 /\ preemptDisabled = [T0 |-> FALSE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> FALSE]
 
-State 5: <T3_AcquirePi line 644, col 5 to line 650, col 53 of module RtSpinTrylockDeadlock>
+State 5: <T2_SlowLockAcquireWait line 498, col 5 to line 504, col 53 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
-/\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "T3", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 120, T2 |-> 120, T3 |-> 120]
-/\ pc = [T0 |-> "idle", T1 |-> "t1_in_alloc", T2 |-> "idle", T3 |-> "t3_rq"]
+/\ pc = [T0 |-> "idle", T1 |-> "t1_in_alloc", T2 |-> "t2_slow_try_first", T3 |-> "idle"]
 /\ rtWaiters = {}
 /\ hasWaitersBit = FALSE
 /\ taskState = [T0 |-> "RUNNING", T1 |-> "RUNNING", T2 |-> "RUNNING", T3 |-> "RUNNING"]
-/\ irqDisabled = [T0 |-> FALSE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> TRUE]
+/\ irqDisabled = [T0 |-> FALSE, T1 |-> TRUE, T2 |-> TRUE, T3 |-> FALSE]
 /\ wakeTarget = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ t2BoostOwner = "NONE"
 /\ rtOwner = "T1"
 /\ wokenWaiter = "NONE"
-/\ preemptDisabled = [T0 |-> FALSE, T1 |-> TRUE, T2 |-> FALSE, T3 |-> TRUE]
+/\ preemptDisabled = [T0 |-> FALSE, T1 |-> TRUE, T2 |-> TRUE, T3 |-> FALSE]
 
-State 6: <T2_SlowLockAcquireWait line 498, col 5 to line 504, col 53 of module RtSpinTrylockDeadlock>
+State 6: <T3_AcquirePi line 644, col 5 to line 650, col 53 of module RtSpinTrylockDeadlock>
 /\ waitRaw = [T0 |-> "NONE", T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
 /\ rawOwner = [hrtimer_lock |-> "T1", pi_T0 |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "T3", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
 /\ effPrio = [T0 |-> 120, T1 |-> 120, T2 |-> 120, T3 |-> 120]
@@ -165,4 +165,4 @@ State 10: <T3_AcquireHrtimer line 659, col 5 to line 662, col 83 of module RtSpi
 /\ wokenWaiter = "NONE"
 /\ preemptDisabled = [T0 |-> FALSE, T1 |-> TRUE, T2 |-> TRUE, T3 |-> TRUE]
 
-1245 states generated, 451 distinct states found, 101 states left on queue.
+1138 states generated, 416 distinct states found, 97 states left on queue.

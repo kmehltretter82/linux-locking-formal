@@ -1,0 +1,120 @@
+Error: Invariant NoRawLockDeadlock is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "NONE", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "idle", T2 |-> "idle", T3 |-> "idle"]
+/\ rtWaiters = {}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 2: <T1_EnterOuter line 95, col 5 to line 97, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_check_guard", T2 |-> "idle", T3 |-> "idle"]
+/\ rtWaiters = {}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 3: <T1_CheckGuard line 100, col 5 to line 105, col 85 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_trylock", T2 |-> "idle", T3 |-> "idle"]
+/\ rtWaiters = {}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 4: <T1_TrylockFast line 109, col 5 to line 114, col 76 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_in_alloc", T2 |-> "idle", T3 |-> "idle"]
+/\ rtWaiters = {}
+/\ rtOwner = "T1"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 5: <T2_SlowLockAcquireWait line 233, col 5 to line 236, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_in_alloc", T2 |-> "t2_slow_acquire_pi", T3 |-> "idle"]
+/\ rtWaiters = {}
+/\ rtOwner = "T1"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 6: <T2_SlowLockAcquirePi line 239, col 5 to line 241, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "T2", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_in_alloc", T2 |-> "t2_slow_enqueue", T3 |-> "idle"]
+/\ rtWaiters = {}
+/\ rtOwner = "T1"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 7: <T2_SlowLockRelPi line 244, col 5 to line 247, col 55 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T2", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_in_alloc", T2 |-> "t2_slow_rel_wait", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "T1"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 8: <T2_SlowLockRelWait line 250, col 5 to line 252, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_in_alloc", T2 |-> "t2_blocked", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "T1"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 9: <T1_UnlockSlowLockWait line 156, col 5 to line 160, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "T1", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_unlock_mark_waiter", T2 |-> "t2_blocked", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "T1"
+/\ wokenWaiter = "NONE"
+/\ t1WakeTarget = "NONE"
+
+State 10: <T1_UnlockMarkAndDropWait line 165, col 5 to line 171, col 26 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "NONE", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_wake_pi", T2 |-> "t2_blocked", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "T2"
+/\ t1WakeTarget = "T2"
+
+State 11: <T1_WakeAcquirePi line 175, col 5 to line 178, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "T1", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "NONE", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_wake_rq", T2 |-> "t2_blocked", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "T2"
+/\ t1WakeTarget = "T2"
+
+State 12: <T1_WakeAcquireRq line 181, col 5 to line 183, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "T1", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "T1", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_wake_post_rq", T2 |-> "t2_blocked", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "T2"
+/\ t1WakeTarget = "T2"
+
+State 13: <T1_WakeAcquireHrtimer line 187, col 5 to line 190, col 66 of module RtSpinTrylockDeadlock>
+/\ waitRaw = [T1 |-> "hrtimer_lock", T2 |-> "NONE", T3 |-> "NONE"]
+/\ rawOwner = [hrtimer_lock |-> "T1", pi_T1 |-> "NONE", pi_T2 |-> "T1", pi_T3 |-> "NONE", wait_lock |-> "NONE", rq_lock |-> "T1", arena_lock |-> "NONE"]
+/\ pc = [T1 |-> "t1_wake_post_rq", T2 |-> "t2_blocked", T3 |-> "idle"]
+/\ rtWaiters = {"T2"}
+/\ rtOwner = "NONE"
+/\ wokenWaiter = "T2"
+/\ t1WakeTarget = "T2"
+
+86 states generated, 51 distinct states found, 2 states left on queue.

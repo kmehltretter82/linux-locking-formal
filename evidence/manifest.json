@@ -1,0 +1,141 @@
+{
+  "pinned_kernel": {
+    "tag": "v7.4-rc5",
+    "commit": "fe6ff8d5d67",
+    "slab_for_next_commit": "94fa741f681"
+  },
+  "toolchain": {
+    "tlc_version": "2.19",
+    "tla2tools_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+    "java_version": "openjdk version \"21.0.11\" 2026-04-21",
+    "cbmc_version": "6.10.0 (cbmc-6.10.0)",
+    "z3_version": "Z3 version 4.16.0 - 64 bit",
+    "lean_version": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "total_checks": 7,
+  "checks": [
+    {
+      "id": "tlc_rt_cfg1_pi_lock",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg1_V74rc5_PiLock.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "NoRawLockDeadlock",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 70,
+      "distinct_states": 43,
+      "log": "evidence/logs/tlc_rt_cfg1_pi_lock.tlc.log",
+      "log_sha256": "337c33e7f101d75c5a85153edee568c493747804513a541d1ed01236f81a5f49",
+      "trace": "evidence/traces/tlc_rt_cfg1_pi_lock.trace.txt",
+      "trace_sha256": "79a89dfadb2b321e2e4713b921473ff922bed9e0532612faa206f6e9dcc28123"
+    },
+    {
+      "id": "tlc_rt_cfg2_hrtimer_self",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg2_OptionC_HrtimerSelfDeadlock.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "NoRawLockDeadlock",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 86,
+      "distinct_states": 51,
+      "log": "evidence/logs/tlc_rt_cfg2_hrtimer_self.tlc.log",
+      "log_sha256": "9ac6cea32e03b592323ee8ffef3b9339ef7d2146c71e1b3f4f70e54c25588638",
+      "trace": "evidence/traces/tlc_rt_cfg2_hrtimer_self.trace.txt",
+      "trace_sha256": "09da862e4dbaab794f5f6367c7328c1e2f8a6986c5e3769ac1b13437b74970b2"
+    },
+    {
+      "id": "tlc_rt_cfg3_hrtimer_abba",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg3_OptionC_SlowTrylock3CPU.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "NoRawLockDeadlock",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 1051,
+      "distinct_states": 418,
+      "log": "evidence/logs/tlc_rt_cfg3_hrtimer_abba.tlc.log",
+      "log_sha256": "3f273915329d33d941fb3216dffd4a70d341105966b0e0a467e59dc66d2c28ea",
+      "trace": "evidence/traces/tlc_rt_cfg3_hrtimer_abba.trace.txt",
+      "trace_sha256": "6d0f803d2f290387b7695805dc66045cb1981dc827feb87e521ba73a0b225cad"
+    },
+    {
+      "id": "tlc_rt_cfg4_no_rtmutex_raw",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg4_NoRtMutexUnderRaw.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 326,
+      "distinct_states": 100,
+      "log": "evidence/logs/tlc_rt_cfg4_no_rtmutex_raw.tlc.log",
+      "log_sha256": "258c19b603cdc816d7639c50cc7b3e987677968b14136be3a2b3da6f162dcfe6"
+    },
+    {
+      "id": "tlc_rt_cfg5_arena_leaf",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg5_OptionC_ArenaLockSafe.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 1943,
+      "distinct_states": 655,
+      "log": "evidence/logs/tlc_rt_cfg5_arena_leaf.tlc.log",
+      "log_sha256": "8120979c4897e264e391aa532299f2d2bc1d2cfe5a63401f93e40463459a7a9f"
+    },
+    {
+      "id": "cbmc_range_tree_sequence",
+      "tool": "cbmc",
+      "sources": [
+        "cbmc/range_tree_harness.c"
+      ],
+      "args": [
+        "--bounds-check",
+        "--pointer-check",
+        "--unwind",
+        "9",
+        "--unwinding-assertions"
+      ],
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "properties_checked": 258,
+      "log": "evidence/logs/cbmc_range_tree_sequence.cbmc.json",
+      "log_sha256": "953f1629d5a9ba55f6f4a38c2ede5118303207e263c6f7ffce3eb9fa0fe7af81"
+    },
+    {
+      "id": "cbmc_range_tree_neg_v3_prealloc",
+      "tool": "cbmc",
+      "sources": [
+        "cbmc/range_tree_harness.c"
+      ],
+      "args": [
+        "-DTEST_V3_PREALLOC_BUG",
+        "--bounds-check",
+        "--pointer-check",
+        "--unwind",
+        "9",
+        "--unwinding-assertions",
+        "--stop-on-fail"
+      ],
+      "expect": "assertion_violation",
+      "expected_violation": "spare >= 0",
+      "matched_properties": [
+        {
+          "property": "main.assertion.1",
+          "description": "assertion spare >= 0"
+        }
+      ],
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 10,
+      "properties_checked": 1,
+      "log": "evidence/logs/cbmc_range_tree_neg_v3_prealloc.cbmc.json",
+      "log_sha256": "645d21118fe58a07197c584f9b4835be6de75f74612adeee0b0431fbb4f25e00"
+    }
+  ]
+}

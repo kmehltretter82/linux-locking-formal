@@ -94,10 +94,10 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
 ## 4. Phase 1 Foundation Checklist (`P0`–`P4` — 22 Items)
 
 ### P0 — Verification Integrity
-- [ ] **P0.1** Reject unrelated tool failures (parse, crash, timeout, unwind).
-- [ ] **P0.2** Check exact property violations (TLC exit `12` + invariant name; CBMC `--json-ui` exact property ID; mandatory CBMC).
-- [ ] **P0.3** Pin kernel baseline (`v7.4-rc5` `fe6ff8d5d67`) and tool versions (`TOOLCHAIN.lock`).
-- [ ] **P0.4** Preserve verification logs, counterexample traces, and SHA-256 manifests under `evidence/`.
+- [x] **P0.1** Reject unrelated tool failures (parse, crash, timeout, unwind).
+- [x] **P0.2** Check exact property violations (TLC exit `12` + invariant name; CBMC `--json-ui` exact property ID; mandatory CBMC).
+- [x] **P0.3** Pin kernel baseline (`v7.4-rc5` `fe6ff8d5d67`) and tool versions (`TOOLCHAIN.lock`).
+- [x] **P0.4** Preserve verification logs, counterexample traces, and SHA-256 manifests under `evidence/`.
 
 ### P1 — Correct the `PREEMPT_RT` TLA+ Model & Source Correspondence
 - [ ] **P1.1** Model `pi_lock` acquisitions in `try_to_take_rt_mutex`, `task_blocks_on_rt_mutex`, and `mark_wakeup_next_waiter`; write `docs/SOURCE-CORRESPONDENCE.md`.

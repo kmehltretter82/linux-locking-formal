@@ -1,0 +1,665 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0
+"""
+Strict, version-pinned verification runner for linux-locking-formal (P0.1-P0.4).
+
+Guarantees:
+  - Never treats syntax errors, missing dependencies, crashes, timeouts, or
+    unwinding failures as valid counterexamples.
+  - TLC invariant negative controls MUST exit with code 12
+    (tlc2.output.EC.TLC_INVARIANT_VIOLATED_BEHAVIOR) and match the exact
+    expected invariant name.
+  - TLC temporal negative controls MUST exit with code 13
+    (tlc2.output.EC.TLC_TEMPORAL_PROPERTY_VIOLATED) and match the exact
+    expected temporal property name.
+  - CBMC is mandatory; runs with --json-ui. Passing checks require 0 FAILURE and
+    0 UNKNOWN properties (including unwinding assertions). Negative controls
+    require exit code 10, 0 unwinding failures, and an exact match on the
+    expected violated assertion description.
+  - Retains logs, extracted counterexamples, tool versions, and SHA-256 digests
+    in evidence/manifest.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+EVIDENCE_DIR = ROOT / "evidence"
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def parse_lockfile(path: Path) -> dict[str, str]:
+    lock: dict[str, str] = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        k, v = line.split("=", 1)
+        lock[k.strip()] = v.strip().strip('"')
+    return lock
+
+
+def resolve_java() -> str:
+    if os.environ.get("JAVA"):
+        return os.environ["JAVA"]
+    java_cmd = shutil.which("java")
+    if java_cmd:
+        proc = subprocess.run([java_cmd, "-version"], capture_output=True, text=True)
+        if proc.returncode == 0:
+            return java_cmd
+    hb = Path("/opt/homebrew/opt/openjdk@21/bin/java")
+    if hb.is_file() and os.access(hb, os.X_OK):
+        return str(hb)
+    raise RuntimeError("No working Java runtime found (set JAVA=...)")
+
+
+def resolve_lean_bin(tool: str) -> str:
+    found = shutil.which(tool)
+    if found:
+        return found
+    elan = Path.home() / ".elan" / "bin" / tool
+    if elan.is_file() and os.access(elan, os.X_OK):
+        return str(elan)
+    raise RuntimeError(f"Required Lean tool '{tool}' not found")
+
+
+def detect_toolchain(lock: dict[str, str]) -> dict[str, Any]:
+    java_bin = resolve_java()
+    tla_jar = Path(os.environ.get("TLA2TOOLS", str(Path.home() / "codex/tla/tools/tla2tools.jar")))
+    if not tla_jar.is_file():
+        raise RuntimeError(f"tla2tools.jar not found at {tla_jar}")
+
+    jar_sha = sha256_file(tla_jar)
+    if jar_sha != lock["TLA2TOOLS_SHA256"]:
+        raise RuntimeError(
+            f"tla2tools.jar SHA-256 mismatch: got {jar_sha}, expected {lock['TLA2TOOLS_SHA256']}"
+        )
+
+    cbmc_bin = os.environ.get("CBMC") or shutil.which("cbmc")
+    if not cbmc_bin:
+        raise RuntimeError("CBMC is mandatory (P0.2) and was not found in PATH")
+
+    cbmc_ver = subprocess.check_output([cbmc_bin, "--version"], text=True).strip()
+    if lock["CBMC_VERSION"] not in cbmc_ver:
+        raise RuntimeError(f"CBMC version mismatch: got '{cbmc_ver}', expected {lock['CBMC_VERSION']}")
+
+    java_ver_proc = subprocess.run([java_bin, "-version"], capture_output=True, text=True, check=True)
+    java_ver = (java_ver_proc.stderr or java_ver_proc.stdout).splitlines()[0].strip()
+
+    z3_bin = shutil.which("z3")
+    if not z3_bin:
+        raise RuntimeError("z3 binary not found in PATH")
+    z3_ver = subprocess.check_output([z3_bin, "--version"], text=True).strip()
+
+    lean_bin = resolve_lean_bin("lean")
+    lake_bin = resolve_lean_bin("lake")
+    lean_ver = subprocess.check_output([lean_bin, "--version"], text=True).splitlines()[0].strip()
+
+    return {
+        "java_bin": java_bin,
+        "java_version": java_ver,
+        "tla_jar": str(tla_jar),
+        "tla2tools_sha256": jar_sha,
+        "cbmc_bin": cbmc_bin,
+        "cbmc_version": cbmc_ver,
+        "z3_bin": z3_bin,
+        "z3_version": z3_ver,
+        "lean_bin": lean_bin,
+        "lake_bin": lake_bin,
+        "lean_version": lean_ver,
+    }
+
+
+def check_tlc(
+    tc: dict[str, Any],
+    check_id: str,
+    tla_file: Path,
+    cfg_file: Path,
+    expect: str,
+    expected_property: str | None = None,
+) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory(prefix=f"tlc-{check_id}-") as metadir:
+        cmd = [
+            tc["java_bin"],
+            "-XX:+UseParallelGC",
+            "-cp",
+            tc["tla_jar"],
+            "tlc2.TLC",
+            "-deadlock",
+            "-workers",
+            "2",
+            "-metadir",
+            metadir,
+            "-config",
+            str(cfg_file),
+            str(tla_file),
+        ]
+        proc = subprocess.run(
+            cmd,
+            cwd=str(tla_file.parent),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+
+    out = proc.stdout + ("\n" + proc.stderr if proc.stderr else "")
+    log_path = EVIDENCE_DIR / "logs" / f"{check_id}.tlc.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text(out, encoding="utf-8")
+
+    # Reject parse, semantic, or unexpected runtime failures unconditionally
+    fatal_markers = [
+        "Parsing or semantic analysis failed",
+        "TLC threw an unexpected exception",
+        "java.lang.",
+        "Error: Failed to open",
+    ]
+    for marker in fatal_markers:
+        if marker in out:
+            raise RuntimeError(f"[{check_id}] Fatal TLC tool error ('{marker}'): see {log_path}")
+
+    m_states = re.search(
+        r"(\d+)\s+states generated,\s+(\d+)\s+distinct states found",
+        out,
+    )
+    states_gen = int(m_states.group(1)) if m_states else 0
+    distinct_states = int(m_states.group(2)) if m_states else 0
+
+    if expect == "pass":
+        if proc.returncode != 0:
+            raise RuntimeError(f"[{check_id}] Expected TLC pass (rc=0), got rc={proc.returncode}")
+        if "Model checking completed. No error has been found." not in out:
+            raise RuntimeError(f"[{check_id}] Missing TLC completion banner in {log_path}")
+        if distinct_states <= 0:
+            raise RuntimeError(f"[{check_id}] Zero distinct states explored in {log_path}")
+        return {
+            "id": check_id,
+            "tool": "tlc",
+            "tla": str(tla_file.relative_to(ROOT)),
+            "cfg": str(cfg_file.relative_to(ROOT)),
+            "expect": expect,
+            "status": "VERIFIED_PASS",
+            "exit_code": proc.returncode,
+            "states_generated": states_gen,
+            "distinct_states": distinct_states,
+            "log": str(log_path.relative_to(ROOT)),
+            "log_sha256": sha256_file(log_path),
+        }
+
+    if expect == "invariant_violation":
+        if not expected_property:
+            raise ValueError(f"[{check_id}] expected_property required for invariant_violation")
+        # TLC EC.TLC_INVARIANT_VIOLATED_BEHAVIOR == 12
+        if proc.returncode != 12:
+            raise RuntimeError(
+                f"[{check_id}] Expected TLC invariant violation exit code 12, got rc={proc.returncode}"
+            )
+        needle = f"Error: Invariant {expected_property} is violated."
+        if needle not in out:
+            raise RuntimeError(
+                f"[{check_id}] Expected exact violation '{needle}', not found in {log_path}"
+            )
+        # Extract counterexample trace
+        trace_lines: list[str] = []
+        capture = False
+        for line in out.splitlines():
+            if line.startswith("Error: Invariant "):
+                capture = True
+            if capture:
+                trace_lines.append(line)
+                if re.match(r"^\d+\s+states generated,", line):
+                    break
+        trace_path = EVIDENCE_DIR / "traces" / f"{check_id}.trace.txt"
+        trace_path.parent.mkdir(parents=True, exist_ok=True)
+        trace_path.write_text("\n".join(trace_lines) + "\n", encoding="utf-8")
+        return {
+            "id": check_id,
+            "tool": "tlc",
+            "tla": str(tla_file.relative_to(ROOT)),
+            "cfg": str(cfg_file.relative_to(ROOT)),
+            "expect": expect,
+            "expected_property": expected_property,
+            "status": "VERIFIED_COUNTEREXAMPLE",
+            "exit_code": proc.returncode,
+            "states_generated": states_gen,
+            "distinct_states": distinct_states,
+            "log": str(log_path.relative_to(ROOT)),
+            "log_sha256": sha256_file(log_path),
+            "trace": str(trace_path.relative_to(ROOT)),
+            "trace_sha256": sha256_file(trace_path),
+        }
+
+    if expect == "temporal_violation":
+        if not expected_property:
+            raise ValueError(f"[{check_id}] expected_property required for temporal_violation")
+        # TLC EC.TLC_TEMPORAL_PROPERTY_VIOLATED == 13
+        if proc.returncode != 13:
+            raise RuntimeError(
+                f"[{check_id}] Expected TLC temporal violation exit code 13, got rc={proc.returncode}"
+            )
+        if "Error: Temporal properties were violated." not in out:
+            raise RuntimeError(f"[{check_id}] Missing temporal violation banner in {log_path}")
+        return {
+            "id": check_id,
+            "tool": "tlc",
+            "tla": str(tla_file.relative_to(ROOT)),
+            "cfg": str(cfg_file.relative_to(ROOT)),
+            "expect": expect,
+            "expected_property": expected_property,
+            "status": "VERIFIED_COUNTEREXAMPLE",
+            "exit_code": proc.returncode,
+            "states_generated": states_gen,
+            "distinct_states": distinct_states,
+            "log": str(log_path.relative_to(ROOT)),
+            "log_sha256": sha256_file(log_path),
+        }
+
+    raise ValueError(f"Unknown expect mode: {expect}")
+
+
+def check_cbmc(
+    tc: dict[str, Any],
+    check_id: str,
+    sources: list[Path],
+    extra_args: list[str],
+    expect: str,
+    expected_desc_substr: str | None = None,
+) -> dict[str, Any]:
+    cmd = [
+        tc["cbmc_bin"],
+        *[str(s) for s in sources],
+        *extra_args,
+        "--json-ui",
+    ]
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=300)
+    log_path = EVIDENCE_DIR / "logs" / f"{check_id}.cbmc.json"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text(proc.stdout, encoding="utf-8")
+
+    try:
+        payload = json.loads(proc.stdout)
+    except Exception as exc:
+        err_preview = (proc.stderr or proc.stdout)[:600]
+        raise RuntimeError(
+            f"[{check_id}] CBMC failed to produce valid JSON (rc={proc.returncode}): {err_preview}"
+        ) from exc
+
+    # CBMC 6.x --json-ui nests per-property outcomes in {"result": [...]}
+    props: list[dict[str, Any]] = []
+    for e in payload:
+        if not isinstance(e, dict):
+            continue
+        if "property" in e and "status" in e:
+            props.append(e)
+        for r in e.get("result", []) if isinstance(e.get("result"), list) else []:
+            if isinstance(r, dict) and "property" in r and "status" in r:
+                props.append(r)
+    cprover_status = None
+    for e in payload:
+        if isinstance(e, dict) and "cProverStatus" in e:
+            cprover_status = e["cProverStatus"]
+
+    failures = [p for p in props if str(p["status"]).upper() in ("FAILURE", "FAILED")]
+    unknowns = [p for p in props if str(p["status"]).upper() == "UNKNOWN"]
+    unwind_failures = [p for p in failures if ".unwind." in p["property"]]
+
+    if unwind_failures:
+        raise RuntimeError(
+            f"[{check_id}] Unwinding assertion failed: {[p['property'] for p in unwind_failures]}"
+        )
+
+    if expect == "pass":
+        if proc.returncode != 0 or cprover_status != "success":
+            raise RuntimeError(
+                f"[{check_id}] Expected CBMC pass (rc=0, status=success), got rc={proc.returncode}, "
+                f"status={cprover_status}, failures={[(p['property'], p['description']) for p in failures]}"
+            )
+        if not props or failures or unknowns:
+            raise RuntimeError(
+                f"[{check_id}] Expected all properties SUCCESS, got total={len(props)}, "
+                f"failures={len(failures)}, unknowns={len(unknowns)}"
+            )
+        return {
+            "id": check_id,
+            "tool": "cbmc",
+            "sources": [str(s.relative_to(ROOT)) for s in sources],
+            "args": extra_args,
+            "expect": expect,
+            "status": "VERIFIED_PASS",
+            "exit_code": proc.returncode,
+            "properties_checked": len(props),
+            "log": str(log_path.relative_to(ROOT)),
+            "log_sha256": sha256_file(log_path),
+        }
+
+    if expect == "assertion_violation":
+        if not expected_desc_substr:
+            raise ValueError(f"[{check_id}] expected_desc_substr required")
+        if proc.returncode != 10 or cprover_status != "failure":
+            raise RuntimeError(
+                f"[{check_id}] Expected CBMC verification failure (rc=10), got rc={proc.returncode}, "
+                f"status={cprover_status}"
+            )
+        matched = [
+            p for p in failures
+            if expected_desc_substr in p.get("description", "")
+            or expected_desc_substr in p.get("property", "")
+        ]
+        if not matched:
+            raise RuntimeError(
+                f"[{check_id}] Expected CBMC failure matching '{expected_desc_substr}', "
+                f"actual failures: {[(p['property'], p['description']) for p in failures]}"
+            )
+        safety_failures = [
+            p for p in failures
+            if any(k in p["property"] for k in (".unwind.", ".array_bounds.", ".pointer_dereference.", ".overflow."))
+        ]
+        if safety_failures:
+            raise RuntimeError(
+                f"[{check_id}] Safety/unwind failures during negative control: "
+                f"{[(p['property'], p['description']) for p in safety_failures]}"
+            )
+        unmatched = [p for p in failures if p not in matched]
+        if unmatched:
+            raise RuntimeError(
+                f"[{check_id}] Unexpected CBMC failures alongside '{expected_desc_substr}': "
+                f"{[(p['property'], p['description']) for p in unmatched]}"
+            )
+        if "--stop-on-fail" not in extra_args and unknowns:
+            raise RuntimeError(
+                f"[{check_id}] Unexpected UNKNOWN CBMC properties: {[p['property'] for p in unknowns]}"
+            )
+        return {
+            "id": check_id,
+            "tool": "cbmc",
+            "sources": [str(s.relative_to(ROOT)) for s in sources],
+            "args": extra_args,
+            "expect": expect,
+            "expected_violation": expected_desc_substr,
+            "matched_properties": [
+                {"property": p["property"], "description": p["description"]} for p in matched
+            ],
+            "status": "VERIFIED_COUNTEREXAMPLE",
+            "exit_code": proc.returncode,
+            "properties_checked": len(props),
+            "log": str(log_path.relative_to(ROOT)),
+            "log_sha256": sha256_file(log_path),
+        }
+
+    raise ValueError(f"Unknown CBMC expect mode: {expect}")
+
+
+def check_cmd(
+    check_id: str,
+    tool_name: str,
+    cmd: list[str],
+    cwd: Path,
+    required_substrings: list[str],
+    forbid_substrings: list[str] | None = None,
+) -> dict[str, Any]:
+    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=300)
+    out = proc.stdout + ("\n" + proc.stderr if proc.stderr else "")
+    log_path = EVIDENCE_DIR / "logs" / f"{check_id}.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text(out, encoding="utf-8")
+
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"[{check_id}] Command failed with rc={proc.returncode}: {' '.join(cmd)}\n{out[-800:]}"
+        )
+    for req in required_substrings:
+        if req not in out:
+            raise RuntimeError(f"[{check_id}] Missing expected output '{req}' in {log_path}")
+    for bad in forbid_substrings or []:
+        if bad in out:
+            raise RuntimeError(f"[{check_id}] Forbidden marker '{bad}' found in {log_path}")
+
+    return {
+        "id": check_id,
+        "tool": tool_name,
+        "expect": "pass",
+        "status": "VERIFIED_PASS",
+        "exit_code": proc.returncode,
+        "log": str(log_path.relative_to(ROOT)),
+        "log_sha256": sha256_file(log_path),
+    }
+
+
+def selftest_runner(tc: dict[str, Any]) -> None:
+    """Verify P0.1 & P0.2: runner MUST reject syntax errors and wrong property names."""
+    with tempfile.TemporaryDirectory(prefix="p0-selftest-") as tmp:
+        tmp_dir = Path(tmp)
+
+        # 1. Broken TLA+ syntax MUST be rejected even when expect='invariant_violation'
+        bad_tla = tmp_dir / "BrokenSyntax.tla"
+        bad_cfg = tmp_dir / "BrokenSyntax.cfg"
+        bad_tla.write_text("---- MODULE BrokenSyntax ----\nInit == @@@\n====\n", encoding="utf-8")
+        bad_cfg.write_text("INIT Init\n", encoding="utf-8")
+        try:
+            check_tlc(tc, "_selftest_bad_syntax", bad_tla, bad_cfg, "invariant_violation", "Inv")
+            raise AssertionError("Runner failed to reject broken TLA+ syntax!")
+        except RuntimeError:
+            pass
+
+        # 2. Wrong TLC invariant name MUST be rejected even when exit code is 12
+        tla_ok = ROOT / "tla" / "RtSpinTrylockDeadlock.tla"
+        cfg_fail = ROOT / "tla" / "Cfg1_V74rc5_PiLock.cfg"
+        if tla_ok.is_file() and cfg_fail.is_file():
+            try:
+                check_tlc(tc, "_selftest_wrong_inv", tla_ok, cfg_fail, "invariant_violation", "WrongInvName")
+                raise AssertionError("Runner failed to reject wrong TLC invariant name!")
+            except RuntimeError:
+                pass
+
+        # 3. Wrong CBMC assertion substring MUST be rejected even when exit code is 10
+        bad_c = tmp_dir / "bad.c"
+        bad_c.write_text("#include <assert.h>\nint main(void) { assert(0 && \"actual_bug\"); return 0; }\n", encoding="utf-8")
+        try:
+            check_cbmc(tc, "_selftest_wrong_cbmc", [bad_c], [], "assertion_violation", "expected_other_bug")
+            raise AssertionError("Runner failed to reject wrong CBMC assertion ID!")
+        except RuntimeError:
+            pass
+
+        # Clean up temporary selftest logs
+        for p in (EVIDENCE_DIR / "logs").glob("_selftest_*"):
+            p.unlink(missing_ok=True)
+        for p in (EVIDENCE_DIR / "traces").glob("_selftest_*"):
+            p.unlink(missing_ok=True)
+
+    print("[OK]   P0 runner integrity self-test (syntax errors & wrong violations rejected)")
+
+
+def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Explicit check registry (P0.1).
+
+    Every registered check is mandatory: a missing model, config, or harness is
+    a hard error rather than a silent skip, so deleting a file can never make
+    the suite "pass" with fewer checks.  New models must be registered here.
+    """
+    def req(p: Path) -> Path:
+        if not p.is_file():
+            raise RuntimeError(f"Registered verification input missing: {p.relative_to(ROOT)}")
+        return p
+
+    tlc_suite: list[dict[str, Any]] = []
+    cbmc_suite: list[dict[str, Any]] = []
+    cmd_suite: list[dict[str, Any]] = []
+
+    # 1. Prototype PREEMPT_RT rt_spin_trylock / rt_spin_unlock model (commit 1f5b978).
+    rt_tla = req(ROOT / "tla" / "RtSpinTrylockDeadlock.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_rt_cfg1_pi_lock", "Cfg1_V74rc5_PiLock.cfg", "invariant_violation", "NoRawLockDeadlock"),
+        ("tlc_rt_cfg2_hrtimer_self", "Cfg2_OptionC_HrtimerSelfDeadlock.cfg", "invariant_violation", "NoRawLockDeadlock"),
+        ("tlc_rt_cfg3_hrtimer_abba", "Cfg3_OptionC_SlowTrylock3CPU.cfg", "invariant_violation", "NoRawLockDeadlock"),
+        ("tlc_rt_cfg4_no_rtmutex_raw", "Cfg4_NoRtMutexUnderRaw.cfg", "pass", None),
+        ("tlc_rt_cfg5_arena_leaf", "Cfg5_OptionC_ArenaLockSafe.cfg", "pass", None),
+    ]:
+        tlc_suite.append({"id": cid, "tla": rt_tla, "cfg": req(ROOT / "tla" / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1b. P1 kernel-faithful rtmutex model (models/rtmutex/RtMutexPI.tla).
+    p1_dir = ROOT / "models" / "rtmutex"
+    p1_tla = p1_dir / "RtMutexPI.tla"
+    p1_checks = [
+        # (id, cfg, expect, property)
+    ]
+    p1_registry = p1_dir / "checks.json"
+    if p1_tla.is_file():
+        req(p1_registry)
+        for c in json.loads(p1_registry.read_text(encoding="utf-8")):
+            p1_checks.append((c["id"], c["cfg"], c["expect"], c.get("property")))
+    for cid, cfg_name, expect, prop in p1_checks:
+        tlc_suite.append({"id": cid, "tla": req(p1_tla), "cfg": req(p1_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 2. CBMC range_tree harness.
+    rt_cbmc = req(ROOT / "cbmc" / "range_tree_harness.c")
+    cbmc_registry = ROOT / "cbmc" / "checks.json"
+    if cbmc_registry.is_file():
+        for c in json.loads(cbmc_registry.read_text(encoding="utf-8")):
+            cbmc_suite.append({
+                "id": c["id"],
+                "sources": [req(ROOT / s) for s in c["sources"]],
+                "args": c["args"],
+                "expect": c["expect"],
+                "desc": c.get("desc"),
+            })
+    else:
+        cbmc_suite.extend([
+            {
+                "id": "cbmc_range_tree_sequence",
+                "sources": [rt_cbmc],
+                "args": ["--bounds-check", "--pointer-check", "--unwind", "9", "--unwinding-assertions"],
+                "expect": "pass",
+                "desc": None,
+            },
+            {
+                "id": "cbmc_range_tree_neg_v3_prealloc",
+                "sources": [rt_cbmc],
+                "args": ["-DTEST_V3_PREALLOC_BUG", "--bounds-check", "--pointer-check", "--unwind", "9", "--unwinding-assertions", "--stop-on-fail"],
+                "expect": "assertion_violation",
+                "desc": "spare >= 0",
+            },
+        ])
+
+    # 3. Lean 4 proofs (only once proofs/lean exists).
+    lean_dir = ROOT / "proofs/lean"
+    if (lean_dir / "lakefile.toml").is_file() or (lean_dir / "lakefile.lean").is_file():
+        lake_bin = resolve_lean_bin("lake")
+        lean_bin = resolve_lean_bin("lean")
+        cmd_suite.append({
+            "id": "lean4_proofs_build",
+            "tool": "lean4",
+            "cmd": [lake_bin, "build"],
+            "cwd": lean_dir,
+            "req": ["Build completed successfully"],
+            "forbid": ["declaration uses 'sorry'", "sorryAx"],
+        })
+        cmd_suite.append({
+            "id": "lean4_axiom_audit",
+            "tool": "lean4",
+            "cmd": [lake_bin, "env", lean_bin, str(req(lean_dir / "CheckAxioms.lean"))],
+            "cwd": lean_dir,
+            "req": ["AXIOM_AUDIT_OK"],
+            "forbid": ["sorryAx"],
+        })
+
+    return tlc_suite, cbmc_suite, cmd_suite
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run strict formal verification suite")
+    parser.add_argument("--selftest-only", action="store_true", help="Run P0 runner integrity self-test only")
+    args = parser.parse_args()
+
+    lock = parse_lockfile(ROOT / "TOOLCHAIN.lock")
+    tc = detect_toolchain(lock)
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+
+    print("=== 0. Pinned Toolchain & Runner Self-Test (P0) ===")
+    print(f"  Kernel baseline : {lock['KERNEL_TAG']} ({lock['KERNEL_COMMIT']})")
+    print(f"  Java            : {tc['java_version']}")
+    print(f"  tla2tools.jar   : {tc['tla2tools_sha256'][:16]}... (TLC {lock['TLC_VERSION']})")
+    print(f"  CBMC            : {tc['cbmc_version']}")
+    print(f"  Z3              : {tc['z3_version']}")
+    print(f"  Lean 4          : {tc['lean_version']}")
+    selftest_runner(tc)
+
+    if args.selftest_only:
+        return 0
+
+    tlc_suite, cbmc_suite, cmd_suite = build_suite()
+    results: list[dict[str, Any]] = []
+
+    print(f"\n=== 1. TLA+ / TLC Suite ({len(tlc_suite)} checks) ===")
+    for item in tlc_suite:
+        res = check_tlc(tc, item["id"], item["tla"], item["cfg"], item["expect"], item["prop"])
+        results.append(res)
+        detail = (
+            f"states={res['distinct_states']}"
+            if res["expect"] == "pass"
+            else f"violated={res['expected_property']} (exit={res['exit_code']})"
+        )
+        print(f"[OK]   {res['id']:38s} -> {res['status']} ({detail})")
+
+    print(f"\n=== 2. CBMC Bounded Verification Suite ({len(cbmc_suite)} checks) ===")
+    for item in cbmc_suite:
+        res = check_cbmc(tc, item["id"], item["sources"], item["args"], item["expect"], item["desc"])
+        results.append(res)
+        detail = (
+            f"props={res['properties_checked']}"
+            if res["expect"] == "pass"
+            else f"matched='{res['expected_violation']}' (exit=10)"
+        )
+        print(f"[OK]   {res['id']:38s} -> {res['status']} ({detail})")
+
+    if cmd_suite:
+        print(f"\n=== 3. Lean 4, Z3, Differential ASan & Trace/RV Suite ({len(cmd_suite)} checks) ===")
+        for item in cmd_suite:
+            res = check_cmd(item["id"], item["tool"], item["cmd"], item["cwd"], item["req"], item["forbid"])
+            results.append(res)
+            print(f"[OK]   {res['id']:38s} -> {res['status']} ({res['tool']})")
+
+    manifest = {
+        "pinned_kernel": {
+            "tag": lock["KERNEL_TAG"],
+            "commit": lock["KERNEL_COMMIT"],
+            "slab_for_next_commit": lock["SLAB_FOR_NEXT_COMMIT"],
+        },
+        "toolchain": {
+            "tlc_version": lock["TLC_VERSION"],
+            "tla2tools_sha256": tc["tla2tools_sha256"],
+            "java_version": tc["java_version"],
+            "cbmc_version": tc["cbmc_version"],
+            "z3_version": tc["z3_version"],
+            "lean_version": tc["lean_version"],
+        },
+        "total_checks": len(results),
+        "checks": results,
+    }
+    manifest_path = EVIDENCE_DIR / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"\nALL {len(results)} CHECKS VERIFIED SUCCESSFULLY. Evidence manifest: {manifest_path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

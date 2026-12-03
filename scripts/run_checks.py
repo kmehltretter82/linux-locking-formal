@@ -503,7 +503,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
     cbmc_suite: list[dict[str, Any]] = []
     cmd_suite: list[dict[str, Any]] = []
 
-    # 1. Prototype PREEMPT_RT rt_spin_trylock / rt_spin_unlock model (commit 1f5b978).
+    # 1. PREEMPT_RT rt_spin_trylock / rt_spin_unlock / rtlock_slowlock model (P1).
     rt_tla = req(ROOT / "tla" / "RtSpinTrylockDeadlock.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_rt_cfg1_pi_lock", "Cfg1_V74rc5_PiLock.cfg", "invariant_violation", "NoRawLockDeadlock"),
@@ -511,6 +511,8 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         ("tlc_rt_cfg3_hrtimer_abba", "Cfg3_OptionC_SlowTrylock3CPU.cfg", "invariant_violation", "NoRawLockDeadlock"),
         ("tlc_rt_cfg4_no_rtmutex_raw", "Cfg4_NoRtMutexUnderRaw.cfg", "pass", None),
         ("tlc_rt_cfg5_arena_leaf", "Cfg5_OptionC_ArenaLockSafe.cfg", "pass", None),
+        ("tlc_rt_cfg6_rt_no_lateral_steal", "Cfg6_RT_EqualPrioNoLateralSteal.cfg", "pass", None),
+        ("tlc_rt_cfg7_rt_higher_prio_steal", "Cfg7_RT_HigherPrioStealDeadlock.cfg", "invariant_violation", "NoRawLockDeadlock"),
     ]:
         tlc_suite.append({"id": cid, "tla": rt_tla, "cfg": req(ROOT / "tla" / cfg_name),
                           "expect": expect, "prop": prop})

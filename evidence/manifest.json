@@ -12,7 +12,7 @@
     "z3_version": "Z3 version 4.16.0 - 64 bit",
     "lean_version": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
   },
-  "total_checks": 7,
+  "total_checks": 9,
   "checks": [
     {
       "id": "tlc_rt_cfg1_pi_lock",
@@ -23,12 +23,12 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 70,
-      "distinct_states": 43,
+      "states_generated": 103,
+      "distinct_states": 52,
       "log": "evidence/logs/tlc_rt_cfg1_pi_lock.tlc.log",
-      "log_sha256": "337c33e7f101d75c5a85153edee568c493747804513a541d1ed01236f81a5f49",
+      "log_sha256": "08a691b36b91f5c6cdb1ac2ea99b349db1906875085d73cab5c703b7449df2f8",
       "trace": "evidence/traces/tlc_rt_cfg1_pi_lock.trace.txt",
-      "trace_sha256": "79a89dfadb2b321e2e4713b921473ff922bed9e0532612faa206f6e9dcc28123"
+      "trace_sha256": "7bb61aeadac03abbf47226aa2d82996cf00bfbc97b18d2438420c131cb69bfbd"
     },
     {
       "id": "tlc_rt_cfg2_hrtimer_self",
@@ -39,12 +39,12 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 86,
-      "distinct_states": 51,
+      "states_generated": 331,
+      "distinct_states": 156,
       "log": "evidence/logs/tlc_rt_cfg2_hrtimer_self.tlc.log",
-      "log_sha256": "9ac6cea32e03b592323ee8ffef3b9339ef7d2146c71e1b3f4f70e54c25588638",
+      "log_sha256": "68c794ad4e40cee85af8a32967604e6138d3265308c59bf3337e549d279a969d",
       "trace": "evidence/traces/tlc_rt_cfg2_hrtimer_self.trace.txt",
-      "trace_sha256": "09da862e4dbaab794f5f6367c7328c1e2f8a6986c5e3769ac1b13437b74970b2"
+      "trace_sha256": "7a1ccc29a623493ee728f9928a81d957c8df5677e6c77f48bdb79fe7e00bdcd7"
     },
     {
       "id": "tlc_rt_cfg3_hrtimer_abba",
@@ -55,12 +55,12 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 1051,
-      "distinct_states": 418,
+      "states_generated": 1372,
+      "distinct_states": 484,
       "log": "evidence/logs/tlc_rt_cfg3_hrtimer_abba.tlc.log",
-      "log_sha256": "3f273915329d33d941fb3216dffd4a70d341105966b0e0a467e59dc66d2c28ea",
+      "log_sha256": "cbc7748c3139e1dacd88899b090b362dcd80e4520a78e51eb7c3fbc0545c729d",
       "trace": "evidence/traces/tlc_rt_cfg3_hrtimer_abba.trace.txt",
-      "trace_sha256": "6d0f803d2f290387b7695805dc66045cb1981dc827feb87e521ba73a0b225cad"
+      "trace_sha256": "9af550423afb3fa33fb02ff6d9ceb22c6b54064fb870d85b040418aedd5fe1e1"
     },
     {
       "id": "tlc_rt_cfg4_no_rtmutex_raw",
@@ -70,10 +70,10 @@
       "expect": "pass",
       "status": "VERIFIED_PASS",
       "exit_code": 0,
-      "states_generated": 326,
-      "distinct_states": 100,
+      "states_generated": 770,
+      "distinct_states": 802,
       "log": "evidence/logs/tlc_rt_cfg4_no_rtmutex_raw.tlc.log",
-      "log_sha256": "258c19b603cdc816d7639c50cc7b3e987677968b14136be3a2b3da6f162dcfe6"
+      "log_sha256": "fd4cf43ce53c5c48176d3c1f10ea81c1035dde3103feffc4382a51c1d17aedcc"
     },
     {
       "id": "tlc_rt_cfg5_arena_leaf",
@@ -83,10 +83,39 @@
       "expect": "pass",
       "status": "VERIFIED_PASS",
       "exit_code": 0,
-      "states_generated": 1943,
-      "distinct_states": 655,
+      "states_generated": 20887,
+      "distinct_states": 5794,
       "log": "evidence/logs/tlc_rt_cfg5_arena_leaf.tlc.log",
-      "log_sha256": "8120979c4897e264e391aa532299f2d2bc1d2cfe5a63401f93e40463459a7a9f"
+      "log_sha256": "091227c5dba6e1e2051328340ac4f31b8dc9043767861c14bdcefa694806de7a"
+    },
+    {
+      "id": "tlc_rt_cfg6_rt_no_lateral_steal",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg6_RT_EqualPrioNoLateralSteal.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 275,
+      "distinct_states": 122,
+      "log": "evidence/logs/tlc_rt_cfg6_rt_no_lateral_steal.tlc.log",
+      "log_sha256": "c460a468bcfcefeee67dc80acb053609b5a2bdbf0bd7f076d25985f5f59c0d6f"
+    },
+    {
+      "id": "tlc_rt_cfg7_rt_higher_prio_steal",
+      "tool": "tlc",
+      "tla": "tla/RtSpinTrylockDeadlock.tla",
+      "cfg": "tla/Cfg7_RT_HigherPrioStealDeadlock.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "NoRawLockDeadlock",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 402,
+      "distinct_states": 192,
+      "log": "evidence/logs/tlc_rt_cfg7_rt_higher_prio_steal.tlc.log",
+      "log_sha256": "60a01fba249e7bcc50867efaca6a137b687fcd822e78e1c0cce063e9779db564",
+      "trace": "evidence/traces/tlc_rt_cfg7_rt_higher_prio_steal.trace.txt",
+      "trace_sha256": "80afb2e9aac01e614c6c5f64c28eee0e94855865d7e73feecf8cdd37e89580fa"
     },
     {
       "id": "cbmc_range_tree_sequence",

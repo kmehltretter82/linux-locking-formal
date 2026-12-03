@@ -100,11 +100,11 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
 - [x] **P0.4** Preserve verification logs, counterexample traces, and SHA-256 manifests under `evidence/`.
 
 ### P1 — Correct the `PREEMPT_RT` TLA+ Model & Source Correspondence
-- [ ] **P1.1** Model `pi_lock` acquisitions in `try_to_take_rt_mutex`, `task_blocks_on_rt_mutex`, and `mark_wakeup_next_waiter`; write `docs/SOURCE-CORRESPONDENCE.md`.
-- [ ] **P1.2** Introduce scheduling classes (`NORMAL`, `FIFO`, `RR`, `DL`), effective priorities, PI boosting, and `CanSteal(task, topWaiter)` (`rtmutex.c:436-451`).
-- [ ] **P1.3** Separate `hasWaitersBit` from `rtWaiters` queue emptiness (`rtmutex.c:1167-1175, 1353, 1379`).
-- [ ] **P1.4** Derive wakeup handoff from an explicit prior owner thread (removing `T2_PriorHolderReleased`) and model CPU IDs + IRQ/preempt state.
-- [ ] **P1.5** Add mutual-exclusion, task-state, no-abandoned-waiter, and fairness progress properties; reverify `Cfg1`–`Cfg5` and audit `arena->spinlock` leaf status in source.
+- [x] **P1.1** Model `pi_lock` acquisitions in `try_to_take_rt_mutex`, `task_blocks_on_rt_mutex`, and `mark_wakeup_next_waiter`; write `docs/SOURCE-CORRESPONDENCE.md`.
+- [x] **P1.2** Introduce scheduling classes (`NORMAL`, `FIFO`, `RR`, `DL`), effective priorities, PI boosting, and `CanSteal(task, topWaiter)` (`rtmutex.c:436-451`).
+- [x] **P1.3** Separate `hasWaitersBit` from `rtWaiters` queue emptiness (`rtmutex.c:1167-1175, 1353, 1379`).
+- [x] **P1.4** Derive wakeup handoff from an explicit prior owner thread (removing `T2_PriorHolderReleased`) and model CPU IDs + IRQ/preempt state.
+- [x] **P1.5** Add mutual-exclusion, task-state, no-abandoned-waiter, and fairness progress properties; reverify `Cfg1`–`Cfg5` and audit `arena->spinlock` leaf status in source.
 
 ### P2 — Strengthen `range_tree` CBMC Verification
 - [ ] **P2.1** Implement best-fit reference oracle (`__find_range`, `s64`, `-ENOENT`).

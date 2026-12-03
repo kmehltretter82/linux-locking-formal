@@ -11,10 +11,10 @@ See [PLAN.md](PLAN.md) for:
 
 ---
 
-## Current prototype models (baseline `v7.4-rc5`)
+## Current verified models and bounded prototypes (baseline `v7.4-rc5`)
 
 > [!IMPORTANT]
-> Commit `1f5b978` established initial runnable prototypes. Before relying on these models for general kernel guarantees, see [PLAN.md §3](PLAN.md#3-open-review-findings-on-prototype-1f5b978-must-fix-in-p0p2) for open `P0`–`P2` fidelity items (strict exit-code/JSON property checking in `check_all.sh`, `task->pi_lock` + priority-aware `rt_mutex_steal()` + decoupled `HAS_WAITERS` + explicit prior-owner handoff in TLA+, and best-fit `-ENOENT` oracle + unguarded `u32` boundary arithmetic + compiling actual `range_tree.c` in CBMC).
+> The P0 runner-integrity work, P1 RT-mutex refinements, and P2.1–P2.4 range-tree oracle/boundary work are complete at current HEAD. P2.5 still has a bounded-verification gap: the unmodified kernel source passes the exhaustive Clang ASan/UBSan differential harness, while direct CBMC pointer-SAT verification of the full dual-RB-tree implementation remains open. Every result applies only to its documented model and bounds; it is not a general kernel guarantee.
 
 ### 1. `PREEMPT_RT` `rt_spin_trylock()` / `rt_spin_unlock()` lock-order model (TLA+ / TLC)
 
@@ -44,7 +44,16 @@ Harness: [cbmc/range_tree_harness.c](cbmc/range_tree_harness.c)
 
 - **Explicit bounds (default):** `UNIVERSE = 6` slots, `MAX_NODES = 4` nodes, `NUM_STEPS = 3` nondeterministic operations from initial full range, `--unwind 8 --unwinding-assertions`.
 - **Currently verified on abstract array model:** interval validity/disjointness/maximal coalescing, reference-bitmap equivalence, `-ENOMEM` rollback atomicity (`3941710a504a`, `b51b058999e0`), and zero node allocations after `range_tree_find()` (`uaddr == 0`).
-- **Open `P2` items before upstream test extraction:** replace lowest-address `range_tree_find()` stub with exact best-fit (`range_size_root`, `s64` / `-ENOENT`) + full search oracle + negative control, test unguarded `u32` `start - 1` / `last + 1` wraparound, switch to an inductive arbitrary-bitmap harness, and compile actual kernel `kernel/bpf/range_tree.c` + `rbtree` under CBMC.
+- **Completed bounded checks:** exact best-fit (`range_size_root`, `s64` / `-ENOENT`) oracle and negative control, unguarded `u32` boundary arithmetic, and an inductive arbitrary-bitmap harness. The actual unmodified `range_tree.c` + `lib/rbtree.c` differential harness passes 38,912 ASan/UBSan cases; full direct CBMC pointer-SAT verification remains P2.5.
+
+### 3. Additional checked protocols
+
+- [`models/scheduler/SchedHotplugPush.tla`](models/scheduler/SchedHotplugPush.tla): CPU-hotplug/non-preferred-push ABA counterexamples and bounded safe alternatives.
+- [`models/raw-local-trylock/RawLocalTrylock.tla`](models/raw-local-trylock/RawLocalTrylock.tla): proposed acquired-flag protocol across Task/HardIRQ/NMI nesting, with a missing-flag negative control.
+- [`models/slub/SlubNolock.tla`](models/slub/SlubNolock.tla): bounded sheaf/barn/deferred object-token conservation and same-CPU NMI exclusion, with a reentry negative control.
+- [`models/deferred-free/DeferredFree.tla`](models/deferred-free/DeferredFree.tla): independent producer interleavings around `llist_add()`/`irq_work_queue()`, with a late-PENDING-clear lost-wakeup negative control.
+
+The exact bounds, omissions, source mappings, and epistemic limits are in each module header and [`docs/SOURCE-CORRESPONDENCE.md`](docs/SOURCE-CORRESPONDENCE.md).
 
 ---
 
@@ -53,6 +62,8 @@ Harness: [cbmc/range_tree_harness.c](cbmc/range_tree_harness.c)
 ```bash
 ./scripts/check_all.sh
 ```
+
+The strict runner rejects missing tools, parser/runtime failures, wrong negative-control properties, unexpected CBMC failures, and zero-state TLC runs. It records logs, counterexample traces, hashes, tool versions, and the pinned kernel revision in `evidence/manifest.json`.
 
 Environment variables (optional overrides):
 - `JAVA` — path to Java 21+ binary (auto-detects `java` or `/opt/homebrew/opt/openjdk@21/bin/java`)

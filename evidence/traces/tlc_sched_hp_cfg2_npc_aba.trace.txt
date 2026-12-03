@@ -105,29 +105,8 @@ State 5: <LoadBalance_PullAtoB line 226, col 5 to line 237, col 95 of module Sch
 /\ chosenCpu = "NONE"
 /\ hpStage = "takedown_stop"
 
-State 6: <Stopper_AcquirePiLock line 302, col 5 to line 309, col 84 of module SchedHotplugPush>
-/\ piLockOwner = "stopper"
-/\ movedToSelfNpc = FALSE
-/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
-/\ albBtoAQueued = TRUE
-/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
-/\ taskState = "queued"
-/\ taskCpusMask = {"A", "B", "C"}
-/\ taskRq = "B"
-/\ movedToOfflineRq = FALSE
-/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
-/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
-/\ taskMigDisabled = FALSE
-/\ rcuMustWaitStopper = FALSE
-/\ stopperPc = "have_pi"
-/\ dyingCpuNotVacated = FALSE
-/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
-/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
-/\ chosenCpu = "NONE"
-/\ hpStage = "takedown_stop"
-
-State 7: <Task_StartRunningOnB line 241, col 5 to line 248, col 95 of module SchedHotplugPush>
-/\ piLockOwner = "stopper"
+State 6: <Task_StartRunningOnB line 241, col 5 to line 248, col 95 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
 /\ movedToSelfNpc = FALSE
 /\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
 /\ albBtoAQueued = TRUE
@@ -140,14 +119,35 @@ State 7: <Task_StartRunningOnB line 241, col 5 to line 248, col 95 of module Sch
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
 /\ taskMigDisabled = FALSE
 /\ rcuMustWaitStopper = FALSE
-/\ stopperPc = "have_pi"
+/\ stopperPc = "idle"
 /\ dyingCpuNotVacated = FALSE
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
 /\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
 /\ chosenCpu = "NONE"
 /\ hpStage = "takedown_stop"
 
-State 8: <Task_MigrateDisable line 252, col 5 to line 260, col 84 of module SchedHotplugPush>
+State 7: <Task_MigrateDisable line 252, col 5 to line 260, col 84 of module SchedHotplugPush>
+/\ piLockOwner = "NONE"
+/\ movedToSelfNpc = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
+/\ albBtoAQueued = TRUE
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskState = "running"
+/\ taskCpusMask = {"A", "B", "C"}
+/\ taskRq = "B"
+/\ movedToOfflineRq = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE]
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE]
+/\ taskMigDisabled = TRUE
+/\ rcuMustWaitStopper = FALSE
+/\ stopperPc = "idle"
+/\ dyingCpuNotVacated = FALSE
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE]
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE"]
+/\ chosenCpu = "NONE"
+/\ hpStage = "takedown_stop"
+
+State 8: <Stopper_AcquirePiLock line 302, col 5 to line 309, col 84 of module SchedHotplugPush>
 /\ piLockOwner = "stopper"
 /\ movedToSelfNpc = FALSE
 /\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE]
@@ -294,4 +294,4 @@ State 14: <Hp_TakeCpuDownAndDyingCheck line 189, col 5 to line 197, col 64 of mo
 /\ chosenCpu = "C"
 /\ hpStage = "offline"
 
-23324 states generated, 4450 distinct states found, 280 states left on queue.
+23007 states generated, 4424 distinct states found, 311 states left on queue.

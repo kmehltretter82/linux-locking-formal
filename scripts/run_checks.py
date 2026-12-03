@@ -556,6 +556,27 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         tlc_suite.append({"id": cid, "tla": rlt_tla, "cfg": req(rlt_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
+    # 1e. Bounded SLUB sheaf/barn ownership protocol (P6.1).
+    slub_dir = ROOT / "models" / "slub"
+    slub_tla = req(slub_dir / "SlubNolock.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_slub_nolock_safe", "Cfg_SlubNolockSafe.cfg", "pass", None),
+        ("tlc_slub_broken_reentry", "Cfg_SlubBrokenReentry.cfg", "invariant_violation", "SheafMutualExclusion"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": slub_tla, "cfg": req(slub_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f. llist + irq_work deferred-free ordering (P6.2).
+    deferred_dir = ROOT / "models" / "deferred-free"
+    deferred_tla = req(deferred_dir / "DeferredFree.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_deferred_free_safe", "Cfg_DeferredFreeSafe.cfg", "pass", None),
+        ("tlc_deferred_free_broken_wake", "Cfg_DeferredFreeBrokenWake.cfg", "invariant_violation", "NoStrandedWake"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": deferred_tla,
+                          "cfg": req(deferred_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
     # 2. CBMC range_tree harness.
     rt_cbmc = req(ROOT / "cbmc" / "range_tree_harness.c")
     cbmc_registry = ROOT / "cbmc" / "checks.json"

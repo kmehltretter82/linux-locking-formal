@@ -32,6 +32,11 @@ While grounded in the concrete `PREEMPT_RT` + no-lock memory allocator (`kmalloc
    - **Never introduce new failure paths or fast-path regressions on `!RT`** (`bot+bpf-ci` `512e79b4496e5fce49ead171f27601bf869950e7ae54704276e47ff50a2963e2@mail.kernel.org` and Alexei on v3 Patch 1: sleepable `bpf_arena_alloc_pages(uaddr=NULL)` at `memory.max` previously reclaimed without touching `kmalloc_nolock()`).
    - **Do not duplicate merged upstream work** (`slab/for-7.5/kmalloc_nolock` `94fa741f681` covering `obj_cgroup_release`, `memcg_alloc_abort_single`, and `init_on_free` — use these as historical bug-corpus benchmarks instead; Yuan Chen's `3941710a504a` & `b51b058999e0`; Gregory Price's Dec 1 `mempolicy` skip in `kmalloc_nolock()`).
 5. **Anti-Premature-Patch Gate:** No mailing-list submissions until `P0`–`P3` gates are passed and independently reviewed and approved by the human author.
+6. **Terminology and evidence boundaries:**
+   - *Non-sleeping* means an implementation does not enter a sleepable primitive in the modeled context; *try-and-return* means it returns on contention. Neither term implies lock-free system-wide progress or wait-free per-operation termination.
+   - Functional equivalence between `!RT` and `PREEMPT_RT`, measured throughput/latency, and a formal worst-case bound are separate claims and require separate evidence.
+   - Percentages such as the proposed “~99% sheaf hit rate” are experimental hypotheses until a named workload, kernel configuration, sample size, and raw measurements are recorded under `evidence/`.
+7. **Composition before state-space growth:** Each P5–P10 component must publish an assume–guarantee contract $M_i \models A_i \Rightarrow G_i$. Cross-component claims require either discharging the assumptions from neighboring guarantees or labeling them as open environment assumptions. Do not substitute a larger fixed-instance model for parameterized or compositional justification.
 
 ---
 
@@ -42,7 +47,7 @@ While grounded in the concrete `PREEMPT_RT` + no-lock memory allocator (`kmalloc
    - Verify actual `kernel/bpf/range_tree.c` + dual RB-trees (`it_root` + `range_size_root`) with CBMC (and Frama-C WP + Lean `IntervalAlgebra` pilot) against a reference bitmap + best-fit oracle (`3941710a504a`, `b51b058999e0`, `u32` boundary preconditions, fault rollback), then extract small deterministic BPF selftests / KUnit tests.
 3. **Hard evidence on Option (c) vs. Option (e) (`P1` + `P3` + `P4.3` + `P8`):**
    - **Option (c) (Alexei's Sep 25 pick):** Determine empirically on clean `PREEMPT_RT` whether `hrtimer_cpu_base->lock` and other locks under `rq->lock` actually hang without lockdep, establishing the minimal exact forbidden lock set.
-   - **Option (e) (`raw_local_trylock_t` fast path on SLUB sheaves + memcg stocks):** Test whether a bounded non-`rtmutex` per-CPU fast path gives BPF strictly better behavior than Option (c) — letting ~99% of `bpf_task_storage_get(..., F_CREATE)`, `bpf_stream_vprintk()`, `bpf_task_work_schedule_*()`, and `bpf_arena` allocations **succeed** from per-CPU sheaves even inside `sched_waking`, `arena->spinlock`, hardirq, and NMI on `PREEMPT_RT`, with zero lock-tracking overhead and no `bpf_mem_alloc` preallocation waste.
+   - **Option (e) (`raw_local_trylock_t` fast path on SLUB sheaves + memcg stocks):** Test whether a bounded non-`rtmutex` per-CPU fast path gives BPF strictly better behavior than Option (c), including from `sched_waking`, `arena->spinlock`, hardirq, and NMI on `PREEMPT_RT`. The previously suggested “~99%” success rate is an **unmeasured experimental hypothesis**, not a design guarantee; NMI-enabling also requires a fresh audit of every newly reachable sheaf critical section.
 
 ---
 
@@ -124,7 +129,7 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
   $$\operatorname{Acyclic}\big(G \cup (H \times A)\big) \iff H \cap \operatorname{Reach}^*_G(A) = \varnothing$$
   followed by weaker conditions for partial and context-guarded edge insertion, `IntervalAlgebra` for `range_tree`, and a **`FieldStabilization` kernel-invariant pilot** (formalizing which `is_cpu_allowed(p, cpu)` predicates are stabilized by `p->pi_lock` + RCU vs. `p->pi_lock` + `rq->lock`).
 - [ ] **P4.2** Extend static lock-closure analysis to context-sensitive graphs *(Z3 guarded lock-closure analyzer `tools/lockclosure/analyze_lockclosure.py` verified across 16 cases)* and run **Apalache** symbolically against `RtSpinTrylockDeadlock.tla` *(pending `apalache-mc` installation)*.
-- [ ] **P4.3** Audit `include/linux/local_lock*.h` variants and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section *(source audit pending)*; build `RawLocalTrylock.tla` (Option e) *(`models/raw-local-trylock/RawLocalTrylock.tla` verified in TLC: safe + NMI negative control)*.
+- [ ] **P4.3** Audit `include/linux/local_lock*.h` variants and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section; build `RawLocalTrylock.tla` (Option e). *Current status: the acquired-flag protocol is verified in TLC (safe + NMI negative control), and `docs/LOCAL-LOCK-AUDIT.md` records the pinned source audit. Patch readiness remains open because NMI-enabling exposes KASAN/RCU/irq-work bodies and stock detach transformations still need source-level lifetime/accounting proofs and kernel tests.*
 - [ ] **P4.4** Add LKMM (`herd7`) litmus tests for per-CPU `raw_local_trylock_t` across task, hardirq, and NMI reentrancy *(litmus files added under `memory-models/lkmm/`; pending `herd7` execution)*.
 
 ---
@@ -145,9 +150,9 @@ Once `P0`–`P4` are solid, expand systematically along six research tracks:
   - `p->migration_disabled`: written locklessly by `p` while running on another CPU; stabilized **only** when `p` is guaranteed not running (`rq->lock` + queued / `!p->on_cpu`), exposing TOCTOU/ABA gaps when `select_fallback_rq()` runs before `rq_lock()`.
 
 ### P6 — Modular Allocator, Accounting & Lifecycle Protocol Models (`models/`)
-Avoid a monolithic kernel state machine; maintain focused, composable specs:
-1. **`SlubNolock.tla` (`models/slub/`):** Unique ownership-token conservation across per-CPU sheaves, barn, partial lists, remote CPUs, interrupted ops, and failed trylocks (`NoDoubleAllocation`, `NoDoubleFree`, `NoLostObjects`, `NoUseAfterFree`, `AllocationFailurePreservesOwnership`, `NoSleepingInAtomicContext`).
-2. **`DeferredFree.tla` (`models/deferred-free/`):** `kfree_nolock()` / `free_pages_nolock()` / `irq_work` / workqueues / concurrent draining / CPU migration & hotplug (targeting producer-enqueue vs. empty-queue-drain races and exactly-once reclamation).
+Avoid a monolithic kernel state machine; maintain focused, composable specs. Each model must state its environment assumptions, ownership boundary, progress vocabulary, and refinement gap to C. Connect them with assume–guarantee contracts rather than silently sharing state:
+1. **`SlubNolock.tla` (`models/slub/`):** Start with bounded unique ownership-token conservation across per-CPU sheaves, barn, interrupted operations, failed trylocks, and deferred fallback. Add partial lists, spare/RCU sheaves, capacity, memcg, hotplug, weak memory, and use-after-free tracking only as separately checked refinements; do not claim those properties from the initial token model.
+2. **`DeferredFree.tla` (`models/deferred-free/`):** Model independent MPSC producers, `llist_add()` -> `irq_work_queue()`, callback claim clearing, `llist_del_all()`, concurrent draining, and a lost-wakeup negative control. Distinguish ownership/at-most-once safety from eventual reclamation, which requires explicit fairness, CPU-hotplug, and worker-liveness assumptions.
 3. **`PerCpuPages.tla` (`models/page-allocator/`):** PCP ownership, draining, and migration.
 4. **`MemcgAccounting.tla` + CBMC (`models/memcg/`):** Stock batching and hierarchical accounting conservation ($C_{\mathrm{recorded}} = C_{\mathrm{live}} + C_{\mathrm{reserved}} + C_{\mathrm{pending}}$) across charge failures, aborts, stock drains, and deferred `obj_cgroup` release (benchmarking against `slab/for-7.5/kmalloc_nolock` `94fa741f681`).
 5. **`BpfArenaLifecycle.tla` (`models/bpf-arena/`):** End-to-end `Free -> Reserved -> PageAlloc -> Mapped -> Unmapped -> Deferred/Immediate Release -> Free` with failure transitions at every stage (no double virtual-address allocation, no page leak, no lost range, no dangling mapping).
@@ -158,6 +163,7 @@ Avoid a monolithic kernel state machine; maintain focused, composable specs:
      2. Reachability of the `is_migration_disabled(p)` ABA counterexample when `select_fallback_rq()` runs outside `rq->lock` in `sched_non_preferred_cpu_push_stop()` (moving `p` onto a dying CPU `C` with `rq(C)->online == 0` past `synchronize_rcu()`, or returning `cpu == rq->cpu`);
      3. Elimination of the ABA window when `__select_fallback_rq()` runs under `rq->lock` (while `p` is queued and `!on_cpu`).
 7. **`RcuObjectLifetime.tla` & `CpuHotplug.tla` (`models/rcu/`, P7):** Grace-period reclamation and general per-CPU teardown races.
+8. **Allocator API histories:** Add invocation/response histories and linearization points for allocation/free operations. Token conservation is necessary but does not establish linearizability; progress results must separately state try-and-return, lock-free, wait-free, or fairness-dependent termination.
 
 ### P7 — Multi-Level Weak-Memory Verification (`memory-models/` & `dat3m/`)
 Five-stage memory-consistency pipeline from abstract protocol to silicon:
@@ -171,13 +177,14 @@ Five-stage memory-consistency pipeline from abstract protocol to silicon:
 1. **`tools/lockclosure/` (building on Sparse / Coccinelle / Smatch):** Extract **guarded dependency graphs** $G = (V, E, \phi)$ with edge guards $u \xrightarrow{\phi(u,v)} v$ (e.g., `CONFIG_PREEMPT_RT`, `HAS_WAITERS`, scheduling class, wakeup branch); check guard conjunction satisfiability with Z3/`cvc5` before checking temporal reachability in TLC/Apalache.
 2. **`LockdepSemantics.tla` + Lean:** Formalize the soundness gap and correspondence between lockdep lock-class closure, individual lock instances (`current->pi_lock` vs `p->pi_lock`), trylock vs. blocking edges, IRQ nesting, and realizable runtime wait-for cycles.
 3. **`tools/policy-synthesis/` (CEGIS via Z3/SMT):** Synthesize minimal-cost locking/guard policies $P^* = \arg\min_P \operatorname{Cost}(P)$ subject to $\operatorname{NoDeadlock}(P) \land \operatorname{NoSleepInAtomicContext}(P) \land \operatorname{PreserveLeafLockCallers}(P) \land \operatorname{PreserveNonRTBehavior}(P) \land \operatorname{BoundedCriticalSection}(P)$.
+4. **Supervisory-control cross-check (`linux-rv-lean`):** Recast synthesized policies as maximally permissive supervisors, separating controllable allocator choices from uncontrollable interrupts, scheduling transitions, hotplug, and memory pressure. Prove safety and nonblocking only under explicit plant assumptions, and compare the supervisor against the SMT/CEGIS optimum.
 
 ### P9 — Real-Time Latency Verification (`UPPAAL` + `rtla`)
 - Build timed-automata models (`UPPAAL`) of raw-spinlock hold times, allocation critical sections, IRQ-disabled durations, PI chains, deferred freeing, and interference (`A[] (Allocation.CriticalSection imply Allocation.clock <= B)`).
 - Pair with empirical `rtla timerlat` and `rtla osnoise` tracing on `PREEMPT_RT` hosts (explicitly separating observed latency maxima from formal WCET/interference bounds).
 
 ### P10 — Refinement, Runtime Monitors (`rvgen`) & Historical Bug Benchmark (`runtime/` & `benchmarks/`)
-1. **`tools/trace-validator/`:** Standard JSON kernel trace schema (`lock_acquire`, `cpu`, `task`, `lock_class`, `lock_instance`, `irq_disabled`, `preempt_count`) checked against TLA+ next-state relations via simulation $K \longrightarrow K' \implies \alpha(K) \longrightarrow_M^* \alpha(K')$ — both validating kernel conformance and catching errors in our models.
+1. **`tools/trace-validator/`:** Standard JSON kernel trace schema (`lock_acquire`, `cpu`, `task`, `lock_class`, `lock_instance`, `irq_disabled`, `preempt_count`) checked against TLA+ next-state relations via simulation $K \longrightarrow K' \implies \alpha(K) \longrightarrow_M^* \alpha(K')$ — both validating kernel conformance and catching errors in our models. The observation model must represent dropped events, ring-buffer overflow, per-CPU clock skew/partial ordering, and uninstrumented transitions; a trace mismatch is inconclusive unless the required observation coverage is established.
 2. **Linux RV Monitors (`runtime/monitors/`, `rvgen`):** Synthesize deterministic monitors for monitorable safety properties (`nolock_context`, `rtmutex_handoff`, `raw_local_owner`, `deferred_free`, `irq_balance`, `lock_budget`), connecting directly with `kmehltretter82/linux-rv-lean`.
 3. **Historical Kernel Bug & Mutation Corpus (`benchmarks/`):** Curate real historical bugs (pre-`3941710a504a`/`b51b058999e0` `range_tree`, pre-`5541d897584` `kfree_rcu_sheaf` under `pi_lock`, pre-`94fa741f681` `memcg`/`objcg` nolock deadlocks, pre-`20261129` `mems_allowed_seq`, v3 Patch 1 `!RT` prealloc regression, and the `sched_non_preferred_cpu_push_stop()` pre-`rq->lock` `is_migration_disabled()` ABA window) and seeded mutations to benchmark detection power across TLC, Apalache, CBMC, Dartagnan, GenMC, and RV.
 
@@ -248,3 +255,5 @@ linux-locking-formal/
 5. Core **execution-context calculus** (`ExecutionContext.tla` + Lean 4).
 6. Automatic **kernel trace conformance validator** (`trace-validator`).
 7. **SLUB token-ownership (`SlubNolock.tla`)** and **deferred-free (`DeferredFree.tla`)** models.
+
+Before adding further phases, strengthen P5–P10 along four cross-cutting axes: parameterized verification beyond fixed CPU/task counts, relational `!RT`/`PREEMPT_RT` verification, configuration-aware proof coverage, and partial-observation trace semantics. These are obligations inside the existing architecture, not new roadmap breadth.

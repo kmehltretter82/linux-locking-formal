@@ -79,3 +79,41 @@ Audited across all 10 call sites in `kernel/bpf/arena.c` (`v7.4-rc5`, `fe6ff8d5d
 | `__balance_push_cpu_stop()` | `kernel/sched/core.c:8455-8475` | Holds `raw_spin_lock_irq(&p->pi_lock)` across `select_fallback_rq()` and `rq_lock(rq)` -> `__migrate_task()` (proposed: direct `move_queued_task()`). `rq->cpu` is already `!cpu_active`, and `cpus_write_lock` serializes hotplug. | `PushKind = "balance"` (`Cfg5`) |
 | `sched_non_preferred_cpu_push_stop()` | `kernel/sched/core.c:11355-11395` | Holds `raw_spin_lock_irq(&p->pi_lock)`, calls `select_fallback_rq()` *before* `rq_lock(rq)` (comment `:11367` notes fallback may take `rq->lock`). `rq->cpu` is still `cpu_active`, so an in-flight `__active_load_balance_cpu_stop()` on `migration/B` (`kernel/sched/fair.c`, checking `cpu_active(target_cpu)` without `cpu_preferred(target_cpu)` or `p->pi_lock`) can move `p` back onto `rqA` after `p` ran lockless `migrate_disable()`/`migrate_enable()` on `B`. | `PushKind = "npc"` (`Cfg1`–`Cfg4`) |
 | `sched_cpu_deactivate()` | `kernel/sched/core.c` | Sets `cpu_dying`, `!cpu_preferred`, `!cpu_active`, `balance_push`, waits `synchronize_rcu()` (blocked by `raw_spin_lock_irq(&p->pi_lock)`), then `sched_set_rq_offline()` (`rq->online = 0`) while `cpu_online()` stays true through `sched_cpu_wait_empty()`. | `Hp_Deactivate`, `Hp_FinishSyncRcuAndOfflineRq`, `Hp_TakeCpuDown` |
+
+---
+
+## 4. Local Trylock Context Protocol (`models/raw-local-trylock/RawLocalTrylock.tla`)
+
+| Kernel/proposed operation | `v7.4-rc5` location | Model correspondence and boundary |
+|---|---|---|
+| `!RT` acquired byte | `include/linux/local_lock_internal.h:145-177, 182-217` | `Task_TryAcquire`, `Irq_TryAcquire`, `Nmi_TryAcquire`, and `*_UnlockFlag` abstract the explicit acquired flag and balanced context restore. |
+| PREEMPT_RT context rejection | `include/linux/local_lock_internal.h:290-310` | Existing code returns false in hardirq/NMI at `:294-295`; the model instead studies a **proposed** raw acquired-flag protocol that admits those contexts. This is not a correspondence claim about current RT code. |
+| RT `spin_trylock()` | `include/linux/local_lock_internal.h:297-300` | `NoRtMutexTouched` describes the proposed raw primitive only. Current task/softirq RT code can touch the RT-mutex implementation. |
+
+The model covers one CPU's nesting and flag/IRQ bookkeeping. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `docs/LOCAL-LOCK-AUDIT.md`.
+
+---
+
+## 5. Bounded SLUB Ownership Protocol (`models/slub/SlubNolock.tla`)
+
+| Kernel operation | `v7.4-rc5` location | Model action(s) / abstraction |
+|---|---|---|
+| Per-CPU sheaf trylock | `mm/slub.c:4881`, `:6140`, `:6244`, `:6424` | `SheafTryAcquire`; `UseTrylock = FALSE` is a same-CPU NMI mutual-exclusion negative control, not historical kernel code. |
+| Object pop/push | `alloc_from_pcs():4892-4909`; `free_to_pcs():6152-6154` | `AllocFromSheaf`, `FreeToSheaf` transfer one abstract object token and release the sheaf lock. |
+| Barn replacement | `barn_replace_empty_sheaf():3261-3288`; `barn_replace_full_sheaf():3294-3326` | `AllocBarnAcquire` -> `AllocBarnMove` -> `AllocBarnRelease` splits the nested barn operation so other CPUs and NMIs can interleave. |
+| No-lock fallback/defer | SLUB no-lock callers return/fallback when trylocks fail; deferred RCU sheaves use `llist_add()` + `irq_work_queue()` at `mm/slub.c:6333-6339` | `FreeDeferContended`, followed by `DrainBarn*`, is an ownership abstraction; it is not a line-by-line model of the RCU-sheaf callback. |
+
+Omitted behavior is listed in the module header: spare/RCU sheaves, capacity, hooks, partial lists, memcg, hotplug, weak memory, and post-allocation use. `TokenConservation` and `SheafMutualExclusion` therefore apply only to the bounded abstract pools.
+
+---
+
+## 6. `irq_work` Deferred-Free Ordering (`models/deferred-free/DeferredFree.tla`)
+
+| Kernel operation | `v7.4-rc5` location | Model action(s) / abstraction |
+|---|---|---|
+| Producer enqueues and claims work | `mm/slub.c:6597-6618`; `kernel/irq_work.c:57-69, 116-127` | `ProdEnqueue` abstracts SLUB's `llist_add()`; `ProdQueueWork` abstracts `irq_work_claim()`/queueing and permits independent producers to interleave. |
+| Clear before callback | `irq_work_single():201-222` clears `IRQ_WORK_PENDING` at `:206-218` before `work->func(work)` at `:221` | `ConsBeginSafe` clears `irqPending`; `ConsDelAllSafe` is the callback's abstract list snapshot. |
+| SLUB list snapshot | `deferred_percpu_work_fn()` at `mm/slub.c:6549-6595`, with `llist_del_all()` at `:6561`, `:6584`, and `:6592` | `ConsDelAllSafe`/`ConsDelAllBroken` atomically move one abstract pending list to `draining`. The negative control's late clear is intentionally not kernel behavior. |
+| Reclaim | `deferred_percpu_work_fn():6562-6594` | `ConsReclaimOne` is an ownership-only abstraction of the three callback loops; it does not model `__slab_free()`, `kvfree_call_rcu()`, or `call_rcu()` internals. |
+
+`OwnershipPartition` is a bounded safety invariant. Eventual reclamation is deliberately unclaimed because the model has no weak fairness, CPU-hotplug, worker-liveness, or memory-order semantics.

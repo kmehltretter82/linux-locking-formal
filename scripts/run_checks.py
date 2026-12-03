@@ -532,6 +532,19 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         tlc_suite.append({"id": cid, "tla": req(p1_tla), "cfg": req(p1_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
+    # 1c. Scheduler push-stopper & CPU-hotplug migration model (P6.6).
+    shp_dir = ROOT / "models" / "scheduler"
+    shp_tla = req(shp_dir / "SchedHotplugPush.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_sched_hp_cfg1_normal_safe", "Cfg1_NormalHotplugSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg2_npc_aba", "Cfg2_NpcPush_MigrateDisableABA.cfg", "invariant_violation", "NoMoveToOfflineRq"),
+        ("tlc_sched_hp_cfg3_under_rqlock_safe", "Cfg3_NpcPush_UnderRqLockSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg4_recheck_safe", "Cfg4_NpcPush_MigrateTaskRecheckSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg5_balance_push_safe", "Cfg5_BalancePush_DirectMoveSafe.cfg", "pass", None),
+    ]:
+        tlc_suite.append({"id": cid, "tla": shp_tla, "cfg": req(shp_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
     # 2. CBMC range_tree harness.
     rt_cbmc = req(ROOT / "cbmc" / "range_tree_harness.c")
     cbmc_registry = ROOT / "cbmc" / "checks.json"
@@ -547,20 +560,45 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
     else:
         cbmc_suite.extend([
             {
-                "id": "cbmc_range_tree_sequence",
+                "id": "cbmc_range_tree_inductive",
                 "sources": [rt_cbmc],
-                "args": ["--bounds-check", "--pointer-check", "--unwind", "9", "--unwinding-assertions"],
+                "args": ["--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions"],
                 "expect": "pass",
                 "desc": None,
             },
             {
                 "id": "cbmc_range_tree_neg_v3_prealloc",
                 "sources": [rt_cbmc],
-                "args": ["-DTEST_V3_PREALLOC_BUG", "--bounds-check", "--pointer-check", "--unwind", "9", "--unwinding-assertions", "--stop-on-fail"],
+                "args": ["-DTEST_V3_PREALLOC_BUG", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
                 "expect": "assertion_violation",
                 "desc": "spare >= 0",
             },
+            {
+                "id": "cbmc_range_tree_neg_broken_find",
+                "sources": [rt_cbmc],
+                "args": ["-DTEST_BROKEN_FIND", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
+                "expect": "assertion_violation",
+                "desc": "best_fit_oracle",
+            },
+            {
+                "id": "cbmc_range_tree_neg_u32_wraparound",
+                "sources": [rt_cbmc],
+                "args": ["-DTEST_U32_WRAPAROUND", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
+                "expect": "assertion_violation",
+                "desc": "u32_boundary",
+            },
         ])
+
+    diff_test = ROOT / "models/bpf-arena/run_differential_test.sh"
+    if diff_test.is_file():
+        cmd_suite.append({
+            "id": "c_kernel_range_tree_differential_asan",
+            "tool": "clang-asan-ubsan",
+            "cmd": ["bash", str(diff_test)],
+            "cwd": ROOT,
+            "req": ["DIFFERENTIAL_ORACLE_OK"],
+            "forbid": ["ERROR: AddressSanitizer", "runtime error:"],
+        })
 
     # 3. Lean 4 proofs (only once proofs/lean exists).
     lean_dir = ROOT / "proofs/lean"

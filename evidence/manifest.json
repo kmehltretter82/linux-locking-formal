@@ -12,7 +12,7 @@
     "z3_version": "Z3 version 4.16.0 - 64 bit",
     "lean_version": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
   },
-  "total_checks": 9,
+  "total_checks": 17,
   "checks": [
     {
       "id": "tlc_rt_cfg1_pi_lock",
@@ -23,12 +23,12 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 103,
-      "distinct_states": 52,
+      "states_generated": 114,
+      "distinct_states": 58,
       "log": "evidence/logs/tlc_rt_cfg1_pi_lock.tlc.log",
-      "log_sha256": "08a691b36b91f5c6cdb1ac2ea99b349db1906875085d73cab5c703b7449df2f8",
+      "log_sha256": "0c5c15a30225bad0c11be4c2026af020d2c0c3357874d63bd4b3440d2ef479a9",
       "trace": "evidence/traces/tlc_rt_cfg1_pi_lock.trace.txt",
-      "trace_sha256": "7bb61aeadac03abbf47226aa2d82996cf00bfbc97b18d2438420c131cb69bfbd"
+      "trace_sha256": "332fed493981f5ed5ddf0a77989e336b964263e09d03c91fafabdf029ff88439"
     },
     {
       "id": "tlc_rt_cfg2_hrtimer_self",
@@ -39,12 +39,12 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 331,
-      "distinct_states": 156,
+      "states_generated": 323,
+      "distinct_states": 154,
       "log": "evidence/logs/tlc_rt_cfg2_hrtimer_self.tlc.log",
-      "log_sha256": "68c794ad4e40cee85af8a32967604e6138d3265308c59bf3337e549d279a969d",
+      "log_sha256": "0509e55fb1f5d4e659cf63621278b74845553c88657f48ea1a21bed64cf413ee",
       "trace": "evidence/traces/tlc_rt_cfg2_hrtimer_self.trace.txt",
-      "trace_sha256": "7a1ccc29a623493ee728f9928a81d957c8df5677e6c77f48bdb79fe7e00bdcd7"
+      "trace_sha256": "a404195a47f4709dc4fb9af82b1ae150c71a78c37a735a2139e4d0d58f0009e7"
     },
     {
       "id": "tlc_rt_cfg3_hrtimer_abba",
@@ -55,12 +55,12 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 1372,
-      "distinct_states": 484,
+      "states_generated": 1269,
+      "distinct_states": 455,
       "log": "evidence/logs/tlc_rt_cfg3_hrtimer_abba.tlc.log",
-      "log_sha256": "cbc7748c3139e1dacd88899b090b362dcd80e4520a78e51eb7c3fbc0545c729d",
+      "log_sha256": "4a0b03eb35458d3a5b7042b71592acdb2c91454cdaaa79d65efabb3b584d5ea0",
       "trace": "evidence/traces/tlc_rt_cfg3_hrtimer_abba.trace.txt",
-      "trace_sha256": "9af550423afb3fa33fb02ff6d9ceb22c6b54064fb870d85b040418aedd5fe1e1"
+      "trace_sha256": "abdc50e73bc200d99d5a28226366bcf39b4dbe148ece9cf05d4a1952a0f577d7"
     },
     {
       "id": "tlc_rt_cfg4_no_rtmutex_raw",
@@ -73,7 +73,7 @@
       "states_generated": 770,
       "distinct_states": 802,
       "log": "evidence/logs/tlc_rt_cfg4_no_rtmutex_raw.tlc.log",
-      "log_sha256": "fd4cf43ce53c5c48176d3c1f10ea81c1035dde3103feffc4382a51c1d17aedcc"
+      "log_sha256": "dbf2e02c17cc5a02b8ff3dccaeb41a4351a0c009b4367b71c0a6791ed4b11731"
     },
     {
       "id": "tlc_rt_cfg5_arena_leaf",
@@ -86,7 +86,7 @@
       "states_generated": 20887,
       "distinct_states": 5794,
       "log": "evidence/logs/tlc_rt_cfg5_arena_leaf.tlc.log",
-      "log_sha256": "091227c5dba6e1e2051328340ac4f31b8dc9043767861c14bdcefa694806de7a"
+      "log_sha256": "d3ba501770ab52144db6e95e5ec6964d48b680b1d9b343b7150bfba04d58a228"
     },
     {
       "id": "tlc_rt_cfg6_rt_no_lateral_steal",
@@ -99,7 +99,7 @@
       "states_generated": 275,
       "distinct_states": 122,
       "log": "evidence/logs/tlc_rt_cfg6_rt_no_lateral_steal.tlc.log",
-      "log_sha256": "c460a468bcfcefeee67dc80acb053609b5a2bdbf0bd7f076d25985f5f59c0d6f"
+      "log_sha256": "e748200e5e9c2336642266a99062de07842c96c374e7bf6b0bcb09caea3c6a10"
     },
     {
       "id": "tlc_rt_cfg7_rt_higher_prio_steal",
@@ -110,15 +110,83 @@
       "expected_property": "NoRawLockDeadlock",
       "status": "VERIFIED_COUNTEREXAMPLE",
       "exit_code": 12,
-      "states_generated": 402,
-      "distinct_states": 192,
+      "states_generated": 400,
+      "distinct_states": 191,
       "log": "evidence/logs/tlc_rt_cfg7_rt_higher_prio_steal.tlc.log",
-      "log_sha256": "60a01fba249e7bcc50867efaca6a137b687fcd822e78e1c0cce063e9779db564",
+      "log_sha256": "74e10e27a8ff4e77d7f4a8ffe7d39648ce90524588738263c34ab0589abdbdff",
       "trace": "evidence/traces/tlc_rt_cfg7_rt_higher_prio_steal.trace.txt",
-      "trace_sha256": "80afb2e9aac01e614c6c5f64c28eee0e94855865d7e73feecf8cdd37e89580fa"
+      "trace_sha256": "cbef0d328599c528e85517d2e2fb48d0be9ca3954022c3f90e5b9a29c8e94b74"
     },
     {
-      "id": "cbmc_range_tree_sequence",
+      "id": "tlc_sched_hp_cfg1_normal_safe",
+      "tool": "tlc",
+      "tla": "models/scheduler/SchedHotplugPush.tla",
+      "cfg": "models/scheduler/Cfg1_NormalHotplugSafe.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 8392,
+      "distinct_states": 1428,
+      "log": "evidence/logs/tlc_sched_hp_cfg1_normal_safe.tlc.log",
+      "log_sha256": "12a06db7b4673d82b35742bb7788148df1b09ac9180c3e6d7053d5522d9f88cb"
+    },
+    {
+      "id": "tlc_sched_hp_cfg2_npc_aba",
+      "tool": "tlc",
+      "tla": "models/scheduler/SchedHotplugPush.tla",
+      "cfg": "models/scheduler/Cfg2_NpcPush_MigrateDisableABA.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "NoMoveToOfflineRq",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 12045,
+      "distinct_states": 2074,
+      "log": "evidence/logs/tlc_sched_hp_cfg2_npc_aba.tlc.log",
+      "log_sha256": "6ad3d5acee18670ed62cde2135e0d53d96a959576fb68d708c06db3848614123",
+      "trace": "evidence/traces/tlc_sched_hp_cfg2_npc_aba.trace.txt",
+      "trace_sha256": "e3a2010bc93a195b9d516fc0f6c5affbb11487f4098f88135b9b4bf48ae562a9"
+    },
+    {
+      "id": "tlc_sched_hp_cfg3_under_rqlock_safe",
+      "tool": "tlc",
+      "tla": "models/scheduler/SchedHotplugPush.tla",
+      "cfg": "models/scheduler/Cfg3_NpcPush_UnderRqLockSafe.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 8422,
+      "distinct_states": 1284,
+      "log": "evidence/logs/tlc_sched_hp_cfg3_under_rqlock_safe.tlc.log",
+      "log_sha256": "10a9a912a31b25df3fcaf2bb6d555cb8d6c41d18e61af145907d556a6746c704"
+    },
+    {
+      "id": "tlc_sched_hp_cfg4_recheck_safe",
+      "tool": "tlc",
+      "tla": "models/scheduler/SchedHotplugPush.tla",
+      "cfg": "models/scheduler/Cfg4_NpcPush_MigrateTaskRecheckSafe.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 12398,
+      "distinct_states": 2092,
+      "log": "evidence/logs/tlc_sched_hp_cfg4_recheck_safe.tlc.log",
+      "log_sha256": "90526f098a9593e0247a7af6e3ab7fd5f597181b981b23831d2797ce9cfbaa20"
+    },
+    {
+      "id": "tlc_sched_hp_cfg5_balance_push_safe",
+      "tool": "tlc",
+      "tla": "models/scheduler/SchedHotplugPush.tla",
+      "cfg": "models/scheduler/Cfg5_BalancePush_DirectMoveSafe.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 7793,
+      "distinct_states": 1084,
+      "log": "evidence/logs/tlc_sched_hp_cfg5_balance_push_safe.tlc.log",
+      "log_sha256": "b4c2e71d7f1c8dc26134a2235e874220412deaead3e33e79815a7c34e3887342"
+    },
+    {
+      "id": "cbmc_range_tree_inductive",
       "tool": "cbmc",
       "sources": [
         "cbmc/range_tree_harness.c"
@@ -127,15 +195,15 @@
         "--bounds-check",
         "--pointer-check",
         "--unwind",
-        "9",
+        "10",
         "--unwinding-assertions"
       ],
       "expect": "pass",
       "status": "VERIFIED_PASS",
       "exit_code": 0,
-      "properties_checked": 258,
-      "log": "evidence/logs/cbmc_range_tree_sequence.cbmc.json",
-      "log_sha256": "953f1629d5a9ba55f6f4a38c2ede5118303207e263c6f7ffce3eb9fa0fe7af81"
+      "properties_checked": 363,
+      "log": "evidence/logs/cbmc_range_tree_inductive.cbmc.json",
+      "log_sha256": "af8eafb419723b6ffe8072e48906a36a9308133d5fa6bf6a89f418e2e937ed8f"
     },
     {
       "id": "cbmc_range_tree_neg_v3_prealloc",
@@ -148,7 +216,7 @@
         "--bounds-check",
         "--pointer-check",
         "--unwind",
-        "9",
+        "10",
         "--unwinding-assertions",
         "--stop-on-fail"
       ],
@@ -164,7 +232,74 @@
       "exit_code": 10,
       "properties_checked": 1,
       "log": "evidence/logs/cbmc_range_tree_neg_v3_prealloc.cbmc.json",
-      "log_sha256": "645d21118fe58a07197c584f9b4835be6de75f74612adeee0b0431fbb4f25e00"
+      "log_sha256": "04b450a306e47c04951a6eb9f8f179d7e1f4cfd8b4f4c90c26c695f66bde09cc"
+    },
+    {
+      "id": "cbmc_range_tree_neg_broken_find",
+      "tool": "cbmc",
+      "sources": [
+        "cbmc/range_tree_harness.c"
+      ],
+      "args": [
+        "-DTEST_BROKEN_FIND",
+        "--bounds-check",
+        "--pointer-check",
+        "--unwind",
+        "10",
+        "--unwinding-assertions",
+        "--stop-on-fail"
+      ],
+      "expect": "assertion_violation",
+      "expected_violation": "best_fit_oracle",
+      "matched_properties": [
+        {
+          "property": "check_find_oracle.assertion.6",
+          "description": "assertion found_sz == min_fit_sz && \"best_fit_oracle\""
+        }
+      ],
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 10,
+      "properties_checked": 1,
+      "log": "evidence/logs/cbmc_range_tree_neg_broken_find.cbmc.json",
+      "log_sha256": "1000a6d0c77b49aa6511e4c6487a39e90d2c221ea3f83828e4499bcd8215a936"
+    },
+    {
+      "id": "cbmc_range_tree_neg_u32_wraparound",
+      "tool": "cbmc",
+      "sources": [
+        "cbmc/range_tree_harness.c"
+      ],
+      "args": [
+        "-DTEST_U32_WRAPAROUND",
+        "--bounds-check",
+        "--pointer-check",
+        "--unwind",
+        "10",
+        "--unwinding-assertions",
+        "--stop-on-fail"
+      ],
+      "expect": "assertion_violation",
+      "expected_violation": "u32_boundary",
+      "matched_properties": [
+        {
+          "property": "check_u32_wraparound.assertion.1",
+          "description": "assertion rt.nodes[i].rn_start <= rt.nodes[i].rn_last && \"u32_boundary\""
+        }
+      ],
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 10,
+      "properties_checked": 1,
+      "log": "evidence/logs/cbmc_range_tree_neg_u32_wraparound.cbmc.json",
+      "log_sha256": "97c2a0a3ab8ac094aa408dce9a4526717599a0f95b33afe0f958dbf75c1a7917"
+    },
+    {
+      "id": "c_kernel_range_tree_differential_asan",
+      "tool": "clang-asan-ubsan",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/c_kernel_range_tree_differential_asan.log",
+      "log_sha256": "1e60d277d5f127d68829059f5db81339305a2608817bfd1d1d6af4fc599f2bb0"
     }
   ]
 }

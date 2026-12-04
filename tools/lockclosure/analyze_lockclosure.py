@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: MPL-2.0
 """
 Context-sensitive guarded lock-closure analyzer (P4.2 / P8.1) using Z3.
 

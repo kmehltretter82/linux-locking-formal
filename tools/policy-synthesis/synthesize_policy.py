@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: MPL-2.0
 """
 CEGIS / MaxSMT Locking & Context-Guard Policy Synthesizer (P8.3).
 

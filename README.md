@@ -69,3 +69,13 @@ Environment variables (optional overrides):
 - `JAVA` — path to Java 21+ binary (auto-detects `java` or `/opt/homebrew/opt/openjdk@21/bin/java`)
 - `TLA2TOOLS` — path to `tla2tools.jar` (defaults to `$HOME/codex/tla/tools/tla2tools.jar`)
 - `CBMC` — path to `cbmc` (defaults to `cbmc`)
+
+## License
+
+MPL-2.0, see [`LICENSE`](LICENSE). Code copied from or built into the
+Linux kernel keeps the kernel's license, GPL-2.0, as its SPDX line says:
+the kernel sources under `models/bpf-arena/kernel_v74rc5/`, the CBMC and
+differential harnesses that compile kernel code, the KUnit tests, the BPF
+programs, and the kernel debug hooks in `runtime/sched-npc-repro/`. The
+kernel patches under `runtime/sched-npc-repro/sched-urgent-patches/` are
+copies of upstream commits and keep their GPL-2.0 license.

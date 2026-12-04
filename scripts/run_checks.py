@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: MPL-2.0
 """
 Strict, version-pinned verification runner for linux-locking-formal (P0.1-P0.4).
 

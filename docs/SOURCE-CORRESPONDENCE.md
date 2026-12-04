@@ -56,6 +56,7 @@ Audited across all 10 call sites in `kernel/bpf/arena.c` (`v7.4-rc5`, `fe6ff8d5d
 - `rtmutex_spin_on_owner()` adaptive spinning optimization (`rtmutex.c:1495-1545`) — only affects performance/contention timing, not raw-lock acquisition order.
 - Weak-memory reordering of lockless `rt_mutex_cmpxchg_*` fast paths — deferred to `P7` (`herd7` / Dartagnan).
 - `CONFIG_DEBUG_RT_MUTEXES` deadlock-detection chainwalk and `ww_mutex` backoff paths (`rtmutex.c:1257-1270`).
+- The owner's rq lock in the PI boost: `task_blocks_on_rt_mutex()` calls `rt_mutex_adjust_prio()` (`rtmutex.c:1281`), which calls `rt_mutex_setprio(owner)` (`:547`), which takes `__task_rq_lock(owner)` (`kernel/sched/core.c:7821`), all with `wait_lock` and `owner->pi_lock` held. `T2_SlowLockBoostRelOwnerPi` changes `effPrio` without it. Not omitted on purpose: found from the P3.2 hangs (`evidence/phase3/2026-12-04/`), where the BPF caller holds `rq->__lock` (`hrtick_start()`, `start_dl_timer()`) and this step closes a two-CPU cycle with the owner's `rt_spin_unlock()`. No configuration gives the BPF caller an rq lock: `OuterLock` is a single lock (`pi_T2`, `hrtimer_lock` or `arena_lock`). The Option (c) guard (`option_c_pi_rq`) rejects allocations under an rq lock, so the cycle is no counterexample to it. Whether any configuration's result changes once the step is modelled has not been checked (`PLAN.md` P3.2.1).
 
 ---
 
@@ -65,20 +66,35 @@ Audited across all 10 call sites in `kernel/bpf/arena.c` (`v7.4-rc5`, `fe6ff8d5d
 |---|---|---|---|
 | `rn_size()` | `kernel/bpf/range_tree.c:49-52` | `rn_last - rn_start + 1`; overflows `u32` if `rn_start == 0 && rn_last == UINT32_MAX` | Verified in `cbmc/range_tree_harness.c` (`P2.3`) |
 | `__find_range()` / `range_tree_find()` | `kernel/bpf/range_tree.c:55-82` | Best-fit over `range_size_root` (smallest interval with `size >= len`), returns `s64` (`rn_start` or `-ENOENT`) | Exact best-fit oracle + `-DTEST_BROKEN_FIND` negative control (`P2.1`–`P2.2`) |
-| `range_tree_clear()` | `kernel/bpf/range_tree.c:136-183` | Splits only when `rn_start < start && rn_last > last`; pre-allocates `new_rn` before mutating tree (`3941710a504a`). When `start == range_tree_find(rt, len)`, `rn_start == start`, so 0 allocations. | Verified in both abstract and actual kernel-source CBMC harnesses (`P2.4`–`P2.5`) |
-| `range_tree_set()` | `kernel/bpf/range_tree.c:199-254` | **Unguarded `u32` wraparound at `:212-213`:** `range_it_iter_first(rt, start - 1, start - 1)` and `last + 1`. Safe in `arena.c` only because `arena.c:302-304` enforces `max_entries * PAGE_SIZE <= SZ_4G` (`max_entries <= 2^20 < UINT32_MAX`). Pre-allocates `new_rn` before `range_tree_clear()` (`b51b058999e0`). | Explicitly tested via `-DTEST_U32_WRAPAROUND` negative control (`P2.3`) and actual kernel `range_tree.c` verification (`P2.5`) |
+| `range_tree_clear()` | `kernel/bpf/range_tree.c:136-183` | Splits only when `rn_start < start && rn_last > last`; pre-allocates `new_rn` before mutating tree (`3941710a504a`). When `start == range_tree_find(rt, len)`, `rn_start == start`, so 0 allocations. | Verified in the abstract harness and in the partitioned CBMC matrix that imports unmodified `range_tree.c` over semantic tree shims (`P2.4`–`P2.5`) |
+| `range_tree_set()` | `kernel/bpf/range_tree.c:199-254` | **Unguarded `u32` wraparound at `:212-213`:** `range_it_iter_first(rt, start - 1, start - 1)` and `last + 1`. Safe in `arena.c` only because `arena.c:302-304` enforces `max_entries * PAGE_SIZE <= SZ_4G` (`max_entries <= 2^20 < UINT32_MAX`). Pre-allocates `new_rn` before `range_tree_clear()` (`b51b058999e0`). | Explicitly tested via the `-DTEST_U32_WRAPAROUND` negative control (`P2.3`) and the unmodified-`range_tree.c` semantic-tree CBMC matrix (`P2.5`); tagged-pointer `lib/rbtree.c` is only covered by the differential harness |
+
+The P2.5 CBMC matrix partitions the finite five-slot obligation by all 32 initial bitmaps and every valid one-step clear, set, find, or destroy argument (1,152 cases). This partition is a solver tactic: allocation failure remains nondeterministic within each applicable case. It verifies the imported `range_tree.c`, both tree orderings, interval augmentation, bitmap equivalence, best-fit behavior, pointer/bounds safety, and emitted unwinding assertions. The CBMC shims intentionally omit red-black balancing and tagged parent/color pointers; therefore this result does **not** close the direct-`lib/rbtree.c` portion of P2.5. The separate 38,912-case ASan/UBSan differential run covers the actual `lib/rbtree.c` implementation operationally, but is testing evidence rather than a bounded proof.
 
 ---
 
 ## 3. Scheduler Push Stoppers & CPU Hotplug Migration (`models/scheduler/SchedHotplugPush.tla`)
 
-| Kernel function | `v7.4-rc5` location | Locks held / concurrency semantics | Model action(s) |
+Base `v7.4-rc5` plus `peterz/queue.git sched/urgent` at `22bdf9cf90ec`. Line numbers are `v7.4-rc5`.
+
+| Kernel function | Location | Locks held / concurrency semantics | Model action(s) |
 |---|---|---|---|
-| `is_cpu_allowed()` | `kernel/sched/core.c:2565-2595` | Checks `task_allowed_on_cpu(p, cpu)` (`p->cpus_mask`, under `p->pi_lock`), then **`if (is_migration_disabled(p)) return cpu_online(cpu)` (`:2574-2575`)** bypassing `cpu_active()` and `cpu_dying()`, then `task_can_migrate_to_preferred()` and `cpu_active(cpu)`. | `IsCpuAllowed(cpu)` |
-| `select_fallback_rq()` | `kernel/sched/core.c:3626-3670` | Iterates `cpumask_of_node(nid)` (then `p->cpus_ptr`) — **not** `cpu_active_mask` — returning the first CPU with `is_cpu_allowed(p, dest_cpu)`. | `Stopper_SelectFallbackPreRqLock` (and under `rq->lock` in `Cfg3`) |
-| `__balance_push_cpu_stop()` | `kernel/sched/core.c:8455-8475` | Holds `raw_spin_lock_irq(&p->pi_lock)` across `select_fallback_rq()` and `rq_lock(rq)` -> `__migrate_task()` (proposed: direct `move_queued_task()`). `rq->cpu` is already `!cpu_active`, and `cpus_write_lock` serializes hotplug. | `PushKind = "balance"` (`Cfg5`) |
-| `sched_non_preferred_cpu_push_stop()` | `kernel/sched/core.c:11355-11395` | Holds `raw_spin_lock_irq(&p->pi_lock)`, calls `select_fallback_rq()` *before* `rq_lock(rq)` (comment `:11367` notes fallback may take `rq->lock`). `rq->cpu` is still `cpu_active`, so an in-flight `__active_load_balance_cpu_stop()` on `migration/B` (`kernel/sched/fair.c`, checking `cpu_active(target_cpu)` without `cpu_preferred(target_cpu)` or `p->pi_lock`) can move `p` back onto `rqA` after `p` ran lockless `migrate_disable()`/`migrate_enable()` on `B`. | `PushKind = "npc"` (`Cfg1`–`Cfg4`) |
-| `sched_cpu_deactivate()` | `kernel/sched/core.c` | Sets `cpu_dying`, `!cpu_preferred`, `!cpu_active`, `balance_push`, waits `synchronize_rcu()` (blocked by `raw_spin_lock_irq(&p->pi_lock)`), then `sched_set_rq_offline()` (`rq->online = 0`) while `cpu_online()` stays true through `sched_cpu_wait_empty()`. | `Hp_Deactivate`, `Hp_FinishSyncRcuAndOfflineRq`, `Hp_TakeCpuDown` |
+| `__migrate_disable()` / `__migrate_enable()` | `include/linux/sched.h:2444-2497` | Fast paths change `p->migration_disabled` with no lock when `p->cpus_ptr == &p->cpus_mask`. Otherwise `___migrate_enable()` takes `p->pi_lock`. | `Task_MigrateDisable`, `Task_MigrateEnable` |
+| `is_cpu_allowed()` | `kernel/sched/core.c:2567-2598` | `task_allowed_on_cpu()`, then **`if (is_migration_disabled(p)) return cpu_online(cpu)` (`:2574-2575`)**, skipping `cpu_active()` and `cpu_dying()`. | `IsCpuAllowed(cpu)` |
+| `select_fallback_rq()` | `kernel/sched/core.c:3626` | Returns the first allowed CPU of the node mask, then `p->cpus_ptr`. In `22bdf9cf90ec` it is a wrapper that takes `__task_rq_lock(p)` around `__select_fallback_rq()`. | `Stopper_SelectFallbackPreRqLock` (under `rq->lock` in `Cfg3`) |
+| `__balance_push_cpu_stop()` | `kernel/sched/core.c:8450-8475` | `p->pi_lock`, `select_fallback_rq()`, then `rq_lock()`. `rc5`: `__migrate_task()` rechecks; `22bdf9cf90ec`: direct `move_queued_task()`. `rq->cpu` is `!cpu_active`, and `cpus_write_lock` serializes hotplug. | `PushKind = "balance"` (`Cfg5`) |
+| `_cpu_down()` / `_cpu_up()` -> `cpus_write_lock()` -> `percpu_down_write()` -> `rcu_sync_enter()` | `kernel/cpu.c:1415, 1622`, `kernel/locking/percpu-rwsem.c:235`, `kernel/rcu/sync.c:105-142` | `synchronize_rcu()` if `cpu_hotplug_lock`'s rcu_sync is idle; no wait in `GP_EXIT`/`GP_REPLAY`. Only CPU hotplug takes the write lock. | `Hp_WriteLockStart`, `Hp_WriteLockGpEnd`, `PrevHotplugRecent` (`Cfg7` = FALSE) |
+| `rcu_sync_exit()` -> `call_rcu_hurry()` -> `rcu_sync_func()`; Tree RCU starts one grace period at a time | `kernel/rcu/sync.c`, `kernel/rcu/tree.c` | G1 (the preceding writer's grace period) keeps rcu_sync in `GP_EXIT`; `sched_cpu_deactivate()`'s `synchronize_rcu()` gets the next grace period G2 | `hpStage` suffix `_g1`, `G1_End`, `Hp_GpStart`, `G1WaitsPasses` (`Cfg8` = TRUE) |
+| `sched_non_preferred_cpu_push_stop()` | `kernel/sched/core.c:11351-11395` | `p->pi_lock`, `select_fallback_rq()` *before* `rq_lock(rq)`, then `task_rq/queued/!migration_disabled` check. `rc5`: `__migrate_task()` rechecks `is_cpu_allowed()` (`Cfg4`). `22bdf9cf90ec`: direct `move_queued_task()` (`Cfg2`, `Cfg6`). | `PushKind = "npc"` (`Cfg1`-`Cfg4`, `Cfg6`-`Cfg8`), `Stopper_*` |
+| `sched_balance_rq()` | `kernel/sched/fair.c:13770` | `env->cpus = span & cpu_preferred_mask`, computed once per pass. A pass that began while A was preferred can still pull from A. Rq locks only, never `p->pi_lock`. | `LoadBalance_PullAtoD`, `LoadBalance_PullDtoB` |
+| `sched_balance_domains()` | `kernel/sched/fair.c:14256-14316` | Whole pass under `rcu_read_lock()`. Softirq, non-preemptible on `!PREEMPT_RT`. Blocks `synchronize_rcu()` if it began before the grace period. | `rcuMustWaitB`, `rcuMustWaitD` |
+| active balance queueing | `kernel/sched/fair.c:13940-13985` | Not queued if `busiest->curr` is dequeued (`:13972`). The stop work cannot run before a non-preemptible pass on the target returns. | `albBtoAQueued`, `bLoadBalanceActive` |
+| `__active_load_balance_cpu_stop()` | `kernel/sched/fair.c:14087-14160` | Checks `cpu_active()` of both CPUs only. Detaches under the busiest rq lock, attaches under the target rq lock, never `p->pi_lock`. | `ActiveLB_StopperMoveBtoA`, `ActiveLB_StopperCompleteNoMove` |
+| `sched_cpu_deactivate()` | `kernel/sched/core.c:8749-8790` | `!preferred`, `!active`, `balance_push_set()`, `synchronize_rcu()`, then `sched_set_rq_offline()`. `cpu_online()` stays true. | `Hp_Deactivate`, `Hp_FinishSyncRcuAndOfflineRq` |
+| `balance_push()` | `kernel/sched/core.c:8486` | A task that runs on the outgoing CPU is handed to `__balance_push_cpu_stop()` there, which needs `p->pi_lock`. Ineffective once `multi_cpu_stop` runs on that CPU. | `BalancePush_EvictFromHotplugCpu` |
+| `sched_cpu_wait_empty()`, `takedown_cpu()`, `sched_cpu_dying()` | `kernel/sched/core.c:8841`, `kernel/cpu.c:1302-1316`, `kernel/sched/core.c:8884-8900` | `stop_machine()` queues `multi_cpu_stop` on every online CPU behind already queued stop work. `sched_cpu_dying()` warns "Dying CPU not properly vacated!". | `Hp_WaitEmpty`, `Hp_QueueStopMachine`, `Hp_TakeCpuDownAndDyingCheck` |
+| `cpu_stopper_thread()` | `kernel/stop_machine.c:485-515` | Callbacks run one at a time with preemption disabled. | `Stopper_*` atomicity, stop work ordering |
+| steal governor | `drivers/virt/steal_governor.c` | Changes `cpu_preferred_mask` under `cpus_read_lock()`, every `interval_ms` (default 1000, minimum 100). | `Governor_TogglePreferredB` (over-approximated: not blocked during hotplug) |
 
 ---
 
@@ -117,3 +133,52 @@ Omitted behavior is listed in the module header: spare/RCU sheaves, capacity, ho
 | Reclaim | `deferred_percpu_work_fn():6562-6594` | `ConsReclaimOne` is an ownership-only abstraction of the three callback loops; it does not model `__slab_free()`, `kvfree_call_rcu()`, or `call_rcu()` internals. |
 
 `OwnershipPartition` is a bounded safety invariant. Eventual reclamation is deliberately unclaimed because the model has no weak fairness, CPU-hotplug, worker-liveness, or memory-order semantics.
+
+---
+
+## 7. No-Lock Page-Free Escape Paths (`P3.4`)
+
+This section records the source-level basis and review state of
+`[PATCH v2] mm/page_alloc: fix shuffling and reporting for no-lock frees`
+(`<20261022062523.97082-1-kmehltretter@gmail.com>`). It is a correspondence
+and merge-status audit, not a running-kernel proof.
+
+### 7.1 `v7.4-rc5` execution paths
+
+| Step | `v7.4-rc5` location | Context / consequence |
+|---|---|---|
+| In-tree BPF caller | `kernel/bpf/arena.c:523-530` | `arena_vm_fault()` may fail `raw_res_spin_lock_irqsave(&arena->spinlock, flags)` and free its preallocated page through `free_pages_nolock()`. Other rollback frees occur at `:602` and `:625`; the API itself also permits IRQ/NMI callers. |
+| No-lock flag propagation | `mm/page_alloc.c:5645-5652` | `free_pages_nolock()` calls `___free_pages(..., FPI_NOLOCK)`. For PCP-eligible pages, `__free_frozen_pages()` uses try/defer handling at `:2958-3003`; a successful path to the zone free still propagates `FPI_NOLOCK`. |
+| Unconditional shuffle escape | `mm/page_alloc.c:1011-1018` | After buddy merging, `__free_one_page()` calls `shuffle_pick_tail()` for shuffle orders without testing `FPI_NOLOCK`. |
+| RT-mutex-backed randomness | `mm/shuffle.c:162-180`; `drivers/char/random.c:488-542` | Exhausting the static 64-bit shuffle cache calls `get_random_u64()`. Once the CRNG is ready, the generated batched-entropy function takes `batched_entropy_u64.lock` with `local_lock_irqsave()` (`random.c:520`). On `PREEMPT_RT`, this is not valid beneath an unrelated raw spinlock. |
+| Unconditional reporting escape | `mm/page_alloc.c:1020-1022`; `mm/page_reporting.h:24-45` | A qualifying free calls `__page_reporting_notify()` unless only `FPI_SKIP_REPORT_NOTIFY` is set; `FPI_NOLOCK` is not considered. |
+| Workqueue transition | `mm/page_reporting.c:64-110` | Notification can reach `queue_delayed_work(system_freezable_wq, ...)` at `:67`, which is not an NMI-safe operation. |
+
+The same relevant code and line numbers are present at the requested upstream
+comparison point `94fa741f6811adb21ed611c31ba5d1fe24435eca`.
+
+### 7.2 v2 change and preserved behavior
+
+The v2 patch keeps ordinary frees on the existing cached
+`get_random_u64()` path, but passes `allow_spin = false` for `FPI_NOLOCK` and
+uses a boot-seeded per-CPU `prandom_u32_state()` there. It also excludes
+`FPI_NOLOCK` from page-reporting notification. Thus ordinary shuffling and
+reporting remain enabled, while no-lock frees avoid these two operations.
+The patch's reported QEMU checks exercised forced refill under a raw spinlock;
+they did not inject an NMI, prove every caller context, or establish a general
+progress bound.
+
+### 7.3 Review and merge status (checked 2026-12-03)
+
+- The archived v2 thread has one observed direct review reply:
+  `Acked-by: Zi Yan <ziy@nvidia.com>`
+  (`<DMBFY2ZGL367.LVBHVXCR4GPO@nvidia.com>`). The reply suggested sharing a
+  helper with the similar slab initialization pattern, but otherwise said the
+  change looked good.
+- The patch was **not observed merged** in either current official tip checked:
+  mainline `d06ce6f1eb5eeffd4ebcfde345dc34a98131d106` (2026-12-02) or
+  `slab/for-next` `d59573a33dcc187bf1db9fa2a254c501ffb227e5`
+  (2026-12-02). Both still call `shuffle_pick_tail()` without an `allow_spin`
+  argument and call `page_reporting_notify_free()` without an `FPI_NOLOCK`
+  guard. This is a point-in-time reachability check, not a statement about
+  maintainer intent or future merge state.

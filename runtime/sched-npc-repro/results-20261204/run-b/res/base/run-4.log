@@ -1,0 +1,174 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+Booting from ROM...
+c[?7l[2Jpid 16's current affinity mask: 7f
+pid 16's new affinity mask: 1
+=== GUEST_BOOT_ALIVE ===
+RELEASE: 7.4.0-rc5-00004-g8765dfa65ec7-dirty  CPUS: 0-6
+PREFERRED: 0-6
+CONFIG_PREEMPT_LAZY=y
+CONFIG_PREFERRED_CPU=y
+CONFIG_HZ=1000
+CONFIG_STEAL_GOVERNOR=m
+offline cpu5 done: 0-4,6
+cpus A=2 B=1 C=3 D=4 X=5 E=6 armed=0 abort=0()
+e_spinning=0 x_done=0 b_locked=0 rcu_sync_state_before_b_lock=0
+x_ready=0 d_held=0 c_held=0 a_alb_pass=0 alb_queued=0 flipped=0
+b_deact=0 a_pilock=0 d_steered=0 p_md_done=0 a_selected=-1(md=0) c_steered=0
+msc_cpus=0x7f a_done=0 a_dest=-1 a_moved=0 bait_md_done=0
+p: pid=208 task_cpu=2 on_rq=1 on_cpu=1 state=0x0 loops=38997668 last_cpu=2
+ns: d_held=0 c_held=0 x_unlock=0 flip=0 a_qs_ok=0 a_pilock=0 a_release=0
+--- online X (1796343872.%N)
+online X rc=0
+cpus A=2 B=1 C=3 D=4 X=5 E=6 armed=1 abort=0()
+e_spinning=1 x_done=1 b_locked=0 rcu_sync_state_before_b_lock=0
+x_ready=1 d_held=1 c_held=1 a_alb_pass=1 alb_queued=1 flipped=0
+b_deact=0 a_pilock=0 d_steered=0 p_md_done=0 a_selected=-1(md=0) c_steered=0
+msc_cpus=0x7f a_done=0 a_dest=-1 a_moved=0 bait_md_done=1
+p: pid=208 task_cpu=2 on_rq=1 on_cpu=1 state=0x0 loops=46385832 last_cpu=2
+ns: d_held=3659570283 c_held=3753560827 x_unlock=3641589259 flip=0 a_qs_ok=0 a_pilock=0 a_release=0
+--- offline B (in background; it may not return)
+=== STATE_5S_AFTER_OFFLINE_START ===
+cpus A=2 B=1 C=3 D=4 X=5 E=6 armed=1 abort=0()
+e_spinning=1 x_done=1 b_locked=1 rcu_sync_state_before_b_lock=3
+x_ready=1 d_held=1 c_held=1 a_alb_pass=1 alb_queued=1 flipped=1
+b_deact=1 a_pilock=1 d_steered=1 p_md_done=1 a_selected=1(md=1) c_steered=1
+msc_cpus=0x7f a_done=1 a_dest=1 a_moved=1 bait_md_done=1
+p: pid=208 task_cpu=1 on_rq=1 on_cpu=1 state=0x0 loops=125685513 last_cpu=1
+ns: d_held=3659570283 c_held=3753560827 x_unlock=3641589259 flip=3993919939 a_qs_ok=4001557799 a_pilock=4001574206 a_release=4003168917
+online mask: 0,2-6
+p /proc stat cpu field: 1
+=== TRACE ===
+            init-1       [000] .....     3.649385: npcr_cpu_up_hook: npcr: X write unlock next, E spinning
+          npcr_p-208     [002] ..s1.     3.982385: npcr_alb_queued: npcr: A queued active balance on C
+            init-214     [000] .....     4.003853: npcr_cpu_down_prelock: npcr: B before cpus_write_lock(), rcu_sync gp_state=3
+            init-214     [000] .....     4.003854: npcr_cpu_down_locked: npcr: B cpus_write_lock() taken
+         cpuhp/1-22      [001] .....     4.003912: npcr_deactivate_hook: npcr: sched_cpu_deactivate(B) before synchronize_rcu()
+    npcr_blocker-205     [006] .....     4.005922: npcr_blocker_fn: npcr: E released
+     migration/2-28      [002] d..2.     4.009370: npcr_npc_before_select: npcr: A stopper holds p->pi_lock, p@2, A reported QS for B's GP: 1
+          <idle>-0       [004] ..s1.     4.009419: npcr_lb_steer: npcr: D pass released, steer src=A p@2
+          <idle>-0       [004] d.s2.     4.009424: sched_migrate_task: comm=npcr_p pid=208 prio=120 orig_cpu=2 dest_cpu=4
+     migration/2-28      [002] d..2.     4.009449: npcr_npc_after_select: npcr: A selected CPU1, p@4 md=1
+       npcr_bait-207     [003] .Ns.1     4.009454: npcr_lb_steer: npcr: C pass released, steer src=D p@4
+       npcr_bait-207     [003] dNs11     4.009457: sched_migrate_task: comm=npcr_p pid=208 prio=120 orig_cpu=4 dest_cpu=3
+     migration/3-33      [003] d..2.     4.009465: sched_migrate_task: comm=npcr_p pid=208 prio=120 orig_cpu=3 dest_cpu=2
+     migration/2-28      [002] d..2.     4.010964: npcr_npc_after_select: npcr: A released before rq_lock, p@2 msc=0x2
+     migration/2-28      [002] d..3.     4.010964: npcr_npc_checked: npcr: A under rq_lock: move=1 dest=CPU1 p@2
+     migration/2-28      [002] d..3.     4.010967: sched_migrate_task: comm=npcr_p pid=208 prio=120 orig_cpu=2 dest_cpu=1
+=== DMESG ===
+[    3.634771] smpboot: Booting Node 0 Processor 5 APIC 0x5
+[    4.004971] ------------[ cut here ]------------
+[    4.004974] Dying CPU not properly vacated!
+[    4.004975] WARNING: kernel/sched/core.c:8887 at sched_cpu_dying+0x6e/0x1b0, CPU#1: migration/1/23
+[    4.004985] Modules linked in:
+[    4.004998] CPU: 1 UID: 0 PID: 23 Comm: migration/1 Not tainted 7.4.0-rc5-00004-g8765dfa65ec7-dirty #1 PREEMPT(lazy) 
+[    4.005001] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    4.005002] Stopper: multi_cpu_stop+0x0/0x140 <- __stop_cpus.constprop.0+0x78/0xb0
+[    4.005009] RIP: 0010:sched_cpu_dying+0x6e/0x1b0
+[    4.005012] Code: 83 a5 a0 0a 00 00 03 48 89 ef e8 3d ce ff ff 83 7d 00 01 75 0e 8b 85 f0 0c 00 00 85 c0 0f 84 cc 00 00 00 48 8d 3d d2 e1 c0 01 <67> 48 0f b9 3a 44 8b bd 28 0b 00 00 8b 4d 00 48 c7 c6 cc be 8a ac
+[    4.005014] RSP: 0000:ffffa0d7400f3d40 EFLAGS: 00010002
+[    4.005016] RAX: ffffffffad5dd460 RBX: ffff92f3fdc580a0 RCX: 0000000000000400
+[    4.005018] RDX: ffff92f45067a000 RSI: ffffffffad605040 RDI: ffffffffaccf1520
+[    4.005019] RBP: ffff92f3fdc6a280 R08: 0000000000000001 R09: 0000000000000000
+[    4.005020] R10: 0000000000000057 R11: 0000000000000001 R12: 0000000000000001
+[    4.005021] R13: ffff92f3fdc6a2c8 R14: 0000000000000001 R15: 0000000000000000
+[    4.005041] FS:  0000000000000000(0000) GS:ffff92f45067a000(0000) knlGS:0000000000000000
+[    4.005044] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    4.005045] CR2: 0000000000000000 CR3: 000000006a230001 CR4: 0000000000370ef0
+[    4.005046] Call Trace:
+[    4.005093]  <TASK>
+[    4.005096]  cpuhp_invoke_callback+0x135/0x480
+[    4.005102]  __cpuhp_invoke_callback_range+0x7a/0xf0
+[    4.005105]  take_cpu_down+0x60/0x80
+[    4.005108]  multi_cpu_stop+0xfe/0x140
+[    4.005115]  ? __pfx_multi_cpu_stop+0x10/0x10
+[    4.005118]  cpu_stopper_thread+0x9a/0x140
+[    4.005121]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    4.005123]  smpboot_thread_fn+0xef/0x240
+[    4.005125]  kthread+0xdf/0x110
+[    4.005129]  ? __pfx_kthread+0x10/0x10
+[    4.005131]  ret_from_fork+0x186/0x230
+[    4.005138]  ? __pfx_kthread+0x10/0x10
+[    4.005140]  ret_from_fork_asm+0x1a/0x30
+[    4.005144]  </TASK>
+[    4.005145] ---[ end trace 0000000000000000 ]---
+[    4.005147] CPU1 enqueued tasks (2 total):
+[    4.005151] 	pid: 23, name: migration/1
+[    4.005158] 	pid: 208, name: npcr_p
+[    4.005205] ------------[ cut here ]------------
+[    4.005206] WARNING: kernel/stop_machine.c:391 at stop_one_cpu_nowait+0x3c/0x50, CPU#1: npcr_p/208
+[    4.005211] Modules linked in:
+[    4.005213] CPU: 1 UID: 0 PID: 208 Comm: npcr_p Tainted: G        W           7.4.0-rc5-00004-g8765dfa65ec7-dirty #1 PREEMPT(lazy) 
+[    4.005216] Tainted: [W]=WARN
+[    4.005218] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    4.005219] RIP: 0010:stop_one_cpu_nowait+0x3c/0x50
+[    4.005222] Code: 00 00 48 89 f7 f3 48 ab 4c 89 4e 10 44 89 c7 48 89 56 20 48 8b 04 24 48 89 46 18 e8 5e f6 ff ff 84 c0 74 05 e9 45 ec f8 00 90 <0f> 0b 90 e9 3c ec f8 00 66 66 2e 0f 1f 84 00 00 00 00 00 90 90 90
+[    4.005223] RSP: 0000:ffffa0d7403b7d40 EFLAGS: 00010046
+[    4.005225] RAX: 0000000000000000 RBX: ffff92f3fdc6a280 RCX: 0000000000000000
+[    4.005226] RDX: 0000000000000001 RSI: 0000000000000087 RDI: ffff92f3fdc5cba8
+[    4.005227] RBP: ffff92f383b68000 R08: 0000000000000001 R09: ffffffffab0e6250
+[    4.005228] R10: 0000000000000002 R11: 0000000000000001 R12: ffff92f3fdc6a2c8
+[    4.005228] R13: 0000000000000000 R14: ffff92f383b68000 R15: 0000000000000000
+[    4.005246] FS:  0000000000000000(0000) GS:ffff92f45067a000(0000) knlGS:0000000000000000
+[    4.005248] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    4.005250] CR2: 0000000000000000 CR3: 000000006a230001 CR4: 0000000000370ef0
+[    4.005251] Call Trace:
+[    4.005252]  <TASK>
+[    4.005252]  balance_push+0xbd/0x170
+[    4.005257]  finish_task_switch.isra.0+0x2ea/0x340
+[    4.005260]  __schedule+0x542/0xfb0
+[    4.005298]  preempt_schedule+0x36/0x50
+[    4.005300]  preempt_schedule_thunk+0x16/0x40
+[    4.005303]  try_to_wake_up+0x3a3/0x750
+[    4.005307]  ? __pfx_npcr_p_fn+0x10/0x10
+[    4.005310]  npcr_p_fn+0x121/0x200
+[    4.005312]  kthread+0xdf/0x110
+[    4.005314]  ? __pfx_kthread+0x10/0x10
+[    4.005316]  ret_from_fork+0x186/0x230
+[    4.005318]  ? __pfx_kthread+0x10/0x10
+[    4.005320]  ret_from_fork_asm+0x1a/0x30
+[    4.005322]  </TASK>
+[    4.005323] ---[ end trace 0000000000000000 ]---
+=== DMESG_TAIL ===
+[    4.005252]  balance_push+0xbd/0x170
+[    4.005257]  finish_task_switch.isra.0+0x2ea/0x340
+[    4.005260]  __schedule+0x542/0xfb0
+[    4.005298]  preempt_schedule+0x36/0x50
+[    4.005300]  preempt_schedule_thunk+0x16/0x40
+[    4.005303]  try_to_wake_up+0x3a3/0x750
+[    4.005307]  ? __pfx_npcr_p_fn+0x10/0x10
+[    4.005310]  npcr_p_fn+0x121/0x200
+[    4.005312]  kthread+0xdf/0x110
+[    4.005314]  ? __pfx_kthread+0x10/0x10
+[    4.005316]  ret_from_fork+0x186/0x230
+[    4.005318]  ? __pfx_kthread+0x10/0x10
+[    4.005320]  ret_from_fork_asm+0x1a/0x30
+[    4.005322]  </TASK>
+[    4.005323] ---[ end trace 0000000000000000 ]---
+=== GUEST_DONE ===
+[    9.281990] sysrq: Trigger a crash
+[    9.281993] Kernel panic - not syncing: sysrq triggered crash
+[    9.285050] CPU: 0 UID: 0 PID: 1 Comm: init Tainted: G        W           7.4.0-rc5-00004-g8765dfa65ec7-dirty #1 PREEMPT(lazy) 
+[    9.288707] Tainted: [W]=WARN
+[    9.289738] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    9.293341] Call Trace:
+[    9.294224]  <TASK>
+[    9.294993]  vpanic+0x32b/0x3c0
+[    9.296087]  panic+0x5e/0x60
+[    9.297098]  sysrq_handle_crash+0x15/0x20
+[    9.298473]  __handle_sysrq+0xba/0x170
+[    9.299781]  write_sysrq_trigger+0x54/0x70
+[    9.301119]  proc_reg_write+0x54/0xa0
+[    9.302356]  vfs_write+0xf6/0x440
+[    9.303486]  ksys_write+0x68/0xe0
+[    9.304638]  do_syscall_64+0xdf/0x4c0
+[    9.305903]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[    9.307545] RIP: 0033:0x464314
+[    9.308638] Code: c7 00 16 00 00 00 b8 ff ff ff ff c3 66 2e 0f 1f 84 00 00 00 00 00 f3 0f 1e fa 80 3d 7c 1a 1a 00 00 74 13 b8 01 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 54 c3 0f 1f 00 55 48 89 e5 48 83 ec 20 48 89
+[    9.314502] RSP: 002b:00007ffcdd161538 EFLAGS: 00000202 ORIG_RAX: 0000000000000001
+[    9.316965] RAX: ffffffffffffffda RBX: 0000000000000001 RCX: 0000000000464314
+[    9.319248] RDX: 0000000000000002 RSI: 00000000405913a0 RDI: 0000000000000001
+[    9.321531] RBP: 00007ffcdd161560 R08: 0000000000000001 R09: 0000000000000007
+[    9.323864] R10: 00000000000001b6 R11: 0000000000000202 R12: 00000000405913a0
+[    9.326146] R13: 0000000000000002 R14: 0000000000000000 R15: 000000004058fd80
+[    9.328447]  </TASK>
+[    9.329973] Kernel Offset: 0x29e00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)

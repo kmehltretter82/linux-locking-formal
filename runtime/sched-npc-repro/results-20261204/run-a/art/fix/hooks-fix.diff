@@ -1,0 +1,270 @@
+diff --git a/kernel/cpu.c b/kernel/cpu.c
+index 376d297a6..bd4e8a9ed 100644
+--- a/kernel/cpu.c
++++ b/kernel/cpu.c
+@@ -1400,6 +1400,9 @@ static int cpuhp_down_callbacks(unsigned int cpu, struct cpuhp_cpu_state *st,
+ }
+ 
+ /* Requires cpu_add_remove_lock to be held */
++void npcr_cpu_down_locked(unsigned int cpu);
++void npcr_cpu_down_prelock(unsigned int cpu, int rss_state);
++
+ static int __ref _cpu_down(unsigned int cpu, int tasks_frozen,
+ 			   enum cpuhp_state target)
+ {
+@@ -1412,7 +1415,9 @@ static int __ref _cpu_down(unsigned int cpu, int tasks_frozen,
+ 	if (!cpu_present(cpu))
+ 		return -EINVAL;
+ 
++	npcr_cpu_down_prelock(cpu, READ_ONCE(cpu_hotplug_lock.rss.gp_state));
+ 	cpus_write_lock();
++	npcr_cpu_down_locked(cpu);
+ 
+ 	/*
+ 	 * Keep at least one housekeeping cpu onlined to avoid generating
+@@ -1613,6 +1618,8 @@ void cpuhp_online_idle(enum cpuhp_state state)
+ }
+ 
+ /* Requires cpu_add_remove_lock to be held */
++void npcr_cpu_up_hook(unsigned int cpu);
++
+ static int _cpu_up(unsigned int cpu, int tasks_frozen, enum cpuhp_state target)
+ {
+ 	struct cpuhp_cpu_state *st = per_cpu_ptr(&cpuhp_state, cpu);
+@@ -1673,6 +1680,7 @@ static int _cpu_up(unsigned int cpu, int tasks_frozen, enum cpuhp_state target)
+ 	target = min((int)target, CPUHP_BRINGUP_CPU);
+ 	ret = cpuhp_up_callbacks(cpu, st, target);
+ out:
++	npcr_cpu_up_hook(cpu);
+ 	cpus_write_unlock();
+ 	arch_smt_update();
+ 	return ret;
+diff --git a/kernel/rcu/tree.c b/kernel/rcu/tree.c
+index aea3aef73..4f9f6387b 100644
+--- a/kernel/rcu/tree.c
++++ b/kernel/rcu/tree.c
+@@ -5122,3 +5122,49 @@ void __init rcu_init(void)
+ #include "tree_exp.h"
+ #include "tree_nocb.h"
+ #include "tree_plugin.h"
++
++
++/*
++ * npcr debug test: snapshot for a full grace period starting after now, and
++ * whether the grace period that completes @snap is running and @cpu has
++ * already reported its quiescent state for it to its leaf rcu_node.
++ */
++unsigned long npcr_rcu_snap(void);
++bool npcr_rcu_qs_reported(int cpu, unsigned long snap);
++bool npcr_rcu_gp_waits_for(int cpu);
++unsigned long npcr_rcu_gp_seq(void);
++
++unsigned long npcr_rcu_snap(void)
++{
++	return rcu_seq_snap(&rcu_state.gp_seq);
++}
++
++bool npcr_rcu_qs_reported(int cpu, unsigned long snap)
++{
++	struct rcu_data *rdp = per_cpu_ptr(&rcu_data, cpu);
++	struct rcu_node *rnp = rdp->mynode;
++	unsigned long gs = READ_ONCE(rcu_state.gp_seq);
++
++	if (!rcu_seq_state(gs) || (gs | RCU_SEQ_STATE_MASK) + 1 != snap)
++		return false;
++	if (READ_ONCE(rnp->gp_seq) != gs)
++		return false;
++	return !(READ_ONCE(rnp->qsmask) & rdp->grpmask);
++}
++
++unsigned long npcr_rcu_gp_seq(void)
++{
++	return READ_ONCE(rcu_state.gp_seq);
++}
++
++/* A grace period is running and @cpu has not reported its QS for it yet. */
++bool npcr_rcu_gp_waits_for(int cpu)
++{
++	struct rcu_data *rdp = per_cpu_ptr(&rcu_data, cpu);
++	struct rcu_node *rnp = rdp->mynode;
++	unsigned long gs = READ_ONCE(rcu_state.gp_seq);
++
++	if (!rcu_seq_state(gs) || READ_ONCE(rnp->gp_seq) != gs)
++		return false;
++	return READ_ONCE(rnp->qsmask) & rdp->grpmask;
++}
+diff --git a/kernel/sched/Makefile b/kernel/sched/Makefile
+index b1f1a3670..32874ad0d 100644
+--- a/kernel/sched/Makefile
++++ b/kernel/sched/Makefile
+@@ -40,3 +40,4 @@ obj-y += core.o
+ obj-y += fair.o
+ obj-y += build_policy.o
+ obj-y += build_utility.o
++obj-y += npcr.o
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index 54df37f18..49448093c 100644
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -8776,6 +8776,7 @@ int sched_cpu_deactivate(unsigned int cpu)
+ 	 *
+ 	 * Do sync before park smpboot threads to take care the RCU boost case.
+ 	 */
++	npcr_deactivate_hook(cpu);
+ 	synchronize_rcu();
+ 
+ 	sched_domains_free_llc_id(cpu);
+@@ -11361,15 +11362,23 @@ static int sched_non_preferred_cpu_push_stop(void *arg)
+ 		 * subsequent validation of task's current rq will help to
+ 		 * safely bail out.
+ 		 */
+-		cpu = select_fallback_rq(rq->cpu, p);
++		npcr_npc_before_select(p, rq->cpu);
++		cpu = -1;
++		npcr_npc_after_select(p, rq->cpu, nr_cpu_ids);
+ 		context_unsafe_alias(rq);
+ 		rq_lock(rq, &rf);
+ 		rq->npc_push_work_pending = false;
+ 		update_rq_clock(rq);
++		npcr_npc_checked(p, rq->cpu, cpu, task_rq(p) == rq &&
++				 task_on_rq_queued(p) && !is_migration_disabled(p));
+ 
+ 		if (task_rq(p) == rq && task_on_rq_queued(p) &&
+ 		    !is_migration_disabled(p)) {
+-			struct rq *dest_rq = move_queued_task(rq, &rf, p, cpu);
++			struct rq *dest_rq;
++
++			cpu = __select_fallback_rq(rq->cpu, p);
++			npcr_npc_checked(p, rq->cpu, cpu, 1);
++			dest_rq = move_queued_task(rq, &rf, p, cpu);
+ 
+ 			if (rq != dest_rq)
+ 				schedstat_inc(p->stats.nr_migrations_cpu_non_preferred);
+@@ -11400,6 +11409,9 @@ void sched_push_current_non_preferred_cpu(struct rq *rq)
+ {
+ 	struct task_struct *push_task = rq->curr;
+ 
++	if (unlikely(READ_ONCE(npcr.armed)) && npcr_npc_gate(rq))
++		return;
++
+ 	scoped_guard(rq_lock, rq) {
+ 		/* Push the task if its explicit affinity allows */
+ 		if (!task_can_migrate_to_preferred(push_task, rq->cpu))
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 8a55571b9..5c8b529ac 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -13769,6 +13769,21 @@ static int sched_balance_rq(int this_cpu, struct rq *this_rq,
+ 
+ 	cpumask_and(cpus, sched_domain_span(sd), cpu_preferred_mask);
+ 
++	if (unlikely(READ_ONCE(npcr.armed))) {
++		int npcr_src = npcr_lb_steer(this_cpu, sd, idle);
++
++		if (npcr_src >= 0) {
++			if (!cpumask_test_cpu(npcr_src, cpus)) {
++				npcr_lb_steer_refused(this_cpu, npcr_src);
++				goto out_balanced;
++			}
++			busiest = cpu_rq(npcr_src);
++			env.migration_type = migrate_task;
++			env.imbalance = 1;
++			goto npcr_steered;
++		}
++	}
++
+ 	schedstat_inc(sd->lb_count[idle]);
+ 
+ redo:
+@@ -13797,6 +13812,7 @@ static int sched_balance_rq(int this_cpu, struct rq *this_rq,
+ 		goto out_balanced;
+ 	}
+ 
++npcr_steered:
+ 	WARN_ON_ONCE(busiest == env.dst_rq);
+ 
+ 	update_lb_imbalance_stat(&env, sd, idle);
+@@ -13941,7 +13957,8 @@ static int sched_balance_rq(int this_cpu, struct rq *this_rq,
+ 	    !(env.flags & LBF_LLC_PINNED))
+ 		sd->nr_balance_failed++;
+ 
+-	if (!need_active_balance(&env))
++	if (!need_active_balance(&env) &&
++	    !npcr_force_alb(this_cpu, cpu_of(busiest)))
+ 		goto out_unbalanced;
+ 
+ 	scoped_guard (raw_spin_rq_lock_irqsave, busiest) {
+@@ -13981,6 +13998,7 @@ static int sched_balance_rq(int this_cpu, struct rq *this_rq,
+ 		stop_one_cpu_nowait(cpu_of(busiest),
+ 				    alb_stop_fn(&env), busiest,
+ 				    &busiest->active_balance_work);
++		npcr_alb_queued(this_cpu, cpu_of(busiest));
+ 	}
+ 	preempt_enable();
+ 
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 804c70317..5f1ca43dd 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -4366,4 +4366,39 @@ void sched_push_current_non_preferred_cpu(struct rq *rq);
+ static inline void sched_push_current_non_preferred_cpu(struct rq *rq) { }
+ #endif
+ 
++
++/* npcr: debug-only test of the npc push stopper window (kernel/sched/npcr.c) */
++struct npcr_state {
++	int armed, abort, done;
++	char abort_what[32];
++	int a, b, c, d, x, e;
++	struct task_struct *p, *hog, *bait, *blocker;
++	int e_go, e_spinning, b_locked, x_done, rss_state_before_b_lock, b_sync_soon;
++	unsigned long e_seq;
++	int x_ready, d_held, c_held, a_alb_pass, alb_queued, flipped;
++	int b_deact;
++	unsigned long b_deact_jiffies, gp_snap;
++	u64 qs_ok_ns;
++	int a_pilock, d_steered, c_steered, p_md_done, bait_md_done, hog_go;
++	int a_selected, a_selected_md, a_done, a_dest, a_moved;
++	unsigned long p_loops, bait_loops;
++	int p_last_cpu;
++	u64 d_held_ns, c_held_ns, x_unlock_ns, flip_ns, a_pilock_ns, a_release_ns;
++};
++extern struct npcr_state npcr;
++extern unsigned long npcr_msc_cpus;
++int npcr_lb_steer(int this_cpu, struct sched_domain *sd, enum cpu_idle_type idle);
++void npcr_lb_steer_refused(int this_cpu, int src);
++bool npcr_force_alb(int this_cpu, int src_cpu);
++void npcr_alb_queued(int this_cpu, int src_cpu);
++bool npcr_npc_gate(struct rq *rq);
++void npcr_npc_before_select(struct task_struct *p, int cpu);
++void npcr_npc_after_select(struct task_struct *p, int cpu, int sel);
++void npcr_npc_checked(struct task_struct *p, int cpu, int dest, int moved);
++void npcr_deactivate_hook(unsigned int cpu);
++unsigned long npcr_rcu_snap(void);
++bool npcr_rcu_qs_reported(int cpu, unsigned long snap);
++bool npcr_rcu_gp_waits_for(int cpu);
++unsigned long npcr_rcu_gp_seq(void);
++
+ #endif /* _KERNEL_SCHED_SCHED_H */
+diff --git a/kernel/stop_machine.c b/kernel/stop_machine.c
+index d085ba1f4..7d132fd49 100644
+--- a/kernel/stop_machine.c
++++ b/kernel/stop_machine.c
+@@ -28,6 +28,9 @@
+  * Structure to determine completion condition and record errors.  May
+  * be shared by works on different cpus.
+  */
++/* npcr debug test: CPUs that entered multi_cpu_stop() */
++unsigned long npcr_msc_cpus;
++
+ struct cpu_stop_done {
+ 	atomic_t		nr_todo;	/* nr left to execute */
+ 	int			ret;		/* collected return value */
+@@ -212,6 +215,7 @@ static int multi_cpu_stop(void *data)
+ 	 * When called from stop_machine_from_inactive_cpu(), irq might
+ 	 * already be disabled.  Save the state and restore it on exit.
+ 	 */
++	set_bit(cpu, &npcr_msc_cpus);
+ 	local_save_flags(flags);
+ 
+ 	if (!msdata->active_cpus) {

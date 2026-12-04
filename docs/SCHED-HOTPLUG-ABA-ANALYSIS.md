@@ -1,85 +1,295 @@
-# Formal Analysis: Scheduler Push-Stopper `is_cpu_allowed()` / `migrate_disable()` ABA Window
+# Push-Stopper `select_fallback_rq()` / `migrate_disable()` ABA Window
 
-Pinned Kernel Reference: **Linux `v7.4-rc5` (`fe6ff8d5d67`)**
-Mechanized Artifacts:
-- TLA+/TLC model (6 configs): [models/scheduler/SchedHotplugPush.tla](../models/scheduler/SchedHotplugPush.tla)
-- Lean 4 proofs (8 theorems, zero `sorry`): [proofs/lean/FieldStabilization.lean](../proofs/lean/FieldStabilization.lean)
-- Saved TLC counterexample traces:
-  - [evidence/traces/tlc_sched_hp_cfg2_npc_aba.trace.txt](../evidence/traces/tlc_sched_hp_cfg2_npc_aba.trace.txt)
-  - [evidence/traces/tlc_sched_hp_cfg6_unbound_kthread_aba.trace.txt](../evidence/traces/tlc_sched_hp_cfg6_unbound_kthread_aba.trace.txt)
+Source points:
+- Linux `v7.4-rc5` (`fe6ff8d5d675`)
+- `peterz/queue.git sched/urgent` at `22bdf9cf90ec` ("sched: Plug hole in
+  set_cpus_allowed_ptr()"), four commits on `v7.4-rc5`:
+  `3cc5c627fe9e`, `c84e634589c8`, `2369378f7c6a`, `22bdf9cf90ec`
+
+Artifacts:
+- TLA+/TLC model, eight configurations:
+  [models/scheduler/SchedHotplugPush.tla](../models/scheduler/SchedHotplugPush.tla)
+- TLC counterexamples:
+  [tlc_sched_hp_cfg2_npc_aba](../evidence/traces/tlc_sched_hp_cfg2_npc_aba.trace.txt),
+  [tlc_sched_hp_cfg6_unbound_kthread_aba](../evidence/traces/tlc_sched_hp_cfg6_unbound_kthread_aba.trace.txt)
+- Lean 4: [proofs/lean/FieldStabilization.lean](../proofs/lean/FieldStabilization.lean)
+  (see section 6 for what it does and does not show)
+- Reproduction with injected delays (QEMU/KVM, section 9):
+  [runtime/sched-npc-repro/](../runtime/sched-npc-repro/README.md)
+- Mail draft answering Peter Zijlstra's "Draw me a picture?"
+  (`<20261203130519.GC677025@noisy.programming.kicks-ass.net>`):
+  `linux-work/swamped/hotplug-review/reply-peterz-picture.txt` (not sent;
+  the mail swaps the names B and C: B is unplugged there)
+
+Status on 2026-12-04: the window is permitted by the locking in
+`22bdf9cf90ec`, closed in `v7.4-rc5`, and closed by selecting under
+`rq_lock()`. It needs several long stalls (section 4). It was reproduced in
+QEMU with injected busy-waits and steered balance passes (section 9): 5 of 5
+runs warned and left the offline hung, and with the fix 3 of 3 runs moved p
+to an active CPU. It has not been seen without injected delays.
 
 ---
 
-## 1. Executive Summary
+## 1. Question
 
-When replacing `__migrate_task(rq, &rf, p, cpu)` (which re-checked `is_cpu_allowed(p, dest_cpu)` under `rq->lock`) with direct `move_queued_task(rq, &rf, p, cpu)` in `__balance_push_cpu_stop()` (`kernel/sched/core.c:8455-8475`) and `sched_non_preferred_cpu_push_stop()` (`kernel/sched/core.c:11355-11395`):
+`22bdf9cf90ec` removes `__migrate_task()` and its `is_cpu_allowed()`
+recheck, on the grounds that the result of `select_fallback_rq()` is
+allowed "per construction". That holds for `migration_cpu_stop()`, which
+now selects under the rq lock. Both push stoppers still select before
+`rq_lock()`:
 
-1. **Peter Zijlstra's `p->pi_lock` + `synchronize_rcu()` argument is formally sound for normal affinity changes and CPU hotplug** — verified in both TLC (`Cfg1_NormalHotplugSafe`: 3,296 states) and Lean 4 (`pi_lock_rcu_stabilizes_user_task`, `pi_lock_rcu_stabilizes_unbound_kthread`).
-2. **Unsynchronized `steal_governor.c` `set_cpu_preferred()` updates are benign** for offline-rq safety (`steal_governor_preferred_flip_preserves_rqOnline`).
-3. **`__balance_push_cpu_stop()` is immune** (`Cfg5_BalancePush_DirectMoveSafe`: 1,288 states), because `rq->cpu` is already `!cpu_active` (blocking `__active_load_balance_cpu_stop()` from pushing `p` back to `A`) and `cpus_write_lock` prevents a second CPU `C` from offlining concurrently.
-4. **`sched_non_preferred_cpu_push_stop()` has a genuinely reachable ABA race when `select_fallback_rq()` runs before `rq_lock(rq)`**, affecting **both** regular user FAIR tasks (`Cfg2`) and unbound FAIR kthreads (`Cfg6`), with **severe kernel consequences**:
-   - `move_queued_task(rqA, &rf, p, C)` enqueues `p` onto a dying CPU `C` that already passed `sched_cpu_deactivate(C)`'s `synchronize_rcu()` AND `sched_cpu_wait_empty(C)` (while `cpu_online(C)` is still `true` during `takedown_cpu()` -> `stop_machine(take_cpu_down)`).
-   - Because `migration/C` (`SCHED_STOP`) preempts FAIR `p` and never yields back to `balance_push()`, `take_cpu_down(C)` -> `sched_cpu_dying(C)` (`kernel/sched/core.c:8884-8900`) fires **`WARN(true, "Dying CPU not properly vacated!")`** and strands `p` permanently on dead CPU `C`.
-5. **Moving `__select_fallback_rq()` inside `rq_lock(rq)` eliminates the race completely** (`Cfg3_NpcPush_UnderRqLockSafe`: 3,024 states; Lean 4 `pi_lock_and_rqlock_stabilizes_mig_disabled`).
-6. **Critical implementation pitfall to check in Peter's upcoming `__select_fallback_rq()` patch:**
-   Both `select_fallback_rq()`'s `case possible:` (`core.c:3666`) **AND** `case cpuset:` (`cpuset_cpus_allowed_fallback()` at `kernel/cgroup/cpuset.c:4308`) call **`set_cpus_allowed_force()`** (`core.c:2877`), which takes **`scoped_guard(__task_rq_lock, p)`** (`core.c:2889`)! Calling either under an already-held `rq->lock` will **self-deadlock on `rq->lock`** unless both branches use a locked `__set_cpus_allowed_force()` / `do_set_cpus_allowed()` path.
+```c
+scoped_guard (raw_spinlock_irq, &p->pi_lock) {
+	cpu = select_fallback_rq(rq->cpu, p);   /* __task_rq_lock(p) inside */
+	rq_lock(rq, &rf);
+	...
+	if (task_rq(p) == rq && task_on_rq_queued(p) &&
+	    !is_migration_disabled(p))
+		move_queued_task(rq, &rf, p, cpu);
+```
 
----
+`is_cpu_allowed()` returns `cpu_online(cpu)` for a migration-disabled task
+(`core.c:2574-2575`). The question is whether p can be migration-disabled
+during selection and back on `rq`, queued and migration-enabled, at
+`rq_lock()`.
 
-## 2. Field-by-Field Stabilization Matrix for `is_cpu_allowed(p, cpu)` (`kernel/sched/core.c:2543-2595`)
+## 2. What `p->pi_lock` serializes
 
-| Field / predicate read | Source location | Writer synchronization | Stabilized by `raw_spin_lock_irq(&p->pi_lock)` alone? | Stabilized by `p->pi_lock` + `rq->lock` (with `p` queued on `rq`)? |
+Taking `p->pi_lock` blocks wakeups, affinity changes,
+`sched_setscheduler()`, `migrate_swap()`, `migration_cpu_stop()` and the
+slow `___migrate_enable()` path. It does not block:
+
+- the `__migrate_disable()` / `__migrate_enable()` fast paths
+  (`include/linux/sched.h:2444-2497`), which take no lock when p did not
+  schedule while migration was disabled;
+- load-balance pulls (`detach_tasks()` / `attach_tasks()`, rq locks only);
+- `__active_load_balance_cpu_stop()` (`fair.c:14087-14160`), which checks
+  only `cpu_active()` of both CPUs.
+
+## 3. Interleaving
+
+The events of the Cfg2 counterexample (20 states), in the order the mail
+uses. TLC's shortest trace has D pull p before A's stopper takes
+`p->pi_lock`, which is also allowed.
+
+Actors: A is non-preferred and runs `sched_non_preferred_cpu_push_stop(p)`.
+C is being unplugged. B and D are each in a periodic softirq balance pass
+that began while A was still preferred. A queued active balance work on B
+(`push_cpu = A`) at that time.
+
+| # | CPU | Event | Why it is allowed |
+|---|---|---|---|
+| 0 | C | `_cpu_down()` takes `cpus_write_lock()` without a grace period | `cpu_hotplug_lock`'s rcu_sync is still in `GP_EXIT`: the grace period G1 requested by a preceding hotplug operation's `rcu_sync_exit()` has not ended, and it does not wait for B's and D's passes (section 4) |
+| 1 | C | `sched_cpu_deactivate()`, `synchronize_rcu()` starts; its grace period G2 starts when G1 ends | B's and D's passes are readers G2 must wait for |
+| 2 | A | stopper preempts p, takes `p->pi_lock` | A reported its quiescent state for this grace period before entering the stopper, so the grace period does not wait for it |
+| 3 | D | pass pulls p from A, returns | this `sched_balance_rq()` call computed `env->cpus` while A was preferred (`fair.c:13770`) |
+| 4 | D | p runs, `migrate_disable()` | lockless fast path |
+| 5 | A | `select_fallback_rq()` returns C | `is_cpu_allowed(p, C)` is `cpu_online(C)` |
+| 6 | D | p `migrate_enable()`, preempted | lockless, `cpus_ptr` still `&cpus_mask` |
+| 7 | B | pass pulls p from D, returns | the queued stop work cannot run before this |
+| 8 | C | grace period ends, rq offline, `sched_cpu_wait_empty()`, `stop_machine()` queued | no reader left |
+| 9 | B | active balance moves p to A | checks `cpu_active()` of A and B only |
+| 10 | A | `rq_lock()`, p queued on A, migration enabled: `move_queued_task(p, C)` | no recheck in `22bdf9cf90ec` |
+| 11 | C | `sched_cpu_dying()` warns "Dying CPU not properly vacated!" | `migration/C` runs `multi_cpu_stop`, so `balance_push()` has not run; afterwards C's stopper is disabled and `balance_push()` cannot queue its stop work (section 9) |
+
+If step 10 happened before step 8's `stop_machine()`, p would run on C
+and `balance_push()` would move it away. The model includes that
+eviction (`BalancePush_EvictFromHotplugCpu`).
+
+## 4. Conditions and timing
+
+The model has no time. A real execution also needs:
+
+- **A stalls** between `select_fallback_rq()` and `rq_lock()`, with IRQs
+  disabled, for the rest of C's grace period and its teardown up to
+  `stop_machine()`. That is milliseconds. Only vCPU preemption by the host
+  explains it. The steal governor marks a vCPU non-preferred precisely
+  when steal time is high, so this is the environment the code runs in.
+  It is still a stall at one exact instruction.
+- **B and D stall.** B stays non-preemptible from before A queued the
+  active balance work (A was still preferred) until B pulls p. D pulls p
+  inside the same `sched_balance_rq()` call that computed `env->cpus`
+  before the steal governor marked A non-preferred. The mask is recomputed
+  per call, so a later domain level of the same pass would skip A. The
+  governor runs every `interval_ms` (default 1 s, minimum 100 ms) under
+  `cpus_read_lock()`, so it cannot flip A during the hotplug operation
+  itself.
+- **!PREEMPT_RT.** On PREEMPT_RT the softirq pass is preemptible, so the
+  queued active balance runs on B before B can pull p. A newidle pass
+  cannot be B either: active balance is not queued while `busiest->curr`
+  is dequeued (`fair.c:13972`).
+- **Preemption model.** On 7.4 the only options on x86 and arm64 are FULL
+  and LAZY. With either, p is still queued on A when the stopper starts, so
+  D's pass is the only way off A.
+- **Selection order.** C must be the first online CPU in A's node that
+  `p->cpus_mask` allows. The model lets selection pick any allowed CPU.
+- **Config.** `CONFIG_STEAL_GOVERNOR` (selects `PREFERRED_CPU`, `default m`)
+  must be enabled. The Phase 3 x86 configs did not enable it.
+
+- **A preceding hotplug operation and its grace period.** The steal
+  governor clears A's preferred bit under `cpus_read_lock()` after D's pass
+  computed `env->cpus`, so before the offline of C takes
+  `cpus_write_lock()` (`cpu.c:1415`). `percpu_down_write()` calls
+  `rcu_sync_enter()`, which runs `synchronize_rcu()` when
+  `cpu_hotplug_lock`'s rcu_sync is idle (`rcu/sync.c:105-142`). That grace
+  period would wait for D's pass. The write lock is taken only by
+  `_cpu_down()`, `_cpu_up()` and ACPI processor hot-add/eject
+  (`drivers/acpi/acpi_processor.c:236, 499`), so a preceding hotplug
+  operation must have left rcu_sync in `GP_EXIT`: the grace period G1 that
+  its `rcu_sync_exit()` requested has not ended (`rcu_sync_func()` has not
+  run). Cfg7 (no such operation) passes. A vCPU hot-remove runs two write
+  sections back to back (offline, then eject).
+- **G1 must not wait for the passes, and G2 must come right after it.**
+  Tree RCU runs one grace period at a time, so C's `synchronize_rcu()` in
+  `sched_cpu_deactivate()` gets a later grace period G2. If G1 waits for B's
+  or D's pass (the pass began before G1, or before its CPU reported a
+  quiescent state for G1), G2 starts only after both passes, by which time
+  A's stopper holds `p->pi_lock`. G2 then waits for A, and the move happens
+  before `sched_cpu_wait_empty()` (Cfg8, PASS). The same happens if any
+  other grace period starts between G1's end and C's request, since it
+  also waits for the passes. So the trace needs: G1 starts; B and D report
+  their quiescent states for it; their passes begin; some other CPU keeps
+  G1 from ending (a preempted vCPU, for example) past C's
+  `cpus_write_lock()`, ideally until C's `synchronize_rcu()` has requested
+  G2; and G2 starts, and A reports its quiescent state for it, before A's
+  stopper takes `p->pi_lock`. The model has only G1 and G2, and lets G1 end
+  before `sched_cpu_deactivate()`.
+- **RCU ordering.** `synchronize_rcu()` must wait for pre-existing
+  readers and may also wait for later ones: a CPU can notice a new grace
+  period late. The trace needs A to have reported its quiescent state for
+  C's grace period (for example at the switch to the stopper, after A
+  noticed the grace period) before the stopper's IRQ-off section. If it
+  has not, the grace period waits for A and the move happens before
+  `sched_cpu_wait_empty()`, which is harmless.
+
+Without a hotplug operation the window is harmless. A move to an active C
+is legal, and a move to an inactive C before `stop_machine()` is undone by
+`balance_push()`.
+
+## 5. Model results
+
+| Config | Variant | Result | Distinct states |
+|---|---|---|---|
+| Cfg1 | no `migrate_disable()` | PASS | 45,564 |
+| Cfg2 | user task, `22bdf9cf90ec` stopper, preceding hotplug operation, G1 does not wait for the passes | `NoStrandedTaskOnDyingCpu` violated | 20-state trace |
+| Cfg3 | `__select_fallback_rq()` under `rq_lock()` | PASS | 38,766 |
+| Cfg4 | `v7.4-rc5` `__migrate_task()` recheck | PASS | 62,224 |
+| Cfg5 | `__balance_push_cpu_stop()`, `22bdf9cf90ec` | PASS | 13,408 |
+| Cfg6 | unbound FAIR kthread, `22bdf9cf90ec` stopper | `NoStrandedTaskOnDyingCpu` violated | 20-state trace |
+| Cfg7 | as Cfg2, no preceding hotplug operation | PASS | 34,530 |
+| Cfg8 | as Cfg2, G1 waits for the passes | PASS | 45,632 |
+
+`__balance_push_cpu_stop()` is immune because only one CPU is unplugged at
+a time (`cpus_write_lock`) and active balance towards the inactive CPU is
+refused.
+
+Abstractions are listed in the module header. The most important: the
+steal governor toggle on B is over-approximated, preemption of p inside a
+migrate-disabled section is omitted, and each balance pass is one boolean
+that may end when it pulls p.
+
+## 6. Corrections to the earlier analysis
+
+The earlier version of this document and model (before 2026-12-03 21:00)
+claimed a three-CPU trace and called it "genuinely reachable" with "severe
+kernel consequences". Three steps of that trace were wrong:
+
+1. p ran on B while active balance work was already queued on B. The
+   stop-class work would preempt p. Fixed with a fourth CPU D.
+2. B pulled p from non-preferred A with a fresh balance pass. A new pass
+   masks `env->cpus` with `cpu_preferred_mask` (`fair.c:13770`) and newidle
+   balance bails on a non-preferred CPU (`fair.c:14896`). The pull now
+   comes from D's pass that began while A was preferred.
+3. `synchronize_rcu()` in `sched_cpu_deactivate(C)` could finish while B's
+   pass was still running. Both passes now block the grace period.
+
+`v7.4-rc5` itself was never exposed. Cfg2 models the stopper as changed by
+`22bdf9cf90ec`, and Cfg4 (the `rc5` code) passes.
+
+The Lean theorems `exists_pre_rqlock_aba_violation` and
+`exists_unbound_kthread_aba_violation` still use the three-CPU step
+relation of item 1 and 2. They show reachability in that coarser
+abstraction only. Theorems 1-4 (stabilization under `pi_lock`, and under
+`pi_lock` + `rq->lock`) are about an over-approximating step relation and
+are unaffected.
+
+## 7. Field stabilization for `is_cpu_allowed(p, cpu)` (`core.c:2567-2598`)
+
+| Field | Writer synchronization | Stable under `p->pi_lock` alone? | Stable under `p->pi_lock` + `rq->lock`, p queued on rq? |
+|---|---|---|---|
+| `p->cpus_ptr`, `p->cpus_mask` | `p->pi_lock` | yes | yes |
+| `p->migration_disabled` | lockless fast paths while p runs elsewhere | **no** | yes: p is queued, not running |
+| `cpu_active()`, `cpu_dying()`, `rq->online` | `sched_cpu_deactivate()` + `synchronize_rcu()` | only for CPUs seen active by a migration-enabled task | yes |
+| `cpu_online()` | cleared in `take_cpu_down()` inside `stop_machine()` | no: stays true after `rq->online = 0` | not consulted for a migration-enabled task |
+| `cpu_preferred()` | steal governor under `cpus_read_lock()` | no, but a soft hint only | no, soft hint only |
+| `task_cpu(p)` | `rq->lock` | no, hint only | yes |
+
+## 8. Review of the `sched/urgent` series against the earlier checklist
+
+1. **`__select_fallback_rq()` under `rq_lock()` in the push stoppers:** not
+   done. `select_fallback_rq()` now takes `__task_rq_lock(p)` itself, so the
+   comment's reason for selecting before `rq_lock()` ("may acquire the rq
+   lock in case of fallback") no longer applies.
+2. **`rq->lock` self-deadlock through `set_cpus_allowed_force()`:** fixed.
+   `3cc5c627fe9e` adds `__set_cpus_allowed_force()`, and `c84e634589c8`
+   uses it in `__select_fallback_rq()` and `cpuset_cpus_allowed_fallback()`.
+3. **`migration_cpu_stop()`:** `22bdf9cf90ec` checks
+   `is_cpu_allowed(p, arg->dest_cpu)` under the rq lock and falls back to
+   `__select_fallback_rq()`.
+
+Possible hardening for the npc stopper (tested only in the reproduction
+harness, section 9):
+
+```c
+scoped_guard (raw_spinlock_irq, &p->pi_lock) {
+	rq_lock(rq, &rf);
+	rq->npc_push_work_pending = false;
+	update_rq_clock(rq);
+
+	if (task_rq(p) == rq && task_on_rq_queued(p) &&
+	    !is_migration_disabled(p)) {
+		int cpu = __select_fallback_rq(rq->cpu, p);
+		struct rq *dest_rq = move_queued_task(rq, &rf, p, cpu);
+		...
+```
+
+Cfg3 models this variant.
+
+## 9. Reproduction with injected delays (2026-12-04)
+
+Harness: [runtime/sched-npc-repro/](../runtime/sched-npc-repro/README.md),
+on `v7.4-rc5` + `sched/urgent` (`22bdf9cf90ec`), x86-64 QEMU/KVM guest with
+7 vCPUs, `PREEMPT_LAZY`, `HZ=1000`, `CONFIG_STEAL_GOVERNOR=m`. CPU names as
+in the mail (A source, B unplugged, C and D balance passes), so B and C are
+swapped relative to sections 3-5.
+
+Injected: busy-waits at the points of section 4 (A's stopper before and
+after `select_fallback_rq()`, D's and C's passes after `env->cpus`, p's
+`migrate_disable()` section, and a CPU E that holds up the preceding online's
+grace period G1). The held passes, and one pass on A, use a fixed source
+CPU instead of the busiest-group search, and A's pass queues active balance
+on C even if `need_active_balance()` says no. The rest is the kernel's own
+code.
+
+| Kernel | Runs | Warning | Offline of B returns | A's stopper moves p to |
 |---|---|---|---|---|
-| `p->cpus_ptr` / `p->cpus_mask` | `core.c:2570` | `p->pi_lock` (`__set_cpus_allowed_ptr_locked`, `set_cpus_allowed_force`, `migrate_disable_switch`) | **Yes** | **Yes** |
-| `task_cpu_possible_mask(p)` | `core.c:2570` | Immutable arch property of `p` | **Yes** | **Yes** |
-| `p->migration_disabled` | **`core.c:2574`** | **Lockless fast path** (`migrate_disable()` / `migrate_enable()` while `p` runs on another CPU with `p->cpus_ptr == &p->cpus_mask`) | **NO** — `p` can run on CPU `B` while CPU `A` holds `p->pi_lock` without `rq->lock`! | **Yes** — `p` is queued on `rq`, cannot be running (`!p->on_cpu`), and cannot be pulled off `rq` while `rq->lock` is held |
-| `cpu_active(c)` / `cpu_dying(c)` / `rq(c)->online` | `core.c:2581, 2585` | `sched_cpu_deactivate(c)` clears `cpu_active`/`cpu_preferred`, sets `cpu_dying`/`balance_push`, then waits `synchronize_rcu()` before `sched_set_rq_offline()` | **Conditional**: **Yes** *only* for CPUs observed `cpu_active` / `!cpu_dying` while holding `pi_lock` (IRQs/preempt off => non-preemptible RCU read-side section, even on `PREEMPT_RT`). **No** if `is_migration_disabled(p)` bypassed `cpu_active`/`cpu_dying`! | **Yes** (unconditionally, because `is_migration_disabled(p)` is stabilized false) |
-| `cpu_online(c)` | `core.c:2575, 2583, 2594` | Cleared in `__cpu_disable()` inside `stop_machine(take_cpu_down)` (`kernel/cpu.c:1282, 1316`) — **AFTER** `sched_cpu_deactivate()`, `synchronize_rcu()`, `sched_set_rq_offline()`, and `sched_cpu_wait_empty()`! | **No** for `rq->online`: `cpu_online(C)` remains `true` while `rq(C)->online == 0`! | N/A for non-pinned FAIR tasks (`!is_migration_disabled(p)` never takes the `cpu_online` fast path) |
-| `cpu_preferred(c)` | `core.c:2546` | `steal_governor.c` (`decrease_preferred_cpus()`) without `pi_lock` or `synchronize_rcu()` | **No**, but **benign**: losing `cpu_preferred` leaves `cpu_active(c) == true` and `rq(c)->online == true` | **No**, still benign (soft hint only) |
-| `task_cpu(p)` in `task_can_migrate_to_preferred()` | `core.c:2555` | `rq->lock` (`set_task_cpu()`) | **No** (racy if `p` migrates to `B`), benign hint only | **Yes** |
+| `22bdf9cf90ec` + hooks | 5 | 5 | 0 | B |
+| + `__select_fallback_rq()` under `rq_lock()` | 3 | 0 | 3 | C |
 
----
+Each run checked that A reported its quiescent state for B's grace period
+before taking `p->pi_lock`, and that rcu_sync was in `GP_EXIT` (3) before
+B's `cpus_write_lock()`. In the traces, C's active balance moved p back to
+A before B's grace period ended (steps 9 and 8 swapped); both orders reach
+step 10.
 
-## 3. Exact Kernel Interleaving & Consequences (`Cfg2` & `Cfg6`)
+Consequence beyond the model's invariant: after the warning, p runs on the
+offline B. `balance_push()` cannot queue its stop work there
+(`stop_one_cpu_nowait()` warns at `stop_machine.c:391`). Since the test task
+never blocks, B never reaches the idle loop, `_cpu_down()` does not return,
+and RCU reports "Offline CPU 1 blocking current GP". A task that blocks
+would let B finish going offline.
 
-Verified step-by-step against `v7.4-rc5` (`fe6ff8d5d67`):
-
-1. **Hotplug teardown on CPU `C` (`core.c:8749-8845`, `kernel/cpu.c:1304-1316`):**
-   - `sched_cpu_deactivate(C)` sets `cpu_dying(C) = true`, `cpu_preferred(C) = false`, `cpu_active(C) = false`, `balance_push_set(C, true)`, completes `synchronize_rcu()`, and calls `sched_set_rq_offline(rqC, C)` (`rqC->online = 0`).
-   - `sched_cpu_wait_empty(C)` sees `rqC` empty and returns.
-   - `takedown_cpu(C)` parks `cpuhp/C`, takes `irq_lock_sparse()`, and invokes `stop_machine_cpuslocked(take_cpu_down, NULL, cpumask_of(C))`. At this point **`cpu_online(C)` is still `true`**, `migration/C` (`SCHED_STOP`) is running `multi_cpu_stop` waiting on CPU `A`, and CPU `A`'s `multi_cpu_stop` work is queued **behind** the already-running `sched_non_preferred_cpu_push_stop(p)`.
-2. **Stopper on CPU `A` acquires `p->pi_lock` (`core.c:11365`):**
-   - CPU `A` is `cpu_active(A) == true` and `cpu_preferred(A) == false`.
-   - `sched_non_preferred_cpu_push_stop(p)` takes `raw_spin_lock_irq(&p->pi_lock)` (without `rqA->lock`).
-3. **Load balancer pulls `p` from `A` to `B` and `p` runs lockless `migrate_disable()`:**
-   - CPU `B` pulls queued `p` from `rqA` via `sched_balance_rq()` / `sched_balance_newidle()` (takes `rq` locks only, never `p->pi_lock`).
-   - `p` runs on `B` and executes lockless `migrate_disable()` (`p->migration_disabled = 1`, while `p->cpus_ptr` lazily remains `&p->cpus_mask`).
-4. **`select_fallback_rq(A, p)` picks dying CPU `C` (`core.c:3640, 2574-2575`):**
-   - `select_fallback_rq()` iterates `cpumask_of_node(nid)` (then `p->cpus_ptr`) — **not** `cpu_active_mask`.
-   - When `C` is checked first, `is_cpu_allowed(p, C)` hits `if (is_migration_disabled(p)) return cpu_online(C);` -> returns **`true`**, bypassing both `cpu_active(C)` (for user tasks) and `cpu_dying(C)` (for unbound kthreads)!
-   - `select_fallback_rq()` returns `cpu = C`.
-5. **Lockless `migrate_enable()` + in-flight `__active_load_balance_cpu_stop()` returns `p` to `A` (`fair.c:14090-14165`, `11133-11220`):**
-   - `p` executes the lockless `migrate_enable()` fast path (`p->migration_disabled = 0`, zero `pi_lock`).
-   - An in-flight `__active_load_balance_cpu_stop()` on `migration/B` with `busiest_rq->push_cpu == A` (queued before `A` lost `cpu_preferred`):
-     - Preempts `p` on `B` (automatically satisfying `!task_on_cpu(p)` and `busiest_rq->nr_running > 1`).
-     - Checks only `if (!cpu_active(busiest_cpu) || !cpu_active(target_cpu))` (`fair.c:14103`) — **not** `cpu_preferred(target_cpu)` and never takes `p->pi_lock`.
-     - Calls `detach_one_task()` -> `can_migrate_task()` (`fair.c:11133`, which does not check `cpu_preferred`; `task_is_ineligible_on_dst_cpu()` checks EEVDF `PLACE_LAG` only and is skipped when `nr_balance_failed > 0` or `dst_cfs_rq` is empty).
-     - Calls `attach_one_task(rqA, p)` while CPU `A` still has not taken `rqA->lock`.
-6. **Direct `move_queued_task()` strands `p` on dead CPU `C` (`core.c:11378-11385`, `2620-2638`, `8884-8900`):**
-   - CPU `A` acquires `rq_lock(rqA)`, sees `task_rq(p) == rqA && task_on_rq_queued(p) && !is_migration_disabled(p)`, and calls `move_queued_task(rqA, &rf, p, C)` -> `activate_task(rqC, p, 0)`.
-   - CPU `A` exits `sched_non_preferred_cpu_push_stop()` and enters `multi_cpu_stop`.
-   - `migration/C` (`SCHED_STOP`) runs `take_cpu_down(C)` -> `__cpu_disable()` (`cpu_online(C) = false`) -> `sched_cpu_dying(C)` without ever yielding to `balance_push()`.
-   - `sched_cpu_dying(C)` sees `rqC->nr_running == 2 != 1`, fires **`WARN(true, "Dying CPU not properly vacated!")`** + `dump_rq_tasks(rqC)`, and takes CPU `C` offline with FAIR task `p` permanently stranded on `rqC`.
-
----
-
-## 4. Review Checklist for Peter's Upcoming `__select_fallback_rq()` Patch
-
-When reviewing the revised patch series:
-1. **Call site placement:** Check that `__select_fallback_rq()` is called **inside `rq_lock(rq, &rf)`** after verifying `task_rq(p) == rq && task_on_rq_queued(p)` (and `&& !is_migration_disabled(p)` in `sched_non_preferred_cpu_push_stop()`). This both avoids wasted `select_fallback_rq()` work when `p` already migrated away and closes the `Cfg2`/`Cfg6` ABA window (`Cfg3`).
-2. **`cpuset_cpus_allowed_fallback()` `rq->lock` self-deadlock trap (`kernel/cgroup/cpuset.c:4299-4312`):**
-   Verify that **both** fallback branches inside `__select_fallback_rq()`:
-   - `case cpuset:` -> `cpuset_cpus_allowed_fallback(p)` -> `set_cpus_allowed_force()` (`cpuset.c:4308`)
-   - `case possible:` -> `set_cpus_allowed_force(p, task_cpu_fallback_mask(p))` (`core.c:3666`)
-   do **NOT** call `set_cpus_allowed_force()` (which takes `scoped_guard(__task_rq_lock, p)` at `core.c:2889` and would self-deadlock on `rq->lock`!), and instead call a locked `__set_cpus_allowed_force()` / `do_set_cpus_allowed()` variant directly while `rq->lock` is already held (keeping `kfree_rcu()` for `ac.user_mask`).
-3. **`migration_cpu_stop()` consistency (`core.c:2685-2750`):** Confirm that any caller still receiving a pre-computed `arg->dest_cpu` (such as `migration_cpu_stop()` from `set_cpus_allowed_ptr()`) continues to recheck `is_cpu_allowed(p, dest_cpu)` or falls back to `__select_fallback_rq()` under `rq->lock`.
+An earlier harness version only required G1 to be running when the passes
+were held. In two of its three base runs A's stopper never got past its
+gate. The likely cause is that G1 waited for the held passes (the Cfg8
+case). Runs like these showed the G1 conditions in section 4.

@@ -1,22 +1,24 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
  * CBMC bounded verification harness (P2.5) compiling and verifying the ACTUAL
- * Linux v7.4-rc5 (fe6ff8d5d67) kernel/bpf/range_tree.c + lib/rbtree.c
- * (dual RB-trees: it_root + range_size_root) against an independent bitmap
- * and best-fit reference oracle.
+ * Linux v7.4-rc5 (fe6ff8d5d67) kernel/bpf/range_tree.c against an independent
+ * bitmap and best-fit reference oracle.  CBMC uses the semantic tree shim in
+ * shim_cbmc/; the host differential harness separately compiles lib/rbtree.c.
  *
  * Explicit Verification Bounds:
- *   - UNIVERSE = 6 slots (inductive 1-step over all 2^6 = 64 canonical bitmaps)
- *   - POOL_CAP = 5 struct range_node slots (max ceil(6/2) = 3 live + 2 spare)
+ *   - UNIVERSE = 5 slots (inductive 1-step over all 2^5 = 32 canonical bitmaps)
+ *   - Four struct range_node slots (max ceil(5/2) = 3 live + 1 spare)
  *   - Deterministic fixed-pool allocator for kmalloc_nolock() / kfree_nolock()
  *     with nondeterministic -ENOMEM injection and double-free / leak checks.
  *
  * Build & run with CBMC:
  *   cbmc models/bpf-arena/kernel_range_tree_cbmc.c \
+ *        -I models/bpf-arena/shim_cbmc \
  *        -I models/bpf-arena/kernel_v74rc5/include \
  *        -I models/bpf-arena/shim \
  *        -I models/bpf-arena/kernel_v74rc5/kernel/bpf \
- *        --bounds-check --pointer-check --unwind 10 --unwinding-assertions
+ *        --bounds-check --pointer-check --unwind 10 --unwinding-assertions \
+ *        --drop-unused-functions --slice-formula
  */
 
 #include <assert.h>
@@ -48,11 +50,12 @@ static uint32_t nondet_u32(void) { return (uint32_t)rand(); }
 #ifndef UNIVERSE
 #define UNIVERSE 5u
 #endif
-#ifndef POOL_CAP
-#define POOL_CAP 4u
-#endif
 #ifndef MAX_INIT_INTERVALS
 #define MAX_INIT_INTERVALS 3u
+#endif
+
+#if UNIVERSE > 31
+#error "UNIVERSE must fit below bit 31 of the constructor mask"
 #endif
 
 /*
@@ -186,33 +189,48 @@ int main(void)
 	force_alloc_fail = false;
 
 	/*
-	 * Construct an arbitrary valid canonical interval set directly
-	 * (strictly ordered, disjoint, non-adjacent intervals within [0, UNIVERSE-1])
-	 * with at most MAX_INIT_INTERVALS = ceil(UNIVERSE/2) = 3 intervals.
-	 * This covers ALL 2^UNIVERSE canonical bitmaps with at most 3 RB-tree inserts.
+	 * Construct the canonical intervals for an arbitrary UNIVERSE-bit bitmap.
+	 * The bounded mask has exactly 2^UNIVERSE valuations and avoids making two
+	 * full-width u32 interval endpoints symbolic.  INIT_MASK can pin one state
+	 * for diagnostic matrix runs without changing the transition under test.
 	 */
-	uint32_t cursor = 0;
-	for (uint32_t k = 0; k < MAX_INIT_INTERVALS; k++) {
-		if (cursor >= UNIVERSE || !nondet_bool())
-			break;
-		uint32_t s = nondet_u32();
-		uint32_t l = nondet_u32();
-		__CPROVER_assume(s >= cursor && s < UNIVERSE);
-		__CPROVER_assume(l >= s && l < UNIVERSE);
+#ifdef INIT_MASK
+	uint32_t init_mask = (uint32_t)(INIT_MASK);
+#else
+	uint32_t init_mask = nondet_u32();
+#endif
+	__CPROVER_assume(init_mask < (1u << UNIVERSE));
 
-		struct range_node *rn = kmalloc_nolock(sizeof(*rn), __GFP_ACCOUNT, NUMA_NO_NODE);
+	uint32_t initial_intervals = 0;
+	uint32_t p = 0;
+	while (p < UNIVERSE) {
+		if ((init_mask & (1u << p)) == 0u) {
+			p++;
+			continue;
+		}
+
+		uint32_t s = p;
+		do {
+			ref[p] = 1u;
+			p++;
+		} while (p < UNIVERSE && (init_mask & (1u << p)) != 0u);
+
+		struct range_node *rn = kmalloc_nolock(sizeof(*rn), __GFP_ACCOUNT,
+						 NUMA_NO_NODE);
 		assert(rn != NULL);
 		rn->rn_start = s;
-		rn->rn_last = l;
+		rn->rn_last = p - 1u;
 		range_it_insert(rn, &rt);
-
-		for (uint32_t q = s; q <= l; q++)
-			ref[q] = 1u;
-		cursor = l + 2u; /* enforce maximal coalescing (gap >= 1) */
+		initial_intervals++;
 	}
+	assert(initial_intervals <= MAX_INIT_INTERVALS);
 
 	/* Inductive 1-step transition with nondeterministic -ENOMEM */
 	allow_alloc_fail = true;
+#ifdef TEST_ALLOC_FAIL
+	allow_alloc_fail = false;
+	force_alloc_fail = (bool)(TEST_ALLOC_FAIL);
+#endif
 #ifdef TEST_OP
 	uint32_t op = (uint32_t)(TEST_OP);
 #else
@@ -220,8 +238,16 @@ int main(void)
 #endif
 
 	if (op == 0u) {
+#ifdef TEST_START
+		uint32_t start = (uint32_t)(TEST_START);
+#else
 		uint32_t start = nondet_u32();
+#endif
+#ifdef TEST_LEN
+		uint32_t len = (uint32_t)(TEST_LEN);
+#else
 		uint32_t len = nondet_u32();
+#endif
 		__CPROVER_assume(start < UNIVERSE);
 		__CPROVER_assume(len >= 1u && len <= UNIVERSE - start);
 
@@ -232,8 +258,16 @@ int main(void)
 		}
 		check_kernel_invariants(&rt, ref);
 	} else if (op == 1u) {
+#ifdef TEST_START
+		uint32_t start = (uint32_t)(TEST_START);
+#else
 		uint32_t start = nondet_u32();
+#endif
+#ifdef TEST_LEN
+		uint32_t len = (uint32_t)(TEST_LEN);
+#else
 		uint32_t len = nondet_u32();
+#endif
 		__CPROVER_assume(start < UNIVERSE);
 		__CPROVER_assume(len >= 1u && len <= UNIVERSE - start);
 
@@ -244,7 +278,11 @@ int main(void)
 		}
 		check_kernel_invariants(&rt, ref);
 	} else if (op == 2u) {
+#ifdef TEST_LEN
+		uint32_t len = (uint32_t)(TEST_LEN);
+#else
 		uint32_t len = nondet_u32();
+#endif
 		__CPROVER_assume(len >= 1u && len <= UNIVERSE);
 
 		s64 start = range_tree_find(&rt, len);

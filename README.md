@@ -14,7 +14,7 @@ See [PLAN.md](PLAN.md) for:
 ## Current verified models and bounded prototypes (baseline `v7.4-rc5`)
 
 > [!IMPORTANT]
-> The P0 runner-integrity work, P1 RT-mutex refinements, and P2.1–P2.4 range-tree oracle/boundary work are complete at current HEAD. P2.5 still has a bounded-verification gap: the unmodified kernel source passes the exhaustive Clang ASan/UBSan differential harness, while direct CBMC pointer-SAT verification of the full dual-RB-tree implementation remains open. Every result applies only to its documented model and bounds; it is not a general kernel guarantee.
+> The P0 runner-integrity work, P1 RT-mutex refinements, and P2.1–P2.4 range-tree oracle/boundary work are complete at current HEAD. P2.5 now includes an exhaustive five-slot CBMC matrix for unmodified `range_tree.c` over semantic tree shims, plus the exhaustive Clang ASan/UBSan differential harness for actual `lib/rbtree.c`; direct CBMC pointer-SAT verification of the tagged-pointer `lib/rbtree.c` implementation remains open. Every result applies only to its documented model and bounds; it is not a general kernel guarantee.
 
 ### 1. `PREEMPT_RT` `rt_spin_trylock()` / `rt_spin_unlock()` lock-order model (TLA+ / TLC)
 
@@ -42,9 +42,11 @@ Checked property: `NoRawLockDeadlock` (absence of 1-, 2-, and 3-thread raw-spinl
 
 Harness: [cbmc/range_tree_harness.c](cbmc/range_tree_harness.c)
 
+Imported-source harness and finite partition runner: [models/bpf-arena/kernel_range_tree_cbmc.c](models/bpf-arena/kernel_range_tree_cbmc.c) and [models/bpf-arena/run_kernel_cbmc_matrix.py](models/bpf-arena/run_kernel_cbmc_matrix.py).
+
 - **Explicit bounds (default):** `UNIVERSE = 6` slots, `MAX_NODES = 4` nodes, `NUM_STEPS = 3` nondeterministic operations from initial full range, `--unwind 8 --unwinding-assertions`.
 - **Currently verified on abstract array model:** interval validity/disjointness/maximal coalescing, reference-bitmap equivalence, `-ENOMEM` rollback atomicity (`3941710a504a`, `b51b058999e0`), and zero node allocations after `range_tree_find()` (`uaddr == 0`).
-- **Completed bounded checks:** exact best-fit (`range_size_root`, `s64` / `-ENOENT`) oracle and negative control, unguarded `u32` boundary arithmetic, and an inductive arbitrary-bitmap harness. The actual unmodified `range_tree.c` + `lib/rbtree.c` differential harness passes 38,912 ASan/UBSan cases; full direct CBMC pointer-SAT verification remains P2.5.
+- **Completed bounded checks:** exact best-fit (`range_size_root`, `s64` / `-ENOENT`) oracle and negative control, unguarded `u32` boundary arithmetic, and an inductive arbitrary-bitmap harness. A partitioned CBMC matrix checks unmodified `range_tree.c` with semantic tree shims across all 32 five-slot initial bitmaps and 1,152 one-step cases (809,050 properties, including 346 unwinding assertions). The actual unmodified `range_tree.c` + `lib/rbtree.c` differential harness separately passes 38,912 ASan/UBSan cases; direct CBMC verification of tagged-pointer `lib/rbtree.c` remains P2.5.
 
 ### 3. Additional checked protocols
 

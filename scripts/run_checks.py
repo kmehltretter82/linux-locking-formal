@@ -542,6 +542,8 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         ("tlc_sched_hp_cfg4_recheck_safe", "Cfg4_NpcPush_MigrateTaskRecheckSafe.cfg", "pass", None),
         ("tlc_sched_hp_cfg5_balance_push_safe", "Cfg5_BalancePush_DirectMoveSafe.cfg", "pass", None),
         ("tlc_sched_hp_cfg6_unbound_kthread_aba", "Cfg6_UnboundKthread_NpcABA.cfg", "invariant_violation", "NoStrandedTaskOnDyingCpu"),
+        ("tlc_sched_hp_cfg7_no_preceding_hotplug_safe", "Cfg7_NpcPush_NoPrecedingHotplugSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg8_prev_gp_waits_for_passes_safe", "Cfg8_NpcPush_PrevGpWaitsForPassesSafe.cfg", "pass", None),
     ]:
         tlc_suite.append({"id": cid, "tla": shp_tla, "cfg": req(shp_dir / cfg_name),
                           "expect": expect, "prop": prop})
@@ -651,6 +653,16 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
             "req": ["DIFFERENTIAL_ORACLE_OK"],
             "forbid": ["ERROR: AddressSanitizer", "runtime error:"],
         })
+
+    kernel_cbmc_matrix = req(ROOT / "models/bpf-arena/run_kernel_cbmc_matrix.py")
+    cmd_suite.append({
+        "id": "cbmc_kernel_range_tree_semantic_matrix",
+        "tool": "cbmc-matrix",
+        "cmd": [sys.executable, str(kernel_cbmc_matrix)],
+        "cwd": ROOT,
+        "req": ["KERNEL_RANGE_TREE_CBMC_MATRIX_OK"],
+        "forbid": ["KERNEL_RANGE_TREE_CBMC_MATRIX_FAILED", "FAILURE", "UNKNOWN"],
+    })
 
     # 3. Lean 4 proofs (only once proofs/lean exists).
     lean_dir = ROOT / "proofs/lean"

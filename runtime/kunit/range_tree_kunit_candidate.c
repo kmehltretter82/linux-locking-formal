@@ -11,11 +11,15 @@
  *   2. range_tree_test_clear_enomem_rollback (commit 3941710a504a):
  *        Splitting [0, 7] via range_tree_clear(rt, 2, 2) when kmalloc_nolock()
  *        returns NULL MUST return -ENOMEM and leave [0, 7] completely intact.
- *   3. range_tree_test_set_enomem_rollback (commit b51b058999e0):
+ *   3. range_tree_test_set_enomem_rollback:
  *        Inserting a non-adjacent range [3, 4] into {[0, 1], [6, 7]} when
  *        kmalloc_nolock() fails MUST return -ENOMEM and leave {[0, 1], [6, 7]}
- *        completely intact (including when setting [0, 7] across multiple
- *        sub-intervals fails mid-clear).
+ *        completely intact. Nothing lies inside [3, 4], so this case passes
+ *        with or without b51b058999e0 (checked by reverting it, 2026-12-04).
+ *   3a. range_tree_test_set_enomem_keeps_inner_range (commit b51b058999e0):
+ *        Setting [3, 4] over {[0, 1], [3, 3], [6, 7]} when kmalloc_nolock()
+ *        fails MUST return -ENOMEM and keep [3, 3]; before the fix,
+ *        range_tree_clear() freed it before the allocation failed.
  *   4. range_tree_test_find_then_clear_zero_alloc (v3 Patch 1 !RT regression):
  *        After start = range_tree_find(rt, len) >= 0, range_tree_clear(rt, start, len)
  *        MUST perform 0 kmalloc_nolock() calls and succeed even when
@@ -143,6 +147,34 @@ static void test_set_enomem_rollback(void)
 	KUNIT_EXPECT_EQ(g_live_nodes, 0);
 }
 
+/*
+ * A failed range_tree_set() keeps set ranges inside [start, last]:
+ * {[0, 1], [3, 3], [6, 7]}, then set(3, 2) without memory. Before
+ * b51b058999e0 range_tree_clear() freed [3, 3] before the allocation failed.
+ * (test_set_enomem_rollback above cannot see that bug: nothing lies inside
+ * [3, 4] there, so the clear does nothing.)
+ */
+static void test_set_enomem_keeps_inner_range(void)
+{
+	struct range_tree rt;
+
+	g_fail_after = -1;
+	range_tree_init(&rt);
+	KUNIT_EXPECT_EQ(range_tree_set(&rt, 0, 2), 0);
+	KUNIT_EXPECT_EQ(range_tree_set(&rt, 3, 1), 0);
+	KUNIT_EXPECT_EQ(range_tree_set(&rt, 6, 2), 0);
+	g_fail_after = 0;
+	KUNIT_EXPECT_EQ(range_tree_set(&rt, 3, 2), -ENOMEM);
+	g_fail_after = -1;
+	KUNIT_EXPECT_EQ(is_range_tree_set(&rt, 0, 2), 0);
+	KUNIT_EXPECT_EQ(is_range_tree_set(&rt, 3, 1), 0);
+	KUNIT_EXPECT_EQ(is_range_tree_set(&rt, 4, 1), -ESRCH);
+	KUNIT_EXPECT_EQ(is_range_tree_set(&rt, 6, 2), 0);
+
+	range_tree_destroy(&rt);
+	KUNIT_EXPECT_EQ(g_live_nodes, 0);
+}
+
 static void test_find_then_clear_zero_alloc(void)
 {
 	struct range_tree rt;
@@ -192,8 +224,9 @@ int main(void)
 	test_best_fit_gap_reuse();
 	test_clear_enomem_rollback();
 	test_set_enomem_rollback();
+	test_set_enomem_keeps_inner_range();
 	test_find_then_clear_zero_alloc();
 	test_arena_4g_page_boundary();
-	printf("RANGE_TREE_KUNIT_CANDIDATE_OK (5 deterministic test suites passed)\n");
+	printf("RANGE_TREE_KUNIT_CANDIDATE_OK (6 deterministic test suites passed)\n");
 	return 0;
 }

@@ -1,0 +1,54 @@
+#!/bin/busybox sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mount -t debugfs debugfs /sys/kernel/debug
+# controller on CPU0, away from the held CPUs
+taskset -p 1 $$ >/dev/null
+# RCU grace-period kthread on CPU0, so held CPUs cannot delay grace-period start
+for d in /proc/[0-9]*; do [ "$(cat $d/comm 2>/dev/null)" = rcu_preempt ] && taskset -p 1 ${d#/proc/}; done
+echo "=== GUEST_BOOT_ALIVE ==="
+echo "RELEASE: $(uname -r)  CPUS: $(cat /sys/devices/system/cpu/online)"
+echo "PREFERRED: $(cat /sys/devices/system/cpu/preferred 2>/dev/null)"
+grep -E "PREEMPT|PREFERRED|STEAL|HZ=" /proc/config.gz >/dev/null 2>&1
+zcat /proc/config.gz | grep -E "^CONFIG_(PREEMPT_LAZY|PREEMPT_RT|PREFERRED_CPU|STEAL_GOVERNOR|HZ)="
+C=/sys/kernel/debug/npcr
+S=/sys/devices/system/cpu
+# A=2 B=1 C=3 D=4 X=5 E=6
+echo 0 > $S/cpu5/online
+echo "offline cpu5 done: $(cat $S/online)"
+echo 0 > /sys/kernel/debug/sched/migration_cost_ns
+sleep 2
+echo "setup 2 1 3 4 5 6" > $C || echo "setup failed"
+sleep 1
+cat $C
+T=/sys/kernel/tracing
+mount -t tracefs tracefs $T 2>/dev/null
+P=$(sed -n 's/^p: pid=\([0-9]*\).*/\1/p' $C)
+echo "pid==$P" > $T/events/sched/sched_migrate_task/filter
+echo 1 > $T/events/sched/sched_migrate_task/enable
+echo 1 > $T/tracing_on
+echo arm > $C
+echo "--- online X ($(date +%s.%N))"
+echo 1 > $S/cpu5/online; echo "online X rc=$?"
+echo wait > $C
+cat $C
+echo flip > $C
+echo "--- offline B (in background; it may not return)"
+( echo 0 > $S/cpu1/online; echo "offline B rc=$?  online: $(cat $S/online)" ) &
+sleep 5
+echo "=== STATE_5S_AFTER_OFFLINE_START ==="
+cat $C
+echo "online mask: $(cat $S/online)"
+P=$(sed -n 's/^p: pid=\([0-9]*\).*/\1/p' $C)
+echo "p /proc stat cpu field: $(awk '{print $39}' /proc/$P/stat 2>/dev/null)"
+echo "=== TRACE ==="
+cat $T/trace | grep -v "^#" | head -80
+echo "=== DMESG ==="
+dmesg | grep -E -B2 -A40 "Dying CPU|WARNING|npcr: wait" | grep -v "trace_printk\|\*\*" | head -150
+echo "=== DMESG_TAIL ==="
+dmesg | tail -15
+echo "=== GUEST_DONE ==="
+# poweroff -f would wait for a hung offline; panic, and QEMU exits (-no-reboot).
+echo 1 > /proc/sys/kernel/sysrq
+echo c > /proc/sysrq-trigger

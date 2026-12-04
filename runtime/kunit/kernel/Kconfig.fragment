@@ -1,0 +1,8 @@
+config BPF_RANGE_TREE_KUNIT_TEST
+	bool "KUnit tests for the BPF arena range tree" if !KUNIT_ALL_TESTS
+	depends on BPF_SYSCALL && MMU && 64BIT && KUNIT=y
+	default KUNIT_ALL_TESTS
+	help
+	  Deterministic tests for kernel/bpf/range_tree.c, including
+	  rollback after allocation failure.
+

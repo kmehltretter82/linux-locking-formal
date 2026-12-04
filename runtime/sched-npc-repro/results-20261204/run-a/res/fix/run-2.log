@@ -1,0 +1,78 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+Booting from ROM...
+c[?7l[2Jpid 16's current affinity mask: 7f
+pid 16's new affinity mask: 1
+=== GUEST_BOOT_ALIVE ===
+RELEASE: 7.4.0-rc5-00004-g8765dfa65ec7-dirty  CPUS: 0-6
+PREFERRED: 0-6
+CONFIG_PREEMPT_LAZY=y
+CONFIG_PREFERRED_CPU=y
+CONFIG_HZ=1000
+CONFIG_STEAL_GOVERNOR=m
+offline cpu5 done: 0-4,6
+cpus A=2 B=1 C=3 D=4 X=5 E=6 armed=0 abort=0()
+e_spinning=0 x_done=0 b_locked=0 rcu_sync_state_before_b_lock=0
+x_ready=0 d_held=0 c_held=0 a_alb_pass=0 alb_queued=0 flipped=0
+b_deact=0 a_pilock=0 d_steered=0 p_md_done=0 a_selected=-1(md=0) c_steered=0
+msc_cpus=0x7f a_done=0 a_dest=-1 a_moved=0 bait_md_done=0
+p: pid=207 task_cpu=2 on_rq=1 on_cpu=1 state=0x0 loops=39048161 last_cpu=2
+ns: d_held=0 c_held=0 x_unlock=0 flip=0 a_qs_ok=0 a_pilock=0 a_release=0
+--- online X (1796342857.%N)
+online X rc=0
+cpus A=2 B=1 C=3 D=4 X=5 E=6 armed=1 abort=0()
+e_spinning=1 x_done=1 b_locked=0 rcu_sync_state_before_b_lock=0
+x_ready=1 d_held=1 c_held=1 a_alb_pass=1 alb_queued=1 flipped=0
+b_deact=0 a_pilock=0 d_steered=0 p_md_done=0 a_selected=-1(md=0) c_steered=0
+msc_cpus=0x7f a_done=0 a_dest=-1 a_moved=0 bait_md_done=1
+p: pid=207 task_cpu=2 on_rq=1 on_cpu=1 state=0x0 loops=42431445 last_cpu=2
+ns: d_held=3630012093 c_held=3734004510 x_unlock=3624014961 flip=0 a_qs_ok=0 a_pilock=0 a_release=0
+--- offline B (in background; it may not return)
+offline B rc=0  online: 0,2-6
+=== STATE_5S_AFTER_OFFLINE_START ===
+cpus A=2 B=1 C=3 D=4 X=5 E=6 armed=1 abort=0()
+e_spinning=1 x_done=1 b_locked=1 rcu_sync_state_before_b_lock=3
+x_ready=1 d_held=1 c_held=1 a_alb_pass=1 alb_queued=1 flipped=1
+b_deact=1 a_pilock=1 d_steered=1 p_md_done=1 a_selected=7(md=1) c_steered=1
+msc_cpus=0x7f a_done=1 a_dest=3 a_moved=1 bait_md_done=1
+p: pid=207 task_cpu=4 on_rq=1 on_cpu=1 state=0x0 loops=42965944 last_cpu=4
+ns: d_held=3630012093 c_held=3734004510 x_unlock=3624014961 flip=3753673983 a_qs_ok=3760994966 a_pilock=3761008181 a_release=3762584521
+online mask: 0,2-6
+p /proc stat cpu field: 4
+=== TRACE ===
+            init-1       [000] .....     3.632203: npcr_cpu_up_hook: npcr: X write unlock next, E spinning
+          npcr_p-207     [002] ..s1.     3.742209: npcr_alb_queued: npcr: A queued active balance on C
+            init-213     [000] .....     3.763884: npcr_cpu_down_prelock: npcr: B before cpus_write_lock(), rcu_sync gp_state=3
+            init-213     [000] .....     3.763885: npcr_cpu_down_locked: npcr: B cpus_write_lock() taken
+         cpuhp/1-22      [001] .....     3.763927: npcr_deactivate_hook: npcr: sched_cpu_deactivate(B) before synchronize_rcu()
+    npcr_blocker-204     [006] .....     3.765928: npcr_blocker_fn: npcr: E released
+     migration/2-28      [002] d..2.     3.769196: npcr_npc_before_select: npcr: A stopper holds p->pi_lock, p@2, A reported QS for B's GP: 1
+          <idle>-0       [004] ..s1.     3.769242: npcr_lb_steer: npcr: D pass released, steer src=A p@2
+          <idle>-0       [004] d.s2.     3.769247: sched_migrate_task: comm=npcr_p pid=207 prio=120 orig_cpu=2 dest_cpu=4
+     migration/2-28      [002] d..2.     3.769257: npcr_npc_after_select: npcr: A selected CPU7, p@4 md=1
+       npcr_bait-206     [003] .Ns11     3.769261: npcr_lb_steer: npcr: C pass released, steer src=D p@4
+       npcr_bait-206     [003] dNs21     3.769264: sched_migrate_task: comm=npcr_p pid=207 prio=120 orig_cpu=4 dest_cpu=3
+     migration/3-33      [003] d..2.     3.769271: sched_migrate_task: comm=npcr_p pid=207 prio=120 orig_cpu=3 dest_cpu=2
+     migration/2-28      [002] d..2.     3.770771: npcr_npc_after_select: npcr: A released before rq_lock, p@2 msc=0x2
+     migration/2-28      [002] d..3.     3.770772: npcr_npc_checked: npcr: A under rq_lock: move=1 dest=CPU-1 p@2
+     migration/2-28      [002] d..3.     3.770773: npcr_npc_checked: npcr: A under rq_lock: move=1 dest=CPU3 p@2
+     migration/2-28      [002] d..3.     3.770775: sched_migrate_task: comm=npcr_p pid=207 prio=120 orig_cpu=2 dest_cpu=3
+     migration/4-38      [004] d..2.     3.772535: sched_migrate_task: comm=npcr_p pid=207 prio=120 orig_cpu=3 dest_cpu=4
+=== DMESG ===
+=== DMESG_TAIL ===
+[    0.443557] Freeing unused kernel image (text/rodata gap) memory: 724K
+[    0.443696] Freeing unused kernel image (rodata/data gap) memory: 116K
+[    0.455832] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    0.455838] Run /init as init process
+[    0.455839]   with arguments:
+[    0.455840]     /init
+[    0.455840]   with environment:
+[    0.455840]     HOME=/
+[    0.455841]     TERM=linux
+[    0.458412] busybox (95) used greatest stack depth: 13752 bytes left
+[    0.460908] mount (98) used greatest stack depth: 13184 bytes left
+[    0.579293] smpboot: CPU 5 is now offline
+[    0.648336] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    3.618214] smpboot: Booting Node 0 Processor 5 APIC 0x5
+[    3.764442] smpboot: CPU 1 is now offline
+=== GUEST_DONE ===
+[    3.898598] reboot: Power down

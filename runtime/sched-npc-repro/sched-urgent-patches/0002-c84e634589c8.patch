@@ -1,0 +1,64 @@
+From c84e634589c8ea5c452829c49e723689c81f75d3 Mon Sep 17 00:00:00 2001
+From: Peter Zijlstra <peterz@infradead.org>
+Date: Thu, 3 Dec 2026 15:42:01 +0100
+Subject: sched: Introduce __select_fallback_rq()
+
+For use when p->pi_lock and rq->lock are already held.
+
+Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
+---
+ kernel/cgroup/cpuset.c |  2 +-
+ kernel/sched/core.c    | 10 ++++++++--
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/kernel/cgroup/cpuset.c b/kernel/cgroup/cpuset.c
+index db32d330cfbc295..7359308e2482622 100644
+--- a/kernel/cgroup/cpuset.c
++++ b/kernel/cgroup/cpuset.c
+@@ -4305,7 +4305,7 @@ bool cpuset_cpus_allowed_fallback(struct task_struct *tsk)
+ 	rcu_read_lock();
+ 	cs_mask = task_cs(tsk)->cpus_allowed;
+ 	if (is_in_v2_mode() && cpumask_subset(cs_mask, possible_mask)) {
+-		set_cpus_allowed_force(tsk, cs_mask);
++		__set_cpus_allowed_force(tsk, cs_mask);
+ 		changed = true;
+ 	}
+ 	rcu_read_unlock();
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index 6db2ad94877935b..c379642a45e4eab 100644
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -3631,7 +3631,7 @@ EXPORT_SYMBOL_GPL(kick_process);
+  * select_task_rq() below may allow selection of !active CPUs in order
+  * to satisfy the above rules.
+  */
+-static int select_fallback_rq(int cpu, struct task_struct *p)
++static int __select_fallback_rq(int cpu, struct task_struct *p)
+ {
+ 	int nid = cpu_to_node(cpu);
+ 	const struct cpumask *nodemask = NULL;
+@@ -3671,7 +3671,7 @@ static int select_fallback_rq(int cpu, struct task_struct *p)
+ 			}
+ 			fallthrough;
+ 		case possible:
+-			set_cpus_allowed_force(p, task_cpu_fallback_mask(p));
++			__set_cpus_allowed_force(p, task_cpu_fallback_mask(p));
+ 			state = fail;
+ 			break;
+ 		case fail:
+@@ -3696,6 +3696,12 @@ out:
+ 	return dest_cpu;
+ }
+ 
++static int select_fallback_rq(int cpu, struct task_struct *p)
++{
++	guard(__task_rq_lock)(p);
++	return __select_fallback_rq(cpu, p);
++}
++
+ /*
+  * The caller (fork, wakeup) owns p->pi_lock, ->cpus_ptr is stable.
+  */
+-- 
+cgit 1.3.1-korg
+

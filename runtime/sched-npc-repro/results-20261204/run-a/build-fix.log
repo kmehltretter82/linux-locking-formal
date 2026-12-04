@@ -1,0 +1,15 @@
+hooks applied
+fix applied
+CONFIG_PREEMPT_LAZY=y
+CONFIG_PREFERRED_CPU=y
+CONFIG_PREEMPT_RCU=y
+CONFIG_HZ=1000
+CONFIG_VIRT_DRIVERS=y
+CONFIG_STEAL_GOVERNOR=m
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+perl: warning: Falling back to a fallback locale ("C.UTF-8").
+ kernel/sched/sched.h  | 35 +++++++++++++++++++++++++++++++++++
+ kernel/stop_machine.c |  4 ++++
+ 7 files changed, 127 insertions(+), 3 deletions(-)
+=== BUILD_DONE fix ===

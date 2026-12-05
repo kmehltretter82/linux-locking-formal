@@ -23,14 +23,22 @@
  *           taskState (RUNNING / RTLOCK_WAIT), irqDisabled, and preemptDisabled.
  *   - P1.5: MutualExclusion, HasWaitersConsistency, TaskStateConsistency,
  *           NoAbandonedWaiter, and weak-fairness Progress properties.
+ *   - P3.2.1: rt_mutex_setprio() (core.c:7804-7821) takes the task's rq lock
+ *           when the PI boost in task_blocks_on_rt_mutex() (rtmutex.c:1281)
+ *           or the deboost in mark_wakeup_next_waiter() (:1343) changes
+ *           pi_top_task, or the task is SCHED_DEADLINE. One rq lock per CPU,
+ *           and T1 may hold its own CPU's rq lock outside OuterLock
+ *           (OuterHoldsRq), as hrtick_start() and start_dl_timer() do when
+ *           they call hrtimer_start().
  *)
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS
     OuterLock,           \* Raw lock held by BPF caller T1: "pi_T2" | "hrtimer_lock" | "arena_lock"
+    OuterHoldsRq,        \* TRUE if T1 also holds its own CPU's rq lock outside OuterLock (P3.2.1)
     GuardMode,           \* "v74rc5_hardirq_nmi" | "option_c_pi_rq" | "no_rtmutex_under_raw"
     EnableHrtimerWake,   \* TRUE if try_to_wake_up() may call hrtimer_start() (core.c:601)
-    EnableT3,            \* TRUE to enable CPU3 scheduler path (pi_T2 -> rq_lock -> hrtimer_lock)
+    EnableT3,            \* TRUE to enable CPU3 scheduler path (pi_T2 -> T2's rq lock -> hrtimer_lock)
     EnableSlowTrylock,   \* TRUE to model rt_mutex_slowtrylock() when rtOwner=NONE /\ hasWaitersBit
     T1Class,             \* "NORMAL" | "FIFO" | "RR" | "DL"
     T2Class,             \* "NORMAL" | "FIFO" | "RR" | "DL"
@@ -42,7 +50,8 @@ CONSTANTS
 
 Threads  == {"T0", "T1", "T2", "T3"}
 PiLocks  == {"pi_T0", "pi_T1", "pi_T2", "pi_T3"}
-RawLocks == {"wait_lock", "pi_T0", "pi_T1", "pi_T2", "pi_T3", "rq_lock", "hrtimer_lock", "arena_lock"}
+RqLocks  == {"rq0", "rq1", "rq2", "rq3"}   \* rq->__lock of CPU0..CPU3
+RawLocks == {"wait_lock", "hrtimer_lock", "arena_lock"} \cup PiLocks \cup RqLocks
 NONE     == "NONE"
 
 PiLockOf(t) ==
@@ -56,6 +65,13 @@ CpuOf(t) ==
       [] t = "T1" -> 1
       [] t = "T2" -> 2
       [] t = "T3" -> 3
+
+\* rq->__lock of the CPU a thread runs on. T2 is woken on its own CPU.
+RqOf(t) ==
+    CASE t = "T0" -> "rq0"
+      [] t = "T1" -> "rq1"
+      [] t = "T2" -> "rq2"
+      [] t = "T3" -> "rq3"
 
 SchedClass(t) ==
     CASE t = "T1" -> T1Class
@@ -88,11 +104,12 @@ VARIABLES
     irqDisabled,     \* [Threads -> BOOLEAN]
     preemptDisabled, \* [Threads -> BOOLEAN]
     t2BoostOwner,    \* Threads \cup {NONE} (owner captured by T2 in task_blocks_on_rt_mutex)
+    piTop,           \* [Threads -> Threads \cup {NONE}] (p->pi_top_task, set by rt_mutex_setprio())
     pc               \* [Threads -> program counter string]
 
 vars == <<rawOwner, waitRaw, rtOwner, hasWaitersBit, rtWaiters, wokenWaiter,
           wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled,
-          t2BoostOwner, pc>>
+          t2BoostOwner, piTop, pc>>
 
 --------------------------------------------------------------------------------
 \* rt_mutex_steal() (kernel/locking/rtmutex.c:436-451, RT_MUTEX_BUILD_SPINLOCKS)
@@ -114,6 +131,13 @@ CanSteal(task, topW) ==
     \/ /\ ~IsRtOrDl(SchedClass(task))
        /\ WaiterEqual(task, topW)
 
+\* rt_mutex_setprio() (core.c:7804-7821) returns early when pi_top_task and the
+\* priority stay the same and the task is not SCHED_DEADLINE. Otherwise it takes
+\* __task_rq_lock(p). effPrio only changes together with piTop in this model.
+SetprioTakesRq(p, newTop) ==
+    \/ piTop[p] # newTop
+    \/ SchedClass(p) = "DL"
+
 TryAcquireRaw(t, L, nextPc) ==
     IF rawOwner[L] = NONE THEN
         /\ rawOwner' = [rawOwner EXCEPT ![L] = t]
@@ -130,9 +154,10 @@ ReleaseRaw(t, L, nextPc) ==
     /\ waitRaw'  = waitRaw
     /\ pc'       = [pc EXCEPT ![t] = nextPc]
 
-GuardAllows(L) ==
+GuardAllows ==
     CASE GuardMode = "v74rc5_hardirq_nmi"  -> TRUE
-      [] GuardMode = "option_c_pi_rq"      -> L \notin (PiLocks \cup {"rq_lock"})
+      [] GuardMode = "option_c_pi_rq"      -> /\ ~OuterHoldsRq
+                                              /\ OuterLock \notin (PiLocks \cup RqLocks)
       [] GuardMode = "no_rtmutex_under_raw" -> FALSE
 
 --------------------------------------------------------------------------------
@@ -149,6 +174,7 @@ Init ==
     /\ irqDisabled     = [t \in Threads |-> FALSE]
     /\ preemptDisabled = [t \in Threads |-> FALSE]
     /\ t2BoostOwner    = NONE
+    /\ piTop           = [t \in Threads |-> NONE]
     /\ pc              = [t \in Threads |-> "idle"]
 
 --------------------------------------------------------------------------------
@@ -163,7 +189,7 @@ T0_LockFast ==
     /\ rtOwner' = "T0"
     /\ pc' = [pc EXCEPT !["T0"] = "t0_hold_rt"]
     /\ UNCHANGED <<rawOwner, waitRaw, hasWaitersBit, rtWaiters, wokenWaiter,
-                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_UnlockFast ==
     /\ pc["T0"] = "t0_hold_rt"
@@ -172,7 +198,7 @@ T0_UnlockFast ==
     /\ rtOwner' = NONE
     /\ pc' = [pc EXCEPT !["T0"] = "t0_done"]
     /\ UNCHANGED <<rawOwner, waitRaw, hasWaitersBit, rtWaiters, wokenWaiter,
-                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_UnlockSlowLockWait ==
     /\ pc["T0"] = "t0_hold_rt"
@@ -182,7 +208,7 @@ T0_UnlockSlowLockWait ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T0"] = TRUE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T0"] = TRUE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 \* rt_mutex_slowunlock(): if no waiters queued, unlock_rt_mutex_safe() clears owner & bit
 T0_UnlockSafeNoWaiters ==
@@ -193,7 +219,7 @@ T0_UnlockSafeNoWaiters ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T0"] = FALSE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T0"] = FALSE]
     /\ ReleaseRaw("T0", "wait_lock", "t0_done")
-    /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState, t2BoostOwner>>
+    /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState, t2BoostOwner, piTop>>
 
 \* mark_wakeup_next_waiter() (rtmutex.c:1331): acquires current->pi_lock
 T0_UnlockMarkAcquirePi ==
@@ -201,12 +227,31 @@ T0_UnlockMarkAcquirePi ==
     /\ rtWaiters # {}
     /\ TryAcquireRaw("T0", "pi_T0", "t0_unlock_mark_rel_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* Deboost T0, set lock->owner = RT_MUTEX_HAS_WAITERS (rtOwner=NONE, hasWaitersBit=TRUE),
 \* preempt_disable(), queue waiter to wqh, release current->pi_lock.
-T0_UnlockMarkRelPi ==
+\* rt_mutex_adjust_prio(lock, current) (rtmutex.c:1343) -> rt_mutex_setprio(T0, NULL)
+\* takes T0's rq lock if a boost had set pi_top_task (P3.2.1).
+T0_UnlockDeboostAcquireRq ==
     /\ pc["T0"] = "t0_unlock_mark_rel_pi"
+    /\ SetprioTakesRq("T0", NONE)
+    /\ TryAcquireRaw("T0", RqOf("T0"), "t0_unlock_deboost_rel_rq")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
+
+T0_UnlockDeboostRelRq ==
+    /\ pc["T0"] = "t0_unlock_deboost_rel_rq"
+    /\ effPrio' = [effPrio EXCEPT !["T0"] = BasePrio("T0")]
+    /\ piTop' = [piTop EXCEPT !["T0"] = NONE]
+    /\ ReleaseRaw("T0", RqOf("T0"), "t0_unlock_deboosted")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+
+T0_UnlockMarkRelPi ==
+    /\ \/ /\ pc["T0"] = "t0_unlock_mark_rel_pi"
+          /\ ~SetprioTakesRq("T0", NONE)
+       \/ pc["T0"] = "t0_unlock_deboosted"
     /\ \E w \in rtWaiters :
         /\ rtOwner' = NONE
         /\ hasWaitersBit' = TRUE
@@ -214,7 +259,7 @@ T0_UnlockMarkRelPi ==
         /\ wakeTarget' = [wakeTarget EXCEPT !["T0"] = w]
         /\ effPrio' = [effPrio EXCEPT !["T0"] = BasePrio("T0")]
         /\ ReleaseRaw("T0", "pi_T0", "t0_unlock_drop_wait")
-    /\ UNCHANGED <<rtWaiters, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+    /\ UNCHANGED <<rtWaiters, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_UnlockDropWait ==
     /\ pc["T0"] = "t0_unlock_drop_wait"
@@ -222,27 +267,27 @@ T0_UnlockDropWait ==
     \* preemptDisabled remains TRUE until rt_mutex_wake_up_q() finishes (rtmutex.c:582)
     /\ ReleaseRaw("T0", "wait_lock", "t0_wake_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_WakeAcquirePi ==
     /\ pc["T0"] = "t0_wake_pi"
     /\ wakeTarget["T0"] # NONE
     /\ TryAcquireRaw("T0", PiLockOf(wakeTarget["T0"]), "t0_wake_rq")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_WakeAcquireRq ==
     /\ pc["T0"] = "t0_wake_rq"
-    /\ TryAcquireRaw("T0", "rq_lock", "t0_wake_rel_rq")
+    /\ TryAcquireRaw("T0", RqOf(wakeTarget["T0"]), "t0_wake_rel_rq")
     /\ taskState' = [taskState EXCEPT ![wakeTarget["T0"]] = "RUNNING"]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_WakeRelRq ==
     /\ pc["T0"] = "t0_wake_rel_rq"
-    /\ ReleaseRaw("T0", "rq_lock", "t0_wake_rel_pi")
+    /\ ReleaseRaw("T0", RqOf(wakeTarget["T0"]), "t0_wake_rel_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T0_WakeRelPi ==
     /\ pc["T0"] = "t0_wake_rel_pi"
@@ -250,31 +295,50 @@ T0_WakeRelPi ==
     /\ wakeTarget' = [wakeTarget EXCEPT !["T0"] = NONE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T0"] = FALSE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, effPrio,
-                   taskState, irqDisabled, t2BoostOwner>>
+                   taskState, irqDisabled, t2BoostOwner, piTop>>
 
 --------------------------------------------------------------------------------
 \* T1 (CPU1): BPF caller running inside OuterLock
 \*     (e.g., sched_waking holding pi_T2, hrtimer_start holding hrtimer_lock,
 \*      or bpf_arena holding arena_lock).
 
+\* With OuterHoldsRq, T1 first takes its own CPU's rq lock: hrtick_start() and
+\* start_dl_timer() call hrtimer_start() under it (P3.2.1).
+T1_EnterRq ==
+    /\ OuterHoldsRq
+    /\ pc["T1"] = "idle"
+    /\ (RequireContendedT1 => (rtWaiters # {} /\ rtOwner = NONE))
+    /\ TryAcquireRaw("T1", RqOf("T1"), "t1_enter_outer")
+    /\ irqDisabled' = [irqDisabled EXCEPT !["T1"] = TRUE]
+    /\ preemptDisabled' = [preemptDisabled EXCEPT !["T1"] = TRUE]
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   effPrio, taskState, t2BoostOwner, piTop>>
+
+T1_EnterOuterUnderRq ==
+    /\ pc["T1"] = "t1_enter_outer"
+    /\ TryAcquireRaw("T1", OuterLock, "t1_check_guard")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
+
 T1_EnterOuter ==
+    /\ ~OuterHoldsRq
     /\ pc["T1"] = "idle"
     /\ (RequireContendedT1 => (rtWaiters # {} /\ rtOwner = NONE))
     /\ TryAcquireRaw("T1", OuterLock, "t1_check_guard")
     /\ irqDisabled' = [irqDisabled EXCEPT !["T1"] = TRUE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T1"] = TRUE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 T1_CheckGuard ==
     /\ pc["T1"] = "t1_check_guard"
-    /\ IF GuardAllows(OuterLock) THEN
+    /\ IF GuardAllows THEN
            pc' = [pc EXCEPT !["T1"] = "t1_trylock"]
        ELSE
            pc' = [pc EXCEPT !["T1"] = "t1_release_outer"]
     /\ UNCHANGED <<rawOwner, waitRaw, rtOwner, hasWaitersBit, rtWaiters,
                    wokenWaiter, wakeTarget, effPrio, taskState, irqDisabled,
-                   preemptDisabled, t2BoostOwner>>
+                   preemptDisabled, t2BoostOwner, piTop>>
 
 \* Fast path of rt_spin_trylock(): cmpxchg(NULL -> T1) succeeds iff rtOwner=NONE /\ ~hasWaitersBit
 T1_TrylockFast ==
@@ -285,7 +349,7 @@ T1_TrylockFast ==
     /\ rtOwner' = "T1"
     /\ pc' = [pc EXCEPT !["T1"] = "t1_in_alloc"]
     /\ UNCHANGED <<rawOwner, waitRaw, hasWaitersBit, rtWaiters, wokenWaiter,
-                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* In steal-isolation configs (RequireContendedT1), if contention cleared before trylock, bail cleanly
 T1_TrylockBailUncontended ==
@@ -296,7 +360,7 @@ T1_TrylockBailUncontended ==
     /\ pc' = [pc EXCEPT !["T1"] = "t1_release_outer"]
     /\ UNCHANGED <<rawOwner, waitRaw, rtOwner, hasWaitersBit, rtWaiters,
                    wokenWaiter, wakeTarget, effPrio, taskState, irqDisabled,
-                   preemptDisabled, t2BoostOwner>>
+                   preemptDisabled, t2BoostOwner, piTop>>
 
 \* Slow path of rt_spin_trylock() (rtmutex.c:1397): if rtOwner # NONE, fail WITHOUT wait_lock
 T1_TrylockFailOwned ==
@@ -305,7 +369,7 @@ T1_TrylockFailOwned ==
     /\ pc' = [pc EXCEPT !["T1"] = "t1_release_outer"]
     /\ UNCHANGED <<rawOwner, waitRaw, rtOwner, hasWaitersBit, rtWaiters,
                    wokenWaiter, wakeTarget, effPrio, taskState, irqDisabled,
-                   preemptDisabled, t2BoostOwner>>
+                   preemptDisabled, t2BoostOwner, piTop>>
 
 \* Slow path of rt_spin_trylock() (rtmutex.c:1404): rtOwner = NONE /\ hasWaitersBit!
 \* Takes wait_lock and calls __rt_mutex_slowtrylock() -> try_to_take_rt_mutex() + fixup.
@@ -316,7 +380,7 @@ T1_TrylockSlowEnter ==
     /\ hasWaitersBit
     /\ TryAcquireRaw("T1", "wait_lock", "t1_trylock_slow_check")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* try_to_take_rt_mutex(lock, T1, NULL) (rtmutex.c:1118-1184):
 \*   1. mark_rt_mutex_waiters() sets hasWaitersBit = TRUE.
@@ -333,7 +397,7 @@ T1_TrylockSlowTakeNoWaiters ==
     /\ hasWaitersBit' = FALSE  \* fixup_rt_mutex_waiters(lock, true) clears bit
     /\ ReleaseRaw("T1", "wait_lock", "t1_in_alloc")
     /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState,
-                   irqDisabled, preemptDisabled, t2BoostOwner>>
+                   irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_TrylockSlowStealAcquirePi ==
     /\ pc["T1"] = "t1_trylock_slow_check"
@@ -343,7 +407,7 @@ T1_TrylockSlowStealAcquirePi ==
     /\ hasWaitersBit' = TRUE
     /\ TryAcquireRaw("T1", "pi_T1", "t1_trylock_slow_steal_rel_pi")
     /\ UNCHANGED <<rtOwner, rtWaiters, wokenWaiter, wakeTarget, effPrio,
-                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_TrylockSlowStealRelPi ==
     /\ pc["T1"] = "t1_trylock_slow_steal_rel_pi"
@@ -351,14 +415,14 @@ T1_TrylockSlowStealRelPi ==
     /\ hasWaitersBit' = (rtWaiters # {})
     /\ ReleaseRaw("T1", "pi_T1", "t1_trylock_slow_steal_drop_wait")
     /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState,
-                   irqDisabled, preemptDisabled, t2BoostOwner>>
+                   irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_TrylockSlowStealDropWait ==
     /\ pc["T1"] = "t1_trylock_slow_steal_drop_wait"
     /\ hasWaitersBit' = (rtWaiters # {}) \* fixup_rt_mutex_waiters
     /\ ReleaseRaw("T1", "wait_lock", "t1_in_alloc")
     /\ UNCHANGED <<rtOwner, rtWaiters, wokenWaiter, wakeTarget, effPrio,
-                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_TrylockSlowFail ==
     /\ pc["T1"] = "t1_trylock_slow_check"
@@ -367,7 +431,7 @@ T1_TrylockSlowFail ==
     /\ hasWaitersBit' = (rtWaiters # {}) \* fixup_rt_mutex_waiters(lock, true)
     /\ ReleaseRaw("T1", "wait_lock", "t1_release_outer")
     /\ UNCHANGED <<rtOwner, rtWaiters, wokenWaiter, wakeTarget, effPrio,
-                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* Fast path of rt_spin_unlock(): ~hasWaitersBit
 T1_UnlockFast ==
@@ -377,7 +441,7 @@ T1_UnlockFast ==
     /\ rtOwner' = NONE
     /\ pc' = [pc EXCEPT !["T1"] = "t1_release_outer"]
     /\ UNCHANGED <<rawOwner, waitRaw, hasWaitersBit, rtWaiters, wokenWaiter,
-                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* Slow path of rt_spin_unlock(): hasWaitersBit -> rt_mutex_slowunlock() takes wait_lock
 T1_UnlockSlowLockWait ==
@@ -386,7 +450,7 @@ T1_UnlockSlowLockWait ==
     /\ hasWaitersBit
     /\ TryAcquireRaw("T1", "wait_lock", "t1_unlock_check")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* unlock_rt_mutex_safe() when hasWaitersBit was transiently set with rtWaiters = {}
 T1_UnlockSafeNoWaiters ==
@@ -396,7 +460,7 @@ T1_UnlockSafeNoWaiters ==
     /\ hasWaitersBit' = FALSE
     /\ ReleaseRaw("T1", "wait_lock", "t1_release_outer")
     /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState,
-                   irqDisabled, preemptDisabled, t2BoostOwner>>
+                   irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* mark_wakeup_next_waiter() (rtmutex.c:1331): acquires current->pi_lock (pi_T1)
 T1_UnlockMarkAcquirePi ==
@@ -404,10 +468,29 @@ T1_UnlockMarkAcquirePi ==
     /\ rtWaiters # {}
     /\ TryAcquireRaw("T1", "pi_T1", "t1_unlock_mark_rel_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
+
+\* rt_mutex_adjust_prio(lock, current) (rtmutex.c:1343) -> rt_mutex_setprio(T1, NULL)
+\* takes T1's rq lock if a boost had set pi_top_task (P3.2.1).
+T1_UnlockDeboostAcquireRq ==
+    /\ pc["T1"] = "t1_unlock_mark_rel_pi"
+    /\ SetprioTakesRq("T1", NONE)
+    /\ TryAcquireRaw("T1", RqOf("T1"), "t1_unlock_deboost_rel_rq")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
+
+T1_UnlockDeboostRelRq ==
+    /\ pc["T1"] = "t1_unlock_deboost_rel_rq"
+    /\ effPrio' = [effPrio EXCEPT !["T1"] = BasePrio("T1")]
+    /\ piTop' = [piTop EXCEPT !["T1"] = NONE]
+    /\ ReleaseRaw("T1", RqOf("T1"), "t1_unlock_deboosted")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
 
 T1_UnlockMarkRelPi ==
-    /\ pc["T1"] = "t1_unlock_mark_rel_pi"
+    /\ \/ /\ pc["T1"] = "t1_unlock_mark_rel_pi"
+          /\ ~SetprioTakesRq("T1", NONE)
+       \/ pc["T1"] = "t1_unlock_deboosted"
     /\ \E w \in rtWaiters :
         /\ rtOwner' = NONE
         /\ hasWaitersBit' = TRUE
@@ -415,13 +498,13 @@ T1_UnlockMarkRelPi ==
         /\ wakeTarget' = [wakeTarget EXCEPT !["T1"] = w]
         /\ effPrio' = [effPrio EXCEPT !["T1"] = BasePrio("T1")]
         /\ ReleaseRaw("T1", "pi_T1", "t1_unlock_drop_wait")
-    /\ UNCHANGED <<rtWaiters, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+    /\ UNCHANGED <<rtWaiters, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_UnlockDropWait ==
     /\ pc["T1"] = "t1_unlock_drop_wait"
     /\ ReleaseRaw("T1", "wait_lock", "t1_wake_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* rt_mutex_wake_up_q() -> try_to_wake_up(wakeTarget["T1"]) -> raw_spin_lock(&w->pi_lock)
 T1_WakeAcquirePi ==
@@ -429,14 +512,14 @@ T1_WakeAcquirePi ==
     /\ wakeTarget["T1"] # NONE
     /\ TryAcquireRaw("T1", PiLockOf(wakeTarget["T1"]), "t1_wake_rq")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_WakeAcquireRq ==
     /\ pc["T1"] = "t1_wake_rq"
-    /\ TryAcquireRaw("T1", "rq_lock", "t1_wake_post_rq")
+    /\ TryAcquireRaw("T1", RqOf(wakeTarget["T1"]), "t1_wake_post_rq")
     /\ taskState' = [taskState EXCEPT ![wakeTarget["T1"]] = "RUNNING"]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* Under rq_lock, CFS/RT/DL bandwidth activation may call hrtimer_start() (core.c:601)
 T1_WakeAcquireHrtimer ==
@@ -444,41 +527,49 @@ T1_WakeAcquireHrtimer ==
     /\ pc["T1"] = "t1_wake_post_rq"
     /\ TryAcquireRaw("T1", "hrtimer_lock", "t1_wake_rel_hrtimer")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_WakeSkipHrtimer ==
     /\ pc["T1"] = "t1_wake_post_rq"
     /\ pc' = [pc EXCEPT !["T1"] = "t1_wake_rel_rq"]
     /\ UNCHANGED <<rawOwner, waitRaw, rtOwner, hasWaitersBit, rtWaiters,
                    wokenWaiter, wakeTarget, effPrio, taskState, irqDisabled,
-                   preemptDisabled, t2BoostOwner>>
+                   preemptDisabled, t2BoostOwner, piTop>>
 
 T1_WakeRelHrtimer ==
     /\ pc["T1"] = "t1_wake_rel_hrtimer"
     /\ ReleaseRaw("T1", "hrtimer_lock", "t1_wake_rel_rq")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_WakeRelRq ==
     /\ pc["T1"] = "t1_wake_rel_rq"
-    /\ ReleaseRaw("T1", "rq_lock", "t1_wake_rel_pi")
+    /\ ReleaseRaw("T1", RqOf(wakeTarget["T1"]), "t1_wake_rel_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_WakeRelPi ==
     /\ pc["T1"] = "t1_wake_rel_pi"
     /\ ReleaseRaw("T1", PiLockOf(wakeTarget["T1"]), "t1_release_outer")
     /\ wakeTarget' = [wakeTarget EXCEPT !["T1"] = NONE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, effPrio,
-                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T1_ReleaseOuter ==
     /\ pc["T1"] = "t1_release_outer"
+    /\ irqDisabled' = [irqDisabled EXCEPT !["T1"] = OuterHoldsRq]
+    /\ preemptDisabled' = [preemptDisabled EXCEPT !["T1"] = OuterHoldsRq]
+    /\ ReleaseRaw("T1", OuterLock, IF OuterHoldsRq THEN "t1_release_rq" ELSE "idle")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   effPrio, taskState, t2BoostOwner, piTop>>
+
+T1_ReleaseRq ==
+    /\ pc["T1"] = "t1_release_rq"
     /\ irqDisabled' = [irqDisabled EXCEPT !["T1"] = FALSE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T1"] = FALSE]
-    /\ ReleaseRaw("T1", OuterLock, "idle")
+    /\ ReleaseRaw("T1", RqOf("T1"), "idle")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 --------------------------------------------------------------------------------
 \* T2 (CPU2): Normal/RT task using spin_lock(&n->list_lock) -> rtlock_slowlock().
@@ -490,7 +581,7 @@ T2_LockFast ==
     /\ rtOwner' = "T2"
     /\ pc' = [pc EXCEPT !["T2"] = "t2_hold_rt"]
     /\ UNCHANGED <<rawOwner, waitRaw, hasWaitersBit, rtWaiters, wokenWaiter,
-                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 \* Contended acquire: rtlock_slowlock() acquires wait_lock, calls try_to_take_rt_mutex()
 \* which sets hasWaitersBit = TRUE (mark_rt_mutex_waiters, rtmutex.c:1118) before checking owner.
@@ -501,7 +592,7 @@ T2_SlowLockAcquireWait ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T2"] = TRUE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = TRUE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 \* First try_to_take_rt_mutex(lock, T2, NULL) in rtlock_slowlock_locked (:1866):
 \* marks hasWaitersBit = TRUE; if rtOwner = NONE, T2 takes it directly!
@@ -513,7 +604,7 @@ T2_SlowLockFirstTake ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T2"] = FALSE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = FALSE]
     /\ ReleaseRaw("T2", "wait_lock", "t2_hold_rt")
-    /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState, t2BoostOwner>>
+    /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState, t2BoostOwner, piTop>>
 
 \* Otherwise, hasWaitersBit is set and T2 enters task_blocks_on_rt_mutex() (:1242):
 \* acquires task->pi_lock (pi_T2), sets TASK_RTLOCK_WAIT.
@@ -524,7 +615,7 @@ T2_SlowLockAcquireTaskPi ==
     /\ taskState' = [taskState EXCEPT !["T2"] = "RTLOCK_WAIT"]
     /\ TryAcquireRaw("T2", "pi_T2", "t2_slow_enqueue")
     /\ UNCHANGED <<rtOwner, rtWaiters, wokenWaiter, wakeTarget, effPrio,
-                   irqDisabled, preemptDisabled, t2BoostOwner>>
+                   irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T2_SlowLockRelTaskPi ==
     /\ pc["T2"] = "t2_slow_enqueue"
@@ -532,7 +623,7 @@ T2_SlowLockRelTaskPi ==
     /\ t2BoostOwner' = rtOwner
     /\ ReleaseRaw("T2", "pi_T2", IF rtOwner # NONE THEN "t2_slow_acquire_owner_pi" ELSE "t2_slow_rel_wait")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, wokenWaiter, wakeTarget, effPrio,
-                   taskState, irqDisabled, preemptDisabled>>
+                   taskState, irqDisabled, preemptDisabled, piTop>>
 
 \* task_blocks_on_rt_mutex() (rtmutex.c:1276): acquires owner->pi_lock to boost owner
 T2_SlowLockAcquireOwnerPi ==
@@ -540,15 +631,33 @@ T2_SlowLockAcquireOwnerPi ==
     /\ t2BoostOwner # NONE
     /\ TryAcquireRaw("T2", PiLockOf(t2BoostOwner), "t2_slow_boost_rel_owner_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
+
+\* rt_mutex_adjust_prio(lock, owner) (rtmutex.c:1281) -> rt_mutex_setprio(owner, T2)
+\* takes the owner's rq lock (core.c:7821) with wait_lock and owner->pi_lock held (P3.2.1).
+T2_SlowLockBoostAcquireRq ==
+    /\ pc["T2"] = "t2_slow_boost_rel_owner_pi"
+    /\ SetprioTakesRq(t2BoostOwner, "T2")
+    /\ TryAcquireRaw("T2", RqOf(t2BoostOwner), "t2_slow_boost_rel_rq")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
+
+T2_SlowLockBoostRelRq ==
+    /\ pc["T2"] = "t2_slow_boost_rel_rq"
+    /\ effPrio' = [effPrio EXCEPT ![t2BoostOwner] = Min(@, effPrio["T2"])]
+    /\ piTop' = [piTop EXCEPT ![t2BoostOwner] = "T2"]
+    /\ ReleaseRaw("T2", RqOf(t2BoostOwner), "t2_slow_boost_done")
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
+                   taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
 
 T2_SlowLockBoostRelOwnerPi ==
-    /\ pc["T2"] = "t2_slow_boost_rel_owner_pi"
-    /\ effPrio' = [effPrio EXCEPT ![t2BoostOwner] = Min(@, effPrio["T2"])]
+    /\ \/ /\ pc["T2"] = "t2_slow_boost_rel_owner_pi"
+          /\ ~SetprioTakesRq(t2BoostOwner, "T2")
+       \/ pc["T2"] = "t2_slow_boost_done"
     /\ ReleaseRaw("T2", PiLockOf(t2BoostOwner), "t2_slow_rel_wait")
     /\ t2BoostOwner' = NONE
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   taskState, irqDisabled, preemptDisabled>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, piTop>>
 
 T2_SlowLockRelWait ==
     /\ pc["T2"] = "t2_slow_rel_wait"
@@ -556,7 +665,7 @@ T2_SlowLockRelWait ==
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = FALSE]
     /\ ReleaseRaw("T2", "wait_lock", "t2_blocked")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 \* Once woken (taskState["T2"] = "RUNNING"), schedule_rtlock() returns and T2 re-acquires wait_lock
 T2_WokenAcquireWait ==
@@ -566,7 +675,7 @@ T2_WokenAcquireWait ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T2"] = TRUE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = TRUE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 \* try_to_take_rt_mutex(lock, T2, &waiter) (:1184): if rtOwner = NONE, acquire pi_T2
 T2_WokenAcquirePi ==
@@ -574,7 +683,7 @@ T2_WokenAcquirePi ==
     /\ rtOwner = NONE
     /\ TryAcquireRaw("T2", "pi_T2", "t2_woken_rel_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T2_WokenRelPi ==
     /\ pc["T2"] = "t2_woken_rel_pi"
@@ -583,7 +692,7 @@ T2_WokenRelPi ==
     /\ wokenWaiter' = NONE
     /\ ReleaseRaw("T2", "pi_T2", "t2_woken_fixup_drop_wait")
     /\ UNCHANGED <<hasWaitersBit, wakeTarget, effPrio, taskState, irqDisabled,
-                   preemptDisabled, t2BoostOwner>>
+                   preemptDisabled, t2BoostOwner, piTop>>
 
 \* fixup_rt_mutex_waiters(lock, true) (:1903) clears hasWaitersBit when rtWaiters = {}
 T2_WokenFixupDropWait ==
@@ -593,7 +702,7 @@ T2_WokenFixupDropWait ==
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = FALSE]
     /\ ReleaseRaw("T2", "wait_lock", "t2_hold_rt")
     /\ UNCHANGED <<rtOwner, rtWaiters, wokenWaiter, wakeTarget, effPrio,
-                   taskState, t2BoostOwner>>
+                   taskState, t2BoostOwner, piTop>>
 
 \* T1 stole the lock while T2 was waking up: T2 stays queued in rtWaiters and sleeps again
 T2_WokenStolen ==
@@ -604,7 +713,7 @@ T2_WokenStolen ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T2"] = FALSE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = FALSE]
     /\ ReleaseRaw("T2", "wait_lock", "t2_blocked")
-    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wakeTarget, effPrio, t2BoostOwner>>
+    /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wakeTarget, effPrio, t2BoostOwner, piTop>>
 
 T2_UnlockFast ==
     /\ pc["T2"] = "t2_hold_rt"
@@ -613,7 +722,7 @@ T2_UnlockFast ==
     /\ rtOwner' = NONE
     /\ pc' = [pc EXCEPT !["T2"] = "idle"]
     /\ UNCHANGED <<rawOwner, waitRaw, hasWaitersBit, rtWaiters, wokenWaiter,
-                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   wakeTarget, effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T2_UnlockSlowLockWait ==
     /\ pc["T2"] = "t2_hold_rt"
@@ -623,7 +732,7 @@ T2_UnlockSlowLockWait ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T2"] = TRUE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = TRUE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 \* T2 is the only potential waiter in this model, so rtWaiters = {} when T2 unlocks
 T2_UnlockSafe ==
@@ -634,11 +743,11 @@ T2_UnlockSafe ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T2"] = FALSE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T2"] = FALSE]
     /\ ReleaseRaw("T2", "wait_lock", "idle")
-    /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState, t2BoostOwner>>
+    /\ UNCHANGED <<rtWaiters, wokenWaiter, wakeTarget, effPrio, taskState, t2BoostOwner, piTop>>
 
 --------------------------------------------------------------------------------
 \* T3 (CPU3): Ordinary scheduler wakeup/bandwidth path (kernel/sched/core.c:599-601)
-\*     Acquires: pi_T2 -> rq_lock -> hrtimer_lock, releases in reverse order.
+\*     Acquires: pi_T2 -> T2's rq lock -> hrtimer_lock, releases in reverse order.
 
 T3_AcquirePi ==
     /\ EnableT3
@@ -647,31 +756,31 @@ T3_AcquirePi ==
     /\ irqDisabled' = [irqDisabled EXCEPT !["T3"] = TRUE]
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T3"] = TRUE]
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 T3_AcquireRq ==
     /\ pc["T3"] = "t3_rq"
-    /\ TryAcquireRaw("T3", "rq_lock", "t3_hrtimer")
+    /\ TryAcquireRaw("T3", RqOf("T2"), "t3_hrtimer")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T3_AcquireHrtimer ==
     /\ pc["T3"] = "t3_hrtimer"
     /\ TryAcquireRaw("T3", "hrtimer_lock", "t3_rel_hrtimer")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T3_RelHrtimer ==
     /\ pc["T3"] = "t3_rel_hrtimer"
     /\ ReleaseRaw("T3", "hrtimer_lock", "t3_rel_rq")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T3_RelRq ==
     /\ pc["T3"] = "t3_rel_rq"
-    /\ ReleaseRaw("T3", "rq_lock", "t3_rel_pi")
+    /\ ReleaseRaw("T3", RqOf("T2"), "t3_rel_pi")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner>>
+                   effPrio, taskState, irqDisabled, preemptDisabled, t2BoostOwner, piTop>>
 
 T3_RelPi ==
     /\ pc["T3"] = "t3_rel_pi"
@@ -679,7 +788,7 @@ T3_RelPi ==
     /\ preemptDisabled' = [preemptDisabled EXCEPT !["T3"] = FALSE]
     /\ ReleaseRaw("T3", "pi_T2", "idle")
     /\ UNCHANGED <<rtOwner, hasWaitersBit, rtWaiters, wokenWaiter, wakeTarget,
-                   effPrio, taskState, t2BoostOwner>>
+                   effPrio, taskState, t2BoostOwner, piTop>>
 
 --------------------------------------------------------------------------------
 Next ==
@@ -688,12 +797,16 @@ Next ==
     \/ T0_UnlockSlowLockWait
     \/ T0_UnlockSafeNoWaiters
     \/ T0_UnlockMarkAcquirePi
+    \/ T0_UnlockDeboostAcquireRq
+    \/ T0_UnlockDeboostRelRq
     \/ T0_UnlockMarkRelPi
     \/ T0_UnlockDropWait
     \/ T0_WakeAcquirePi
     \/ T0_WakeAcquireRq
     \/ T0_WakeRelRq
     \/ T0_WakeRelPi
+    \/ T1_EnterRq
+    \/ T1_EnterOuterUnderRq
     \/ T1_EnterOuter
     \/ T1_CheckGuard
     \/ T1_TrylockFast
@@ -709,6 +822,8 @@ Next ==
     \/ T1_UnlockSlowLockWait
     \/ T1_UnlockSafeNoWaiters
     \/ T1_UnlockMarkAcquirePi
+    \/ T1_UnlockDeboostAcquireRq
+    \/ T1_UnlockDeboostRelRq
     \/ T1_UnlockMarkRelPi
     \/ T1_UnlockDropWait
     \/ T1_WakeAcquirePi
@@ -719,12 +834,15 @@ Next ==
     \/ T1_WakeRelRq
     \/ T1_WakeRelPi
     \/ T1_ReleaseOuter
+    \/ T1_ReleaseRq
     \/ T2_LockFast
     \/ T2_SlowLockAcquireWait
     \/ T2_SlowLockFirstTake
     \/ T2_SlowLockAcquireTaskPi
     \/ T2_SlowLockRelTaskPi
     \/ T2_SlowLockAcquireOwnerPi
+    \/ T2_SlowLockBoostAcquireRq
+    \/ T2_SlowLockBoostRelRq
     \/ T2_SlowLockBoostRelOwnerPi
     \/ T2_SlowLockRelWait
     \/ T2_WokenAcquireWait
@@ -749,22 +867,26 @@ Spec == Init /\ [][Next]_vars
 \* while keeping TLC's temporal tableau compact).
 T0_ActiveStep ==
     \/ T0_UnlockFast \/ T0_UnlockSlowLockWait \/ T0_UnlockSafeNoWaiters
-    \/ T0_UnlockMarkAcquirePi \/ T0_UnlockMarkRelPi \/ T0_UnlockDropWait
+    \/ T0_UnlockMarkAcquirePi \/ T0_UnlockDeboostAcquireRq \/ T0_UnlockDeboostRelRq
+    \/ T0_UnlockMarkRelPi \/ T0_UnlockDropWait
     \/ T0_WakeAcquirePi \/ T0_WakeAcquireRq \/ T0_WakeRelRq \/ T0_WakeRelPi
 
 T1_ActiveStep ==
-    \/ T1_CheckGuard \/ T1_TrylockFast \/ T1_TrylockBailUncontended \/ T1_TrylockFailOwned
+    \/ T1_EnterOuterUnderRq \/ T1_CheckGuard \/ T1_TrylockFast \/ T1_TrylockBailUncontended \/ T1_TrylockFailOwned
     \/ T1_TrylockSlowEnter \/ T1_TrylockSlowTakeNoWaiters
     \/ T1_TrylockSlowStealAcquirePi \/ T1_TrylockSlowStealRelPi
     \/ T1_TrylockSlowStealDropWait \/ T1_TrylockSlowFail
     \/ T1_UnlockFast \/ T1_UnlockSlowLockWait \/ T1_UnlockSafeNoWaiters
-    \/ T1_UnlockMarkAcquirePi \/ T1_UnlockMarkRelPi \/ T1_UnlockDropWait
+    \/ T1_UnlockMarkAcquirePi \/ T1_UnlockDeboostAcquireRq \/ T1_UnlockDeboostRelRq
+    \/ T1_UnlockMarkRelPi \/ T1_UnlockDropWait
     \/ T1_WakeAcquirePi \/ T1_WakeAcquireRq \/ T1_WakeSkipHrtimer
     \/ T1_WakeRelHrtimer \/ T1_WakeRelRq \/ T1_WakeRelPi \/ T1_ReleaseOuter
+    \/ T1_ReleaseRq
 
 T2_ActiveStep ==
     \/ T2_SlowLockFirstTake \/ T2_SlowLockAcquireTaskPi \/ T2_SlowLockRelTaskPi
-    \/ T2_SlowLockAcquireOwnerPi \/ T2_SlowLockBoostRelOwnerPi \/ T2_SlowLockRelWait
+    \/ T2_SlowLockAcquireOwnerPi \/ T2_SlowLockBoostAcquireRq \/ T2_SlowLockBoostRelRq
+    \/ T2_SlowLockBoostRelOwnerPi \/ T2_SlowLockRelWait
     \/ T2_WokenAcquireWait \/ T2_WokenAcquirePi \/ T2_WokenRelPi
     \/ T2_WokenFixupDropWait \/ T2_WokenStolen
     \/ T2_UnlockFast \/ T2_UnlockSlowLockWait \/ T2_UnlockSafe
@@ -823,6 +945,7 @@ TaskStateConsistency ==
     (taskState["T2"] = "RTLOCK_WAIT") =>
         pc["T2"] \in {"t2_slow_try_first", "t2_slow_enqueue",
                       "t2_slow_acquire_owner_pi", "t2_slow_boost_rel_owner_pi",
+                      "t2_slow_boost_rel_rq", "t2_slow_boost_done",
                       "t2_slow_rel_wait", "t2_blocked"}
 
 NoAbandonedWaiter ==

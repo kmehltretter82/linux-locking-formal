@@ -531,6 +531,8 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         ("tlc_rt_cfg5_arena_leaf", "Cfg5_OptionC_ArenaLockSafe.cfg", "pass", None),
         ("tlc_rt_cfg6_rt_no_lateral_steal", "Cfg6_RT_EqualPrioNoLateralSteal.cfg", "pass", None),
         ("tlc_rt_cfg7_rt_higher_prio_steal", "Cfg7_RT_HigherPrioStealDeadlock.cfg", "invariant_violation", "NoRawLockDeadlock"),
+        ("tlc_rt_cfg8_rq_hrtimer_pi_boost", "Cfg8_V74rc5_RqHrtimerPiBoost.cfg", "invariant_violation", "NoRawLockDeadlock"),
+        ("tlc_rt_cfg9_option_c_rq_refused", "Cfg9_OptionC_RqHrtimerRefused.cfg", "pass", None),
     ]:
         tlc_suite.append({"id": cid, "tla": rt_tla, "cfg": req(rt_dir / cfg_name),
                           "expect": expect, "prop": prop})

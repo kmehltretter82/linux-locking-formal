@@ -109,7 +109,8 @@ The model READMEs have the details and the traces. In short:
   model and on v7.4-rc5 and the slab tree in QEMU. A guard that refuses
   only pi_lock and rq locks still deadlocks under hrtimer_cpu_base->lock
   in the model. From hrtimer_start the kernels hung in every run through
-  the rq lock a PI boost takes, a step the model does not have yet.
+  the rq lock a PI boost takes. The model finds that two-CPU cycle too,
+  and the guard refuses it.
   [`kernel/locking/rt-spin-trylock/`](kernel/locking/rt-spin-trylock/)
 - **range_tree**: KUnit cases that each fail exactly when one of the two
   -ENOMEM fixes is reverted. Allocating a node up front, as an RFC did,

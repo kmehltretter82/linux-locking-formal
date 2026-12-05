@@ -34,7 +34,7 @@
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS
-    OuterLock,           \* Raw lock held by BPF caller T1: "pi_T2" | "hrtimer_lock" | "arena_lock"
+    OuterLock,           \* Raw lock held by BPF caller T1: "pi_T2" | "rq1" | "hrtimer_lock" | "arena_lock"
     OuterHoldsRq,        \* TRUE if T1 also holds its own CPU's rq lock outside OuterLock (P3.2.1)
     GuardMode,           \* "v74rc5_hardirq_nmi" | "option_c_pi_rq" | "no_rtmutex_under_raw"
     EnableHrtimerWake,   \* TRUE if try_to_wake_up() may call hrtimer_start() (core.c:601)
@@ -958,6 +958,10 @@ Safety ==
     /\ HasWaitersConsistency
     /\ TaskStateConsistency
     /\ NoAbandonedWaiter
+
+\* Probe: expected to fail where T1 does allocate, so that a pass of the same
+\* switches is not one where the guard or the bounds keep T1 out.
+ProbeT1NeverAllocates == pc["T1"] # "t1_in_alloc"
 
 \* Liveness / Progress Properties (checked under SpecFair on passing configs)
 T1Progress == (pc["T1"] # "idle") ~> (pc["T1"] = "idle")

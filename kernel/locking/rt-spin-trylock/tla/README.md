@@ -18,7 +18,7 @@ section 1 has the file:line mapping.
 
 | Constant | Meaning |
 |---|---|
-| `OuterLock` | the raw lock T1 holds when it calls kmalloc_nolock(): `pi_T2` (sched_waking), `hrtimer_lock`, `arena_lock` |
+| `OuterLock` | the raw lock T1 holds when it calls kmalloc_nolock(): `pi_T2` (sched_waking), `rq1`, its own CPU's rq lock (sched_switch), `hrtimer_lock`, `arena_lock` |
 | `OuterHoldsRq` | T1 also holds its own CPU's rq lock outside `OuterLock`, as on tp_btf/hrtimer_start from hrtick_start() or start_dl_timer() |
 | `GuardMode` | the check in can_spin_trylock(): `v74rc5_hardirq_nmi` (v7.4-rc5), `option_c_pi_rq` (also refuse under pi_lock and rq locks), `no_rtmutex_under_raw` (refuse under any raw lock) |
 | `EnableHrtimerWake` | try_to_wake_up() may call hrtimer_start() |
@@ -38,6 +38,7 @@ nothing changes (`SetprioTakesRq`), as in v7.4-rc5.
 | `NoRawLockDeadlock` | no thread waits for itself, and no cycle of two, three or four threads waits on raw locks |
 | `Safety` | `NoRawLockDeadlock`, mutual exclusion on the rt_mutex, RT_MUTEX_HAS_WAITERS set while there are waiters, T2's task state, and no waiter left behind without an owner |
 | `T1Progress`, `T2Unblocks` | under weak fairness (`SpecFair`), T1 finishes its allocation and a blocked T2 is woken |
+| `ProbeT1NeverAllocates` | a probe: T1 never gets into its allocation. Cfg11 expects it to fail, which shows that T1 does allocate under `arena_lock` with the switches of Cfg5 |
 
 ## Results
 
@@ -54,3 +55,5 @@ TLC 2.19 on an 8-core laptop, two workers for a pass and one for a violation.
 | [`Cfg7_RT_HigherPrioStealDeadlock`](Cfg7_RT_HigherPrioStealDeadlock.cfg) | `OuterLock = "hrtimer_lock"`, `OuterHoldsRq = FALSE`, `GuardMode = "option_c_pi_rq"`, `EnableHrtimerWake = TRUE`, `EnableT3 = FALSE`, `EnableSlowTrylock = TRUE`, `T1Class = "FIFO"`, `T1BasePrio = 40`, `T2BasePrio = 50` | violation of `NoRawLockDeadlock` ([trace](traces/Cfg7_RT_HigherPrioStealDeadlock.txt)) | 181 |
 | [`Cfg8_V74rc5_RqHrtimerPiBoost`](Cfg8_V74rc5_RqHrtimerPiBoost.cfg) | `OuterLock = "hrtimer_lock"`, `OuterHoldsRq = TRUE`, `GuardMode = "v74rc5_hardirq_nmi"`, `EnableHrtimerWake = FALSE`, `EnableT3 = FALSE`, `EnableSlowTrylock = FALSE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120` | violation of `NoRawLockDeadlock` ([trace](traces/Cfg8_V74rc5_RqHrtimerPiBoost.txt)) | 124 |
 | [`Cfg9_OptionC_RqHrtimerRefused`](Cfg9_OptionC_RqHrtimerRefused.cfg) | `OuterLock = "hrtimer_lock"`, `OuterHoldsRq = TRUE`, `GuardMode = "option_c_pi_rq"`, `EnableHrtimerWake = TRUE`, `EnableT3 = TRUE`, `EnableSlowTrylock = TRUE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120`; `SpecFair` with `T1Progress`, `T2Unblocks` | pass | 1,512 |
+| [`Cfg10_V74rc5_RqLockPiBoost`](Cfg10_V74rc5_RqLockPiBoost.cfg) | `OuterLock = "rq1"`, `OuterHoldsRq = FALSE`, `GuardMode = "v74rc5_hardirq_nmi"`, `EnableHrtimerWake = FALSE`, `EnableT3 = FALSE`, `EnableSlowTrylock = FALSE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120` | violation of `NoRawLockDeadlock` ([trace](traces/Cfg10_V74rc5_RqLockPiBoost.txt)) | 89 |
+| [`Cfg11_Probe_ArenaLockAllocates`](Cfg11_Probe_ArenaLockAllocates.cfg) | `OuterLock = "arena_lock"`, `OuterHoldsRq = FALSE`, `GuardMode = "option_c_pi_rq"`, `EnableHrtimerWake = TRUE`, `EnableT3 = TRUE`, `EnableSlowTrylock = TRUE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120` | violation of `ProbeT1NeverAllocates` ([trace](traces/Cfg11_Probe_ArenaLockAllocates.txt)) | 25 |

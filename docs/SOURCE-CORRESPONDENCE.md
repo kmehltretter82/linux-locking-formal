@@ -14,6 +14,7 @@ Every formal model transition and C verification harness assumption in `linux-lo
 | `try_to_wake_up()` | `kernel/sched/core.c` (`ttwu_state_match` `4207-4230`) | Acquires `p->pi_lock`, then `rq->lock`, optionally `hrtimer_cpu_base->lock` (bandwidth timer `hrtimer_start()`) | `T1_WakeAcquirePi`, `T1_WakeAcquireRq`, `T1_WakeAcquireHrtimer` |
 | `rq->__lock` per CPU | `kernel/sched/sched.h` | One lock per CPU: `rq0`..`rq3`, `RqOf(t)` is the CPU thread `t` runs on. The wakee T2 is woken on its own CPU (`rq2`), the abstraction of `select_task_rq()`. | `RqLocks`, `RqOf` |
 | `hrtick_start()`, `start_dl_timer()` | `kernel/sched/core.c`, `kernel/sched/deadline.c` | Call `hrtimer_start()` with the CPU's `rq->__lock` held, so a BPF program on `tp_btf/hrtimer_start` runs under that rq lock and `hrtimer_cpu_base->lock` (P3.2) | `OuterHoldsRq = TRUE`: `T1_EnterRq`, `T1_EnterOuterUnderRq`, `T1_ReleaseRq` |
+| `__schedule()` -> `trace_sched_switch()` | `kernel/sched/core.c:7434` | Fires with the CPU's `rq->__lock` held, before `context_switch()` unlocks it. `perf record --off-cpu` creates its task storage there (`tools/perf/util/bpf_skel/off_cpu.bpf.c:271-272`) | `OuterLock = "rq1"` (Cfg10) |
 
 ### 1.2 `can_spin_trylock()` Guard (`mm/internal.h`)
 

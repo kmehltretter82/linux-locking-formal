@@ -1,0 +1,69 @@
+/home/build/p3/harness/perf_tools/repro_runner_perf.c: In function ‘fork_pipe_thread’:
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:284:31: warning: ignoring return value of ‘write’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  284 |                         (void)write(pfd[1], &c, 1);
+      |                               ^~~~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:290:31: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  290 |                         (void)read(pfd[0], &c, 1);
+      |                               ^~~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c: In function ‘allocator_stress_thread’:
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:172:31: warning: ignoring return value of ‘write’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  172 |                         (void)write(pipefd[1], buf, 128);
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:183:47: warning: ignoring return value of ‘write’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  183 |                                         (void)write(fd, buf, sizeof(buf));
+      |                                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:192:39: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  192 |                                 (void)read(fd, buf, 64);
+      |                                       ^~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c: In function ‘walk_proc_once’:
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:136:31: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  136 |                         (void)read(fd, buf, sizeof(buf));
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:142:31: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  142 |                         (void)read(fd, buf, sizeof(buf));
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c: In function ‘allocator_stress_thread.part.0’:
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:133:53: warning: ‘%s’ directive output may be truncated writing up to 255 bytes into a region of size 122 [-Wformat-truncation=]
+  133 |                 snprintf(path, sizeof(path), "/proc/%s/stat", de->d_name);
+      |                                                     ^~
+In file included from /usr/include/stdio.h:980,
+                 from /home/build/p3/harness/perf_tools/repro_runner_perf.c:13:
+In function ‘snprintf’,
+    inlined from ‘walk_proc_once’ at /home/build/p3/harness/perf_tools/repro_runner_perf.c:133:3,
+    inlined from ‘allocator_stress_thread.part.0’ at /home/build/p3/harness/perf_tools/repro_runner_perf.c:188:4:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:10: note: ‘__builtin___snprintf_chk’ output between 12 and 267 bytes into a destination of size 128
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   56 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+/home/build/p3/harness/perf_tools/repro_runner_perf.c: In function ‘allocator_stress_thread.part.0’:
+/home/build/p3/harness/perf_tools/repro_runner_perf.c:139:53: warning: ‘%s’ directive output may be truncated writing up to 255 bytes into a region of size 122 [-Wformat-truncation=]
+  139 |                 snprintf(path, sizeof(path), "/proc/%s/status", de->d_name);
+      |                                                     ^~
+In function ‘snprintf’,
+    inlined from ‘walk_proc_once’ at /home/build/p3/harness/perf_tools/repro_runner_perf.c:139:3,
+    inlined from ‘allocator_stress_thread.part.0’ at /home/build/p3/harness/perf_tools/repro_runner_perf.c:188:4:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:10: note: ‘__builtin___snprintf_chk’ output between 14 and 269 bytes into a destination of size 128
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   56 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+	linux-vdso.so.1 (0x0000740b07eee000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000740b07df7000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x0000740b07ddb000)
+	libelf.so.1 => /lib/x86_64-linux-gnu/libelf.so.1 (0x0000740b07dbc000)
+	libdw.so.1 => /lib/x86_64-linux-gnu/libdw.so.1 (0x0000740b0714c000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000740b06e00000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x0000740b0711a000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x0000740b06d46000)
+	libnuma.so.1 => /lib/x86_64-linux-gnu/libnuma.so.1 (0x0000740b0710c000)
+	libtraceevent.so.1 => /lib/x86_64-linux-gnu/libtraceevent.so.1 (0x0000740b070e3000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000740b06a00000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000740b07ef0000)
+	libbz2.so.1.0 => /lib/x86_64-linux-gnu/libbz2.so.1.0 (0x0000740b070cf000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000740b070a1000)
+harness/perf_tools/build_initramfs.sh: line 28: art/perf-tools/initramfs-files.txt: No such file or directory

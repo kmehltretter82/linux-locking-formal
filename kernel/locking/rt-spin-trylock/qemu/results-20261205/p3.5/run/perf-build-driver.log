@@ -1,0 +1,46 @@
+perf version 7.4.rc5.gfe6ff8d5d675
+                   aio: [ on  ]  # HAVE_AIO_SUPPORT
+                   bpf: [ on  ]  # HAVE_LIBBPF_SUPPORT
+         bpf_skeletons: [ on  ]  # HAVE_BPF_SKEL
+            debuginfod: [ OFF ]  # HAVE_DEBUGINFOD_SUPPORT
+                 dwarf: [ on  ]  # HAVE_LIBDW_SUPPORT
+    dwarf_getlocations: [ on  ]  # HAVE_LIBDW_SUPPORT
+          dwarf-unwind: [ on  ]  # HAVE_DWARF_UNWIND_SUPPORT
+                libbfd: [ OFF ]  # HAVE_LIBBFD_SUPPORT ( tip: Deprecated, license incompatibility, use BUILD_NONDISTRO=1 and install binutils-dev[el] )
+babeltrace2-ctf-writer: [ OFF ]  # HAVE_BABELTRACE2_CTF_WRITER_SUPPORT
+        libbpf-strings: [ on  ]  # HAVE_LIBBPF_STRINGS_SUPPORT
+           libcapstone: [ OFF ]  # HAVE_LIBCAPSTONE_SUPPORT
+    libdw-dwarf-unwind: [ on  ]  # HAVE_LIBDW_SUPPORT
+                libelf: [ on  ]  # HAVE_LIBELF_SUPPORT
+               libLLVM: [ OFF ]  # HAVE_LIBLLVM_SUPPORT
+               libnuma: [ on  ]  # HAVE_LIBNUMA_SUPPORT
+            libopencsd: [ OFF ]  # HAVE_CSTRACE_SUPPORT
+         python-module: [ OFF ]  # HAVE_PYTHON_MODULE_SUPPORT
+               libpfm4: [ OFF ]  # HAVE_LIBPFM
+              libslang: [ OFF ]  # HAVE_SLANG_SUPPORT
+         libtraceevent: [ on  ]  # HAVE_LIBTRACEEVENT
+             libunwind: [ OFF ]  # HAVE_LIBUNWIND_SUPPORT ( tip: Deprecated, use LIBUNWIND=1 and install libunwind-dev[el] to build with it )
+                  lzma: [ on  ]  # HAVE_LZMA_SUPPORT
+numa_num_possible_cpus: [ on  ]  # HAVE_LIBNUMA_SUPPORT
+                  zlib: [ on  ]  # HAVE_ZLIB_SUPPORT
+                  zstd: [ on  ]  # HAVE_ZSTD_SUPPORT
+                  rust: [ OFF ]  # HAVE_RUST_SUPPORT
+== off_cpu.bpf.c: can_record() and the task-storage create in off_cpu_stat()
+9:#define PF_KTHREAD   0x00200000  /* I am a kernel thread */
+12:#define TASK_INTERRUPTIBLE	0x0001
+13:#define TASK_UNINTERRUPTIBLE	0x0002
+173:	if (t->flags & PF_KTHREAD)
+176:	if (state != TASK_INTERRUPTIBLE &&
+177:	    state != TASK_UNINTERRUPTIBLE)
+272:				     BPF_LOCAL_STORAGE_GET_F_CREATE);
+325:SEC("tp_btf/task_newtask")
+352:SEC("tp_btf/sched_switch")
+== kwork_top.bpf.c: the task-storage create in on_sched_in()
+52:	__uint(map_flags, BPF_F_NO_PREALLOC);
+165:				     BPF_LOCAL_STORAGE_GET_F_CREATE);
+170:SEC("tp_btf/sched_switch")
+194:SEC("tp_btf/irq_handler_entry")
+228:SEC("tp_btf/irq_handler_exit")
+266:SEC("tp_btf/softirq_entry")
+300:SEC("tp_btf/softirq_exit")
+=== PERF_BUILT perf version 7.4.rc5.gfe6ff8d5d675 ===

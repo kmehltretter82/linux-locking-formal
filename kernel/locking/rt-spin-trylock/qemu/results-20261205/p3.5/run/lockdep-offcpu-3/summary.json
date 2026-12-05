@@ -1,0 +1,62 @@
+[
+  {
+    "run": 1,
+    "elapsed_sec": 123.78,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": true,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": true,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=299601 fork_sleep_children=9542",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=299601 fork_sleep_children=9544",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=23796 distinct_pids=9173 data_bytes=8219789"
+    ],
+    "log": "boot-01.log",
+    "gdb_log": null
+  },
+  {
+    "run": 2,
+    "elapsed_sec": 123.87,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": true,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": true,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=314801 fork_sleep_children=10090",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=314801 fork_sleep_children=10093",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=24417 distinct_pids=9743 data_bytes=8511205"
+    ],
+    "log": "boot-02.log",
+    "gdb_log": null
+  },
+  {
+    "run": 3,
+    "elapsed_sec": 123.82,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": true,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": true,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=299401 fork_sleep_children=9412",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=299401 fork_sleep_children=9415",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===[  119.425879] perf (373) used greatest stack depth: 11944 bytes left",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=23772 distinct_pids=9032 data_bytes=8249813"
+    ],
+    "log": "boot-03.log",
+    "gdb_log": null
+  }
+]

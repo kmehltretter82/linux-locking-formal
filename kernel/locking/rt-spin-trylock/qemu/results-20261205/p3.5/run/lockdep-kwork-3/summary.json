@@ -1,0 +1,58 @@
+[
+  {
+    "run": 1,
+    "elapsed_sec": 128.0,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": true,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": true,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=330001 fork_sleep_children=10394",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=330001 fork_sleep_children=10396",
+    "perf_lines": [
+      "=== PERF_EXIT tool=kwork rc=0 ===",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_KWORK lines=22717"
+    ],
+    "log": "boot-01.log",
+    "gdb_log": null
+  },
+  {
+    "run": 2,
+    "elapsed_sec": 126.42,
+    "returncode": 0,
+    "hung_reason": "serial_silence_12.0s",
+    "gdb_captured": true,
+    "guest_done": false,
+    "has_circular_lockdep": true,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": true,
+    "last_heartbeat": "HEARTBEAT sec=111 completed=281601 fork_sleep_children=8709",
+    "repro_summary": null,
+    "perf_lines": [],
+    "log": "boot-02.log",
+    "gdb_log": "boot-02.gdb.txt"
+  },
+  {
+    "run": 3,
+    "elapsed_sec": 129.51,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": true,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": true,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=339401 fork_sleep_children=11128",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=339401 fork_sleep_children=11130",
+    "perf_lines": [
+      "=== PERF_EXIT tool=kwork rc=0 ===",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_KWORK lines=24231"
+    ],
+    "log": "boot-03.log",
+    "gdb_log": null
+  }
+]

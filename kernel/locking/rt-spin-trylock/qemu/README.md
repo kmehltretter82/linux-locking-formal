@@ -12,6 +12,32 @@ is this directory, `runtime/kunit/` is
 `evidence/phase3/<date>/` is `results-<date>/`, `tla/` is [`../tla/`](../tla/),
 and `PLAN.md` is [`docs/PLAN.md`](../../../../docs/PLAN.md).
 
+## 2026-12-05 harness (GCP VM `p35-20261205`), P3.5
+
+The kernels of P3.2.2 (`vm_setup.sh`, `vm_build.sh v74rc5 {lockdep,prod}`,
+same configs), and perf built from the same tree:
+
+- `perf_tools/build_perf.sh <outdir>`: perf with its BPF skeletons and
+  libtraceevent (`perf kwork` needs it); fails if either is off.
+- `perf_tools/repro_runner_perf.c`: the P3.2 workload of the P3.2.2 runner
+  without a BPF program of its own, plus children that sleep once, so
+  each is new to both tools.
+- `perf_tools/init_perf_tools.sh`: the workload for 120 s, and after 3 s
+  one tool for 110 s: `perf record --off-cpu -a` (`perf-offcpu`), `perf
+  kwork top -b` (`perf-kwork`) or none (`perf-none`).
+- `perf_tools/build_initramfs.sh <perf> <outdir>`: busybox, the runner, and
+  a stripped perf with the shared libraries `ldd` names. The output
+  directory must be an absolute path.
+- `perf_tools/run_x86_qemu.py`: the P3.2.2 runner with these modes; each
+  GDB capture also prints `__per_cpu_offset[0..1]` and `&runqueues`.
+- `vm_p3_5_prepare.sh`, then `vm_p3_5_campaign.sh smoke|lockdep|prod|control|kwork2`.
+
+Post-processing: `p3_5_table.py <dirs>`, one TSV row per boot (hang,
+lockdep chain, BPF program, perf's own counts), with `classify_hangs.py`
+and `cfg10_hang_table.py` as for P3.2.2.
+
+Results: [`results-20261205/p3.5/README.md`](results-20261205/p3.5/README.md).
+
 ## 2026-12-05 harness (GCP VM `p322-20261205`), P3.2.2
 
 Same instance type and kernels (`vm_setup.sh`, `vm_build.sh v74rc5

@@ -16,7 +16,7 @@ calls kmalloc_nolock(), with no check beyond v7.4-rc5's:
 | Lock held by the program | Model | Where a program runs with it held | Running kernel |
 |---|---|---|---|
 | the wakee's p->pi_lock | deadlock, Cfg1 | tp_btf/sched_waking | lockdep in 10 of 10 runs, 9 production runs hung |
-| its CPU's rq->__lock | deadlock, Cfg10 | tp_btf/sched_switch, as `perf record --off-cpu` does | lockdep in 3 of 3 runs, 24 of 24 production runs hung |
+| its CPU's rq->__lock | deadlock, Cfg10 | tp_btf/sched_switch, as `perf record --off-cpu` and `perf kwork top` do | lockdep in 3 of 3 runs, 24 of 24 production runs hung; with the unmodified perf tools, lockdep in 6 of 6 runs and 10 of 72 production runs hung (P3.5) |
 | rq->__lock and hrtimer_cpu_base->lock | deadlock, Cfg8 | tp_btf/hrtimer_start from hrtick_start() or start_dl_timer() | 54 of 54 runs hung |
 | hrtimer_cpu_base->lock | deadlock, Cfg2, Cfg3, Cfg7 | tp_btf/hrtimer_start from tick_nohz_restart_sched_tick() and other callers without the rq lock | lockdep reports the order; 0 of 48 production runs hung |
 | arena->spinlock | no deadlock with every path of the model on, Cfg5; the program does allocate, Cfg11 | bpf_arena_alloc_pages() | arena_memcg selftest, 12 of 12 runs |
@@ -202,11 +202,31 @@ In-tree programs that allocate under these locks today:
   tp_btf/sched_switch (`bpf_task_storage_get(..., F_CREATE)`, lines 271-272)
   and nowhere else, under the rq lock. On PREEMPT_RT that is Cfg10. It
   never deletes the entry, so it allocates on the first recorded switch of
-  each task; the runs above allocate on every switch, so they show the
-  cycle, not how often perf hits it. Refused there, the storage is never
+  each task that goes to sleep. Refused there, the storage is never
   created and --off-cpu records nothing.
 - `perf kwork top` with BPF: kwork_top.bpf.c creates task storage for the
-  next task in tp_btf/sched_switch (lines 164-165). Same.
+  next task in tp_btf/sched_switch (lines 164-165), on each task's first
+  switch-in. Same.
+
+Both tools, built from v7.4-rc5 and unmodified, deadlock the v7.4-rc5
+PREEMPT_RT kernel in this cycle
+([`qemu/results-20261205/p3.5/`](qemu/results-20261205/p3.5/README.md)).
+The workload was the P3.2 slab churn plus loops that fork short-lived tasks
+that sleep once:
+
+- `perf record --off-cpu -a`: lockdep reported the chain in 3 of 3 runs,
+  and 5 of 24 production runs of 120 s hung, 8 to 53 s in. It created
+  about 170 task-storage entries a second; the P3.2.2 program created
+  about 40,000.
+- `perf kwork top -b`: lockdep reported it in 3 of 3 runs, one of which
+  then hung, and 5 of 48 production runs hung.
+- The same workload without perf: 0 of 6 runs hung.
+
+All 11 GDB captures of these hangs show the Cfg10 cycle: the BPF vCPU in
+the SLUB unlock, spinning on a wait_lock whose holder spins on that vCPU's
+rq lock in rt_mutex_setprio(). The workload makes SLUB's locks contended
+on purpose, so these runs show that the tools can deadlock the kernel, not
+how often they would on other workloads.
 - selftests/bpf timer_start_deadlock.c calls bpf_timer_start() from
   tp_btf/hrtimer_start, which allocates since IRQs are disabled.
 

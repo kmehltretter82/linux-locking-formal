@@ -1,0 +1,103 @@
+0x000055c63f01ce06 in ?? ()
+  Id   Target Id                    Frame 
+* 1    Thread 1.1 (CPU#0 [running]) 0x000055c63f01ce06 in ?? ()
+  2    Thread 1.2 (CPU#1 [halted ]) 0xffffffff81fca72f in pv_native_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/kernel/paravirt.c:64
+  3    Thread 1.3 (CPU#2 [halted ]) 0xffffffff81fca72f in pv_native_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/kernel/paravirt.c:64
+  4    Thread 1.4 (CPU#3 [halted ]) 0xffffffff81fca72f in pv_native_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/kernel/paravirt.c:64
+
+Thread 4 (Thread 1.4 (CPU#3 [halted ])):
+#0  0xffffffff81fca72f in pv_native_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/kernel/paravirt.c:64
+#1  0xffffffff81fcc2ed in arch_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/include/asm/paravirt.h:62
+#2  default_idle () at /home/build/p3/src-v74rc5/arch/x86/kernel/process.c:768
+#3  0xffffffff81fcc37d in arch_cpu_idle () at /home/build/p3/src-v74rc5/arch/x86/kernel/process.c:805
+#4  0xffffffff81fcc576 in default_idle_call () at /home/build/p3/src-v74rc5/kernel/sched/idle.c:122
+#5  0xffffffff81318e9d in cpuidle_idle_call (stop_tick=<optimized out>) at /home/build/p3/src-v74rc5/kernel/sched/idle.c:199
+#6  do_idle () at /home/build/p3/src-v74rc5/kernel/sched/idle.c:355
+#7  0xffffffff8131916d in cpu_startup_entry (state=state@entry=CPUHP_AP_ONLINE_IDLE) at /home/build/p3/src-v74rc5/kernel/sched/idle.c:458
+#8  0xffffffff81271297 in start_secondary (unused=<optimized out>) at /home/build/p3/src-v74rc5/arch/x86/kernel/smpboot.c:312
+#9  0xffffffff8123a296 in secondary_startup_64 () at /home/build/p3/src-v74rc5/arch/x86/kernel/head_64.S:418
+#10 0x0000000000000000 in ?? ()
+
+Thread 3 (Thread 1.3 (CPU#2 [halted ])):
+#0  0xffffffff81fca72f in pv_native_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/kernel/paravirt.c:64
+#1  0xffffffff81fcc2ed in arch_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/include/asm/paravirt.h:62
+#2  default_idle () at /home/build/p3/src-v74rc5/arch/x86/kernel/process.c:768
+#3  0xffffffff81fcc37d in arch_cpu_idle () at /home/build/p3/src-v74rc5/arch/x86/kernel/process.c:805
+#4  0xffffffff81fcc576 in default_idle_call () at /home/build/p3/src-v74rc5/kernel/sched/idle.c:122
+#5  0xffffffff81318e9d in cpuidle_idle_call (stop_tick=<optimized out>) at /home/build/p3/src-v74rc5/kernel/sched/idle.c:199
+#6  do_idle () at /home/build/p3/src-v74rc5/kernel/sched/idle.c:355
+#7  0xffffffff8131916d in cpu_startup_entry (state=state@entry=CPUHP_AP_ONLINE_IDLE) at /home/build/p3/src-v74rc5/kernel/sched/idle.c:458
+#8  0xffffffff81271297 in start_secondary (unused=<optimized out>) at /home/build/p3/src-v74rc5/arch/x86/kernel/smpboot.c:312
+#9  0xffffffff8123a296 in secondary_startup_64 () at /home/build/p3/src-v74rc5/arch/x86/kernel/head_64.S:418
+#10 0x0000000000000000 in ?? ()
+
+Thread 2 (Thread 1.2 (CPU#1 [halted ])):
+#0  0xffffffff81fca72f in pv_native_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/kernel/paravirt.c:64
+#1  0xffffffff81fcc2ed in arch_safe_halt () at /home/build/p3/src-v74rc5/arch/x86/include/asm/paravirt.h:62
+#2  default_idle () at /home/build/p3/src-v74rc5/arch/x86/kernel/process.c:768
+#3  0xffffffff81fcc37d in arch_cpu_idle () at /home/build/p3/src-v74rc5/arch/x86/kernel/process.c:805
+#4  0xffffffff81fcc576 in default_idle_call () at /home/build/p3/src-v74rc5/kernel/sched/idle.c:122
+#5  0xffffffff81318e9d in cpuidle_idle_call (stop_tick=<optimized out>) at /home/build/p3/src-v74rc5/kernel/sched/idle.c:199
+#6  do_idle () at /home/build/p3/src-v74rc5/kernel/sched/idle.c:355
+#7  0xffffffff8131916d in cpu_startup_entry (state=state@entry=CPUHP_AP_ONLINE_IDLE) at /home/build/p3/src-v74rc5/kernel/sched/idle.c:458
+#8  0xffffffff81271297 in start_secondary (unused=<optimized out>) at /home/build/p3/src-v74rc5/arch/x86/kernel/smpboot.c:312
+#9  0xffffffff8123a296 in secondary_startup_64 () at /home/build/p3/src-v74rc5/arch/x86/kernel/head_64.S:418
+#10 0x0000000000000000 in ?? ()
+
+Thread 1 (Thread 1.1 (CPU#0 [running])):
+#0  0x000055c63f01ce06 in ?? ()
+#1  0x000055c66fd7b6b0 in ?? ()
+#2  0x8b904bcfe8e9bb00 in ?? ()
+#3  0x00007ffcf5ec0950 in ?? ()
+#4  0x000055c63eea1935 in ?? ()
+#5  0x00007f0fcf4a8690 in ?? ()
+#6  0x0000000000000003 in ?? ()
+#7  0x00007ffcf5ebfa60 in ?? ()
+#8  0x00007ffcf5ebfa60 in ?? ()
+#9  0x00007ffcf5ec0200 in ?? ()
+#10 0x000055c63f97e768 in ?? ()
+#11 0x000055c63f97e220 in ?? ()
+#12 0x000055c63f97e220 in ?? ()
+#13 0x000055c63f97e230 in ?? ()
+#14 0x000055c63f97e230 in ?? ()
+#15 0x000055c63f97e240 in ?? ()
+#16 0x000055c63f97e240 in ?? ()
+#17 0x000055c63f97e250 in ?? ()
+#18 0x000055c63f97e250 in ?? ()
+#19 0x000055c63f97e0b0 in ?? ()
+#20 0x000055c63eff54a0 in ?? ()
+#21 0x000055c63f97e740 in ?? ()
+#22 0x000055c66f833a98 in ?? ()
+#23 0x000055c66f301d10 in ?? ()
+#24 0x000055c66f99d200 in ?? ()
+#25 0x000055c66f238920 in ?? ()
+#26 0x0000000000000000 in ?? ()
+
+Thread 4 (Thread 1.4 (CPU#3 [halted ])):
+rip            0xffffffff81fca72f  0xffffffff81fca72f <pv_native_safe_halt+15>
+rsp            0xffffc900000e3ea8  0xffffc900000e3ea8
+rbp            0xffffc900000e3eb0  0xffffc900000e3eb0
+
+Thread 3 (Thread 1.3 (CPU#2 [halted ])):
+rip            0xffffffff81fca72f  0xffffffff81fca72f <pv_native_safe_halt+15>
+rsp            0xffffc900000dbea8  0xffffc900000dbea8
+rbp            0xffffc900000dbeb0  0xffffc900000dbeb0
+
+Thread 2 (Thread 1.2 (CPU#1 [halted ])):
+rip            0xffffffff81fca72f  0xffffffff81fca72f <pv_native_safe_halt+15>
+rsp            0xffffc900000d3ea8  0xffffc900000d3ea8
+rbp            0xffffc900000d3eb0  0xffffc900000d3eb0
+
+Thread 1 (Thread 1.1 (CPU#0 [running])):
+rip            0x55c63f01ce06      0x55c63f01ce06
+rsp            0x7ffcf5ebf9b0      0x7ffcf5ebf9b0
+rbp            0x7ffcf5ebf9c0      0x7ffcf5ebf9c0
+
+Thread 4 (Thread 1.4 (CPU#3 [halted ])):
+$1 = 0xffff8880bb408000
+$2 = 0xffff8880bb488000
+$3 = 0xffffffff832246c0
+[Inferior 1 (process 1) detached]
+
+--- STDERR ---
+Cannot access memory at address 0xffffc900000e4000

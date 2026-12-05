@@ -1,0 +1,22 @@
+[
+  {
+    "run": 1,
+    "elapsed_sec": 32.72,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": false,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": false,
+    "last_heartbeat": "HEARTBEAT sec=30 completed=146001 fork_sleep_children=7404",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=146001 fork_sleep_children=7407",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===[   25.810897] perf (1947) used greatest stack depth: 12544 bytes left",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=12233 distinct_pids=4989 data_bytes=3477485"
+    ],
+    "log": "boot-01.log",
+    "gdb_log": null
+  }
+]

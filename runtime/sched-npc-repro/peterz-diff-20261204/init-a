@@ -1,0 +1,14 @@
+# Test A: offline a CPU while a user task pinned only to it is running there.
+# __balance_push_cpu_stop() then takes the fallback path; WARN_DOUBLE_CLOCK on.
+. /init-common
+echo WARN_DOUBLE_CLOCK > /sys/kernel/debug/sched/features
+echo "features: $(tr ' ' '\n' < /sys/kernel/debug/sched/features | grep DOUBLE_CLOCK)"
+taskset 2 sh -c 'while :; do :; done' &
+PIN=$!
+sleep 1
+echo "pinned busy task pid $PIN on cpu $(awk '{print $39}' /proc/$PIN/stat)"
+echo "=== TEST A: offline CPU1 ==="
+echo 0 > $S/cpu1/online; echo "offline rc=$?  online: $(cat $S/online)"
+echo "busy task now on cpu $(awk '{print $39}' /proc/$PIN/stat), $(grep Cpus_allowed_list /proc/$PIN/status)"
+echo 1 > $S/cpu1/online; echo "online rc=$?"
+dump

@@ -1,0 +1,16 @@
+#!/bin/busybox sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mount -t debugfs debugfs /sys/kernel/debug
+taskset -p 1 $$ >/dev/null
+S=/sys/devices/system/cpu
+echo "=== GUEST_BOOT_ALIVE ==="
+echo "RELEASE: $(uname -r)  CPUS: $(cat $S/online)"
+zcat /proc/config.gz | grep -E "^CONFIG_(PROVE_LOCKING|PREFERRED_CPU|PREEMPT_LAZY|PREEMPT_RT|HZ)="
+dump() {
+	echo "=== DMESG ==="
+	dmesg | grep -E -B1 -A40 "WARNING|BUG:|Oops|npcf:|no longer affine|Dying CPU" | head -260
+	echo "=== GUEST_DONE ==="
+	poweroff -f
+}

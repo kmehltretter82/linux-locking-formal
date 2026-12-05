@@ -1,0 +1,1108 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+Booting from ROM...
+c[?7l[2J[    0.000000] Linux version 7.4.0-rc5-g6b4390894767-dirty (build@vm) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #2 SMP PREEMPT_DYNAMIC Fri Dec  4 19:13:03 UTC 2026
+[    0.000000] Command line: console=ttyS0 nohz=off panic=-1 loglevel=7 rcupdate.rcu_cpu_stall_timeout=60
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000003ffdffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000003ffe0000-0x000000003fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000040000000-0x00000000feffbfff]
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000ff000000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 3.0.0 present.
+[    0.000000] DMI: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] last_pfn = 0x3ffe0 max_arch_pfn = 0x400000000
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000001] kvm-clock: using sched offset of 514880477 cycles
+[    0.000003] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000007] tsc: Detected 2799.998 MHz processor
+[    0.000827] last_pfn = 0x3ffe0 max_arch_pfn = 0x400000000
+[    0.001203] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.001218] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.006968] found SMP MP-table at [mem 0x000f5480-0x000f548f]
+[    0.006982] Using GB pages for direct mapping
+[    0.007114] RAMDISK: [mem 0x3fed0000-0x3ffdffff]
+[    0.007145] ACPI: Early table checksum verification disabled
+[    0.007148] ACPI: RSDP 0x00000000000F5290 000014 (v00 BOCHS )
+[    0.007151] ACPI: RSDT 0x000000003FFE1D63 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007156] ACPI: FACP 0x000000003FFE1BFF 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007160] ACPI: DSDT 0x000000003FFE0040 001BBF (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007162] ACPI: FACS 0x000000003FFE0000 000040
+[    0.007164] ACPI: APIC 0x000000003FFE1C73 000090 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007166] ACPI: HPET 0x000000003FFE1D03 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007168] ACPI: WAET 0x000000003FFE1D3B 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007170] ACPI: Reserving FACP table memory at [mem 0x3ffe1bff-0x3ffe1c72]
+[    0.007171] ACPI: Reserving DSDT table memory at [mem 0x3ffe0040-0x3ffe1bfe]
+[    0.007171] ACPI: Reserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
+[    0.007172] ACPI: Reserving APIC table memory at [mem 0x3ffe1c73-0x3ffe1d02]
+[    0.007172] ACPI: Reserving HPET table memory at [mem 0x3ffe1d03-0x3ffe1d3a]
+[    0.007173] ACPI: Reserving WAET table memory at [mem 0x3ffe1d3b-0x3ffe1d62]
+[    0.009227] No NUMA configuration found
+[    0.009228] Faking a node at [mem 0x0000000000000000-0x000000003ffdffff]
+[    0.009231] NODE_DATA(0) allocated [mem 0x3fecc480-0x3fecffff]
+[    0.011887] ACPI: PM-Timer IO Port: 0x608
+[    0.011933] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.012097] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.012100] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.012102] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.012103] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.012103] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.012104] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.012107] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.012108] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.012110] TSC deadline timer available
+[    0.012113] CPU topo: Max. logical packages:   1
+[    0.012114] CPU topo: Max. logical nodes:      1
+[    0.012114] CPU topo: Num. nodes per package:  1
+[    0.012116] CPU topo: Max. logical dies:       1
+[    0.012116] CPU topo: Max. dies per package:   1
+[    0.012120] CPU topo: Max. threads per core:   1
+[    0.012121] CPU topo: Num. cores per package:     4
+[    0.012121] CPU topo: Num. threads per package:   4
+[    0.012121] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.012178] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.012239] kvm-guest: KVM setup pv remote TLB flush
+[    0.012276] kvm-guest: setup PV sched yield
+[    0.012285] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.012286] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.012288] [gap 0x40000000-0xfeffbfff] available for PCI devices
+[    0.012289] Booting paravirtualized kernel on KVM
+[    0.012290] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.018714] Zone ranges:
+[    0.018716]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.018718]   DMA32    [mem 0x0000000001000000-0x000000003ffdffff]
+[    0.018719]   Normal   empty
+[    0.018720] Movable zone start for each node
+[    0.018720] Early memory node ranges
+[    0.018721]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.018721]   node   0: [mem 0x0000000000100000-0x000000003ffdffff]
+[    0.018723] Initmem setup node 0 [mem 0x0000000000001000-0x000000003ffdffff]
+[    0.019012] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.019038] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.022051] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.022060] setup_percpu: NR_CPUS:64 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.022535] percpu: Embedded 56 pages/cpu s189136 r8192 d32048 u524288
+[    0.022664] Kernel command line: console=ttyS0 nohz=off panic=-1 loglevel=7 rcupdate.rcu_cpu_stall_timeout=60
+[    0.022712] random: crng init done
+[    0.022713] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.023039] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.023090] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.023292] Fallback order for Node 0: 0 
+[    0.023296] Built 1 zonelists, mobility grouping on.  Total pages: 262014
+[    0.023297] Policy zone: DMA32
+[    0.023299] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.024649] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.024809] Dynamic Preempt: lazy
+[    0.025215] Running RCU self tests
+[    0.025216] Running RCU synchronous self tests
+[    0.025218] rcu: Preemptible hierarchical RCU implementation.
+[    0.025218] rcu: 	RCU event tracing is enabled.
+[    0.025219] rcu: 	RCU lockdep checking is enabled.
+[    0.025219] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=4.
+[    0.025221] 	RCU CPU stall warnings timeout set to 60 (rcu_cpu_stall_timeout).
+[    0.025222] 	Trampoline variant of Tasks RCU enabled.
+[    0.025222] 	Tracing variant of Tasks RCU enabled.
+[    0.025223] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.025224] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.025255] Running RCU synchronous self tests
+[    0.025256] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.034955] NR_IRQS: 4352, nr_irqs: 456, preallocated irqs: 16
+[    0.035344] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.035366] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.080161] Console: colour VGA+ 80x25
+[    0.080385] printk: console [ttyS0] enabled
+[    0.526463] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.531264] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.533858] ... MAX_LOCK_DEPTH:          48
+[    0.536452] ... MAX_LOCKDEP_KEYS:        8192
+[    0.539203] ... CLASSHASH_SIZE:          4096
+[    0.541968] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.544756] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.547506] ... CHAINHASH_SIZE:          32768
+[    0.550289]  memory used by lock dependency info: 6429 kB
+[    0.553658]  memory used for stack traces: 4224 kB
+[    0.556676]  per task-struct memory footprint: 1920 bytes
+[    0.560088] ACPI: Core revision 20260408
+[    0.563222] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.569393] APIC: Switch to symmetric I/O mode setup
+[    0.574328] x2apic enabled
+[    0.577871] APIC: Switched APIC routing to: physical x2apic
+[    0.581452] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.586055] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.591860] kvm-guest: setup PV IPIs
+[    0.601198] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.605169] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x285c3ee517e, max_idle_ns: 440795257231 ns
+[    0.611835] Calibrating delay loop (skipped) preset value.. 5599.99 BogoMIPS (lpj=2799998)
+[    0.615083] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.616964] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    0.617828] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    0.618904] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.619829] Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl
+[    0.620829] Spectre V2 : Mitigation: Enhanced / Automatic IBRS
+[    0.621828] RETBleed: Mitigation: Enhanced IBRS
+[    0.622828] ITS: Mitigation: Aligned branch/return thunks
+[    0.623828] TAA: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.624829] MMIO Stale Data: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.625829] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.626852] Spectre V2 : Spectre v2 / PBRSB-eIBRS: Retire a single CALL on VMEXIT
+[    0.627833] Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier
+[    0.628835] active return thunk: its_return_thunk
+[    0.629828] Spectre V2 : Spectre BHI mitigation: SW BHB clearing on syscall and VM exit
+[    0.631017] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.631828] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.632828] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.633828] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.634828] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.635828] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.636829] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.637828] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+[    0.638828] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+[    0.639828] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+[    0.640828] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.
+[    0.643096] CPA detected W^X violation: 8000000000000123 -> 0000000000000123 range: 0xffffffffc0400000 - 0xffffffffc0400fff PFN 1800
+[    0.679998] pid_max: default: 32768 minimum: 301
+[    0.680942] SELinux:  Initializing.
+[    0.682314] VFS: Disk quotas dquot_6.6.0
+[    0.682839] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.684836] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.685831] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.687240] VFS: Finished mounting rootfs on nullfs
+[    0.689186] Running RCU synchronous self tests
+[    0.689830] Running RCU synchronous self tests
+[    0.691247] smpboot: CPU0: Intel(R) Xeon(R) CPU @ 2.80GHz (family: 0x6, model: 0x55, stepping: 0x7)
+[    0.692303] Performance Events: unsupported CPU family 6 model 85 no PMU driver, software events only.
+[    0.693011] signal: max sigframe size: 3632
+[    0.693976] rcu: Hierarchical SRCU implementation.
+[    0.694846] rcu: 	Max phase no-delay instances is 400.
+[    0.695968] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.700597] smp: Bringing up secondary CPUs ...
+[    0.701361] smpboot: x86: Booting SMP configuration:
+[    0.701872] .... node  #0, CPUs:      #1 #2 #3
+[    0.711990] smp: Brought up 1 node, 4 CPUs
+[    0.713843] smpboot: Total of 4 processors activated (22399.98 BogoMIPS)
+[    0.715962] Memory: 963212K/1048056K available (21432K kernel code, 3305K rwdata, 8328K rodata, 3320K init, 11472K bss, 78112K reserved, 0K cma-reserved)
+[    0.717847] devtmpfs: initialized
+[    0.720168] Running RCU synchronous self tests
+[    0.720858] Running RCU synchronous self tests
+[    0.721885] Running RCU Tasks wait API self tests
+[    0.722911] Running RCU Tasks Trace wait API self tests
+[    0.723955] posixtimers hash table entries: 2048 (order: 6, 147456 bytes, linear)
+[    0.725206] futex hash table entries: 1024 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+[    0.726538] PM: RTC time: 19:14:33, date: 2026-12-04
+[    0.727169] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.728472] audit: initializing netlink subsys (disabled)
+[    0.728995] audit: type=2000 audit(1796411673.096:1): state=initialized audit_enabled=0 res=1
+[    0.729212] thermal_sys: Registered thermal governor 'step_wise'
+[    0.730869] Callback from call_rcu_tasks_trace() invoked.
+[    0.733836] cpuidle: using governor menu
+[    0.742076] PCI: Using configuration type 1 for base access
+[    0.743984] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.748951] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.748951] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.765268] ACPI: Added _OSI(Module Device)
+[    0.765270] ACPI: Added _OSI(Processor Device)
+[    0.765272] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.768225] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.774877] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    0.776310] ACPI: Interpreter enabled
+[    0.776655] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.776662] ACPI: Using IOAPIC for interrupt routing
+[    0.776697] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.776698] PCI: Using E820 reservations for host bridge windows
+[    0.777124] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.788209] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.788255] acpi PNP0A03:00: fail to add MMCONFIG information, can't access extended configuration space under this bridge
+[    0.788904] PCI host bridge to bus 0000:00
+[    0.788913] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.788915] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.788917] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.788919] pci_bus 0000:00: root bus resource [mem 0x40000000-0xfebfffff window]
+[    0.788921] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.788923] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.788932] acpi PNP0A03:00: OS native features: SHPCHotplug- PCIeHotplug- PME- AER- DPC- LTR-
+[    0.789205] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.792775] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.795971] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.798312] pci 0000:00:01.1: BAR 4 [io  0xc000-0xc00f]
+[    0.798540] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.798542] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.798543] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.798545] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.799504] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.801840] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    0.801887] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    0.803228] pci 0000:00:02.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.805843] pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    0.805939] pci 0000:00:02.0: BAR 2 [mem 0xfebf0000-0xfebf0fff]
+[    0.806128] pci 0000:00:02.0: ROM [mem 0xfebe0000-0xfebeffff pref]
+[    0.806391] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.814211] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.814699] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.815049] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.815486] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.815657] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.817016] iommu: Default domain type: Translated
+[    0.817019] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.826105] SCSI subsystem initialized
+[    0.826151] ACPI: bus type USB registered
+[    0.826151] usbcore: registered new interface driver usbfs
+[    0.826151] usbcore: registered new interface driver hub
+[    0.826151] usbcore: registered new device driver usb
+[    0.826176] pps_core: LinuxPPS API ver. 1 registered
+[    0.826177] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.826188] PTP clock support registered
+[    0.826972] Advanced Linux Sound Architecture Driver Initialized.
+[    0.827873] NetLabel: Initializing
+[    0.827874] NetLabel:  domain hash size = 128
+[    0.827875] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.827904] NetLabel:  unlabeled traffic allowed by default
+[    0.828067] PCI: Using ACPI for IRQ routing
+[    0.828963] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    0.828966] e820: register RAM buffer resource [mem 0x3ffe0000-0x3fffffff]
+[    0.829060] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    0.829060] pci 0000:00:02.0: vgaarb: bridge control possible
+[    0.829060] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    0.829060] vgaarb: loaded
+[    0.829060] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.829062] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.836078] clocksource: Switched to clocksource kvm-clock
+[    0.845712] pnp: PnP ACPI init
+[    0.846779] pnp: PnP ACPI: found 5 devices
+[    0.851933] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.852003] NET: Registered PF_INET protocol family
+[    0.852060] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.852450] tcp_listen_portaddr_hash hash table entries: 512 (order: 4, 36864 bytes, linear)
+[    0.852478] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.852548] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.852620] TCP bind hash table entries: 8192 (order: 9, 1179648 bytes, linear)
+[    0.853678] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.853732] UDP hash table entries: 512 (order: 5, 131072 bytes, linear)
+[    0.853826] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.854274] RPC: Registered named UNIX socket transport module.
+[    0.854275] RPC: Registered udp transport module.
+[    0.854276] RPC: Registered tcp transport module.
+[    0.854277] RPC: Registered tcp-with-tls transport module.
+[    0.854278] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.854888] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.854892] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.854894] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.854896] pci_bus 0000:00: resource 7 [mem 0x40000000-0xfebfffff window]
+[    0.854898] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.855098] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    0.855161] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    0.855457] PCI: CLS 0 bytes, default 64
+[    0.855906] NET: Registered PF_INET6 protocol family
+[    0.856736] Segment Routing with IPv6
+[    0.856755] In-situ OAM (IOAM) with IPv6
+[    0.856899] RAPL PMU: API unit is 2^-32 Joules, 0 fixed counters, 10737418240 ms ovfl timer
+[    0.856947] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x285c3ee517e, max_idle_ns: 440795257231 ns
+[    0.857822] Unpacking initramfs...
+[    0.876437] Freeing initrd memory: 1088K
+[    0.878903] Initialise system trusted keyrings
+[    0.880233] workingset: timestamp_bits=56 (anon: 51) max_order=18 bucket_order=0 (anon: 0)
+[    0.881101] Key type nfs_keyring registered
+[    0.881250] NFS: Registering the id_resolver key type
+[    0.881259] Key type id_resolver registered
+[    0.881260] Key type id_legacy registered
+[    0.881264] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.881275] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.881431] 9p: Installing v9fs 9p2000 file system support
+[    0.918702] Key type asymmetric registered
+[    0.918711] Asymmetric key parser 'x509' registered
+[    0.918756] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    0.918850] io scheduler mq-deadline registered
+[    0.918851] io scheduler kyber registered
+[    0.922688] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    0.922935] ACPI: button: Power Button [PWRF]
+[    0.926705] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.933838] 00:04: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.941199] Non-volatile memory driver v1.3
+[    0.941647] ACPI: bus type drm_connector registered
+[    0.953532] loop: module loaded
+[    0.956538] scsi host0: ata_piix
+[    0.957062] scsi host1: ata_piix
+[    0.957186] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc000 irq 14 lpm-pol 0
+[    0.957188] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc008 irq 15 lpm-pol 0
+[    0.957865] e100: Intel(R) PRO/100 Network Driver
+[    0.957866] e100: Copyright(c) 1999-2006 Intel Corporation
+[    0.957900] e1000: Intel(R) PRO/1000 Network Driver
+[    0.957901] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.957934] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.957934] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.957967] sky2: driver version 1.30
+[    0.958560] usbcore: registered new interface driver usblp
+[    0.958592] usbcore: registered new interface driver usb-storage
+[    0.958660] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    0.961800] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    0.961853] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    0.962575] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    0.966074] rtc_cmos PNP0B00:00: registered as rtc0
+[    0.966387] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    0.966392] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    0.967147] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.967180] intel_pstate: CPU model not supported
+[    0.967232] hid: raw HID events driver (C) Jiri Kosina
+[    0.967663] usbcore: registered new interface driver usbhid
+[    0.967664] usbhid: USB HID core driver
+[    0.970655] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    0.970655] Please contact the netfilter-devel mailing list if you still need this.
+[    0.970757] Initializing XFRM netlink socket
+[    0.970794] NET: Registered PF_PACKET protocol family
+[    0.970838] 9pnet: Installing 9P2000 support
+[    0.970873] Key type dns_resolver registered
+[    0.977057] IPI shorthand broadcast: enabled
+[    1.000961] sched_clock: Marking stable (433018028, 567460225)->(1186539177, -186060924)
+[    1.012823] registered taskstats version 1
+[    1.012847] Loading compiled-in X.509 certificates
+[    1.029032] Demotion targets for Node 0: null
+[    1.029562] PM:   Magic number: 6:521:242
+[    1.029642] netconsole: network logging started
+[    1.029884] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    1.030445] kworker/u16:3 (70) used greatest stack depth: 14288 bytes left
+[    1.031382] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    1.031646] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    1.031718] ALSA device list:
+[    1.031731]   No soundcards found.
+[    1.036424] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    1.036449] cfg80211: failed to load regulatory.db
+[    1.115384] ata2: found unknown device (class 0)
+[    1.118154] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    1.122423] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    1.242643] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    1.258602] Callback from call_rcu_tasks() invoked.
+[    1.260903] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    1.272736] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[    1.274172] Freeing unused kernel image (initmem) memory: 3320K
+[    1.274185] Write protecting the kernel read-only data: 32768k
+[    1.279981] Freeing unused kernel image (text/rodata gap) memory: 1092K
+[    1.280744] Freeing unused kernel image (rodata/data gap) memory: 1912K
+[    1.288988] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    1.288996] Run /init as init process
+[    1.293954] busybox (76) used greatest stack depth: 13400 bytes left
+=== GUEST_BOOT_ALIVE ===
+RELEASE: 7.4.0-rc5-g6b4390894767-dirty  CPUS: 0-3
+CONFIG_PREEMPT_LAZY=y
+CONFIG_PREFERRED_CPU=y
+CONFIG_HZ=1000
+[    1.308916] zcat (84) used greatest stack depth: 13384 bytes left
+CONFIG_PROVE_LOCKING=y
+[    1.407392] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+A=2 Y=1 Z=3 armed=1 abort=0()
+y_locked=0 a_entered=0 a_spinning=0 p_moved=0 a_released=0 a_done=0
+p: pid=87 cpu=2 on_rq=1 mask=2-3 loops=51088821
+preferred=0-1,3 active=0-3 online=0-3
+=== TEST B: offline CPU1 ===
+[    2.338590] npcf: offline of CPU1 holds cpus_write_lock; set p mask to 1: ret=0, p on CPU1, on_cpu=0
+[    2.338723] npcf: A=CPU2 stopper continues: p on CPU1, CPU1 active=0 dying=1, p mask 1
+[    2.338750] ------------[ cut here ]------------
+[    2.338752] WARNING: kernel/sched/sched.h:1729 at do_set_cpus_allowed+0x8d/0xa0, CPU#2: migration/2/28
+[    2.349296] Modules linked in:
+[    2.350503] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Not tainted 7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.353895] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.358266] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.361779] RIP: 0010:do_set_cpus_allowed+0x8d/0xa0
+[    2.363923] Code: c7 40 7a 8d a8 48 03 3c c5 c0 2c 96 a7 8b 05 ce 03 04 02 85 c0 74 9d 48 83 c7 60 be ff ff ff ff e8 b8 28 1e 01 85 c0 75 8b 90 <0f> 0b 90 eb 85 90 0f 0b 90 eb c6 0f 1f 84 00 00 00 00 00 90 90 90
+[    2.371723] RSP: 0018:ffffb52b00107d68 EFLAGS: 00010046
+[    2.373985] RAX: 0000000000000000 RBX: ffff9d8f42148000 RCX: 0000000000000000
+[    2.377059] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.380169] RBP: ffffb52b00107d88 R08: 0000000000000001 R09: 0000000000000002
+[    2.383225] R10: 0000000000000000 R11: 0000000000000002 R12: 0000000000000001
+[    2.386300] R13: 0000000000000002 R14: 0000000000000000 R15: ffffffffffffffff
+[    2.389390] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.392884] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.395403] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.398498] Call Trace:
+[    2.399657]  <TASK>
+[    2.400672]  __set_cpus_allowed_force+0x35/0x70
+[    2.402454]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.404215]  __select_fallback_rq+0x23f/0x400
+[    2.405774]  ? kvm_sched_clock_read+0x11/0x20
+[    2.407375]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.409276]  ? lock_release+0xc6/0x280
+[    2.410635]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.412693]  cpu_stopper_thread+0xa0/0x150
+[    2.414162]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.415855]  smpboot_thread_fn+0xef/0x240
+[    2.417272]  kthread+0xe2/0x120
+[    2.418429]  ? __pfx_kthread+0x10/0x10
+[    2.420154]  ret_from_fork+0x261/0x330
+[    2.421842]  ? __pfx_kthread+0x10/0x10
+[    2.423537]  ret_from_fork_asm+0x1a/0x30
+[    2.425291]  </TASK>
+[    2.426344] irq event stamp: 80
+[    2.427784] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.431274] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.434947] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.438549] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.442106] ---[ end trace 0000000000000000 ]---
+[    2.444180] ------------[ cut here ]------------
+[    2.444182] WARNING: kernel/sched/sched.h:1729 at sched_change_begin+0x212/0x330, CPU#2: migration/2/28
+[    2.450345] Modules linked in:
+[    2.451765] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.456693] Tainted: [W]=WARN
+[    2.458076] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.462907] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.466406] RIP: 0010:sched_change_begin+0x212/0x330
+[    2.468586] Code: cc cc 4c 89 e7 83 cd 08 e8 1b ae ff ff e9 5e fe ff ff 49 8d 7c 24 60 be ff ff ff ff e8 07 2c 1e 01 85 c0 0f 85 3d fe ff ff 90 <0f> 0b 90 e9 34 fe ff ff 48 63 43 6c 49 89 87 60 33 8c a8 80 fa 01
+[    2.476366] RSP: 0018:ffffb52b00107d30 EFLAGS: 00010046
+[    2.478656] RAX: 0000000000000000 RBX: ffff9d8f42148000 RCX: 0000000000000000
+[    2.481714] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.484779] RBP: 0000000000000002 R08: 0000000000000001 R09: 0000000000000002
+[    2.487846] R10: 0000000000000000 R11: 0000000000000002 R12: ffff9d8f7ecaca40
+[    2.490938] R13: ffff9d8f7ed18360 R14: 0000000000000000 R15: ffff9d8fd6455000
+[    2.494030] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.497532] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.500038] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.503169] Call Trace:
+[    2.504324]  <TASK>
+[    2.505337]  do_set_cpus_allowed+0x24/0xa0
+[    2.507154]  __set_cpus_allowed_force+0x35/0x70
+[    2.509246]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.511447]  __select_fallback_rq+0x23f/0x400
+[    2.513396]  ? kvm_sched_clock_read+0x11/0x20
+[    2.515336]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.517688]  ? lock_release+0xc6/0x280
+[    2.519354]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.521976]  cpu_stopper_thread+0xa0/0x150
+[    2.523791]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.525840]  smpboot_thread_fn+0xef/0x240
+[    2.527617]  kthread+0xe2/0x120
+[    2.529054]  ? __pfx_kthread+0x10/0x10
+[    2.530750]  ret_from_fork+0x261/0x330
+[    2.532406]  ? __pfx_kthread+0x10/0x10
+[    2.534076]  ret_from_fork_asm+0x1a/0x30
+[    2.535836]  </TASK>
+[    2.536891] irq event stamp: 80
+[    2.538334] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.541864] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.545518] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.549002] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.552527] ---[ end trace 0000000000000000 ]---
+[    2.554592] ------------[ cut here ]------------
+[    2.554595] WARNING: kernel/sched/sched.h:1729 at update_rq_clock+0xdf/0x1f0, CPU#2: migration/2/28
+[    2.559496] Modules linked in:
+[    2.560614] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.564527] Tainted: [W]=WARN
+[    2.565885] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.570682] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.574176] RIP: 0010:update_rq_clock+0xdf/0x1f0
+[    2.576195] Code: 1f 01 a8 04 0f 84 6f ff ff ff 90 0f 0b 90 e9 66 ff ff ff 48 8d 7f 60 be ff ff ff ff e8 2a 7d 1e 01 85 c0 0f 85 3d ff ff ff 90 <0f> 0b 90 e9 34 ff ff ff 8b 15 17 58 04 02 85 d2 75 57 83 bb 20 0b
+[    2.583932] RSP: 0018:ffffb52b00107d10 EFLAGS: 00010046
+[    2.586209] RAX: 0000000000000000 RBX: ffff9d8f7ecaca40 RCX: 0000000000000000
+[    2.588908] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.591357] RBP: 000000000000000a R08: 0000000000000001 R09: 0000000000000002
+[    2.593888] R10: 0000000000000000 R11: 0000000000000002 R12: ffff9d8f7ecaca40
+[    2.596304] R13: ffff9d8f7ed18360 R14: 0000000000000000 R15: ffff9d8fd6455000
+[    2.598807] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.601633] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.604144] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.606614] Call Trace:
+[    2.607528]  <TASK>
+[    2.608378]  sched_change_begin+0x1f5/0x330
+[    2.609958]  do_set_cpus_allowed+0x24/0xa0
+[    2.611395]  __set_cpus_allowed_force+0x35/0x70
+[    2.613000]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.614773]  __select_fallback_rq+0x23f/0x400
+[    2.616341]  ? kvm_sched_clock_read+0x11/0x20
+[    2.617915]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.619818]  ? lock_release+0xc6/0x280
+[    2.621157]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.623225]  cpu_stopper_thread+0xa0/0x150
+[    2.624690]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.626288]  smpboot_thread_fn+0xef/0x240
+[    2.627695]  kthread+0xe2/0x120
+[    2.628844]  ? __pfx_kthread+0x10/0x10
+[    2.630188]  ret_from_fork+0x261/0x330
+[    2.631550]  ? __pfx_kthread+0x10/0x10
+[    2.632885]  ret_from_fork_asm+0x1a/0x30
+[    2.634290]  </TASK>
+[    2.635132] irq event stamp: 80
+[    2.636281] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.639086] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.642175] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.645060] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.647907] ---[ end trace 0000000000000000 ]---
+[    2.649609] ------------[ cut here ]------------
+[    2.649610] WARNING: kernel/sched/sched.h:1729 at update_se+0xa4/0x280, CPU#2: migration/2/28
+[    2.654250] Modules linked in:
+[    2.655398] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.659378] Tainted: [W]=WARN
+[    2.660504] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.664424] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.667264] RIP: 0010:update_se+0xa4/0x280
+[    2.668778] Code: c4 48 89 42 60 4c 89 e0 5b 5d 41 5c 41 5d c3 cc cc cc cc 48 8d 7f 60 be ff ff ff ff e8 95 c6 1d 01 85 c0 0f 85 73 ff ff ff 90 <0f> 0b 90 83 bd 20 0b 00 00 01 0f 87 6f ff ff ff 90 0f 0b 90 e9 66
+[    2.675553] RSP: 0018:ffffb52b00107c70 EFLAGS: 00010046
+[    2.677550] RAX: 0000000000000000 RBX: ffff9d8f41348080 RCX: 0000000000000000
+[    2.680189] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.682852] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.685290] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: 0000000000000000
+[    2.687768] R13: ffff9d8f7ed18360 R14: 0000000000000000 R15: ffff9d8f42148000
+[    2.690198] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.693055] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.695105] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.697671] Call Trace:
+[    2.698606]  <TASK>
+[    2.699399]  update_curr.isra.0+0x1e/0x130
+[    2.700890]  __dequeue_task+0x88/0x730
+[    2.702280]  ? sched_clock+0x11/0x30
+[    2.703608]  ? sched_clock_cpu+0xf/0x190
+[    2.704999]  sched_change_begin+0x1c8/0x330
+[    2.706468]  do_set_cpus_allowed+0x24/0xa0
+[    2.707945]  __set_cpus_allowed_force+0x35/0x70
+[    2.709572]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.711338]  __select_fallback_rq+0x23f/0x400
+[    2.712893]  ? kvm_sched_clock_read+0x11/0x20
+[    2.714455]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.716340]  ? lock_release+0xc6/0x280
+[    2.717708]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.719799]  cpu_stopper_thread+0xa0/0x150
+[    2.721273]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.722915]  smpboot_thread_fn+0xef/0x240
+[    2.724339]  kthread+0xe2/0x120
+[    2.725505]  ? __pfx_kthread+0x10/0x10
+[    2.726847]  ret_from_fork+0x261/0x330
+[    2.728204]  ? __pfx_kthread+0x10/0x10
+[    2.729558]  ret_from_fork_asm+0x1a/0x30
+[    2.730948]  </TASK>
+[    2.731803] irq event stamp: 80
+[    2.732950] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.736245] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.739172] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.741948] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.744722] ---[ end trace 0000000000000000 ]---
+[    2.746354] ------------[ cut here ]------------
+[    2.746356] WARNING: kernel/sched/sched.h:1729 at update_se+0xa4/0x280, CPU#2: migration/2/28
+[    2.750842] Modules linked in:
+[    2.751950] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.755848] Tainted: [W]=WARN
+[    2.756928] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.760771] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.763564] RIP: 0010:update_se+0xa4/0x280
+[    2.764979] Code: c4 48 89 42 60 4c 89 e0 5b 5d 41 5c 41 5d c3 cc cc cc cc 48 8d 7f 60 be ff ff ff ff e8 95 c6 1d 01 85 c0 0f 85 73 ff ff ff 90 <0f> 0b 90 83 bd 20 0b 00 00 01 0f 87 6f ff ff ff 90 0f 0b 90 e9 66
+[    2.771163] RSP: 0018:ffffb52b00107c70 EFLAGS: 00010046
+[    2.772950] RAX: 0000000000000000 RBX: ffff9d8f41348080 RCX: 0000000000000000
+[    2.775368] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.777785] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.780207] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: ffff9d8f42148080
+[    2.782640] R13: 0000000000000001 R14: 0000000000000001 R15: ffff9d8f7ecacb00
+[    2.785075] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.787839] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.789820] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.792278] Call Trace:
+[    2.793195]  <TASK>
+[    2.793982]  update_curr.isra.0+0x1e/0x130
+[    2.795423]  __dequeue_task+0x29e/0x730
+[    2.796798]  sched_change_begin+0x1c8/0x330
+[    2.798272]  do_set_cpus_allowed+0x24/0xa0
+[    2.799723]  __set_cpus_allowed_force+0x35/0x70
+[    2.801319]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.803066]  __select_fallback_rq+0x23f/0x400
+[    2.804613]  ? kvm_sched_clock_read+0x11/0x20
+[    2.806144]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.808003]  ? lock_release+0xc6/0x280
+[    2.809329]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.811389]  cpu_stopper_thread+0xa0/0x150
+[    2.812818]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.814417]  smpboot_thread_fn+0xef/0x240
+[    2.815821]  kthread+0xe2/0x120
+[    2.816951]  ? __pfx_kthread+0x10/0x10
+[    2.818282]  ret_from_fork+0x261/0x330
+[    2.819653]  ? __pfx_kthread+0x10/0x10
+[    2.821279]  ret_from_fork_asm+0x1a/0x30
+[    2.822721]  </TASK>
+[    2.823545] irq event stamp: 80
+[    2.824699] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.827464] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.830399] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.833194] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.836150] ---[ end trace 0000000000000000 ]---
+[    2.837806] ------------[ cut here ]------------
+[    2.837807] WARNING: kernel/sched/sched.h:1729 at update_load_avg+0x548/0x8b0, CPU#2: migration/2/28
+[    2.842757] Modules linked in:
+[    2.843884] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.847804] Tainted: [W]=WARN
+[    2.848904] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.853540] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.856399] RIP: 0010:update_load_avg+0x548/0x8b0
+[    2.858060] Code: ff ff 48 8d 3d 69 56 04 02 67 48 0f b9 3a e9 7d fb ff ff 49 8d 7d 60 be ff ff ff ff e8 51 b7 1d 01 85 c0 0f 85 e5 fa ff ff 90 <0f> 0b 90 41 83 bd 20 0b 00 00 01 0f 87 e1 fa ff ff 90 0f 0b 90 e9
+[    2.864319] RSP: 0018:ffffb52b00107c78 EFLAGS: 00010046
+[    2.866120] RAX: 0000000000000000 RBX: ffff9d8f42148080 RCX: 0000000000000000
+[    2.868560] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.870969] RBP: ffff9d8f7ecacb00 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.873386] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: 0000000000000001
+[    2.875810] R13: ffff9d8f7ecaca40 R14: 0000000000000001 R15: ffff9d8f7ecacb00
+[    2.878265] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.881068] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.883102] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.885590] Call Trace:
+[    2.886529]  <TASK>
+[    2.887333]  __dequeue_task+0x1c7/0x730
+[    2.888739]  sched_change_begin+0x1c8/0x330
+[    2.890221]  do_set_cpus_allowed+0x24/0xa0
+[    2.891689]  __set_cpus_allowed_force+0x35/0x70
+[    2.893310]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.895344]  __select_fallback_rq+0x23f/0x400
+[    2.897193]  ? kvm_sched_clock_read+0x11/0x20
+[    2.898737]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.900595]  ? lock_release+0xc6/0x280
+[    2.902135]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.904621]  cpu_stopper_thread+0xa0/0x150
+[    2.906077]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.907697]  smpboot_thread_fn+0xef/0x240
+[    2.909114]  kthread+0xe2/0x120
+[    2.910349]  ? __pfx_kthread+0x10/0x10
+[    2.911833]  ret_from_fork+0x261/0x330
+[    2.913300]  ? __pfx_kthread+0x10/0x10
+[    2.914765]  ret_from_fork_asm+0x1a/0x30
+[    2.916303]  </TASK>
+[    2.917216] irq event stamp: 80
+[    2.918491] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.921596] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.924799] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.927984] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.931093] ---[ end trace 0000000000000000 ]---
+[    2.932926] ------------[ cut here ]------------
+[    2.932928] WARNING: kernel/sched/sched.h:1729 at sched_change_end+0x13d/0x180, CPU#2: migration/2/28
+[    2.938180] Modules linked in:
+[    2.939415] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.943656] Tainted: [W]=WARN
+[    2.944751] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.948618] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.951406] RIP: 0010:sched_change_end+0x13d/0x180
+[    2.953095] Code: 5b 48 89 ef 48 8b 80 c0 00 00 00 5d 41 5c ff e0 cc cc cc 48 8d 7a 60 be ff ff ff ff e8 9c 29 1e 01 85 c0 0f 85 f8 fe ff ff 90 <0f> 0b 90 e9 ef fe ff ff 31 d2 4c 89 e6 48 89 ef e8 0e bc ff ff 80
+[    2.959327] RSP: 0018:ffffb52b00107d68 EFLAGS: 00010046
+[    2.961169] RAX: 0000000000000000 RBX: ffff9d8f7ed18360 RCX: 0000000000000000
+[    2.963636] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.966129] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.969200] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: ffff9d8f42148000
+[    2.972066] R13: 0000000000000002 R14: 0000000000000000 R15: ffffffffffffffff
+[    2.974937] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.977740] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.979748] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.982234] Call Trace:
+[    2.983190]  <TASK>
+[    2.984021]  __set_cpus_allowed_force+0x35/0x70
+[    2.985627]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.987400]  __select_fallback_rq+0x23f/0x400
+[    2.988972]  ? kvm_sched_clock_read+0x11/0x20
+[    2.990522]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.992380]  ? lock_release+0xc6/0x280
+[    2.993719]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.995799]  cpu_stopper_thread+0xa0/0x150
+[    2.997250]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.998907]  smpboot_thread_fn+0xef/0x240
+[    3.000339]  kthread+0xe2/0x120
+[    3.001517]  ? __pfx_kthread+0x10/0x10
+[    3.002855]  ret_from_fork+0x261/0x330
+[    3.004201]  ? __pfx_kthread+0x10/0x10
+[    3.005568]  ret_from_fork_asm+0x1a/0x30
+[    3.006982]  </TASK>
+[    3.007816] irq event stamp: 80
+[    3.008997] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    3.011809] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    3.014739] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.017557] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.020366] ---[ end trace 0000000000000000 ]---
+[    3.022050] ------------[ cut here ]------------
+[    3.022052] WARNING: kernel/sched/sched.h:1729 at update_se+0xa4/0x280, CPU#2: migration/2/28
+[    3.026570] Modules linked in:
+[    3.027692] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    3.031619] Tainted: [W]=WARN
+[    3.032712] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    3.036599] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    3.039385] RIP: 0010:update_se+0xa4/0x280
+[    3.040847] Code: c4 48 89 42 60 4c 89 e0 5b 5d 41 5c 41 5d c3 cc cc cc cc 48 8d 7f 60 be ff ff ff ff e8 95 c6 1d 01 85 c0 0f 85 73 ff ff ff 90 <0f> 0b 90 83 bd 20 0b 00 00 01 0f 87 6f ff ff ff 90 0f 0b 90 e9 66
+[    3.047091] RSP: 0018:ffffb52b00107ca0 EFLAGS: 00010046
+[    3.048926] RAX: 0000000000000000 RBX: ffff9d8f41348080 RCX: 0000000000000000
+[    3.051365] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    3.053828] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    3.056504] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: 0000000000000000
+[    3.059060] R13: 0000000000000000 R14: 0000000000000000 R15: ffff9d8f42148080
+[    3.061537] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    3.064315] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    3.066539] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    3.069638] Call Trace:
+[    3.070799]  <TASK>
+[    3.071813]  update_curr.isra.0+0x1e/0x130
+[    3.073648]  enqueue_task_fair+0x245/0x920
+[    3.075489]  enqueue_task+0x2c/0xa0
+[    3.077071]  sched_change_end+0x108/0x180
+[    3.078848]  __set_cpus_allowed_force+0x35/0x70
+[    3.080886]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    3.083097]  __select_fallback_rq+0x23f/0x400
+[    3.085042]  ? kvm_sched_clock_read+0x11/0x20
+[    3.087005]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    3.089333]  ? lock_release+0xc6/0x280
+[    3.091018]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    3.093648]  cpu_stopper_thread+0xa0/0x150
+[    3.095444]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    3.097465]  smpboot_thread_fn+0xef/0x240
+[    3.099250]  kthread+0xe2/0x120
+[    3.100420]  ? __pfx_kthread+0x10/0x10
+[    3.101636]  ret_from_fork+0x261/0x330
+[    3.102786]  ? __pfx_kthread+0x10/0x10
+[    3.103944]  ret_from_fork_asm+0x1a/0x30
+[    3.105168]  </TASK>
+[    3.105894] irq event stamp: 80
+[    3.106894] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    3.109340] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    3.111892] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.114318] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.116778] ---[ end trace 0000000000000000 ]---
+[    3.118215] ------------[ cut here ]------------
+[    3.118217] WARNING: kernel/sched/sched.h:1729 at update_se+0xa4/0x280, CPU#2: migration/2/28
+[    3.122199] Modules linked in:
+[    3.123187] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    3.126614] Tainted: [W]=WARN
+[    3.127563] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    3.130900] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    3.133332] RIP: 0010:update_se+0xa4/0x280
+[    3.134623] Code: c4 48 89 42 60 4c 89 e0 5b 5d 41 5c 41 5d c3 cc cc cc cc 48 8d 7f 60 be ff ff ff ff e8 95 c6 1d 01 85 c0 0f 85 73 ff ff ff 90 <0f> 0b 90 83 bd 20 0b 00 00 01 0f 87 6f ff ff ff 90 0f 0b 90 e9 66
+[    3.140025] RSP: 0018:ffffb52b00107ca0 EFLAGS: 00010046
+[    3.141652] RAX: 0000000000000000 RBX: ffff9d8f41348080 RCX: 0000000000000000
+[    3.143781] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    3.145893] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    3.148023] R10: ffff9d8f41348080 R11: 0000000000000002 R12: 000000000000000a
+[    3.150153] R13: 0000000000000000 R14: 0000000000000001 R15: ffff9d8f7ecacb00
+[    3.152313] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    3.154740] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    3.156496] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    3.158665] Call Trace:
+[    3.159442]  <TASK>
+[    3.160159]  update_curr.isra.0+0x1e/0x130
+[    3.161435]  enqueue_task_fair+0xff/0x920
+[    3.162700]  enqueue_task+0x2c/0xa0
+[    3.163788]  sched_change_end+0x108/0x180
+[    3.165019]  __set_cpus_allowed_force+0x35/0x70
+[    3.166403]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    3.167979]  __select_fallback_rq+0x23f/0x400
+[    3.169314]  ? kvm_sched_clock_read+0x11/0x20
+[    3.170694]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    3.172298]  ? lock_release+0xc6/0x280
+[    3.173490]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    3.175272]  cpu_stopper_thread+0xa0/0x150
+[    3.176558]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    3.177961]  smpboot_thread_fn+0xef/0x240
+[    3.179185]  kthread+0xe2/0x120
+[    3.180187]  ? __pfx_kthread+0x10/0x10
+[    3.181522]  ret_from_fork+0x261/0x330
+[    3.182744]  ? __pfx_kthread+0x10/0x10
+[    3.184047]  ret_from_fork_asm+0x1a/0x30
+[    3.185498]  </TASK>
+[    3.186215] irq event stamp: 80
+[    3.187207] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    3.189611] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    3.192056] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.194425] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.196818] ---[ end trace 0000000000000000 ]---
+[    3.198229] ------------[ cut here ]------------
+[    3.198230] WARNING: kernel/sched/sched.h:1729 at update_load_avg+0x548/0x8b0, CPU#2: migration/2/28
+[    3.202264] Modules linked in:
+[    3.203219] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    3.206555] Tainted: [W]=WARN
+[    3.207484] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    3.210795] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    3.213182] RIP: 0010:update_load_avg+0x548/0x8b0
+[    3.214604] Code: ff ff 48 8d 3d 69 56 04 02 67 48 0f b9 3a e9 7d fb ff ff 49 8d 7d 60 be ff ff ff ff e8 51 b7 1d 01 85 c0 0f 85 e5 fa ff ff 90 <0f> 0b 90 41 83 bd 20 0b 00 00 01 0f 87 e1 fa ff ff 90 0f 0b 90 e9
+[    3.219912] RSP: 0018:ffffb52b00107ca8 EFLAGS: 00010046
+[    3.221482] RAX: 0000000000000000 RBX: ffff9d8f42148080 RCX: 0000000000000000
+[    3.223556] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    3.225636] RBP: ffff9d8f7ecacb00 R08: 0000000000000001 R09: ffff9d8f42148080
+[    3.227716] R10: ffff9d8f41348080 R11: 0000000000000002 R12: 0000000000000005
+[    3.229832] R13: ffff9d8f7ecaca40 R14: 0000000000000001 R15: ffff9d8f7ecacb00
+[    3.231929] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    3.234271] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    3.235982] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    3.238227] Call Trace:
+[    3.239029]  <TASK>
+[    3.239728]  enqueue_task_fair+0x119/0x920
+[    3.240976]  enqueue_task+0x2c/0xa0
+[    3.242053]  sched_change_end+0x108/0x180
+[    3.243261]  __set_cpus_allowed_force+0x35/0x70
+[    3.244643]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    3.246176]  __select_fallback_rq+0x23f/0x400
+[    3.247529]  ? kvm_sched_clock_read+0x11/0x20
+[    3.248862]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    3.250457]  ? lock_release+0xc6/0x280
+[    3.251623]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    3.253400]  cpu_stopper_thread+0xa0/0x150
+[    3.254639]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    3.256046]  smpboot_thread_fn+0xef/0x240
+[    3.257265]  kthread+0xe2/0x120
+[    3.258246]  ? __pfx_kthread+0x10/0x10
+[    3.259400]  ret_from_fork+0x261/0x330
+[    3.260553]  ? __pfx_kthread+0x10/0x10
+[    3.261711]  ret_from_fork_asm+0x1a/0x30
+[    3.262912]  </TASK>
+[    3.263634] irq event stamp: 80
+[    3.264615] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    3.267023] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    3.269530] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.271929] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    3.274330] ---[ end trace 0000000000000000 ]---
+[    3.275791] npcf: A=CPU2 stopper done: p on CPU1, p mask 0-3
+[    3.275888] npcf: sched_cpu_deactivate(1) continues to synchronize_rcu()
+[    3.287670] smpboot: CPU 1 is now offline
+offline rc=0  online: 0,2-3
+A=2 Y=1 Z=3 armed=1 abort=0()
+y_locked=1 a_entered=1 a_spinning=1 p_moved=1 a_released=1 a_done=1
+p: pid=87 cpu=0 on_rq=1 mask=0-3 loops=52121910
+preferred=0,3 active=0,2-3 online=0,2-3
+=== DMESG ===
+[    1.407392] input: ImExPS/2 Generic Explorer Mouse as /devices/p[    3.297538] dmesg (92) used greatest stack depth: 12944 bytes left
+latform/i8042/serio1/input/input3
+[    2.338590] npcf: offline of CPU1 holds cpus_write_lock; set p mask to 1: ret=0, p on CPU1, on_cpu=0
+[    2.338723] npcf: A=CPU2 stopper continues: p on CPU1, CPU1 active=0 dying=1, p mask 1
+[    2.338750] ------------[ cut here ]------------
+[    2.338752] WARNING: kernel/sched/sched.h:1729 at do_set_cpus_allowed+0x8d/0xa0, CPU#2: migration/2/28
+[    2.349296] Modules linked in:
+[    2.350503] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Not tainted 7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.353895] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.358266] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.361779] RIP: 0010:do_set_cpus_allowed+0x8d/0xa0
+[    2.363923] Code: c7 40 7a 8d a8 48 03 3c c5 c0 2c 96 a7 8b 05 ce 03 04 02 85 c0 74 9d 48 83 c7 60 be ff ff ff ff e8 b8 28 1e 01 85 c0 75 8b 90 <0f> 0b 90 eb 85 90 0f 0b 90 eb c6 0f 1f 84 00 00 00 00 00 90 90 90
+[    2.371723] RSP: 0018:ffffb52b00107d68 EFLAGS: 00010046
+[    2.373985] RAX: 0000000000000000 RBX: ffff9d8f42148000 RCX: 0000000000000000
+[    2.377059] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.380169] RBP: ffffb52b00107d88 R08: 0000000000000001 R09: 0000000000000002
+[    2.383225] R10: 0000000000000000 R11: 0000000000000002 R12: 0000000000000001
+[    2.386300] R13: 0000000000000002 R14: 0000000000000000 R15: ffffffffffffffff
+[    2.389390] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.392884] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.395403] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.398498] Call Trace:
+[    2.399657]  <TASK>
+[    2.400672]  __set_cpus_allowed_force+0x35/0x70
+[    2.402454]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.404215]  __select_fallback_rq+0x23f/0x400
+[    2.405774]  ? kvm_sched_clock_read+0x11/0x20
+[    2.407375]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.409276]  ? lock_release+0xc6/0x280
+[    2.410635]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.412693]  cpu_stopper_thread+0xa0/0x150
+[    2.414162]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.415855]  smpboot_thread_fn+0xef/0x240
+[    2.417272]  kthread+0xe2/0x120
+[    2.418429]  ? __pfx_kthread+0x10/0x10
+[    2.420154]  ret_from_fork+0x261/0x330
+[    2.421842]  ? __pfx_kthread+0x10/0x10
+[    2.423537]  ret_from_fork_asm+0x1a/0x30
+[    2.425291]  </TASK>
+[    2.426344] irq event stamp: 80
+[    2.427784] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.431274] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.434947] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.438549] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.442106] ---[ end trace 0000000000000000 ]---
+[    2.444180] ------------[ cut here ]------------
+[    2.444182] WARNING: kernel/sched/sched.h:1729 at sched_change_begin+0x212/0x330, CPU#2: migration/2/28
+[    2.450345] Modules linked in:
+[    2.451765] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.456693] Tainted: [W]=WARN
+[    2.458076] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.462907] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.466406] RIP: 0010:sched_change_begin+0x212/0x330
+[    2.468586] Code: cc cc 4c 89 e7 83 cd 08 e8 1b ae ff ff e9 5e fe ff ff 49 8d 7c 24 60 be ff ff ff ff e8 07 2c 1e 01 85 c0 0f 85 3d fe ff ff 90 <0f> 0b 90 e9 34 fe ff ff 48 63 43 6c 49 89 87 60 33 8c a8 80 fa 01
+[    2.476366] RSP: 0018:ffffb52b00107d30 EFLAGS: 00010046
+[    2.478656] RAX: 0000000000000000 RBX: ffff9d8f42148000 RCX: 0000000000000000
+[    2.481714] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.484779] RBP: 0000000000000002 R08: 0000000000000001 R09: 0000000000000002
+[    2.487846] R10: 0000000000000000 R11: 0000000000000002 R12: ffff9d8f7ecaca40
+[    2.490938] R13: ffff9d8f7ed18360 R14: 0000000000000000 R15: ffff9d8fd6455000
+[    2.494030] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.497532] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.500038] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.503169] Call Trace:
+[    2.504324]  <TASK>
+[    2.505337]  do_set_cpus_allowed+0x24/0xa0
+[    2.507154]  __set_cpus_allowed_force+0x35/0x70
+[    2.509246]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.511447]  __select_fallback_rq+0x23f/0x400
+[    2.513396]  ? kvm_sched_clock_read+0x11/0x20
+[    2.515336]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.517688]  ? lock_release+0xc6/0x280
+[    2.519354]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.521976]  cpu_stopper_thread+0xa0/0x150
+[    2.523791]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.525840]  smpboot_thread_fn+0xef/0x240
+[    2.527617]  kthread+0xe2/0x120
+[    2.529054]  ? __pfx_kthread+0x10/0x10
+[    2.530750]  ret_from_fork+0x261/0x330
+[    2.532406]  ? __pfx_kthread+0x10/0x10
+[    2.534076]  ret_from_fork_asm+0x1a/0x30
+[    2.535836]  </TASK>
+[    2.536891] irq event stamp: 80
+[    2.538334] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.541864] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.545518] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+[    2.549002] softirqs last disabled at (31): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+--
+[    2.554592] ------------[ cut here ]------------
+[    2.554595] WARNING: kernel/sched/sched.h:1729 at update_rq_clock+0xdf/0x1f0, CPU#2: migration/2/28
+[    2.559496] Modules linked in:
+[    2.560614] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.564527] Tainted: [W]=WARN
+[    2.565885] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.570682] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.574176] RIP: 0010:update_rq_clock+0xdf/0x1f0
+[    2.576195] Code: 1f 01 a8 04 0f 84 6f ff ff ff 90 0f 0b 90 e9 66 ff ff ff 48 8d 7f 60 be ff ff ff ff e8 2a 7d 1e 01 85 c0 0f 85 3d ff ff ff 90 <0f> 0b 90 e9 34 ff ff ff 8b 15 17 58 04 02 85 d2 75 57 83 bb 20 0b
+[    2.583932] RSP: 0018:ffffb52b00107d10 EFLAGS: 00010046
+[    2.586209] RAX: 0000000000000000 RBX: ffff9d8f7ecaca40 RCX: 0000000000000000
+[    2.588908] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.591357] RBP: 000000000000000a R08: 0000000000000001 R09: 0000000000000002
+[    2.593888] R10: 0000000000000000 R11: 0000000000000002 R12: ffff9d8f7ecaca40
+[    2.596304] R13: ffff9d8f7ed18360 R14: 0000000000000000 R15: ffff9d8fd6455000
+[    2.598807] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.601633] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.604144] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.606614] Call Trace:
+[    2.607528]  <TASK>
+[    2.608378]  sched_change_begin+0x1f5/0x330
+[    2.609958]  do_set_cpus_allowed+0x24/0xa0
+[    2.611395]  __set_cpus_allowed_force+0x35/0x70
+[    2.613000]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.614773]  __select_fallback_rq+0x23f/0x400
+[    2.616341]  ? kvm_sched_clock_read+0x11/0x20
+[    2.617915]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.619818]  ? lock_release+0xc6/0x280
+[    2.621157]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.623225]  cpu_stopper_thread+0xa0/0x150
+[    2.624690]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.626288]  smpboot_thread_fn+0xef/0x240
+[    2.627695]  kthread+0xe2/0x120
+[    2.628844]  ? __pfx_kthread+0x10/0x10
+[    2.630188]  ret_from_fork+0x261/0x330
+[    2.631550]  ? __pfx_kthread+0x10/0x10
+[    2.632885]  ret_from_fork_asm+0x1a/0x30
+[    2.634290]  </TASK>
+[    2.635132] irq event stamp: 80
+[    2.636281] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+[    2.639086] hardirqs last disabled at (80): [<ffffffffa70e7973>] _raw_spin_lock_irq+0x43/0x50
+[    2.642175] softirqs last  enabled at (40): [<ffffffffa5ea7a49>] __irq_exit_rcu+0xd9/0x130
+--
+[    2.649609] ------------[ cut here ]------------
+[    2.649610] WARNING: kernel/sched/sched.h:1729 at update_se+0xa4/0x280, CPU#2: migration/2/28
+[    2.654250] Modules linked in:
+[    2.655398] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.659378] Tainted: [W]=WARN
+[    2.660504] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.664424] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.667264] RIP: 0010:update_se+0xa4/0x280
+[    2.668778] Code: c4 48 89 42 60 4c 89 e0 5b 5d 41 5c 41 5d c3 cc cc cc cc 48 8d 7f 60 be ff ff ff ff e8 95 c6 1d 01 85 c0 0f 85 73 ff ff ff 90 <0f> 0b 90 83 bd 20 0b 00 00 01 0f 87 6f ff ff ff 90 0f 0b 90 e9 66
+[    2.675553] RSP: 0018:ffffb52b00107c70 EFLAGS: 00010046
+[    2.677550] RAX: 0000000000000000 RBX: ffff9d8f41348080 RCX: 0000000000000000
+[    2.680189] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.682852] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.685290] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: 0000000000000000
+[    2.687768] R13: ffff9d8f7ed18360 R14: 0000000000000000 R15: ffff9d8f42148000
+[    2.690198] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.693055] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.695105] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.697671] Call Trace:
+[    2.698606]  <TASK>
+[    2.699399]  update_curr.isra.0+0x1e/0x130
+[    2.700890]  __dequeue_task+0x88/0x730
+[    2.702280]  ? sched_clock+0x11/0x30
+[    2.703608]  ? sched_clock_cpu+0xf/0x190
+[    2.704999]  sched_change_begin+0x1c8/0x330
+[    2.706468]  do_set_cpus_allowed+0x24/0xa0
+[    2.707945]  __set_cpus_allowed_force+0x35/0x70
+[    2.709572]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.711338]  __select_fallback_rq+0x23f/0x400
+[    2.712893]  ? kvm_sched_clock_read+0x11/0x20
+[    2.714455]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.716340]  ? lock_release+0xc6/0x280
+[    2.717708]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.719799]  cpu_stopper_thread+0xa0/0x150
+[    2.721273]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.722915]  smpboot_thread_fn+0xef/0x240
+[    2.724339]  kthread+0xe2/0x120
+[    2.725505]  ? __pfx_kthread+0x10/0x10
+[    2.726847]  ret_from_fork+0x261/0x330
+[    2.728204]  ? __pfx_kthread+0x10/0x10
+[    2.729558]  ret_from_fork_asm+0x1a/0x30
+[    2.730948]  </TASK>
+--
+[    2.746354] ------------[ cut here ]------------
+[    2.746356] WARNING: kernel/sched/sched.h:1729 at update_se+0xa4/0x280, CPU#2: migration/2/28
+[    2.750842] Modules linked in:
+[    2.751950] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.755848] Tainted: [W]=WARN
+[    2.756928] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.760771] Stopper: sched_non_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.763564] RIP: 0010:update_se+0xa4/0x280
+[    2.764979] Code: c4 48 89 42 60 4c 89 e0 5b 5d 41 5c 41 5d c3 cc cc cc cc 48 8d 7f 60 be ff ff ff ff e8 95 c6 1d 01 85 c0 0f 85 73 ff ff ff 90 <0f> 0b 90 83 bd 20 0b 00 00 01 0f 87 6f ff ff ff 90 0f 0b 90 e9 66
+[    2.771163] RSP: 0018:ffffb52b00107c70 EFLAGS: 00010046
+[    2.772950] RAX: 0000000000000000 RBX: ffff9d8f41348080 RCX: 0000000000000000
+[    2.775368] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.777785] RBP: ffff9d8f7ecaca40 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.780207] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: ffff9d8f42148080
+[    2.782640] R13: 0000000000000001 R14: 0000000000000001 R15: ffff9d8f7ecacb00
+[    2.785075] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.787839] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.789820] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.792278] Call Trace:
+[    2.793195]  <TASK>
+[    2.793982]  update_curr.isra.0+0x1e/0x130
+[    2.795423]  __dequeue_task+0x29e/0x730
+[    2.796798]  sched_change_begin+0x1c8/0x330
+[    2.798272]  do_set_cpus_allowed+0x24/0xa0
+[    2.799723]  __set_cpus_allowed_force+0x35/0x70
+[    2.801319]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.803066]  __select_fallback_rq+0x23f/0x400
+[    2.804613]  ? kvm_sched_clock_read+0x11/0x20
+[    2.806144]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.808003]  ? lock_release+0xc6/0x280
+[    2.809329]  ? __pfx_sched_non_preferred_cpu_push_stop+0x10/0x10
+[    2.811389]  cpu_stopper_thread+0xa0/0x150
+[    2.812818]  ? __pfx_smpboot_thread_fn+0x10/0x10
+[    2.814417]  smpboot_thread_fn+0xef/0x240
+[    2.815821]  kthread+0xe2/0x120
+[    2.816951]  ? __pfx_kthread+0x10/0x10
+[    2.818282]  ret_from_fork+0x261/0x330
+[    2.819653]  ? __pfx_kthread+0x10/0x10
+[    2.821279]  ret_from_fork_asm+0x1a/0x30
+[    2.822721]  </TASK>
+[    2.823545] irq event stamp: 80
+[    2.824699] hardirqs last  enabled at (79): [<ffffffffa5f4c61a>] vprintk_store+0x4ca/0x540
+--
+[    2.837806] ------------[ cut here ]------------
+[    2.837807] WARNING: kernel/sched/sched.h:1729 at update_load_avg+0x548/0x8b0, CPU#2: migration/2/28
+[    2.842757] Modules linked in:
+[    2.843884] CPU: 2 UID: 0 PID: 28 Comm: migration/2 Tainted: G        W           7.4.0-rc5-g6b4390894767-dirty #2 PREEMPT(lazy) 
+[    2.847804] Tainted: [W]=WARN
+[    2.848904] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    2.853540] Stopper: sched_non[    3.765098] ACPI: PM: Preparing to enter system sleep state S5
+[    3.765406] reboot: Power down
+_preferred_cpu_push_stop+0x0/0x2d0 <- sched_tick+0x260/0x2e0
+[    2.856399] RIP: 0010:update_load_avg+0x548/0x8b0
+[    2.858060] Code: ff ff 48 8d 3d 69 56 04 02 67 48 0f b9 3a e9 7d fb ff ff 49 8d 7d 60 be ff ff ff ff e8 51 b7 1d 01 85 c0 0f 85 e5 fa ff ff 90 <0f> 0b 90 41 83 bd 20 0b 00 00 01 0f 87 e1 fa ff ff 90 0f 0b 90 e9
+[    2.864319] RSP: 0018:ffffb52b00107c78 EFLAGS: 00010046
+[    2.866120] RAX: 0000000000000000 RBX: ffff9d8f42148080 RCX: 0000000000000000
+[    2.868560] RDX: 0000000000000000 RSI: ffff9d8f7ecacaa0 RDI: ffff9d8f4134cdc8
+[    2.870969] RBP: ffff9d8f7ecacb00 R08: 0000000000000001 R09: ffff9d8f42148080
+[    2.873386] R10: ffff9d8f7ecaca40 R11: 0000000000000002 R12: 0000000000000001
+[    2.875810] R13: ffff9d8f7ecaca40 R14: 0000000000000001 R15: ffff9d8f7ecacb00
+[    2.878265] FS:  0000000000000000(0000) GS:ffff9d8fd6455000(0000) knlGS:0000000000000000
+[    2.881068] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    2.883102] CR2: 000000002d12c960 CR3: 000000000f64c001 CR4: 0000000000370ef0
+[    2.885590] Call Trace:
+[    2.886529]  <TASK>
+[    2.887333]  __dequeue_task+0x1c7/0x730
+[    2.888739]  sched_change_begin+0x1c8/0x330
+[    2.890221]  do_set_cpus_allowed+0x24/0xa0
+[    2.891689]  __set_cpus_allowed_force+0x35/0x70
+[    2.893310]  cpuset_cpus_allowed_fallback+0x12b/0x1d0
+[    2.895344]  __select_fallback_rq+0x23f/0x400
+[    2.897193]  ? kvm_sched_clock_read+0x11/0x20
+[    2.898737]  sched_non_preferred_cpu_push_stop+0xd3/0x2d0
+[    2.900595]  ? lock_release+0xc6/0x280
+[    2.902135]  ? __pfx_sched_non_preferred_cpu_pus

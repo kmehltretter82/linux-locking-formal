@@ -1,0 +1,13 @@
+# Test B: npc push stopper on CPU2 for p; p is moved to CPU1 and CPU1 goes
+# !active before the stopper takes p->pi_lock (see npcf.c).
+. /init-common
+C=/sys/kernel/debug/npcf
+echo "setup 2 1 3" > $C || echo "setup failed"
+echo arm > $C || echo "arm failed"
+sleep 1
+cat $C
+echo "=== TEST B: offline CPU1 ==="
+echo 0 > $S/cpu1/online; echo "offline rc=$?  online: $(cat $S/online)"
+cat $C
+echo done > $C
+dump

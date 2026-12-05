@@ -80,8 +80,20 @@ finished the offline with rc=0 and powered off (the `peter` b logs lack the
 `GUEST_DONE` marker only because it was lost in the console output just
 before "reboot: Power down").
 
+## Model
+
+`models/scheduler/SchedHotplugPush.tla` models the same four variants
+(`ModelFallback = TRUE`): Cfg9 finds the `peter` lockdep case and Cfg11 its
+double clock update, Cfg12 the double clock update of `after`; Cfg13-15 pass
+`afterskip` for both stoppers; Cfg17 still finds the original race in `base`.
+
 ## Files
 
+- `peter-1344.diff` Peter's diff as posted
+  (<https://lore.kernel.org/all/20261204124434.GT2668804@noisy.programming.kicks-ass.net/>),
+  `select-in-checks.diff` (`after`) and `select-in-checks-skipclock.diff`
+  (`afterskip`) the same variants as plain diffs without the hooks; all three
+  apply to tip's `core.c` blob 514c4b529024
 - `apply.py` variant + hooks, `npcf.c` hook module, `init-common`, `init-a`,
   `init-b`, `vm.sh setup|build|run <runs-a> <runs-b>`
 - `results-run1/res/<variant>/{a,b}-N.log` serial logs, `results-run1/art/<variant>/`

@@ -544,6 +544,17 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         ("tlc_sched_hp_cfg6_unbound_kthread_aba", "Cfg6_UnboundKthread_NpcABA.cfg", "invariant_violation", "NoStrandedTaskOnDyingCpu"),
         ("tlc_sched_hp_cfg7_no_preceding_hotplug_safe", "Cfg7_NpcPush_NoPrecedingHotplugSafe.cfg", "pass", None),
         ("tlc_sched_hp_cfg8_prev_gp_waits_for_passes_safe", "Cfg8_NpcPush_PrevGpWaitsForPassesSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg9_select_after_rqlock_unlocked_edit", "Cfg9_NpcPush_SelectAfterRqLock_UnlockedRqEdit.cfg", "invariant_violation", "NoUnlockedRqEdit"),
+        ("tlc_sched_hp_cfg10_select_after_rqlock_no_aba_safe", "Cfg10_NpcPush_SelectAfterRqLock_NoABASafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg11_select_after_rqlock_double_clock", "Cfg11_BalancePush_SelectAfterRqLock_DoubleClock.cfg", "invariant_violation", "NoDoubleClockUpdate"),
+        ("tlc_sched_hp_cfg12_select_in_checks_double_clock", "Cfg12_BalancePush_SelectInChecks_DoubleClock.cfg", "invariant_violation", "NoDoubleClockUpdate"),
+        ("tlc_sched_hp_cfg13_npc_select_in_checks_skipclock_safe", "Cfg13_NpcPush_SelectInChecksSkipClockSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg14_balance_select_in_checks_skipclock_safe", "Cfg14_BalancePush_SelectInChecksSkipClockSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg15_kthread_select_in_checks_skipclock_safe", "Cfg15_UnboundKthread_SelectInChecksSkipClockSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg16_skipclock_fallback_reached", "Cfg16_BalancePush_SelectInChecksSkipClock_FallbackReached.cfg", "invariant_violation", "NoFallbackUnderStopperRqLock"),
+        ("tlc_sched_hp_cfg17_tip_fallback_aba", "Cfg17_NpcPush_TipWithFallback_ABA.cfg", "invariant_violation", "NoStrandedTaskOnDyingCpu"),
+        ("tlc_sched_hp_cfg18_tip_fallback_lock_clock_safe", "Cfg18_NpcPush_TipWithFallback_LockAndClockSafe.cfg", "pass", None),
+        ("tlc_sched_hp_cfg19_tip_balance_fallback_safe", "Cfg19_BalancePush_TipWithFallbackSafe.cfg", "pass", None),
     ]:
         tlc_suite.append({"id": cid, "tla": shp_tla, "cfg": req(shp_dir / cfg_name),
                           "expect": expect, "prop": prop})

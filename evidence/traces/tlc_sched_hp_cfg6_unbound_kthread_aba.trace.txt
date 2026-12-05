@@ -3,6 +3,7 @@ Error: The behavior up to this point is:
 State 1: <Initial predicate>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> FALSE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -13,21 +14,25 @@ State 1: <Initial predicate>
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "pre_lock_g1"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 2: <Hp_WriteLockStart line 254, col 5 to line 259, col 76 of module SchedHotplugPush>
+State 2: <Hp_WriteLockStart line 337, col 5 to line 342, col 76 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> FALSE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -38,21 +43,25 @@ State 2: <Hp_WriteLockStart line 254, col 5 to line 259, col 76 of module SchedH
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "active_g1"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 3: <G1_End line 264, col 5 to line 269, col 85 of module SchedHotplugPush>
+State 3: <G1_End line 347, col 5 to line 352, col 85 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> FALSE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -63,21 +72,25 @@ State 3: <G1_End line 264, col 5 to line 269, col 85 of module SchedHotplugPush>
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "active"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 4: <Hp_Deactivate line 282, col 5 to line 287, col 96 of module SchedHotplugPush>
+State 4: <Hp_Deactivate line 365, col 5 to line 370, col 96 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -88,21 +101,25 @@ State 4: <Hp_Deactivate line 282, col 5 to line 287, col 96 of module SchedHotpl
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "deact_gp_pending"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 5: <Hp_GpStart line 292, col 5 to line 297, col 76 of module SchedHotplugPush>
+State 5: <Hp_GpStart line 375, col 5 to line 380, col 76 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -113,21 +130,25 @@ State 5: <Hp_GpStart line 292, col 5 to line 297, col 76 of module SchedHotplugP
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = TRUE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 6: <LoadBalance_PullAtoD line 384, col 5 to line 397, col 58 of module SchedHotplugPush>
+State 6: <LoadBalance_PullAtoD line 491, col 5 to line 504, col 58 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -138,21 +159,25 @@ State 6: <LoadBalance_PullAtoD line 384, col 5 to line 397, col 58 of module Sch
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 7: <Task_StartRunningOnD line 408, col 5 to line 414, col 60 of module SchedHotplugPush>
+State 7: <Task_StartRunningOnD line 515, col 5 to line 521, col 60 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -163,21 +188,25 @@ State 7: <Task_StartRunningOnD line 408, col 5 to line 414, col 60 of module Sch
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 8: <Task_MigrateDisable line 418, col 5 to line 425, col 60 of module SchedHotplugPush>
+State 8: <Task_MigrateDisable line 525, col 5 to line 532, col 60 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -188,21 +217,25 @@ State 8: <Task_MigrateDisable line 418, col 5 to line 425, col 60 of module Sche
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = TRUE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "idle"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 9: <Stopper_AcquirePiLock line 517, col 5 to line 523, col 39 of module SchedHotplugPush>
+State 9: <Stopper_AcquirePiLock line 659, col 5 to line 665, col 60 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -213,21 +246,25 @@ State 9: <Stopper_AcquirePiLock line 517, col 5 to line 523, col 39 of module Sc
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "NONE"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = TRUE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "have_pi"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 10: <Stopper_SelectFallbackPreRqLock line 528, col 5 to line 535, col 84 of module SchedHotplugPush>
+State 10: <Stopper_SelectFallbackPreRqLock line 671, col 5 to line 681, col 90 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -238,21 +275,25 @@ State 10: <Stopper_SelectFallbackPreRqLock line 528, col 5 to line 535, col 84 o
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = TRUE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 11: <Task_MigrateEnable line 430, col 5 to line 437, col 60 of module SchedHotplugPush>
+State 11: <Task_MigrateEnable line 537, col 5 to line 544, col 60 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -263,21 +304,25 @@ State 11: <Task_MigrateEnable line 430, col 5 to line 437, col 60 of module Sche
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 12: <Task_PreemptOnD line 441, col 5 to line 447, col 60 of module SchedHotplugPush>
+State 12: <Task_PreemptOnD line 548, col 5 to line 554, col 60 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -288,21 +333,25 @@ State 12: <Task_PreemptOnD line 441, col 5 to line 447, col 60 of module SchedHo
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = TRUE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = TRUE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "D"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 13: <LoadBalance_PullDtoB line 461, col 5 to line 474, col 58 of module SchedHotplugPush>
+State 13: <LoadBalance_PullDtoB line 568, col 5 to line 581, col 58 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -313,21 +362,25 @@ State 13: <LoadBalance_PullDtoB line 461, col 5 to line 474, col 58 of module Sc
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
 /\ hpStage = "deactivated"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "B"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 14: <Hp_FinishSyncRcuAndOfflineRq line 301, col 5 to line 308, col 65 of module SchedHotplugPush>
+State 14: <Hp_FinishSyncRcuAndOfflineRq line 384, col 5 to line 391, col 65 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -338,21 +391,25 @@ State 14: <Hp_FinishSyncRcuAndOfflineRq line 301, col 5 to line 308, col 65 of m
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
 /\ hpStage = "rq_offline"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "B"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 15: <Hp_WaitEmpty line 313, col 5 to line 316, col 85 of module SchedHotplugPush>
+State 15: <Hp_WaitEmpty line 396, col 5 to line 399, col 85 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -363,21 +420,25 @@ State 15: <Hp_WaitEmpty line 313, col 5 to line 316, col 85 of module SchedHotpl
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
 /\ hpStage = "wait_empty_done"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "B"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = TRUE
 
-State 16: <ActiveLB_StopperMoveBtoA line 487, col 5 to line 501, col 38 of module SchedHotplugPush>
+State 16: <Hp_QueueStopMachine line 406, col 5 to line 408, col 85 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -388,21 +449,54 @@ State 16: <ActiveLB_StopperMoveBtoA line 487, col 5 to line 501, col 38 of modul
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "selected"
-/\ hpStage = "wait_empty_done"
+/\ hpStage = "takedown_stop"
+/\ stopperClockUpdated = FALSE
+/\ taskRq = "B"
+/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ albBtoAQueued = TRUE
+
+State 17: <ActiveLB_StopperMoveBtoA line 594, col 5 to line 608, col 38 of module SchedHotplugPush>
+/\ taskCpusMask = {"A", "B", "C", "D"}
+/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
+/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
+/\ movedToSelfNpc = FALSE
+/\ rcuMustWaitStopper = FALSE
+/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ dLoadBalanceActive = FALSE
+/\ taskState = "queued"
+/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE", D |-> "NONE"]
+/\ piLockOwner = "stopper"
+/\ rcuMustWaitB = FALSE
+/\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
+/\ chosenCpu = "C"
+/\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
+/\ bLoadBalanceActive = FALSE
+/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
+/\ taskMigDisabled = FALSE
+/\ dyingCpuNotVacated = FALSE
+/\ stopperPc = "selected"
+/\ hpStage = "takedown_stop"
+/\ stopperClockUpdated = FALSE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = FALSE
 
-State 17: <Stopper_AcquireRqLock line 538, col 5 to line 544, col 39 of module SchedHotplugPush>
+State 18: <Stopper_AcquireRqLock line 686, col 5 to line 693, col 39 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -413,21 +507,25 @@ State 17: <Stopper_AcquireRqLock line 538, col 5 to line 544, col 39 of module S
 /\ piLockOwner = "stopper"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = FALSE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "have_rq"
-/\ hpStage = "wait_empty_done"
+/\ hpStage = "takedown_stop"
+/\ stopperClockUpdated = TRUE
 /\ taskRq = "A"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = FALSE
 
-State 18: <Stopper_CheckAndMove line 547, col 5 to line 580, col 78 of module SchedHotplugPush>
+State 19: <Stopper_PreSelectCheckAndMove line 698, col 5 to line 710, col 89 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -438,46 +536,25 @@ State 18: <Stopper_CheckAndMove line 547, col 5 to line 580, col 78 of module Sc
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = TRUE
-/\ bLoadBalanceActive = FALSE
-/\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
-/\ taskMigDisabled = FALSE
-/\ dyingCpuNotVacated = FALSE
-/\ stopperPc = "done"
-/\ hpStage = "wait_empty_done"
-/\ taskRq = "C"
-/\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
-/\ albBtoAQueued = FALSE
-
-State 19: <Hp_QueueStopMachine line 323, col 5 to line 325, col 85 of module SchedHotplugPush>
-/\ taskCpusMask = {"A", "B", "C", "D"}
-/\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
-/\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
-/\ movedToSelfNpc = FALSE
-/\ rcuMustWaitStopper = FALSE
-/\ cpuPreferred = [A |-> FALSE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
-/\ dLoadBalanceActive = FALSE
-/\ taskState = "queued"
-/\ rqLockOwner = [A |-> "NONE", B |-> "NONE", C |-> "NONE", D |-> "NONE"]
-/\ piLockOwner = "NONE"
-/\ rcuMustWaitB = FALSE
-/\ rcuMustWaitD = FALSE
-/\ chosenCpu = "C"
-/\ movedToOfflineRq = TRUE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> TRUE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = FALSE
 /\ stopperPc = "done"
 /\ hpStage = "takedown_stop"
+/\ stopperClockUpdated = TRUE
 /\ taskRq = "C"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = FALSE
 
-State 20: <Hp_TakeCpuDownAndDyingCheck line 330, col 5 to line 340, col 35 of module SchedHotplugPush>
+State 20: <Hp_TakeCpuDownAndDyingCheck line 413, col 5 to line 423, col 85 of module SchedHotplugPush>
 /\ taskCpusMask = {"A", "B", "C", "D"}
 /\ rqOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
+/\ fallbackSites = {}
 /\ cpuDying = [A |-> FALSE, B |-> FALSE, C |-> TRUE, D |-> FALSE]
 /\ movedToSelfNpc = FALSE
 /\ rcuMustWaitStopper = FALSE
@@ -488,16 +565,19 @@ State 20: <Hp_TakeCpuDownAndDyingCheck line 330, col 5 to line 340, col 35 of mo
 /\ piLockOwner = "NONE"
 /\ rcuMustWaitB = FALSE
 /\ rcuMustWaitD = FALSE
+/\ unlockedRqEdit = FALSE
 /\ chosenCpu = "C"
 /\ movedToOfflineRq = TRUE
+/\ doubleClockUpdate = FALSE
 /\ bLoadBalanceActive = FALSE
 /\ cpuOnline = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ taskMigDisabled = FALSE
 /\ dyingCpuNotVacated = TRUE
 /\ stopperPc = "done"
 /\ hpStage = "offline"
+/\ stopperClockUpdated = TRUE
 /\ taskRq = "C"
 /\ cpuActive = [A |-> TRUE, B |-> TRUE, C |-> FALSE, D |-> TRUE]
 /\ albBtoAQueued = FALSE
 
-854970 states generated, 59957 distinct states found, 466 states left on queue.
+855691 states generated, 59976 distinct states found, 436 states left on queue.

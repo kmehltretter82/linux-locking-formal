@@ -172,12 +172,15 @@ is legal, and a move to an inactive C before `stop_machine()` is undone by
 |---|---|---|---|
 | Cfg1 | no `migrate_disable()` | PASS | 45,564 |
 | Cfg2 | user task, `22bdf9cf90ec` stopper, preceding hotplug operation, G1 does not wait for the passes | `NoStrandedTaskOnDyingCpu` violated | 20-state trace |
-| Cfg3 | `__select_fallback_rq()` under `rq_lock()` | PASS | 38,766 |
+| Cfg3 | `__select_fallback_rq()` under `rq_lock()` | PASS | 41,994 |
 | Cfg4 | `v7.4-rc5` `__migrate_task()` recheck | PASS | 62,224 |
 | Cfg5 | `__balance_push_cpu_stop()`, `22bdf9cf90ec` | PASS | 13,408 |
 | Cfg6 | unbound FAIR kthread, `22bdf9cf90ec` stopper | `NoStrandedTaskOnDyingCpu` violated | 20-state trace |
 | Cfg7 | as Cfg2, no preceding hotplug operation | PASS | 34,530 |
 | Cfg8 | as Cfg2, G1 waits for the passes | PASS | 45,632 |
+
+Cfg3 had 38,766 states until 2026-12-05, when its stopper's select and move
+became two steps (section 10). Cfg9-19 are in section 10.
 
 `__balance_push_cpu_stop()` is immune because only one CPU is unplugged at
 a time (`cpus_write_lock`) and active balance towards the inactive CPU is
@@ -253,7 +256,8 @@ scoped_guard (raw_spinlock_irq, &p->pi_lock) {
 		...
 ```
 
-Cfg3 models this variant.
+Cfg3 models this variant. Its cpuset fallback updates the rq clock a second
+time; section 10 adds `rq_clock_start_loop_update()` around the select.
 
 ## 9. Reproduction with injected delays (2026-12-04)
 
@@ -293,3 +297,47 @@ An earlier harness version only required G1 to be running when the passes
 were held. In two of its three base runs A's stopper never got past its
 gate. The likely cause is that G1 waited for the held passes (the Cfg8
 case). Runs like these showed the G1 conditions in section 4.
+
+## 10. Where to call `__select_fallback_rq()` (2026-12-05)
+
+Peter's reply of 2026-12-04
+([lore](https://lore.kernel.org/all/20261204124434.GT2668804@noisy.programming.kicks-ass.net/))
+moves `__select_fallback_rq()` right after `rq_lock()` in both push
+stoppers, before the `task_rq()`/queued checks. The model covers it with
+`ModelFallback = TRUE` on tip `sched/urgent` `6b4390894767`: a cpuset
+fallback when p has no allowed CPU, a check that it holds the lock of
+`task_rq(p)` (`do_set_cpus_allowed()` asserts it), and a check for two
+`update_rq_clock()` calls in one `rq_lock()` section (`WARN_DOUBLE_CLOCK`).
+The QEMU/KVM tests and the diffs are in
+[runtime/sched-npc-repro/peterz-diff-20261204/](../runtime/sched-npc-repro/peterz-diff-20261204/README.md).
+
+| Variant | Lock of `task_rq(p)` | Clock | Original race | QEMU: test A, test B |
+|---|---|---|---|---|
+| tip | Cfg18 PASS | Cfg18 PASS | Cfg17 violated, 20 states | 0/2, 0/3 |
+| Peter's diff (`peter-1344.diff`) | Cfg9 violated, 7 states | Cfg11 violated, 4 states | Cfg10 PASS | 2/2, 3/3 |
+| select in the checks (`select-in-checks.diff`) | | Cfg12 violated, 4 states | Cfg3 PASS | 2/2, 0/3 |
+| same with `rq_clock_start/stop_loop_update()` (`select-in-checks-skipclock.diff`) | Cfg13-15 PASS | Cfg13-15 PASS | Cfg13-15 PASS | 0/2, 0/3 |
+
+- Cfg9 is test B: C's offline takes the write lock, p's mask becomes C
+  only and p moves to C, C goes inactive. A's stopper then takes
+  `p->pi_lock` and rq A's lock, and the fallback changes p on C.
+- Cfg11 and Cfg12 are test A, a task pinned to the CPU being unplugged.
+  `sched_change_begin()` in the fallback updates the clock. With Peter's
+  diff `update_rq_clock()` follows, with the select in the checks it came
+  first.
+- Cfg16 shows that the stopper of Cfg14 does run the fallback, under its own
+  rq lock. In the npc configurations the fallback runs in `balance_push()`
+  on C. The npc stopper never needs it there, since with p still queued on A
+  either A or a preferred CPU is allowed.
+- Cfg15 has the same state space as Cfg13: in this model a dying CPU is
+  always inactive too.
+- Not modelled: `migration_cpu_stop()`, which in tip also calls
+  `__select_fallback_rq()` before `update_rq_clock()`.
+
+| Config | Distinct states |
+|---|---|
+| Cfg10 | 85,520 |
+| Cfg13, Cfg15 | 63,840 |
+| Cfg14 | 11,312 |
+| Cfg18 | 97,746 |
+| Cfg19 | 15,532 |

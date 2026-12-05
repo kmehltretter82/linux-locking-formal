@@ -12,8 +12,8 @@ State 2: <Reserve_Success line 55, col 5 to line 58, col 69 of module BpfArenaLi
 /\ deferredRelease = {}
 /\ pageAlloc = {}
 /\ physPageLive = {}
-/\ reserved = {"S1"}
-/\ inRangeTree = {"S2"}
+/\ reserved = {"S2"}
+/\ inRangeTree = {"S1"}
 /\ mapped = {}
 
 State 3: <PageAlloc_FailRollback line 75, col 5 to line 78, col 69 of module BpfArenaLifecycle>
@@ -21,7 +21,7 @@ State 3: <PageAlloc_FailRollback line 75, col 5 to line 78, col 69 of module Bpf
 /\ pageAlloc = {}
 /\ physPageLive = {}
 /\ reserved = {}
-/\ inRangeTree = {"S2"}
+/\ inRangeTree = {"S1"}
 /\ mapped = {}
 
 11 states generated, 8 distinct states found, 3 states left on queue.

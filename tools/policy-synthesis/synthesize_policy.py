@@ -68,7 +68,7 @@ def build_cegis_synthesizer(allow_raw_local_sheaf: bool) -> tuple[z3.CheckSatRes
     if not allow_raw_local_sheaf:
         opt.add(sheaf_lock_raw == False)
 
-    # 1. Binding Upstream Maintainer Constraints (PLAN.md §0.4)
+    # 1. Binding Upstream Maintainer Constraints (docs/PLAN.md §0.4)
     opt.add(not_preemptible_guard == False)
     opt.add(allow_ctx["normal_task"] == True)
     opt.add(allow_ctx["arena_raw_lock"] == True)  # PreserveLeafLockCallers

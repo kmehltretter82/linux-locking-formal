@@ -1,0 +1,80 @@
+# `local_trylock_t`, SLUB Sheaves, and Memcg Stocks Audit (P4.3)
+
+Pinned source: Linux `v7.4-rc5` (`fe6ff8d5d675c01793b9f051d16055dd4aa75244`).  Upstream comparison: `slab/for-7.5/kmalloc_nolock` (`94fa741f681`).
+
+This document is a source audit and design-risk register.  It does **not** establish that the proposed `raw_local_trylock_t` conversion is correct.  The companion TLA+ model proves only the bounded protocol stated in [`RawLocalTrylock.tla`](tla/RawLocalTrylock.tla); it does not cover the full SLUB or memcg call graphs.
+
+## 1. What `local_trylock_t` actually does
+
+| Configuration | `local_trylock()` behavior | Consequence |
+|---|---|---|
+| `!CONFIG_PREEMPT_RT` | Disables preemption, checks the per-CPU `acquired` byte, and returns false on same-CPU reentry (`include/linux/local_lock_internal.h:145-177`). | No `spinlock_t`/`rt_mutex` is touched. NMI reentry is rejected by the explicit flag, although the non-irqsave form does not prevent hardirq entry. |
+| `CONFIG_PREEMPT_RT`, hardirq/NMI | Returns false at `local_lock_internal.h:294-295`, before `migrate_disable()` or `spin_trylock()`. | The current implementation does **not** enter an `rt_mutex` from hardirq or NMI. Any proposal that starts succeeding there broadens the reachable call graph and needs a new context audit. |
+| `CONFIG_PREEMPT_RT`, task/softirq | Calls `migrate_disable()` and `spin_trylock()` (`:297-300`); `spinlock_t` is backed by an RT mutex. | Slow trylock/unlock paths can touch `rt_mutex->wait_lock`, `p->pi_lock`, `rq->lock`, and wakeup/timer paths. This is the relevant raw-lock nesting hazard. |
+
+A proposed raw variant can remove that task/softirq `rt_mutex` dependency.  It cannot be declared “safe under any raw lock” merely from per-CPU mutual exclusion: every operation executed while the raw lock is held must also be legal in the newly admitted contexts.
+
+## 2. SLUB source findings
+
+### 2.1 `barn->lock`
+
+`struct node_barn::lock` is a `spinlock_t` at `mm/slub.c:452-459`.  Its protected mutations are short and structurally bounded:
+
+- `barn_get_empty_sheaf()` (`:3173-3197`)
+- `barn_put_empty_sheaf()` (`:3205-3215`)
+- `barn_put_full_sheaf()` (`:3217-3227`)
+- `barn_get_full_or_empty_sheaf()` (`:3229-3254`)
+- `barn_replace_empty_sheaf()` (`:3261-3288`)
+- `barn_replace_full_sheaf()` (`:3294-3326`)
+- the detach portion of `barn_shrink()` (`:3338-3356`); the list walks and frees occur after unlock (`:3358-3364`).
+
+The list/counter work under the lock is O(1), so conversion to `raw_spinlock_t` is plausible.  Two constraints remain:
+
+1. no-lock paths pass `allow_spin = false` and rely on `spin_trylock_irqsave()` (`:3184`, `:3273`, `:3309`); a raw conversion must preserve try-and-return behavior rather than block in an NMI or beneath an unrelated raw lock;
+2. all unconditional `barn_put_*()` callers must be proven unreachable from contexts that can interrupt a same-CPU holder or otherwise form a raw-lock cycle.
+
+### 2.2 `s->cpu_sheaves->lock`
+
+The common allocation/free transfers are bounded, but the complete critical-section body is larger than a pointer pop/push:
+
+- `alloc_from_pcs()` takes the lock at `mm/slub.c:4881`, may call `__pcs_replace_empty_main()` and the barn while still locked, performs an optional NUMA check, and unlocks at `:4909`.
+- `alloc_from_pcs_bulk()` may take the barn lock and copies up to the requested batch before unlocking (`:4925-4980`).
+- `free_to_pcs()` may call `__pcs_replace_full_main()` and the barn under the local lock (`:6140-6154`).
+- `__free_to_pcs_batch()` performs bounded array copying and barn operations under the local lock (`:6424-6467`).
+- sheaf flushing copies at most `PCS_BATCH_MAX == 32` pointers, unlocks, then calls `__kmem_cache_free_bulk()` (`:2930-3005`).
+- `__kfree_rcu_sheaf()` runs `kasan_slab_pre_free()`, KASAN marking, a sheaf update, and either `llist_add()` + `irq_work_queue()` or `call_rcu()` before unlocking (`:6233-6344`).
+
+The last path is a material audit blocker for any proposal that newly allows NMI acquisition.  Current PREEMPT_RT `local_trylock()` rejects NMI/hardirq, so those bodies are not presently reachable through a successful local trylock there.  A raw replacement must prove each hook and callback-enqueue operation NMI-safe or retain a context guard/fallback.
+
+## 3. Memcg stock findings
+
+### 3.1 `memcg_stock.lock`
+
+The lock protects a fixed-size stock, but it is not currently a leaf-only metadata lock:
+
+- `consume_stock()` can call `css_put()` before unlock (`mm/memcontrol.c:2167-2189`).
+- `drain_stock()` calls `memcg_uncharge()` and `css_put()` (`:2204-2220`) while invoked under the local lock by `drain_local_memcg_stock()` (`:2237-2243`).
+- `refill_stock()` can call `memcg_uncharge()`, `drain_stock()`, `css_get()`, and then publish a slot before unlock (`:2281-2322`).
+
+Therefore a mechanical type replacement with a raw lock is not justified.  A detach-under-lock/process-after-unlock design would need to preserve reference ownership, stock limits, and accounting conservation across concurrent consume/refill/drain operations.
+
+### 3.2 `obj_stock.lock`
+
+The hot lookup is a fixed `NR_OBJ_STOCK == 5` scan, but drain/accounting paths call into broader subsystems while locked.  In `v7.4-rc5`, `drain_obj_stock_slot()` can uncharge memcg state, flush per-node statistics, and call `obj_cgroup_put()` (`mm/memcontrol.c:3450-3491`).  `drain_local_obj_stock()` invokes the full drain under `obj_stock.lock` (`:2253-2259`).
+
+The `94fa741f681` series' deferred object-cgroup release is relevant evidence, not a proof that every remaining operation is raw/NMI-safe.  Detaching slot contents before those calls is promising, but must be checked against lifetime and accounting invariants.
+
+## 4. Engineering verdict and proof obligations
+
+Option (e)—a non-`rtmutex` per-CPU trylock plus carefully constrained barn/stock handling—remains promising because it removes the known task/softirq RT-mutex dependency without global lock-tracking overhead.  The current evidence supports only this narrower conclusion.
+
+Before a kernel patch is defensible, the following are required:
+
+1. specify exact admitted contexts (task, softirq, hardirq, NMI) per call site;
+2. preserve try-and-return behavior for barn contention on no-lock paths;
+3. audit or move outside the raw critical section every KASAN, RCU, irq-work, memcg, css, and objcg operation;
+4. prove ownership/accounting conservation for detach-and-process transformations;
+5. run PREEMPT_RT lockdep, KASAN/KCSAN, NMI stress, and CPU-hotplug tests;
+6. measure the sheaf hit/success rate on named workloads.  “~99%” is currently an experimental hypothesis, not a verified result.
+
+The bounded `RawLocalTrylock.tla` result establishes same-CPU Task/HardIRQ/NMI mutual exclusion for its abstract acquired-flag protocol.  The P6 `SlubNolock.tla` model adds bounded object-token conservation and barn/deferred interleavings.  Neither model discharges the source-level obligations above.

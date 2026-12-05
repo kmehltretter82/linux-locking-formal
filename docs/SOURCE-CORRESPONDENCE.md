@@ -4,7 +4,7 @@ Every formal model transition and C verification harness assumption in `linux-lo
 
 ---
 
-## 1. `PREEMPT_RT` `rt_spin_trylock` / `rt_spin_unlock` / `rtlock_slowlock` (`tla/RtSpinTrylockDeadlock.tla`)
+## 1. `PREEMPT_RT` `rt_spin_trylock` / `rt_spin_unlock` / `rtlock_slowlock` (`kernel/locking/rt-spin-trylock/tla/RtSpinTrylockDeadlock.tla`)
 
 ### 1.1 Scheduler Raw-Spinlock Hierarchy (`kernel/sched/core.c`)
 
@@ -56,15 +56,15 @@ Audited across all 10 call sites in `kernel/bpf/arena.c` (`v7.4-rc5`, `fe6ff8d5d
 - `rtmutex_spin_on_owner()` adaptive spinning optimization (`rtmutex.c:1495-1545`) — only affects performance/contention timing, not raw-lock acquisition order.
 - Weak-memory reordering of lockless `rt_mutex_cmpxchg_*` fast paths — deferred to `P7` (`herd7` / Dartagnan).
 - `CONFIG_DEBUG_RT_MUTEXES` deadlock-detection chainwalk and `ww_mutex` backoff paths (`rtmutex.c:1257-1270`).
-- The owner's rq lock in the PI boost: `task_blocks_on_rt_mutex()` calls `rt_mutex_adjust_prio()` (`rtmutex.c:1281`), which calls `rt_mutex_setprio(owner)` (`:547`), which takes `__task_rq_lock(owner)` (`kernel/sched/core.c:7821`), all with `wait_lock` and `owner->pi_lock` held. `T2_SlowLockBoostRelOwnerPi` changes `effPrio` without it. Not omitted on purpose: found from the P3.2 hangs (`evidence/phase3/2026-12-04/`), where the BPF caller holds `rq->__lock` (`hrtick_start()`, `start_dl_timer()`) and this step closes a two-CPU cycle with the owner's `rt_spin_unlock()`. No configuration gives the BPF caller an rq lock: `OuterLock` is a single lock (`pi_T2`, `hrtimer_lock` or `arena_lock`). The Option (c) guard (`option_c_pi_rq`) rejects allocations under an rq lock, so the cycle is no counterexample to it. Whether any configuration's result changes once the step is modelled has not been checked (`PLAN.md` P3.2.1).
+- The owner's rq lock in the PI boost: `task_blocks_on_rt_mutex()` calls `rt_mutex_adjust_prio()` (`rtmutex.c:1281`), which calls `rt_mutex_setprio(owner)` (`:547`), which takes `__task_rq_lock(owner)` (`kernel/sched/core.c:7821`), all with `wait_lock` and `owner->pi_lock` held. `T2_SlowLockBoostRelOwnerPi` changes `effPrio` without it. Not omitted on purpose: found from the P3.2 hangs (`kernel/locking/rt-spin-trylock/qemu/results-20261204/`), where the BPF caller holds `rq->__lock` (`hrtick_start()`, `start_dl_timer()`) and this step closes a two-CPU cycle with the owner's `rt_spin_unlock()`. No configuration gives the BPF caller an rq lock: `OuterLock` is a single lock (`pi_T2`, `hrtimer_lock` or `arena_lock`). The Option (c) guard (`option_c_pi_rq`) rejects allocations under an rq lock, so the cycle is no counterexample to it. Whether any configuration's result changes once the step is modelled has not been checked (`PLAN.md` P3.2.1).
 
 ---
 
-## 2. `range_tree` Interval Allocator (`cbmc/range_tree_harness.c` & `kernel/bpf/range_tree.c`)
+## 2. `range_tree` Interval Allocator (`kernel/bpf/arena-range-tree/cbmc/range_tree_harness.c` & the kernel's `kernel/bpf/range_tree.c`)
 
 | Kernel function | `v7.4-rc5` location | Preconditions / notes | Harness correspondence |
 |---|---|---|---|
-| `rn_size()` | `kernel/bpf/range_tree.c:49-52` | `rn_last - rn_start + 1`; overflows `u32` if `rn_start == 0 && rn_last == UINT32_MAX` | Verified in `cbmc/range_tree_harness.c` (`P2.3`) |
+| `rn_size()` | `kernel/bpf/range_tree.c:49-52` | `rn_last - rn_start + 1`; overflows `u32` if `rn_start == 0 && rn_last == UINT32_MAX` | Verified in `cbmc/range_tree_harness.c` of `kernel/bpf/arena-range-tree/` (`P2.3`) |
 | `__find_range()` / `range_tree_find()` | `kernel/bpf/range_tree.c:55-82` | Best-fit over `range_size_root` (smallest interval with `size >= len`), returns `s64` (`rn_start` or `-ENOENT`) | Exact best-fit oracle + `-DTEST_BROKEN_FIND` negative control (`P2.1`–`P2.2`) |
 | `range_tree_clear()` | `kernel/bpf/range_tree.c:136-183` | Splits only when `rn_start < start && rn_last > last`; pre-allocates `new_rn` before mutating tree (`3941710a504a`). When `start == range_tree_find(rt, len)`, `rn_start == start`, so 0 allocations. | Verified in the abstract harness and in the partitioned CBMC matrix that imports unmodified `range_tree.c` over semantic tree shims (`P2.4`–`P2.5`) |
 | `range_tree_set()` | `kernel/bpf/range_tree.c:199-254` | **Unguarded `u32` wraparound at `:212-213`:** `range_it_iter_first(rt, start - 1, start - 1)` and `last + 1`. Safe in `arena.c` only because `arena.c:302-304` enforces `max_entries * PAGE_SIZE <= SZ_4G` (`max_entries <= 2^20 < UINT32_MAX`). Pre-allocates `new_rn` before `range_tree_clear()` (`b51b058999e0`). | Explicitly tested via the `-DTEST_U32_WRAPAROUND` negative control (`P2.3`) and the unmodified-`range_tree.c` semantic-tree CBMC matrix (`P2.5`); tagged-pointer `lib/rbtree.c` is only covered by the differential harness |
@@ -73,7 +73,7 @@ The P2.5 CBMC matrix partitions the finite five-slot obligation by all 32 initia
 
 ---
 
-## 3. Scheduler Push Stoppers & CPU Hotplug Migration (`models/scheduler/SchedHotplugPush.tla`)
+## 3. Scheduler Push Stoppers & CPU Hotplug Migration (`kernel/sched/hotplug-push/tla/SchedHotplugPush.tla`)
 
 Base `v7.4-rc5` plus `peterz/queue.git sched/urgent` at `22bdf9cf90ec`. Line numbers are `v7.4-rc5`.
 
@@ -98,7 +98,7 @@ Base `v7.4-rc5` plus `peterz/queue.git sched/urgent` at `22bdf9cf90ec`. Line num
 
 ---
 
-## 4. Local Trylock Context Protocol (`models/raw-local-trylock/RawLocalTrylock.tla`)
+## 4. Local Trylock Context Protocol (`kernel/locking/raw-local-trylock/tla/RawLocalTrylock.tla`)
 
 | Kernel/proposed operation | `v7.4-rc5` location | Model correspondence and boundary |
 |---|---|---|
@@ -106,11 +106,11 @@ Base `v7.4-rc5` plus `peterz/queue.git sched/urgent` at `22bdf9cf90ec`. Line num
 | PREEMPT_RT context rejection | `include/linux/local_lock_internal.h:290-310` | Existing code returns false in hardirq/NMI at `:294-295`; the model instead studies a **proposed** raw acquired-flag protocol that admits those contexts. This is not a correspondence claim about current RT code. |
 | RT `spin_trylock()` | `include/linux/local_lock_internal.h:297-300` | `NoRtMutexTouched` describes the proposed raw primitive only. Current task/softirq RT code can touch the RT-mutex implementation. |
 
-The model covers one CPU's nesting and flag/IRQ bookkeeping. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `docs/LOCAL-LOCK-AUDIT.md`.
+The model covers one CPU's nesting and flag/IRQ bookkeeping. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `kernel/locking/raw-local-trylock/AUDIT.md`.
 
 ---
 
-## 5. Bounded SLUB Ownership Protocol (`models/slub/SlubNolock.tla`)
+## 5. Bounded SLUB Ownership Protocol (`kernel/mm/slub-nolock/tla/SlubNolock.tla`)
 
 | Kernel operation | `v7.4-rc5` location | Model action(s) / abstraction |
 |---|---|---|
@@ -123,7 +123,7 @@ Omitted behavior is listed in the module header: spare/RCU sheaves, capacity, ho
 
 ---
 
-## 6. `irq_work` Deferred-Free Ordering (`models/deferred-free/DeferredFree.tla`)
+## 6. `irq_work` Deferred-Free Ordering (`kernel/mm/deferred-free/tla/DeferredFree.tla`)
 
 | Kernel operation | `v7.4-rc5` location | Model action(s) / abstraction |
 |---|---|---|

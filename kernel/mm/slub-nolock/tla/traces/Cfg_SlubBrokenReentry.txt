@@ -1,0 +1,59 @@
+Error: Invariant SheafMutualExclusion is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ sheafMain = [C0 |-> {"O1"}, C1 |-> {"O2"}]
+/\ barnFull = {"O3"}
+/\ barnLock = <<"NONE", "NONE">>
+/\ liveObjs = {}
+/\ sheafLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ barnPc = ( <<"C0", "Task">> :> "idle" @@
+  <<"C0", "NMI">> :> "idle" @@
+  <<"C1", "Task">> :> "idle" @@
+  <<"C1", "NMI">> :> "idle" )
+/\ sheafUsers = [C0 |-> {}, C1 |-> {}]
+
+State 2: <SheafTryAcquire line 84, col 5 to line 89, col 50 of module SlubNolock>
+/\ sheafMain = [C0 |-> {"O1"}, C1 |-> {"O2"}]
+/\ barnFull = {"O3"}
+/\ barnLock = <<"NONE", "NONE">>
+/\ liveObjs = {}
+/\ sheafLock = [C0 |-> "Task", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ barnPc = ( <<"C0", "Task">> :> "idle" @@
+  <<"C0", "NMI">> :> "idle" @@
+  <<"C1", "Task">> :> "idle" @@
+  <<"C1", "NMI">> :> "idle" )
+/\ sheafUsers = [C0 |-> {"Task"}, C1 |-> {}]
+
+State 3: <EnterNMI line 65, col 5 to line 69, col 61 of module SlubNolock>
+/\ sheafMain = [C0 |-> {"O1"}, C1 |-> {"O2"}]
+/\ barnFull = {"O3"}
+/\ barnLock = <<"NONE", "NONE">>
+/\ liveObjs = {}
+/\ sheafLock = [C0 |-> "Task", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "NMI", C1 |-> "Task"]
+/\ barnPc = ( <<"C0", "Task">> :> "idle" @@
+  <<"C0", "NMI">> :> "idle" @@
+  <<"C1", "Task">> :> "idle" @@
+  <<"C1", "NMI">> :> "idle" )
+/\ sheafUsers = [C0 |-> {"Task"}, C1 |-> {}]
+
+State 4: <SheafTryAcquire line 84, col 5 to line 89, col 50 of module SlubNolock>
+/\ sheafMain = [C0 |-> {"O1"}, C1 |-> {"O2"}]
+/\ barnFull = {"O3"}
+/\ barnLock = <<"NONE", "NONE">>
+/\ liveObjs = {}
+/\ sheafLock = [C0 |-> "NMI", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "NMI", C1 |-> "Task"]
+/\ barnPc = ( <<"C0", "Task">> :> "idle" @@
+  <<"C0", "NMI">> :> "idle" @@
+  <<"C1", "Task">> :> "idle" @@
+  <<"C1", "NMI">> :> "idle" )
+/\ sheafUsers = [C0 |-> {"Task", "NMI"}, C1 |-> {}]
+
+54 states generated, 22 distinct states found, 12 states left on queue.

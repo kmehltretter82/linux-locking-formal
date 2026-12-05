@@ -1,0 +1,8 @@
+config                                                     expected   result     states   time   check
+Cfg1_V74rc5_PiLock                                         violation  violation  57       1s     ok
+Cfg2_OptionC_HrtimerSelfDeadlock                           violation  violation  146      1s     ok
+Cfg3_OptionC_SlowTrylock3CPU                               violation  violation  434      1s     ok
+Cfg4_NoRtMutexUnderRaw                                     pass       pass       802      1s     ok
+Cfg5_OptionC_ArenaLockSafe                                 pass       pass       5794     3s     ok
+Cfg6_RT_EqualPrioNoLateralSteal                            pass       pass       122      1s     ok
+Cfg7_RT_HigherPrioStealDeadlock                            violation  violation  175      1s     ok

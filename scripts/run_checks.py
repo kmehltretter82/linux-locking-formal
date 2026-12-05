@@ -16,8 +16,11 @@ Guarantees:
     0 UNKNOWN properties (including unwinding assertions). Negative controls
     require exit code 10, 0 unwinding failures, and an exact match on the
     expected violated assertion description.
-  - Retains logs, extracted counterexamples, tool versions, and SHA-256 digests
-    in evidence/manifest.json.
+  - Every TLC configuration starts with "\\* expected: pass" or
+    "\\* expected: violation <Invariant>", and that line has to agree with the
+    registry below.
+  - Retains logs, tool versions, and SHA-256 digests in evidence/manifest.json,
+    and writes each counterexample to traces/<cfg>.txt next to its model.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE_DIR = ROOT / "evidence"
+KERNEL_DIR = ROOT / "kernel"
 
 
 def sha256_file(path: Path) -> str:
@@ -145,7 +149,9 @@ def check_tlc(
             "tlc2.TLC",
             "-deadlock",
             "-workers",
-            "2",
+            # One worker makes the breadth-first search, and so the
+            # counterexample written to traces/, the same on every run.
+            "2" if expect == "pass" else "1",
             "-metadir",
             metadir,
             "-config",
@@ -227,7 +233,7 @@ def check_tlc(
                 trace_lines.append(line)
                 if re.match(r"^\d+\s+states generated,", line):
                     break
-        trace_path = EVIDENCE_DIR / "traces" / f"{check_id}.trace.txt"
+        trace_path = cfg_file.parent / "traces" / f"{cfg_file.stem}.txt"
         trace_path.parent.mkdir(parents=True, exist_ok=True)
         trace_path.write_text("\n".join(trace_lines) + "\n", encoding="utf-8")
         return {
@@ -460,8 +466,8 @@ def selftest_runner(tc: dict[str, Any]) -> None:
             pass
 
         # 2. Wrong TLC invariant name MUST be rejected even when exit code is 12
-        tla_ok = ROOT / "tla" / "RtSpinTrylockDeadlock.tla"
-        cfg_fail = ROOT / "tla" / "Cfg1_V74rc5_PiLock.cfg"
+        tla_ok = KERNEL_DIR / "locking/rt-spin-trylock/tla/RtSpinTrylockDeadlock.tla"
+        cfg_fail = KERNEL_DIR / "locking/rt-spin-trylock/tla/Cfg1_V74rc5_PiLock.cfg"
         if tla_ok.is_file() and cfg_fail.is_file():
             try:
                 check_tlc(tc, "_selftest_wrong_inv", tla_ok, cfg_fail, "invariant_violation", "WrongInvName")
@@ -481,10 +487,21 @@ def selftest_runner(tc: dict[str, Any]) -> None:
         # Clean up temporary selftest logs
         for p in (EVIDENCE_DIR / "logs").glob("_selftest_*"):
             p.unlink(missing_ok=True)
-        for p in (EVIDENCE_DIR / "traces").glob("_selftest_*"):
-            p.unlink(missing_ok=True)
 
     print("[OK]   P0 runner integrity self-test (syntax errors & wrong violations rejected)")
+
+
+def check_cfg_header(cfg: Path, expect: str, prop: str | None) -> None:
+    """The first line of a cfg states what TLC must report (read by check.sh too)."""
+    first = cfg.read_text(encoding="utf-8").splitlines()[0]
+    want = {
+        "pass": "\\* expected: pass",
+        "invariant_violation": f"\\* expected: violation {prop}",
+    }.get(expect)
+    if want is None or first.strip() != want:
+        raise RuntimeError(
+            f"{cfg.relative_to(ROOT)}: first line {first!r} does not match the registry ({want!r})"
+        )
 
 
 def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -504,7 +521,8 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
     cmd_suite: list[dict[str, Any]] = []
 
     # 1. PREEMPT_RT rt_spin_trylock / rt_spin_unlock / rtlock_slowlock model (P1).
-    rt_tla = req(ROOT / "tla" / "RtSpinTrylockDeadlock.tla")
+    rt_dir = KERNEL_DIR / "locking/rt-spin-trylock/tla"
+    rt_tla = req(rt_dir / "RtSpinTrylockDeadlock.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_rt_cfg1_pi_lock", "Cfg1_V74rc5_PiLock.cfg", "invariant_violation", "NoRawLockDeadlock"),
         ("tlc_rt_cfg2_hrtimer_self", "Cfg2_OptionC_HrtimerSelfDeadlock.cfg", "invariant_violation", "NoRawLockDeadlock"),
@@ -514,26 +532,11 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         ("tlc_rt_cfg6_rt_no_lateral_steal", "Cfg6_RT_EqualPrioNoLateralSteal.cfg", "pass", None),
         ("tlc_rt_cfg7_rt_higher_prio_steal", "Cfg7_RT_HigherPrioStealDeadlock.cfg", "invariant_violation", "NoRawLockDeadlock"),
     ]:
-        tlc_suite.append({"id": cid, "tla": rt_tla, "cfg": req(ROOT / "tla" / cfg_name),
-                          "expect": expect, "prop": prop})
-
-    # 1b. P1 kernel-faithful rtmutex model (models/rtmutex/RtMutexPI.tla).
-    p1_dir = ROOT / "models" / "rtmutex"
-    p1_tla = p1_dir / "RtMutexPI.tla"
-    p1_checks = [
-        # (id, cfg, expect, property)
-    ]
-    p1_registry = p1_dir / "checks.json"
-    if p1_tla.is_file():
-        req(p1_registry)
-        for c in json.loads(p1_registry.read_text(encoding="utf-8")):
-            p1_checks.append((c["id"], c["cfg"], c["expect"], c.get("property")))
-    for cid, cfg_name, expect, prop in p1_checks:
-        tlc_suite.append({"id": cid, "tla": req(p1_tla), "cfg": req(p1_dir / cfg_name),
+        tlc_suite.append({"id": cid, "tla": rt_tla, "cfg": req(rt_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
     # 1c. Scheduler push-stopper & CPU-hotplug migration model (P6.6).
-    shp_dir = ROOT / "models" / "scheduler"
+    shp_dir = KERNEL_DIR / "sched/hotplug-push/tla"
     shp_tla = req(shp_dir / "SchedHotplugPush.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_sched_hp_cfg1_normal_safe", "Cfg1_NormalHotplugSafe.cfg", "pass", None),
@@ -560,7 +563,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
                           "expect": expect, "prop": prop})
 
     # 1d. Option (e) per-CPU raw_local_trylock_t across Task / HardIRQ / NMI (P4.3).
-    rlt_dir = ROOT / "models" / "raw-local-trylock"
+    rlt_dir = KERNEL_DIR / "locking/raw-local-trylock/tla"
     rlt_tla = req(rlt_dir / "RawLocalTrylock.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_raw_local_safe", "Cfg_RawLocalSafe.cfg", "pass", None),
@@ -570,7 +573,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
                           "expect": expect, "prop": prop})
 
     # 1e. Bounded SLUB sheaf/barn ownership protocol (P6.1).
-    slub_dir = ROOT / "models" / "slub"
+    slub_dir = KERNEL_DIR / "mm/slub-nolock/tla"
     slub_tla = req(slub_dir / "SlubNolock.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_slub_nolock_safe", "Cfg_SlubNolockSafe.cfg", "pass", None),
@@ -580,7 +583,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
                           "expect": expect, "prop": prop})
 
     # 1f. llist + irq_work deferred-free ordering (P6.2).
-    deferred_dir = ROOT / "models" / "deferred-free"
+    deferred_dir = KERNEL_DIR / "mm/deferred-free/tla"
     deferred_tla = req(deferred_dir / "DeferredFree.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_deferred_free_safe", "Cfg_DeferredFreeSafe.cfg", "pass", None),
@@ -591,7 +594,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
                           "expect": expect, "prop": prop})
 
     # 1g. Execution-context type-and-effect state machine (P5).
-    ec_dir = ROOT / "models" / "execution-context"
+    ec_dir = KERNEL_DIR / "locking/execution-context/tla"
     ec_tla = req(ec_dir / "ExecutionContext.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_exec_context_safe", "Cfg_ExecutionContextSafe.cfg", "pass", None),
@@ -601,71 +604,59 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
                           "expect": expect, "prop": prop})
 
     # 1h. BPF arena end-to-end virtual-range & page lifecycle (P6.5).
-    arena_dir = ROOT / "models" / "bpf-arena"
-    arena_tla = req(arena_dir / "BpfArenaLifecycle.tla")
+    arena_dir = KERNEL_DIR / "bpf/arena-range-tree"
+    arena_tla = req(arena_dir / "tla/BpfArenaLifecycle.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_bpf_arena_lifecycle_safe", "Cfg_BpfArenaLifecycleSafe.cfg", "pass", None),
         ("tlc_bpf_arena_broken_rollback", "Cfg_BpfArenaBrokenRollback.cfg", "invariant_violation", "NoLostRange"),
     ]:
-        tlc_suite.append({"id": cid, "tla": arena_tla, "cfg": req(arena_dir / cfg_name),
+        tlc_suite.append({"id": cid, "tla": arena_tla, "cfg": req(arena_dir / "tla" / cfg_name),
                           "expect": expect, "prop": prop})
 
     # 2. CBMC range_tree harness.
-    rt_cbmc = req(ROOT / "cbmc" / "range_tree_harness.c")
-    cbmc_registry = ROOT / "cbmc" / "checks.json"
-    if cbmc_registry.is_file():
-        for c in json.loads(cbmc_registry.read_text(encoding="utf-8")):
-            cbmc_suite.append({
-                "id": c["id"],
-                "sources": [req(ROOT / s) for s in c["sources"]],
-                "args": c["args"],
-                "expect": c["expect"],
-                "desc": c.get("desc"),
-            })
-    else:
-        cbmc_suite.extend([
-            {
-                "id": "cbmc_range_tree_inductive",
-                "sources": [rt_cbmc],
-                "args": ["--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions"],
-                "expect": "pass",
-                "desc": None,
-            },
-            {
-                "id": "cbmc_range_tree_neg_v3_prealloc",
-                "sources": [rt_cbmc],
-                "args": ["-DTEST_V3_PREALLOC_BUG", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
-                "expect": "assertion_violation",
-                "desc": "spare >= 0",
-            },
-            {
-                "id": "cbmc_range_tree_neg_broken_find",
-                "sources": [rt_cbmc],
-                "args": ["-DTEST_BROKEN_FIND", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
-                "expect": "assertion_violation",
-                "desc": "best_fit_oracle",
-            },
-            {
-                "id": "cbmc_range_tree_neg_u32_wraparound",
-                "sources": [rt_cbmc],
-                "args": ["-DTEST_U32_WRAPAROUND", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
-                "expect": "assertion_violation",
-                "desc": "u32_boundary",
-            },
-        ])
+    rt_cbmc = req(arena_dir / "cbmc/range_tree_harness.c")
+    cbmc_suite.extend([
+        {
+            "id": "cbmc_range_tree_inductive",
+            "sources": [rt_cbmc],
+            "args": ["--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions"],
+            "expect": "pass",
+            "desc": None,
+        },
+        {
+            "id": "cbmc_range_tree_neg_v3_prealloc",
+            "sources": [rt_cbmc],
+            "args": ["-DTEST_V3_PREALLOC_BUG", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
+            "expect": "assertion_violation",
+            "desc": "spare >= 0",
+        },
+        {
+            "id": "cbmc_range_tree_neg_broken_find",
+            "sources": [rt_cbmc],
+            "args": ["-DTEST_BROKEN_FIND", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
+            "expect": "assertion_violation",
+            "desc": "best_fit_oracle",
+        },
+        {
+            "id": "cbmc_range_tree_neg_u32_wraparound",
+            "sources": [rt_cbmc],
+            "args": ["-DTEST_U32_WRAPAROUND", "--bounds-check", "--pointer-check", "--unwind", "10", "--unwinding-assertions", "--stop-on-fail"],
+            "expect": "assertion_violation",
+            "desc": "u32_boundary",
+        },
+    ])
 
-    diff_test = ROOT / "models/bpf-arena/run_differential_test.sh"
-    if diff_test.is_file():
-        cmd_suite.append({
-            "id": "c_kernel_range_tree_differential_asan",
-            "tool": "clang-asan-ubsan",
-            "cmd": ["bash", str(diff_test)],
-            "cwd": ROOT,
-            "req": ["DIFFERENTIAL_ORACLE_OK"],
-            "forbid": ["ERROR: AddressSanitizer", "runtime error:"],
-        })
+    diff_test = req(arena_dir / "differential/run_differential_test.sh")
+    cmd_suite.append({
+        "id": "c_kernel_range_tree_differential_asan",
+        "tool": "clang-asan-ubsan",
+        "cmd": ["bash", str(diff_test)],
+        "cwd": ROOT,
+        "req": ["DIFFERENTIAL_ORACLE_OK"],
+        "forbid": ["ERROR: AddressSanitizer", "runtime error:"],
+    })
 
-    kernel_cbmc_matrix = req(ROOT / "models/bpf-arena/run_kernel_cbmc_matrix.py")
+    kernel_cbmc_matrix = req(arena_dir / "cbmc/run_kernel_cbmc_matrix.py")
     cmd_suite.append({
         "id": "cbmc_kernel_range_tree_semantic_matrix",
         "tool": "cbmc-matrix",
@@ -707,7 +698,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         "forbid": ["Traceback"],
     })
 
-    kunit_sh = req(ROOT / "runtime/kunit/run_kunit_host.sh")
+    kunit_sh = req(arena_dir / "kunit/run_kunit_host.sh")
     cmd_suite.append({
         "id": "c_range_tree_kunit_candidate",
         "tool": "clang-asan-ubsan",
@@ -737,7 +728,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         "forbid": ["Traceback", "FAIL:"],
     })
 
-    rv_py = req(ROOT / "runtime/monitors/check_monitors.py")
+    rv_py = req(ROOT / "tools/rv-monitors/check_monitors.py")
     cmd_suite.append({
         "id": "rv_monitors_validation",
         "tool": "rv-validator",
@@ -746,6 +737,9 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         "req": ["RV_MONITORS_OK"],
         "forbid": ["Traceback", "FAIL:"],
     })
+
+    for item in tlc_suite:
+        check_cfg_header(item["cfg"], item["expect"], item["prop"])
 
     return tlc_suite, cbmc_suite, cmd_suite
 

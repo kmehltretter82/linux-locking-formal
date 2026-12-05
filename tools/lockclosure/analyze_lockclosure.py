@@ -15,7 +15,7 @@ with an exact SMT guard formula over kernel execution predicates:
 
 Checks exact cycle satisfiability with Z3, cross-validating:
   1. Lean 4 `LockClosure.acyclic_union_product_iff`
-  2. TLC `tla/RtSpinTrylockDeadlock.tla` (Cfg1-Cfg7)
+  2. TLC `kernel/locking/rt-spin-trylock/tla/RtSpinTrylockDeadlock.tla` (Cfg1-Cfg7)
   3. Option (e) `raw_local_trylock_t` (zero rt_mutex->wait_lock edges)
 """
 

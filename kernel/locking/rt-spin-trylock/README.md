@@ -1,0 +1,52 @@
+# PREEMPT_RT rt_spin_trylock() under raw spinlocks
+
+Status: mainline at v7.4-rc5, as modelled. kmalloc_nolock() from a BPF
+program that runs under a wakee's p->pi_lock deadlocks (Cfg1), on running
+kernels too. The guards modelled as Option (c) and "no rt_mutex under a
+raw lock" are proposals, none is merged ([`docs/DESIGN-SPACE.md`](../../../docs/DESIGN-SPACE.md)
+has the timeline of the discussion).
+
+On PREEMPT_RT, kmalloc_nolock() and kfree_nolock() take SLUB's
+spinlock_t, an rt_mutex, with a trylock. In v7.4-rc5 can_spin_trylock()
+refuses hardirq and NMI context only, so a BPF program on sched_waking
+(the wakee's p->pi_lock held) or on hrtimer_start (hrtimer_cpu_base->lock
+held) reaches rt_spin_trylock() and rt_spin_unlock() with a scheduler raw
+spinlock held. Both take the rt_mutex's wait_lock, the slow paths take
+pi_locks, and rt_spin_unlock() wakes a waiter with try_to_wake_up(), which
+takes p->pi_lock, an rq lock and possibly an hrtimer lock.
+
+The model has four threads: T1 the BPF caller holding `OuterLock`, T2 a
+contending task, T0 the previous owner, and T3 a scheduler path on a
+further CPU. It follows the raw lock order wait_lock, pi_lock, rq lock,
+hrtimer lock, with PI boosting, the RT_MUTEX_HAS_WAITERS bit and
+rt_mutex_steal(). `GuardMode` is the check in can_spin_trylock().
+
+Tree: v7.4-rc5 (fe6ff8d5d675). The QEMU runs also used the slab merge
+point 94fa741f6811 (slab/for-7.5/kmalloc_nolock).
+
+| Method | Directory | What it covers |
+|---|---|---|
+| TLA+ (TLC) | [`tla/`](tla/README.md) | `RtSpinTrylockDeadlock`, 7 configurations |
+| QEMU/KVM | [`qemu/`](qemu/README.md) | PREEMPT_RT kernels of both trees with BPF reproducers on sched_waking and hrtimer_start, and the arena_memcg selftest (phase 3 of [`docs/PLAN.md`](../../../docs/PLAN.md)) |
+| Z3 | [`tools/lockclosure/`](../../../tools/lockclosure/analyze_lockclosure.py) | the raw lock dependency graph with guarded edges, and its cycles under each guard |
+| Lean 4 | [`LockClosure.lean`](../../../proofs/lean/LockClosure.lean) | adding the edges H × A to an acyclic lock graph keeps it acyclic exactly when no held lock is reachable from an acquired one |
+
+## Findings
+
+| Finding | Shown by | Outcome |
+|---|---|---|
+| kmalloc_nolock() under the wakee's p->pi_lock deadlocks: rt_spin_unlock() wakes the waiter and needs that pi_lock | Cfg1; QEMU: lockdep in 10 of 10 runs, 9 hung production runs, on both trees | open |
+| From tp_btf/hrtimer_start the caller also holds rq->__lock, and a waiter's PI boost takes the owner's rq lock in rt_mutex_setprio(). That two-CPU cycle hung 54 of 54 runs on both trees. The model leaves the step out. | QEMU | open; adding it to the model is P3.2.1 in [`docs/PLAN.md`](../../../docs/PLAN.md) |
+| A guard that only refuses pi_lock and rq locks (Option (c)) still deadlocks under hrtimer_cpu_base->lock, through a wake-time hrtimer_start() or in a three-CPU cycle | Cfg2, Cfg3; not seen on a running kernel with sleeper timers only (0 of 48 production runs) | model only |
+| Between SCHED_FIFO tasks of equal priority rt_mutex_steal() refuses the lateral steal and there is no cycle; a higher-priority T1 may steal and deadlocks | Cfg6, Cfg7 | — |
+| No rt_mutex operation under any raw lock, or a leaf lock such as arena->spinlock as the outer lock: no cycle, and T1 and T2 make progress | Cfg4, Cfg5; arena_memcg selftest 12 of 12 runs | — |
+
+## Not modelled
+
+- PI chain walking across several rt_mutexes (rt_mutex_adjust_prio_chain()).
+- The owner's rq lock in the PI boost (see the findings).
+- Adaptive spinning, the CONFIG_DEBUG_RT_MUTEXES chain walk, ww_mutex.
+- Weak memory: the cmpxchg fast paths are atomic steps.
+
+[`docs/SOURCE-CORRESPONDENCE.md`](../../../docs/SOURCE-CORRESPONDENCE.md)
+section 1 maps every action to v7.4-rc5.

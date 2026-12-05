@@ -1,83 +1,200 @@
-# Linux locking formal models (`linux-locking-formal`)
+# Formal models of Linux kernel locking
 
-Formal models and counterexample studies (TLA+/TLC, CBMC, and planned LKMM `herd7` / Lean 4) for Linux kernel locking, `PREEMPT_RT`, and no-lock memory allocators (`kmalloc_nolock`, `kfree_nolock`, `alloc_pages_nolock`, `free_pages_nolock`, `local_trylock_t`, and `bpf_arena` / `range_tree`).
+These are formal models of kernel code around PREEMPT_RT locking, the
+no-lock allocators (kmalloc_nolock(), kfree_nolock(), free_pages_nolock()
+and the per-CPU trylocks below them), the BPF arena's range_tree, and the
+scheduler's push stoppers during CPU hotplug. Most of them are TLA+
+specifications checked with TLC. range_tree.c went through CBMC and an
+exhaustive differential test as it is in the kernel. Where a model
+predicted a deadlock or a race, a kernel in QEMU was made to show it or
+not, and the results are kept next to the model.
 
-This repository is a **research and verification workspace**, not a patch queue. Mathematical results hold only for the stated models and explicit bounds; claims about a running Linux kernel additionally require line-by-line source correspondence against a pinned tree (**Linux `v7.4-rc5`, `fe6ff8d5d67`**) and empirical kernel reproduction.
+The code is concurrent, much of it lockless, and the bugs need several
+CPUs to line up: a task leaving a migrate-disabled section while a
+stopper picks its new CPU, a BPF program allocating under the scheduler's
+raw locks while another task waits for the same rt_mutex. A reproducer
+only finds the interleavings it happens to hit. A model checker goes
+through all of them for a small configuration. So every variant of the
+code becomes a switch in the model: with the variant that has the bug
+TLC finds the trace, with the fix it shows the properties for every
+interleaving of that configuration.
 
-See [PLAN.md](PLAN.md) for:
-- the **Phase 1 foundation checklist (`P0`–`P4`, 22 items)** and open prototype remediation items,
-- the **Phase 2 research architecture (`P5`–`P10`)** spanning an execution-context type-and-effect calculus, ownership-conserving allocator models, Dartagnan/GenMC/LKMM multi-architecture weak-memory verification, guarded lock-dependency analysis + CEGIS policy synthesis, UPPAAL/`rtla` latency verification, and trace/RV conformance, and
-- companion links to [`kmehltretter82/fragma`](https://github.com/kmehltretter82/fragma) (Frama-C deductive C contracts), [`kmehltretter82/linux-rv-lean`](https://github.com/kmehltretter82/linux-rv-lean) (Lean 4 RV foundations), and [`brauner/linux-formal`](https://github.com/brauner/linux-formal) (VFS formal models).
+Most of the models were written while a fix was being discussed on the
+lists, to check the proposals against each other. What they found is
+listed below.
 
----
+## Layout
 
-## Current verified models and bounded prototypes (baseline `v7.4-rc5`)
+`kernel/` has one directory per subsystem and in it one directory per
+model, named for what it models. Inside a model every method has a
+directory of its own:
 
-> [!IMPORTANT]
-> The P0 runner-integrity work, P1 RT-mutex refinements, and P2.1–P2.4 range-tree oracle/boundary work are complete at current HEAD. P2.5 now includes an exhaustive five-slot CBMC matrix for unmodified `range_tree.c` over semantic tree shims, plus the exhaustive Clang ASan/UBSan differential harness for actual `lib/rbtree.c`; direct CBMC pointer-SAT verification of the tagged-pointer `lib/rbtree.c` implementation remains open. Every result applies only to its documented model and bounds; it is not a general kernel guarantee.
+    tla/           TLA+ models, their TLC configurations, traces and results
+    cbmc/          CBMC harnesses of the C functions
+    differential/  the C functions against a reference, every input up to a small size
+    litmus/        litmus tests for the Linux kernel memory model
+    kunit/         KUnit tests derived from the counterexamples
+    qemu/          kernels, hooks and workloads that check a model on a running kernel, with the results
 
-### 1. `PREEMPT_RT` `rt_spin_trylock()` / `rt_spin_unlock()` lock-order model (TLA+ / TLC)
+Next to `kernel/`:
 
-Model: [tla/RtSpinTrylockDeadlock.tla](tla/RtSpinTrylockDeadlock.tla)
+    proofs/lean/   Lean 4 proofs: lock graph closure, the interval algebra of range_tree,
+                   which inputs of is_cpu_allowed() a lock keeps stable
+    tools/         Z3 lock graph analysis and policy synthesis, a trace validator,
+                   runtime monitors; and where the TLC jar goes
+    scripts/       run_checks.py, which runs every check of the repository
+    evidence/      manifest.json of the last full run: tool versions, results, log hashes
+    docs/          PLAN.md, the file:line map of every model to v7.4-rc5
+                   (SOURCE-CORRESPONDENCE.md), the upstream timeline (DESIGN-SPACE.md)
 
-Abstracts `rt_spin_trylock()` / `rt_spin_unlock()` (`kernel/locking/spinlock_rt.c:78-130`, `kernel/locking/rtmutex.c:1370-1485`) interacting with the scheduler raw-lock hierarchy (`kernel/sched/core.c:597-602`):
+## Where the code stands
 
-```text
-rt_mutex->wait_lock -> p->pi_lock -> rq->lock -> hrtimer_cpu_base->lock
-```
+The line under the title of every model's README says where the code it
+describes stands:
 
-Checked property: `NoRawLockDeadlock` (absence of 1-, 2-, and 3-thread raw-spinlock wait cycles among the 3 modeled threads; does **not** by itself establish starvation freedom, general progress, or bounded RT latency).
+    mainline            the code is in Linus' tree
+    queued              applied to a tree for the next pull request
+    proposed            not applied anywhere
+    not merged          dropped or replaced, kept as the record
 
-| TLC Configuration | Outer raw lock (`T1`) | Guard policy | Prototype TLC result & scope |
-| --- | --- | --- | --- |
-| [Cfg1_V74rc5_PiLock.cfg](tla/Cfg1_V74rc5_PiLock.cfg) | `pi_T2` (`sched_waking`) | `v7.4-rc5` (`hardirq`/`NMI` only) | **Violation (9-state trace):** 1-CPU self-deadlock on `pi_T2` (corroborated empirically by live GDB trace on `v7.4-rc3`; `P1` adds full prior-owner handoff & `rt_mutex_steal` priority rules). |
-| [Cfg2_OptionC_HrtimerSelfDeadlock.cfg](tla/Cfg2_OptionC_HrtimerSelfDeadlock.cfg) | `hrtimer_lock` | Option (c): block `{pi_lock, rq_lock}` | **Violation (13-state trace):** 1-CPU self-deadlock on `hrtimer_lock` via `rt_spin_unlock()` -> `try_to_wake_up()` -> bandwidth `hrtimer_start()` (candidate path; requires `P1` refinement & `P3.2` kernel validation). |
-| [Cfg3_OptionC_SlowTrylock3CPU.cfg](tla/Cfg3_OptionC_SlowTrylock3CPU.cfg) | `hrtimer_lock` | Option (c): block `{pi_lock, rq_lock}` (`EnableHrtimerWake=FALSE`) | **Violation (12-state trace):** 2-CPU ABBA cycle (`T1` holds `hrtimer_lock`, waits on `pi_T2`; `T3` holds `pi_T2` + `rq_lock`, waits on `hrtimer_lock`; requires `P1` & `P3.2` validation). |
-| [Cfg4_NoRtMutexUnderRaw.cfg](tla/Cfg4_NoRtMutexUnderRaw.cfg) | `hrtimer_lock` | Forbid `rt_mutex` under raw locks | **Pass** within modeled 3-thread raw-lock graph (100 distinct states). |
-| [Cfg5_OptionC_ArenaLockSafe.cfg](tla/Cfg5_OptionC_ArenaLockSafe.cfg) | `arena_lock` | Option (c): block `{pi_lock, rq_lock}` | **Pass** within modeled dependencies (655 distinct states; **note:** assumes `arena_lock` is never acquired beneath scheduler/wakeup paths — leaf status must be verified independently in kernel source). |
+followed by what that means for the model: "as modelled", or what
+changed in the code after the model ran. `git grep '^Status:' kernel`
+lists them all.
 
----
+## The models
 
-### 2. `range_tree` interval invariants & `-ENOMEM` rollback prototype (CBMC)
+Scheduler, [`kernel/sched/`](kernel/sched/):
 
-Harness: [cbmc/range_tree_harness.c](cbmc/range_tree_harness.c)
+| Model | What it models | Methods | Status |
+|---|---|---|---|
+| [`hotplug-push/`](kernel/sched/hotplug-push/) | the push stoppers against CPU hot-unplug, lockless migrate_disable() and load balancing, and where to call __select_fallback_rq() | TLA+, QEMU, Lean | queued in tip sched/urgent; fix proposed |
 
-Imported-source harness and finite partition runner: [models/bpf-arena/kernel_range_tree_cbmc.c](models/bpf-arena/kernel_range_tree_cbmc.c) and [models/bpf-arena/run_kernel_cbmc_matrix.py](models/bpf-arena/run_kernel_cbmc_matrix.py).
+Locking, [`kernel/locking/`](kernel/locking/):
 
-- **Explicit bounds (default):** `UNIVERSE = 6` slots, `MAX_NODES = 4` nodes, `NUM_STEPS = 3` nondeterministic operations from initial full range, `--unwind 8 --unwinding-assertions`.
-- **Currently verified on abstract array model:** interval validity/disjointness/maximal coalescing, reference-bitmap equivalence, `-ENOMEM` rollback atomicity (`3941710a504a`, `b51b058999e0`), and zero node allocations after `range_tree_find()` (`uaddr == 0`).
-- **Completed bounded checks:** exact best-fit (`range_size_root`, `s64` / `-ENOENT`) oracle and negative control, unguarded `u32` boundary arithmetic, and an inductive arbitrary-bitmap harness. A partitioned CBMC matrix checks unmodified `range_tree.c` with semantic tree shims across all 32 five-slot initial bitmaps and 1,152 one-step cases (809,050 properties, including 346 unwinding assertions). The actual unmodified `range_tree.c` + `lib/rbtree.c` differential harness separately passes 38,912 ASan/UBSan cases; direct CBMC verification of tagged-pointer `lib/rbtree.c` remains P2.5.
+| Model | What it models | Methods | Status |
+|---|---|---|---|
+| [`rt-spin-trylock/`](kernel/locking/rt-spin-trylock/) | rt_spin_trylock() and rt_spin_unlock() reached from kmalloc_nolock() under the scheduler's and the hrtimer's raw locks | TLA+, QEMU, Z3, Lean | mainline at v7.4-rc5 |
+| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, litmus | proposed |
+| [`execution-context/`](kernel/locking/execution-context/) | which operations each context of a PREEMPT_RT CPU may perform | TLA+ | proposed |
 
-### 3. Additional checked protocols
+Memory management, [`kernel/mm/`](kernel/mm/):
 
-- [`models/scheduler/SchedHotplugPush.tla`](models/scheduler/SchedHotplugPush.tla): CPU-hotplug/non-preferred-push ABA counterexamples and bounded safe alternatives.
-- [`models/raw-local-trylock/RawLocalTrylock.tla`](models/raw-local-trylock/RawLocalTrylock.tla): proposed acquired-flag protocol across Task/HardIRQ/NMI nesting, with a missing-flag negative control.
-- [`models/slub/SlubNolock.tla`](models/slub/SlubNolock.tla): bounded sheaf/barn/deferred object-token conservation and same-CPU NMI exclusion, with a reentry negative control.
-- [`models/deferred-free/DeferredFree.tla`](models/deferred-free/DeferredFree.tla): independent producer interleavings around `llist_add()`/`irq_work_queue()`, with a late-PENDING-clear lost-wakeup negative control.
+| Model | What it models | Methods | Status |
+|---|---|---|---|
+| [`slub-nolock/`](kernel/mm/slub-nolock/) | who owns each object between SLUB's per-CPU sheaves, the barn and the deferred list | TLA+ | mainline at v7.4-rc5, abstracted |
+| [`deferred-free/`](kernel/mm/deferred-free/) | llist_add() and irq_work_queue() producers against an irq_work callback | TLA+ | mainline at v7.4-rc5 |
 
-The exact bounds, omissions, source mappings, and epistemic limits are in each module header and [`docs/SOURCE-CORRESPONDENCE.md`](docs/SOURCE-CORRESPONDENCE.md).
+BPF, [`kernel/bpf/`](kernel/bpf/):
 
----
+| Model | What it models | Methods | Status |
+|---|---|---|---|
+| [`arena-range-tree/`](kernel/bpf/arena-range-tree/) | range_tree.c under allocation failure, and the lifecycle of an arena slot | CBMC, differential, KUnit, TLA+, Lean | mainline at v7.4-rc5 |
 
-## Running checks locally
+## What the models found
 
-```bash
-./scripts/check_all.sh
-```
+The model READMEs have the details and the traces. In short:
 
-The strict runner rejects missing tools, parser/runtime failures, wrong negative-control properties, unexpected CBMC failures, and zero-state TLC runs. It records logs, counterexample traces, hashes, tool versions, and the pinned kernel revision in `evidence/manifest.json`.
+- **Push stoppers**: tip's sched/urgent drops the is_cpu_allowed()
+  recheck after the push stoppers' select_fallback_rq(), which runs
+  before rq_lock(). A task that is migration-disabled at that moment can
+  then be moved onto the CPU being unplugged. Reproduced in QEMU with
+  injected delays. Of the proposed fixes, selecting under rq_lock() right
+  away has the cpuset fallback change a task on another runqueue without
+  its lock, and selecting after update_rq_clock() updates the clock twice.
+  Selecting inside the checks between rq_clock_start_loop_update() and
+  rq_clock_stop_loop_update() passes the model and both QEMU tests.
+  [`kernel/sched/hotplug-push/`](kernel/sched/hotplug-push/)
+- **rt_spin_trylock() under raw locks**: kmalloc_nolock() from a BPF
+  program under a wakee's p->pi_lock deadlocks on PREEMPT_RT, in the
+  model and on v7.4-rc5 and the slab tree in QEMU. A guard that refuses
+  only pi_lock and rq locks still deadlocks under hrtimer_cpu_base->lock
+  in the model. From hrtimer_start the kernels hung in every run through
+  the rq lock a PI boost takes, a step the model does not have yet.
+  [`kernel/locking/rt-spin-trylock/`](kernel/locking/rt-spin-trylock/)
+- **range_tree**: KUnit cases that each fail exactly when one of the two
+  -ENOMEM fixes is reverted. Allocating a node up front, as an RFC did,
+  fails at memory.max where no allocation is needed. range_tree_set()'s
+  u32 arithmetic relies on arena.c's size limit.
+  [`kernel/bpf/arena-range-tree/`](kernel/bpf/arena-range-tree/)
 
-Environment variables (optional overrides):
-- `JAVA` — path to Java 21+ binary (auto-detects `java` or `/opt/homebrew/opt/openjdk@21/bin/java`)
-- `TLA2TOOLS` — path to `tla2tools.jar` (defaults to `$HOME/codex/tla/tools/tla2tools.jar`)
-- `CBMC` — path to `cbmc` (defaults to `cbmc`)
+## Reading a TLA+ directory
+
+The `tla/` directories share their conventions.
+
+- `<Name>.tla` is the model, one per directory. Its header maps the
+  actions to the kernel source and lists what it leaves out.
+- `Cfg<N>_<what>.cfg` or `Cfg_<what>.cfg` is a TLC configuration. Its
+  first line says what to expect: `\* expected: pass`, or
+  `\* expected: violation <Invariant>` with the invariant that has to
+  fail.
+- The constants are the switches, and the README of each `tla/`
+  directory explains them: a value for each variant of the code, a
+  negative control that takes a protection away, the bounds.
+- A probe states that some case never happens and is expected to fail.
+  That shows the case is reached and the passing configurations are not
+  vacuous (`Cfg16` of `hotplug-push`).
+- `traces/` has the counterexample of every configuration that expects
+  one. `RESULTS.txt` has the verdict, distinct states and time of the
+  last run of every configuration, on an 8-core laptop. A configuration
+  that has to pass runs with two TLC workers, a violation with one, so
+  that its counterexample is the same on every run.
+
+## Running
+
+The TLA+ models need Java 21 and `tla2tools.jar` (TLC 2.19, see
+[`tools/README.md`](tools/README.md)):
+
+    export TLA2TOOLS=/path/to/tla2tools.jar    # or put it into tools/
+    cd kernel/sched/hotplug-push/tla
+    ./check-all.sh                                   # all 19 configurations, about a minute
+    ./check.sh Cfg9_NpcPush_SelectAfterRqLock_UnlockedRqEdit 4   # one, with 4 workers
+
+`check.sh` logs to `logs/<configuration>.log` and prints one line with
+the expected and the actual result. `TLC_WORKERS`, `TLC_METADIR` and
+`JAVA` tune a run.
+
+`scripts/run_checks.py` (or `scripts/check_all.sh`) runs everything:
+every TLC configuration, the CBMC harnesses and matrix, the differential
+and KUnit host tests, the Lean proofs and the tools. It is strict: a
+parse error, a missing tool or file, a negative control that fails for
+the wrong reason, or a cfg whose first line disagrees with the runner's
+registry fails the run. It checks the tool versions against
+[`TOOLCHAIN.lock`](TOOLCHAIN.lock), rewrites the traces and records every
+result with the hash of its log in `evidence/manifest.json`. It takes
+about five minutes, most of it the CBMC matrix.
+
+The QEMU directories say in their READMEs how the kernels were built and
+run. They need a Linux host with KVM.
+
+## Caveats
+
+- A model describes the tree it names, and its status line says how far
+  the code has moved since.
+- TLC checks every interleaving of a small configuration: one task and
+  four CPUs, two slots, three objects. A pass is a proof for that
+  configuration and no more.
+- Every model leaves things out, listed in its module header and under
+  "Not modelled" in its README. A pass says nothing about what is not in
+  the model.
+- A clean QEMU run means the behaviour was not seen with that kernel,
+  configuration, workload and duration.
+
+## Related
+
+- [`brauner/linux-formal`](https://github.com/brauner/linux-formal): the
+  VFS models whose layout this repository follows.
+- [`kmehltretter82/linux-rv-lean`](https://github.com/kmehltretter82/linux-rv-lean):
+  Lean 4 foundations for runtime verification monitors.
+- [`kmehltretter82/fragma`](https://github.com/kmehltretter82/fragma):
+  Frama-C contracts.
 
 ## License
 
 MPL-2.0, see [`LICENSE`](LICENSE). Code copied from or built into the
 Linux kernel keeps the kernel's license, GPL-2.0, as its SPDX line says:
-the kernel sources under `models/bpf-arena/kernel_v74rc5/`, the CBMC and
-differential harnesses that compile kernel code, the KUnit tests, the BPF
-programs, and the kernel debug hooks in `runtime/sched-npc-repro/`. The
-kernel patches under `runtime/sched-npc-repro/sched-urgent-patches/` are
+the kernel sources under `kernel/bpf/arena-range-tree/kernel_v74rc5/`,
+the CBMC and differential harnesses and KUnit tests that compile kernel
+code, the BPF programs under `kernel/locking/rt-spin-trylock/qemu/`, and
+the kernel debug hooks under `kernel/sched/hotplug-push/qemu/`. The
+patches under `kernel/sched/hotplug-push/qemu/sched-urgent-patches/` are
 copies of upstream commits and keep their GPL-2.0 license.

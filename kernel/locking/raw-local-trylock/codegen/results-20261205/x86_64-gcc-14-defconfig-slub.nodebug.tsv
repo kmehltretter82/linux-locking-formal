@@ -1,0 +1,89 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+flush_rcu_sheaf	.text	0x65b	lock	mm/slub.c:4171	clean	2	0		
+flush_rcu_sheaf	.text	0x67b	unlock	mm/slub.c:4177	clean	0	0		
+__kmalloc_flags_noprof	.text	0x421f	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_flags_noprof	.text	0x4266	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_flags_noprof	.text	0x44d8	unlock	mm/slub.c:4901	clean	0	0		
+__pcs_replace_full_main	.text	0x473d	lock	mm/slub.c:6120	clean	3	0		
+__pcs_replace_full_main	.text	0x485b	lock	mm/slub.c:2998	clean	3	0		
+__pcs_replace_full_main	.text	0x48bc	lock	mm/slub.c:6104	clean	3	0		
+__pcs_replace_full_main	.text	0x46ce	unlock	mm/slub.c:6083	clean	0	0		
+__pcs_replace_full_main	.text	0x4792	unlock	mm/slub.c:6067	clean	0	0		
+__pcs_replace_full_main	.text	0x47d3	unlock	mm/slub.c:6030	clean	0	0		
+kfree_nolock	.text	0x4a94	lock	mm/slub.c:6140	clean	3	0		
+kfree_nolock	.text	0x4ad0	unlock	mm/slub.c:6154	clean	0	0		
+kfree	.text	0x4d97	lock	mm/slub.c:6140	clean	3	0		
+kfree	.text	0x4dd3	unlock	mm/slub.c:6154	clean	0	0		
+kmem_cache_free	.text	0x5a59	lock	mm/slub.c:6140	clean	3	0		
+kmem_cache_free	.text	0x5a93	unlock	mm/slub.c:6154	clean	0	0		
+__sheaf_flush_main_batch	.text	0x5f7e	unlock	mm/slub.c:2968	clean	0	0		
+kmem_cache_free_bulk	.text	0x711b	lock	mm/slub.c:6424	clean	3	0		
+kmem_cache_free_bulk	.text	0x7179	unlock	mm/slub.c:6467	clean	0	0		
+kmem_cache_free_bulk	.text	0x7489	unlock	mm/slub.c:6474	clean	0	0		
+flush_cpu_sheaves	.text	0x7b6f	lock	mm/slub.c:3084	clean	2	0		
+flush_cpu_sheaves	.text	0x7bf9	lock	mm/slub.c:2982	clean	2	0		
+flush_cpu_sheaves	.text	0x7b9b	unlock	mm/slub.c:3093	clean	0	0		
+kmem_cache_alloc_bulk_noprof	.text	0x955d	lock	mm/slub.c:4925	clean	6	0		0x94d2 movl $0x0,0x10(%rsp) @mm/slub.c:4921
+kmem_cache_alloc_bulk_noprof	.text	0x955d	lock	mm/slub.c:4925	clean	3	0		
+kmem_cache_alloc_bulk_noprof	.text	0x951a	unlock	mm/slub.c:4980	clean	0	0		
+kmem_cache_alloc_bulk_noprof	.text	0x974d	unlock	mm/slub.c:4947	clean	0	0		
+kmem_cache_alloc_bulk_noprof	.text	0x97c7	unlock	mm/slub.c:4962	clean	0	0		
+kmem_cache_return_sheaf	.text	0x9848	lock	mm/slub.c:5319	clean	2	0		
+kmem_cache_return_sheaf	.text	0x9878	unlock	mm/slub.c:5329	clean	0	0		
+kmem_cache_return_sheaf	.text	0x991a	unlock	mm/slub.c:5329	clean	0	0		
+kmem_cache_prefill_sheaf	.text	0x9a39	lock	mm/slub.c:5256	clean	2	0		
+kmem_cache_prefill_sheaf	.text	0x9a62	unlock	mm/slub.c:5275	clean	0	0		
+kmem_cache_prefill_sheaf	.text	0x9b6d	unlock	mm/slub.c:5275	clean	0	0		
+kmem_cache_prefill_sheaf	.text	0x9b89	unlock	mm/slub.c:5275	clean	0	0		
+kmem_cache_prefill_sheaf	.text	0x9c59	unlock	mm/slub.c:5275	clean	0	0		
+__pcs_replace_empty_main	.text	0x9e9b	lock	mm/slub.c:4825	clean	3	0		
+__pcs_replace_empty_main	.text	0x9e4b	unlock	mm/slub.c:4799	clean	0	0		
+__pcs_replace_empty_main	.text	0x9f34	unlock	mm/slub.c:4774	clean	0	0		
+kmem_cache_alloc_noprof	.text	0xa180	lock	mm/slub.c:4881	clean	3	0		
+kmem_cache_alloc_noprof	.text	0xa1c4	unlock	mm/slub.c:4909	clean	0	0		
+kmem_cache_alloc_noprof	.text	0xa3e4	unlock	mm/slub.c:4901	clean	0	0		
+kmem_cache_alloc_lru_noprof	.text	0xa52f	lock	mm/slub.c:4881	clean	3	0		
+kmem_cache_alloc_lru_noprof	.text	0xa573	unlock	mm/slub.c:4909	clean	0	0		
+kmem_cache_alloc_lru_noprof	.text	0xa793	unlock	mm/slub.c:4901	clean	0	0		
+kmem_cache_alloc_node_noprof	.text	0xa8ec	lock	mm/slub.c:4881	clean	3	0		
+kmem_cache_alloc_node_noprof	.text	0xa930	unlock	mm/slub.c:4909	clean	0	0		
+kmem_cache_alloc_node_noprof	.text	0xab12	unlock	mm/slub.c:4901	clean	0	0		
+__kmalloc_node_noprof	.text	0xad04	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_node_noprof	.text	0xad4a	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_node_noprof	.text	0xaf43	unlock	mm/slub.c:4901	clean	0	0		
+__kmalloc_noprof	.text	0xb1d8	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_noprof	.text	0xb21e	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_noprof	.text	0xb44c	unlock	mm/slub.c:4901	clean	0	0		
+__kmalloc_node_track_caller_noprof	.text	0xb6b2	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_node_track_caller_noprof	.text	0xb6f8	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_node_track_caller_noprof	.text	0xb8f1	unlock	mm/slub.c:4901	clean	0	0		
+__kvmalloc_node_noprof	.text	0xbe48	lock	mm/slub.c:4881	clean	3	0		
+__kvmalloc_node_noprof	.text	0xbe8e	unlock	mm/slub.c:4909	clean	0	0		
+__kvmalloc_node_noprof	.text	0xc1de	unlock	mm/slub.c:4901	clean	0	0		
+__kmalloc_cache_noprof	.text	0xc530	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_cache_noprof	.text	0xc574	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_cache_noprof	.text	0xc794	unlock	mm/slub.c:4901	clean	0	0		
+__kmalloc_cache_node_noprof	.text	0xccac	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_cache_node_noprof	.text	0xccf0	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_cache_node_noprof	.text	0xced5	unlock	mm/slub.c:4901	clean	0	0		
+__kmalloc_nolock_noprof	.text	0xd1f3	lock	mm/slub.c:4881	clean	3	0		
+__kmalloc_nolock_noprof	.text	0xd239	unlock	mm/slub.c:4909	clean	0	0		
+__kmalloc_nolock_noprof	.text	0xd41d	unlock	mm/slub.c:4901	clean	0	0		
+__kfree_rcu_sheaf	.text	0xd61b	lock	mm/slub.c:6244	clean	3	0		
+__kfree_rcu_sheaf	.text	0xd7c4	lock	mm/slub.c:6287	clean	3	0		
+__kfree_rcu_sheaf	.text	0xd669	unlock	mm/slub.c:6344	clean	0	0		
+__kfree_rcu_sheaf	.text	0xd722	unlock	mm/slub.c:6268	clean	0	0		
+__kfree_rcu_sheaf	.text	0xd75d	unlock	mm/slub.c:6279	clean	0	0		
+kvfree_rcu_cb	.text	0xdc49	lock	mm/slub.c:6140	clean	3	0		
+kvfree_rcu_cb	.text	0xdc81	unlock	mm/slub.c:6154	clean	0	0		
+# windows: 77 (lock 29, unlock 48); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 1
+# call lines in mm/slub.c: lock [2982, 2998, 3084, 4171, 4825, 4881, 4925, 5256, 5319, 6104, 6120, 6140, 6244, 6287, 6424], unlock [2968, 3093, 4177, 4763, 4774, 4799, 4901, 4909, 4936, 4947, 4962, 4980, 5275, 5329, 6024, 6030, 6067, 6083, 6154, 6256, 6268, 6279, 6302, 6344, 6467, 6474]
+# call lines without a flag store of their own: lock [], unlock [4763, 4936, 6024, 6256, 6302]
+#   unlock mm/slub.c:4763: in no function (inlined nowhere or merged)
+#   unlock mm/slub.c:4936: in no function (inlined nowhere or merged)
+#   unlock mm/slub.c:6024: in no function (inlined nowhere or merged)
+#   unlock mm/slub.c:6256: in no function (inlined nowhere or merged)
+#   unlock mm/slub.c:6302: in no function (inlined nowhere or merged)
+# other byte stores of 0 or 1 through a register: 2
+#   __fill_map 0x76b movb $0x0,(%rdi) @include/linux/bitmap.h:252
+#   new_slab 0x878a movb $0x0,(%r10) @mm/slub.c:2347

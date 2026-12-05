@@ -1,0 +1,58 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+drain_local_memcg_stock	.text	0x30d4	lock	mm/memcontrol.c:2237	clean	0	0		
+drain_local_memcg_stock	.text	0x3144	unlock	mm/memcontrol.c:2243	clean	1	0		
+drain_local_obj_stock	.text	0x3210	lock	mm/memcontrol.c:2253	clean	0	0		
+drain_local_obj_stock	.text	0x3268	unlock	mm/memcontrol.c:2259	clean	1	0		
+obj_cgroup_charge	.text	0x41f0	lock	mm/memcontrol.c:3305	clean	1	0		
+obj_cgroup_charge	.text	0x428c	unlock	mm/memcontrol.c:3314	clean	1	0		
+refill_obj_stock	.text	0x4370	lock	mm/memcontrol.c:3305	clean	1	0		
+refill_obj_stock	.text	0x4398	unlock	mm/memcontrol.c:3314	clean	1	0		
+__memcg_slab_post_alloc_hook	.text	0x476c	lock	mm/memcontrol.c:3305	clean	1	0		
+__memcg_slab_post_alloc_hook	.text	0x47c4	lock	mm/memcontrol.c:3305	clean	1	0		
+__memcg_slab_post_alloc_hook	.text	0x4834	unlock	mm/memcontrol.c:3314	clean	1	0		
+__memcg_slab_post_alloc_hook	.text	0x48f4	unlock	mm/memcontrol.c:3314	clean	1	0		
+__memcg_slab_free_hook	.text	0x4fc4	lock	mm/memcontrol.c:3305	clean	1	0		
+__memcg_slab_free_hook	.text	0x503c	unlock	mm/memcontrol.c:3314	clean	1	0		
+try_charge_memcg	.text	0x7c54	lock	mm/memcontrol.c:2167	clean	1	0		
+try_charge_memcg	.text	0x7da0	unlock	mm/memcontrol.c:2189	clean	1	0		
+refill_stock	.text	0x842c	lock	mm/memcontrol.c:2282	clean	1	0		
+refill_stock	.text	0x861c	unlock	mm/memcontrol.c:2322	clean	1	0		
+# windows: 18 (lock 9, unlock 9); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 0
+# call lines in mm/memcontrol.c: lock [2167, 2237, 2253, 2282, 3305], unlock [2189, 2243, 2259, 2322, 3314]
+# call lines without a flag store of their own: lock [], unlock []
+# arm64 preempt count offsets learnt from asm/preempt.h lines: [8]
+# other byte stores of 0 or 1 through a register: 34
+#   lruvec_page_state 0x270 strb w9, [x8] @mm/memcontrol.c:519
+#   lruvec_page_state_monotonic 0x2fc strb w9, [x8] @mm/memcontrol.c:560
+#   lruvec_page_state_local 0x390 strb w9, [x8] @mm/memcontrol.c:578
+#   reparent_memcg_lruvec_state_local 0x53c strb w9, [x8] @mm/memcontrol.c:578
+#   __mod_memcg_lruvec_state 0x728 strb w9, [x8] @mm/memcontrol.c:1000
+#   memcg_page_state 0x93c strb w9, [x8] @mm/memcontrol.c:849
+#   mod_memcg_state 0xb1c strb w9, [x8] @mm/memcontrol.c:932
+#   count_memcg_events 0x1068 strb w9, [x8] @mm/memcontrol.c:1117
+#   memcg_events 0x11bc strb w9, [x8] @mm/memcontrol.c:1133
+#   memcg_page_state_output 0x1ed0 strb w10, [x9] @mm/memcontrol.c:849
+#   mem_cgroup_print_oom_meminfo 0x2080 strb wzr, [x8] @include/linux/seq_buf.h:42
+#   memory_stat_format 0x2244 strb w21, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x240c strb w21, [x28] @mm/memcontrol.c:1133
+#   memory_stat_format 0x252c strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x255c strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x258c strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x25bc strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x25ec strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x261c strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x264c strb w8, [x9] @mm/memcontrol.c:849
+#   memory_stat_format 0x2678 strb w8, [x9] @mm/memcontrol.c:849
+#   drain_local_memcg_stock 0x3188 strb w9, [x8] @mm/memcontrol.c:2234
+#   drain_local_obj_stock 0x32ac strb w9, [x8] @mm/memcontrol.c:2250
+#   mem_cgroup_wb_stats 0x54cc strb w9, [x8] @mm/memcontrol.c:849
+#   mem_cgroup_wb_stats 0x551c strb w9, [x8] @mm/memcontrol.c:849
+#   mem_cgroup_wb_stats 0x5564 strb w9, [x8] @mm/memcontrol.c:849
+#   mem_cgroup_wb_stats 0x55c0 strb w10, [x9] @mm/memcontrol.c:849
+#   memory_stat_show 0x5b54 strb wzr, [x0] @include/linux/seq_buf.h:42
+#   drain_stock 0x9024 strb wzr, [x21] @mm/memcontrol.c:2215
+#   memory_numa_stat_show 0xa8ac strb w10, [x9] @mm/memcontrol.c:519
+#   cgroup_memory 0x94 strb w25, [x24] @mm/memcontrol.c:5845
+#   cgroup_memory 0xa8 strb w25, [x26] @mm/memcontrol.c:5847
+#   cgroup_memory 0xbc strb w25, [x27] @mm/memcontrol.c:5849
+#   setup_swap_account 0x364 strb w9, [x8] @mm/memcontrol.c:6149

@@ -53,4 +53,5 @@ is the order of the section's accesses against the flag stores.
 The operations inside the critical sections (see [`../AUDIT.md`](../AUDIT.md)),
 other CPUs, and memory ordering between CPUs (see [`../litmus/`](../litmus/)).
 Whether a compiler moves an access across the flag stores in a real build
-is a question about the generated code, not about the model.
+is a question about the generated code, not about the model. For 12
+builds of v7.4-rc5 it is checked in [`../codegen/`](../codegen/README.md).

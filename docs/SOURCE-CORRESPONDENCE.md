@@ -115,7 +115,7 @@ Base `v7.4-rc5` plus `peterz/queue.git sched/urgent` at `22bdf9cf90ec`. Line num
 | PREEMPT_RT context rejection | `include/linux/local_lock_internal.h:290-310` | Existing code returns false in hardirq/NMI at `:294-295`; the model instead studies a **proposed** raw acquired-flag protocol that admits those contexts. This is not a correspondence claim about current RT code. |
 | RT `spin_trylock()` | `include/linux/local_lock_internal.h:297-300` | `NoRtMutexTouched` describes the proposed raw primitive only. Current task/softirq RT code can touch the RT-mutex implementation. |
 
-The model covers one CPU's nesting and flag/IRQ bookkeeping. It does not model the emitted instruction order, only the case of an access outside the flag stores. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `kernel/locking/raw-local-trylock/AUDIT.md`.
+The model covers one CPU's nesting and flag/IRQ bookkeeping. It does not model the emitted instruction order, only the case of an access outside the flag stores. The emitted order is checked separately for 12 builds of `mm/slub.o` and `mm/memcontrol.o` in `kernel/locking/raw-local-trylock/codegen/`. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `kernel/locking/raw-local-trylock/AUDIT.md`.
 
 ---
 

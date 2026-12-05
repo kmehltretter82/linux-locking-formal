@@ -1,0 +1,8 @@
+original: flag_window exit 0
+hoist: moved 'movq $0x0,0x8(%r13,%rbx,8)' (mm/memcontrol.c:2218) across 'movb $0x1,0x0(%rax)' at .text+0x25f6 (mm/memcontrol.c:2237)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    drain_local_memcg_stock 0x25f6 movq $0x0,0x8(%r13,%rbx,8) @mm/memcontrol.c:2218
+sink: moved 'lock andb $0xfe,0x60(%r13)' (arch/x86/include/asm/bitops.h:75) across 'movb $0x0,0x0(%rax)' at .text+0x26b7 (mm/memcontrol.c:2243)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    drain_local_memcg_stock 0x26a9 lock andb $0xfe,0x60(%r13) @arch/x86/include/asm/bitops.h:75
+negative controls: PASS

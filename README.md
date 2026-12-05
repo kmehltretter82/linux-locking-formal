@@ -74,7 +74,7 @@ Locking, [`kernel/locking/`](kernel/locking/):
 | Model | What it models | Methods | Status |
 |---|---|---|---|
 | [`rt-spin-trylock/`](kernel/locking/rt-spin-trylock/) | rt_spin_trylock() and rt_spin_unlock() reached from kmalloc_nolock() under the scheduler's and the hrtimer's raw locks | TLA+, QEMU, Z3, Lean | mainline at v7.4-rc5 |
-| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, litmus | proposed |
+| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, generated code, litmus | proposed |
 | [`execution-context/`](kernel/locking/execution-context/) | which operations each context of a PREEMPT_RT CPU may perform | TLA+ | proposed |
 
 Memory management, [`kernel/mm/`](kernel/mm/):

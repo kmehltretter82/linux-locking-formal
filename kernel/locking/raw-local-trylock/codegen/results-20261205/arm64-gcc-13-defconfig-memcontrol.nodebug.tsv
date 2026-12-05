@@ -1,0 +1,22 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+unlock_stock	.text	0x16a8	unlock	mm/memcontrol.c:3314	clean	1	0		
+trylock_stock	.text	0x1718	lock	mm/memcontrol.c:3305	clean	1	0		
+refill_stock	.text	0x1c08	lock	mm/memcontrol.c:2282	clean	1	0		
+refill_stock	.text	0x1c84	unlock	mm/memcontrol.c:2322	clean	1	0		
+drain_local_memcg_stock	.text	0x1e74	lock	mm/memcontrol.c:2237	clean	0	0		
+drain_local_memcg_stock	.text	0x1f34	unlock	mm/memcontrol.c:2243	clean	1	0		
+drain_local_obj_stock	.text	0x4b80	lock	mm/memcontrol.c:2253	clean	0	0		
+drain_local_obj_stock	.text	0x4bc0	unlock	mm/memcontrol.c:2259	clean	1	0		
+try_charge_memcg	.text	0x7244	lock	mm/memcontrol.c:2167	clean	1	0		
+try_charge_memcg	.text	0x73b0	unlock	mm/memcontrol.c:2189	clean	1	0		
+# windows: 10 (lock 5, unlock 5); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 0
+# call lines in mm/memcontrol.c: lock [2167, 2237, 2253, 2282, 3305], unlock [2189, 2243, 2259, 2322, 3314]
+# call lines without a flag store of their own: lock [], unlock []
+# arm64 preempt count offsets learnt from asm/preempt.h lines: [8]
+# other byte stores of 0 or 1 through a register: 6
+#   memory_stat_show 0x3928 strb wzr, [x19] @include/linux/seq_buf.h:42
+#   mem_cgroup_print_oom_meminfo 0x6c10 strb wzr, [x2] @include/linux/seq_buf.h:42
+#   cgroup_memory 0x68 strb w2, [x1] @mm/memcontrol.c:5845
+#   cgroup_memory 0x84 strb w2, [x1] @mm/memcontrol.c:5847
+#   cgroup_memory 0xa0 strb w1, [x0] @mm/memcontrol.c:5849
+#   setup_swap_account 0x13c strb w2, [x1] @mm/memcontrol.c:6149

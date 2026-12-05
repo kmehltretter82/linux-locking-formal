@@ -1,0 +1,8 @@
+original: flag_window exit 0
+hoist: moved 'ldr x10, [x9, #16]' (mm/memcontrol.c:2173) across 'strb w21, [x8]' at .text+0x7bd4 (mm/memcontrol.c:2167)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    try_charge_memcg 0x7bd4 ldr x10, [x9, #16] @mm/memcontrol.c:2173
+sink: moved 'stclr x9, [x8]' (arch/arm64/include/asm/atomic_lse.h:131) across 'strb wzr, [x8, x21]' at .text+0x30fc (mm/memcontrol.c:2243)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    drain_local_memcg_stock 0x30f4 stclr x9, [x8] @arch/arm64/include/asm/atomic_lse.h:131
+negative controls: PASS

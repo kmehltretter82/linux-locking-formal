@@ -5,8 +5,12 @@ C raw_local_trylock_nmi_reentrancy
  * LKMM litmus test (P4.4) for per-CPU raw_local_trylock_t (Option e):
  * Models a Task/HardIRQ critical section acquiring per-CPU `acquired` via
  * atomic_cmpxchg_acquire(0 -> 1), writing sheaf metadata `sheaf_data`, and
- * releasing via atomic_set_release(&acquired, 0), racing against a same-CPU
- * NMI (modeled as P1) that attempts atomic_cmpxchg_acquire(0 -> 1).
+ * releasing via atomic_set_release(&acquired, 0), racing against P1, which
+ * attempts atomic_cmpxchg_acquire(0 -> 1).
+ *
+ * Each process is a CPU of its own.  LKMM has no interrupts, so this is a
+ * flag shared between two CPUs, not a same-CPU NMI.  The same-CPU contexts
+ * are in ../tla/RawLocalTrylock.tla.
  *
  * Verify with herd7 (requires linux-kernel.cat from tools/memory-model/):
  *   herd7 -conf linux-kernel.cfg raw_local_trylock_nmi_reentrancy.litmus

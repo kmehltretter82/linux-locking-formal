@@ -112,10 +112,14 @@ def detect_toolchain(lock: dict[str, str]) -> dict[str, Any]:
     if not z3_bin:
         raise RuntimeError("z3 binary not found in PATH")
     z3_ver = subprocess.check_output([z3_bin, "--version"], text=True).strip()
+    if f"version {lock['Z3_VERSION']} " not in z3_ver + " ":
+        raise RuntimeError(f"Z3 version mismatch: got '{z3_ver}', expected {lock['Z3_VERSION']}")
 
     lean_bin = resolve_lean_bin("lean")
     lake_bin = resolve_lean_bin("lake")
     lean_ver = subprocess.check_output([lean_bin, "--version"], text=True).splitlines()[0].strip()
+    if f"version {lock['LEAN_VERSION']}," not in lean_ver:
+        raise RuntimeError(f"Lean version mismatch: got '{lean_ver}', expected {lock['LEAN_VERSION']}")
 
     return {
         "java_bin": java_bin,
@@ -572,6 +576,10 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
     for cid, cfg_name, expect, prop in [
         ("tlc_raw_local_safe", "Cfg_RawLocalSafe.cfg", "pass", None),
         ("tlc_raw_local_broken_no_flag", "Cfg_BrokenNoAcquiredFlag.cfg", "invariant_violation", "MutualExclusion"),
+        ("tlc_raw_local_v74rc5_safe", "Cfg_V74rc5_LocalTrylock.cfg", "pass", None),
+        ("tlc_raw_local_v74rc5_probe_hardirq_window", "Cfg_V74rc5_Probe_HardIrqBetweenReadAndWrite.cfg", "invariant_violation", "ProbeNoNestedAcquire"),
+        ("tlc_raw_local_v74rc5_outside_flag_hardirq", "Cfg_V74rc5_SectionOutsideFlag_HardIrq.cfg", "invariant_violation", "MutualExclusion"),
+        ("tlc_raw_local_v74rc5_outside_flag_nmi", "Cfg_V74rc5_SectionOutsideFlag_Nmi.cfg", "invariant_violation", "MutualExclusion"),
     ]:
         tlc_suite.append({"id": cid, "tla": rlt_tla, "cfg": req(rlt_dir / cfg_name),
                           "expect": expect, "prop": prop})

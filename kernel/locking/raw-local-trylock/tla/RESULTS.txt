@@ -1,3 +1,7 @@
 config                                                     expected   result     states   time   check
-Cfg_BrokenNoAcquiredFlag                                   violation  violation  18       1s     ok
-Cfg_RawLocalSafe                                           pass       pass       33       0s     ok
+Cfg_BrokenNoAcquiredFlag                                   violation  violation  18       0s     ok
+Cfg_RawLocalSafe                                           pass       pass       33       1s     ok
+Cfg_V74rc5_LocalTrylock                                    pass       pass       124      1s     ok
+Cfg_V74rc5_Probe_HardIrqBetweenReadAndWrite                violation  violation  17       1s     ok
+Cfg_V74rc5_SectionOutsideFlag_HardIrq                      violation  violation  13       1s     ok
+Cfg_V74rc5_SectionOutsideFlag_Nmi                          violation  violation  18       0s     ok

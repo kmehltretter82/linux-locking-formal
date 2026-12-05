@@ -107,11 +107,15 @@ Base `v7.4-rc5` plus `peterz/queue.git sched/urgent` at `22bdf9cf90ec`. Line num
 
 | Kernel/proposed operation | `v7.4-rc5` location | Model correspondence and boundary |
 |---|---|---|
-| `!RT` acquired byte | `include/linux/local_lock_internal.h:145-177, 182-217` | `Task_TryAcquire`, `Irq_TryAcquire`, `Nmi_TryAcquire`, and `*_UnlockFlag` abstract the explicit acquired flag and balanced context restore. |
+| `!RT` acquired byte | `include/linux/local_lock_internal.h:145-177, 182-217` | `Task_TryAcquire`, `Irq_TryAcquire`, `Nmi_TryAcquire`, and `*_UnlockFlag` abstract the explicit acquired flag and balanced context restore (`FlagOps = "atomic"`, the proposed cmpxchg protocol). |
+| `__local_trylock()`, `__local_trylock_irqsave()`: `READ_ONCE(acquired)`, then `WRITE_ONCE(acquired, 1)` | `include/linux/local_lock_internal.h:145-160, 162-177` | `FlagRead(c)`, `FlagWrite(c)` with `FlagOps = "read_then_write"`. With `TaskVariant = "preempt"`, `Task_IrqSave` and `Task_IrqRestore` are `preempt_disable()` and `preempt_enable()` and leave interrupts on. |
+| `__local_lock_release()`: `WRITE_ONCE(acquired, 0)` | `include/linux/local_lock_internal.h:182-196` | `*_UnlockFlag`; with `SectionOutsideFlag`, `FlagClear(c)` and then `LeaveSection(c)`. |
+| `local_trylock_acquire()`, `local_lock_release()` without `CONFIG_DEBUG_LOCK_ALLOC` | `include/linux/local_lock_internal.h:72-74` | Empty, so no compiler barrier lies between the flag stores and the section. `SectionOutsideFlag = TRUE` is the negative control for an access the compiler places outside them. |
+| SLUB sheaf and memcg stock callers | `mm/slub.c` (`s->cpu_sheaves->lock`: 10 `local_trylock()`, 5 `local_lock()`), `mm/memcontrol.c` (`memcg_stock.lock`, `obj_stock.lock`: 3 `local_trylock()`, 2 `local_lock()`) | None uses the irqsave form: `TaskVariant = "preempt"`. |
 | PREEMPT_RT context rejection | `include/linux/local_lock_internal.h:290-310` | Existing code returns false in hardirq/NMI at `:294-295`; the model instead studies a **proposed** raw acquired-flag protocol that admits those contexts. This is not a correspondence claim about current RT code. |
 | RT `spin_trylock()` | `include/linux/local_lock_internal.h:297-300` | `NoRtMutexTouched` describes the proposed raw primitive only. Current task/softirq RT code can touch the RT-mutex implementation. |
 
-The model covers one CPU's nesting and flag/IRQ bookkeeping. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `kernel/locking/raw-local-trylock/AUDIT.md`.
+The model covers one CPU's nesting and flag/IRQ bookkeeping. It does not model the emitted instruction order, only the case of an access outside the flag stores. It omits every operation inside the protected SLUB/memcg critical sections; those obligations are catalogued in `kernel/locking/raw-local-trylock/AUDIT.md`.
 
 ---
 

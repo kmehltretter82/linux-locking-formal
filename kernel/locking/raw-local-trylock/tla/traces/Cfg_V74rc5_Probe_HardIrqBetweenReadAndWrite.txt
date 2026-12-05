@@ -1,0 +1,69 @@
+Error: Invariant ProbeNoNestedAcquire is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = FALSE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "idle", HardIRQ |-> "idle", NMI |-> "idle"]
+/\ activeCtx = "Task"
+
+State 2: <Task_IrqSave line 131, col 5 to line 138, col 89 of module RawLocalTrylock>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = FALSE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "try_acq", HardIRQ |-> "idle", NMI |-> "idle"]
+/\ activeCtx = "Task"
+
+State 3: <FlagRead line 249, col 5 to line 258, col 45 of module RawLocalTrylock>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = FALSE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "write_flag", HardIRQ |-> "idle", NMI |-> "idle"]
+/\ activeCtx = "Task"
+
+State 4: <EnterHardIRQ line 94, col 5 to line 100, col 83 of module RawLocalTrylock>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "write_flag", HardIRQ |-> "idle", NMI |-> "idle"]
+/\ activeCtx = "HardIRQ"
+
+State 5: <FlagRead line 249, col 5 to line 258, col 45 of module RawLocalTrylock>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "write_flag", HardIRQ |-> "write_flag", NMI |-> "idle"]
+/\ activeCtx = "HardIRQ"
+
+State 6: <FlagWrite line 262, col 5 to line 268, col 35 of module RawLocalTrylock>
+/\ inCS = {"HardIRQ"}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = TRUE
+/\ pc = [Task |-> "write_flag", HardIRQ |-> "in_cs", NMI |-> "idle"]
+/\ activeCtx = "HardIRQ"
+
+21 states generated, 17 distinct states found, 3 states left on queue.

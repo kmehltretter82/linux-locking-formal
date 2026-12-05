@@ -8,7 +8,7 @@ This document is a source audit and design-risk register.  It does **not** estab
 
 | Configuration | `local_trylock()` behavior | Consequence |
 |---|---|---|
-| `!CONFIG_PREEMPT_RT` | Disables preemption, checks the per-CPU `acquired` byte, and returns false on same-CPU reentry (`include/linux/local_lock_internal.h:145-177`). | No `spinlock_t`/`rt_mutex` is touched. NMI reentry is rejected by the explicit flag, although the non-irqsave form does not prevent hardirq entry. |
+| `!CONFIG_PREEMPT_RT` | Disables preemption, checks the per-CPU `acquired` byte, and returns false on same-CPU reentry (`include/linux/local_lock_internal.h:145-177`). | No `spinlock_t`/`rt_mutex` is touched. NMI reentry is rejected by the explicit flag. The non-irqsave form, which every SLUB sheaf and memcg stock site uses (10 `local_trylock()` and 5 `local_lock()` on `s->cpu_sheaves->lock`; 3 `local_trylock()` and 2 `local_lock()` on `memcg_stock.lock` and `obj_stock.lock` together), leaves hardirqs on, so the flag also has to keep out a same-CPU hardirq. With `CONFIG_DEBUG_LOCK_ALLOC=n` no compiler barrier lies between the flag stores (`:118`, `:155`, `:172`, `:193`) and the section, so that exclusion rests on the order the compiler emits (`SectionOutsideFlag` in [`RawLocalTrylock.tla`](tla/RawLocalTrylock.tla)). |
 | `CONFIG_PREEMPT_RT`, hardirq/NMI | Returns false at `local_lock_internal.h:294-295`, before `migrate_disable()` or `spin_trylock()`. | The current implementation does **not** enter an `rt_mutex` from hardirq or NMI. Any proposal that starts succeeding there broadens the reachable call graph and needs a new context audit. |
 | `CONFIG_PREEMPT_RT`, task/softirq | Calls `migrate_disable()` and `spin_trylock()` (`:297-300`); `spinlock_t` is backed by an RT mutex. | Slow trylock/unlock paths can touch `rt_mutex->wait_lock`, `p->pi_lock`, `rq->lock`, and wakeup/timer paths. This is the relevant raw-lock nesting hazard. |
 
@@ -75,6 +75,7 @@ Before a kernel patch is defensible, the following are required:
 3. audit or move outside the raw critical section every KASAN, RCU, irq-work, memcg, css, and objcg operation;
 4. prove ownership/accounting conservation for detach-and-process transformations;
 5. run PREEMPT_RT lockdep, KASAN/KCSAN, NMI stress, and CPU-hotplug tests;
-6. measure the sheaf hit/success rate on named workloads.  “~99%” is currently an experimental hypothesis, not a verified result.
+6. measure the sheaf hit/success rate on named workloads.  “~99%” is currently an experimental hypothesis, not a verified result;
+7. show that the section's accesses stay between the flag stores in the generated code of the relevant compilers and architectures, or put compiler barriers there.  This applies to the `!RT` `local_trylock_t` of `v7.4-rc5` as it is, not only to a raw variant.
 
-The bounded `RawLocalTrylock.tla` result establishes same-CPU Task/HardIRQ/NMI mutual exclusion for its abstract acquired-flag protocol.  The P6 `SlubNolock.tla` model adds bounded object-token conservation and barn/deferred interleavings.  Neither model discharges the source-level obligations above.
+The bounded `RawLocalTrylock.tla` result establishes same-CPU Task/HardIRQ/NMI mutual exclusion for its abstract acquired-flag protocol, and for the `v7.4-rc5` read-then-write protocol under `local_trylock()` as long as the section stays between the flag stores.  The P6 `SlubNolock.tla` model adds bounded object-token conservation and barn/deferred interleavings.  Neither model discharges the source-level obligations above.

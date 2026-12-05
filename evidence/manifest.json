@@ -9,10 +9,10 @@
     "tla2tools_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
     "java_version": "openjdk version \"21.0.11\" 2026-04-21",
     "cbmc_version": "6.10.0 (cbmc-6.10.0)",
-    "z3_version": "Z3 version 4.16.0 - 64 bit",
+    "z3_version": "Z3 version 5.4.2 - 64 bit",
     "lean_version": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
   },
-  "total_checks": 53,
+  "total_checks": 57,
   "checks": [
     {
       "id": "tlc_rt_cfg1_pi_lock",
@@ -26,7 +26,7 @@
       "states_generated": 111,
       "distinct_states": 57,
       "log": "evidence/logs/tlc_rt_cfg1_pi_lock.tlc.log",
-      "log_sha256": "aeeee635fe9dff572a5ad5715f72b7a5e2eac0c1cc4c5cb09b34d501626ab926",
+      "log_sha256": "36a6f0d0fa96f056be99ca50bf7cd120623e53add1d0a71d1e7891a2c54d2b26",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg1_V74rc5_PiLock.txt",
       "trace_sha256": "96ac2246c3ef7f18c195c5783cee79bbdd669c81342573a0cbb51b8fabbe6d7b"
     },
@@ -42,7 +42,7 @@
       "states_generated": 396,
       "distinct_states": 182,
       "log": "evidence/logs/tlc_rt_cfg2_hrtimer_self.tlc.log",
-      "log_sha256": "9a52d5bd8207d495e08e454ccee4d7ca3a0e132a41d60f77dea1a8bd3d94f96a",
+      "log_sha256": "ae27110c984ebbae1a98a3ce8d19f09919ab8fd23572f9479ab0faaaba01566c",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg2_OptionC_HrtimerSelfDeadlock.txt",
       "trace_sha256": "95e77147cf6bae39f62cd2a4bc7eaf894246fae3d47fdde1a5d8e51ec5247e22"
     },
@@ -58,7 +58,7 @@
       "states_generated": 1200,
       "distinct_states": 435,
       "log": "evidence/logs/tlc_rt_cfg3_hrtimer_abba.tlc.log",
-      "log_sha256": "8a66823474d7da78bf8fd778d9e9c31f9d6a9438957554886694e6ee9e3275dc",
+      "log_sha256": "b5ee4fb1e044aebc36953030384671d1a8b00b5991d5304d513251a727f750f2",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg3_OptionC_SlowTrylock3CPU.txt",
       "trace_sha256": "3aad68f1fd604e608825d523822a0da0074932879c264c2b44ceed613a363c9b"
     },
@@ -73,7 +73,7 @@
       "states_generated": 408,
       "distinct_states": 976,
       "log": "evidence/logs/tlc_rt_cfg4_no_rtmutex_raw.tlc.log",
-      "log_sha256": "1aa92348df7b8e49c8fe3a37f8f9c9269ef8c53e44da9f4a2d1bddbf902ae03c"
+      "log_sha256": "32bc003757489ef4dbb9d2ae811bfcec48c5ad76be2d03ce3dba23282b17d51b"
     },
     {
       "id": "tlc_rt_cfg5_arena_leaf",
@@ -86,7 +86,7 @@
       "states_generated": 25081,
       "distinct_states": 6988,
       "log": "evidence/logs/tlc_rt_cfg5_arena_leaf.tlc.log",
-      "log_sha256": "4bedf44310edaef68cf1d5b64e71efc0a4685aa7d61c8e5d13900f63ef0d6c83"
+      "log_sha256": "76efaa3ff1eeeb22ed4d2380a18a8bebcb7fc3a6991c87917c7657b171ca992d"
     },
     {
       "id": "tlc_rt_cfg6_rt_no_lateral_steal",
@@ -99,7 +99,7 @@
       "states_generated": 285,
       "distinct_states": 128,
       "log": "evidence/logs/tlc_rt_cfg6_rt_no_lateral_steal.tlc.log",
-      "log_sha256": "04dd9984282b5142030740fea3f6385fb99e28c2a43c454ee80dbadb079925c8"
+      "log_sha256": "aabc27503a6a6c723c0eb05d7219d84142813f473c58dc294d2278f377c6cbe6"
     },
     {
       "id": "tlc_rt_cfg7_rt_higher_prio_steal",
@@ -113,7 +113,7 @@
       "states_generated": 376,
       "distinct_states": 181,
       "log": "evidence/logs/tlc_rt_cfg7_rt_higher_prio_steal.tlc.log",
-      "log_sha256": "7f30f9dc9b60b1a5ba9cd392cb20b57eaa22488e2df5627eeaa4c40818e356ff",
+      "log_sha256": "dc437a4869a17dea29d138e7d95d9c3caa9381363744fa9fed5ed7300f4eae32",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg7_RT_HigherPrioStealDeadlock.txt",
       "trace_sha256": "4786fb5180ed8db9686241669ea7d6b04a6504a4359f2c9eaf5bb59c81286a74"
     },
@@ -129,7 +129,7 @@
       "states_generated": 284,
       "distinct_states": 124,
       "log": "evidence/logs/tlc_rt_cfg8_rq_hrtimer_pi_boost.tlc.log",
-      "log_sha256": "a5d386aa1ae720a7635366a57f8f894fd969e7560830027870e5ade5258684c9",
+      "log_sha256": "c2901b1ea3670bda3ad710dfa51daaa8894c9f4c231ce661ab202410c5ae4c90",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg8_V74rc5_RqHrtimerPiBoost.txt",
       "trace_sha256": "57aa77845dc50dc682387a381d9f2c8ed854bf4edb2402a0036c568d17e1dc9c"
     },
@@ -144,7 +144,7 @@
       "states_generated": 5278,
       "distinct_states": 1512,
       "log": "evidence/logs/tlc_rt_cfg9_option_c_rq_refused.tlc.log",
-      "log_sha256": "0c494ab89ad5408fb9dd3cd297bdd8324ad8d34bd92a8ab1a805435055bdd962"
+      "log_sha256": "8b9d3738b23493fb2483ee8bb178acccd339f05f17d0590276ab5f74f16c6232"
     },
     {
       "id": "tlc_rt_cfg10_rq_lock_pi_boost",
@@ -158,7 +158,7 @@
       "states_generated": 203,
       "distinct_states": 89,
       "log": "evidence/logs/tlc_rt_cfg10_rq_lock_pi_boost.tlc.log",
-      "log_sha256": "2854e36bb470abfb07f8069be1860117db39697ceb105407ce5397f0ee40ff78",
+      "log_sha256": "916a3ec7ee3e58a47678d9b53cdc42cb6c0d1d960349fa4113e41a8dd643e7d7",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg10_V74rc5_RqLockPiBoost.txt",
       "trace_sha256": "75949da592b0a3e9589fbfaf7002c49c38e69f728ee050e33e0eaf1ed1b4a953"
     },
@@ -174,7 +174,7 @@
       "states_generated": 37,
       "distinct_states": 25,
       "log": "evidence/logs/tlc_rt_cfg11_probe_arena_allocates.tlc.log",
-      "log_sha256": "7bb4ceb22cee8b85cfea249e2c9e92b0678124446b7d794e270fcb719a158572",
+      "log_sha256": "beaf566c2be5a092612f81435e4177a0b0f1ebf7b69228086c40047b300c3833",
       "trace": "kernel/locking/rt-spin-trylock/tla/traces/Cfg11_Probe_ArenaLockAllocates.txt",
       "trace_sha256": "75da968520a172154a6c543f77e8df92b713eca2124d379fc09b8333257b246c"
     },
@@ -189,7 +189,7 @@
       "states_generated": 663441,
       "distinct_states": 45564,
       "log": "evidence/logs/tlc_sched_hp_cfg1_normal_safe.tlc.log",
-      "log_sha256": "b805e17d1c9ccc8f3f4cb87890b8937a253026194d17d3630ff5419cac3c1dcf"
+      "log_sha256": "cc13b5f9b7d8eb4a21c6a1c586e62962d6a2cb2e14f86e0df114a43c4fa6c217"
     },
     {
       "id": "tlc_sched_hp_cfg2_npc_aba",
@@ -203,7 +203,7 @@
       "states_generated": 853960,
       "distinct_states": 59881,
       "log": "evidence/logs/tlc_sched_hp_cfg2_npc_aba.tlc.log",
-      "log_sha256": "15fb685d5d5bdf0455570d81437490dc5ca10e66a803f5029adfaf85d462f26f",
+      "log_sha256": "b906c2fcd0be65b9ff62e0364a32d0ec4325eee6f5dd6c46cd89acc38db9c656",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg2_NpcPush_MigrateDisableABA.txt",
       "trace_sha256": "1b441d6739a4bcf4831ef3a0d6b25a577d7718784562ceb727a24d7df5cf9865"
     },
@@ -218,7 +218,7 @@
       "states_generated": 703045,
       "distinct_states": 41994,
       "log": "evidence/logs/tlc_sched_hp_cfg3_under_rqlock_safe.tlc.log",
-      "log_sha256": "fb3969c8d570fbcc638c6d6294a303af1fc0217251e3bc134539a8c8ecec7b29"
+      "log_sha256": "216774af98a93a40037d880d54bb417618f07bef74e119cc51cdc678c610eac3"
     },
     {
       "id": "tlc_sched_hp_cfg4_recheck_safe",
@@ -231,7 +231,7 @@
       "states_generated": 917391,
       "distinct_states": 62224,
       "log": "evidence/logs/tlc_sched_hp_cfg4_recheck_safe.tlc.log",
-      "log_sha256": "c72eefe6c090dd386da0dd0a790cca731a4f930d25aa47a76d1162f975e6c2b1"
+      "log_sha256": "ae7a50bc12050c202bbc34e0201ff633650cd3ec0c8ec34298c59e2ff89275b9"
     },
     {
       "id": "tlc_sched_hp_cfg5_balance_push_safe",
@@ -244,7 +244,7 @@
       "states_generated": 213291,
       "distinct_states": 13408,
       "log": "evidence/logs/tlc_sched_hp_cfg5_balance_push_safe.tlc.log",
-      "log_sha256": "984355470c6b8aaad6ae252d6bfe9b19f762f7bfe5e151894e481698992268bb"
+      "log_sha256": "0e28a8bace1f1f1c0d97a4f4632e04e8ea7c68fda25954a8dec46cfd62fa7f4f"
     },
     {
       "id": "tlc_sched_hp_cfg6_unbound_kthread_aba",
@@ -258,7 +258,7 @@
       "states_generated": 853960,
       "distinct_states": 59881,
       "log": "evidence/logs/tlc_sched_hp_cfg6_unbound_kthread_aba.tlc.log",
-      "log_sha256": "6cb5ac0ffb80ffda4a9040f9f64036f4a05e9e0fbb72eb6e93fc6f481e749fce",
+      "log_sha256": "2b256f522c9e04f5abcc283a4ee0ab199fb9c4b876a5f90472f7faaebb839962",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg6_UnboundKthread_NpcABA.txt",
       "trace_sha256": "1b441d6739a4bcf4831ef3a0d6b25a577d7718784562ceb727a24d7df5cf9865"
     },
@@ -273,7 +273,7 @@
       "states_generated": 460345,
       "distinct_states": 34530,
       "log": "evidence/logs/tlc_sched_hp_cfg7_no_preceding_hotplug_safe.tlc.log",
-      "log_sha256": "666b00abb4433218b984170b09c1645b5092909c8cf1c28e8ab2e9bc8a0978b8"
+      "log_sha256": "add826ace323febd06cafd3e8c15cb668652401128f9ddbcc1954c551b5e7581"
     },
     {
       "id": "tlc_sched_hp_cfg8_prev_gp_waits_for_passes_safe",
@@ -286,7 +286,7 @@
       "states_generated": 643713,
       "distinct_states": 45632,
       "log": "evidence/logs/tlc_sched_hp_cfg8_prev_gp_waits_for_passes_safe.tlc.log",
-      "log_sha256": "a713850735f02b97fc07809c4335ca0a648ed252fb6c75d73ded1bf0e1231013"
+      "log_sha256": "ad6b2977236e5f12dec275647a40b55ff3fc2db3a351f98ec4207f4c409138ae"
     },
     {
       "id": "tlc_sched_hp_cfg9_select_after_rqlock_unlocked_edit",
@@ -300,7 +300,7 @@
       "states_generated": 86900,
       "distinct_states": 6472,
       "log": "evidence/logs/tlc_sched_hp_cfg9_select_after_rqlock_unlocked_edit.tlc.log",
-      "log_sha256": "22dcf94dde1454b3cbb3a67fbbd7a7a6a38b5c75fb3abd34b1cad103457d3971",
+      "log_sha256": "5a5260450e0fbcedbaceab3ba253553c6633a059371a80482249069876f5c35a",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg9_NpcPush_SelectAfterRqLock_UnlockedRqEdit.txt",
       "trace_sha256": "832d706718cca441008da8bd5d5e6c1665e4e235265daef6d520d28453b0ed89"
     },
@@ -315,7 +315,7 @@
       "states_generated": 1720259,
       "distinct_states": 85520,
       "log": "evidence/logs/tlc_sched_hp_cfg10_select_after_rqlock_no_aba_safe.tlc.log",
-      "log_sha256": "c1221bc61443ef886b76b93ab1eb129b156549b880e50eee86a186b291f335f6"
+      "log_sha256": "7ab780a21ec3c1acc3a6252f1c27ee3921decd6364cb2dba7f43d3779de24b01"
     },
     {
       "id": "tlc_sched_hp_cfg11_select_after_rqlock_double_clock",
@@ -329,7 +329,7 @@
       "states_generated": 3703,
       "distinct_states": 378,
       "log": "evidence/logs/tlc_sched_hp_cfg11_select_after_rqlock_double_clock.tlc.log",
-      "log_sha256": "b6b29edf908e47c697d5995e2149f72ba416413751576ab13b210cde9d14f828",
+      "log_sha256": "8a65492f1451c8c3403170321cc756ffb28bee8c0b0f9efd386414d2ed40041c",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg11_BalancePush_SelectAfterRqLock_DoubleClock.txt",
       "trace_sha256": "fd3d4182f09907b0efacc30519144e7469eaff6d5bd7e26f6c677244f84d6296"
     },
@@ -345,7 +345,7 @@
       "states_generated": 3703,
       "distinct_states": 378,
       "log": "evidence/logs/tlc_sched_hp_cfg12_select_in_checks_double_clock.tlc.log",
-      "log_sha256": "122fae858b050affe48975212db2f72a859c86dc5b83a0a580749e78299d1fd0",
+      "log_sha256": "e006e3a7c58cfc77103bca1af1d8ead63750d21e50578c81a1c92821a9ae33d0",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg12_BalancePush_SelectInChecks_DoubleClock.txt",
       "trace_sha256": "6db07bc7588bd604c32f21ff49089aea3d1d284bae2ec8b4b13a905dd2ebe8a0"
     },
@@ -360,7 +360,7 @@
       "states_generated": 1505817,
       "distinct_states": 63840,
       "log": "evidence/logs/tlc_sched_hp_cfg13_npc_select_in_checks_skipclock_safe.tlc.log",
-      "log_sha256": "8352f2362689911933c42c62804ee863a24677824f09890085d8ca399f887497"
+      "log_sha256": "bb3c72ddfbf23dd925b613d30e4d01389cc75fc3dae221a311c7f6a4a45ffefd"
     },
     {
       "id": "tlc_sched_hp_cfg14_balance_select_in_checks_skipclock_safe",
@@ -373,7 +373,7 @@
       "states_generated": 231118,
       "distinct_states": 11312,
       "log": "evidence/logs/tlc_sched_hp_cfg14_balance_select_in_checks_skipclock_safe.tlc.log",
-      "log_sha256": "225069ffee101fa36326ff8ba7360a5782fbf8da325d6a124768a203f34804ae"
+      "log_sha256": "f45a735dfdebc2684dd3a540b07929b893bd7f8abd6fe398fb6be14dfe199bab"
     },
     {
       "id": "tlc_sched_hp_cfg15_kthread_select_in_checks_skipclock_safe",
@@ -386,7 +386,7 @@
       "states_generated": 1505817,
       "distinct_states": 63840,
       "log": "evidence/logs/tlc_sched_hp_cfg15_kthread_select_in_checks_skipclock_safe.tlc.log",
-      "log_sha256": "dd014751a6b7ea3e8055a40862aab78fa042be6b79ab55529b996478d37c8904"
+      "log_sha256": "45b6f880ac6da5ef2afa898186a7b5fd35bc8992109fb011ed16e0fcb25620d5"
     },
     {
       "id": "tlc_sched_hp_cfg16_skipclock_fallback_reached",
@@ -400,7 +400,7 @@
       "states_generated": 3703,
       "distinct_states": 378,
       "log": "evidence/logs/tlc_sched_hp_cfg16_skipclock_fallback_reached.tlc.log",
-      "log_sha256": "a51ba7966824c53f6ace73cc252aba48c3e774692bc0a97b7c296a54cce58884",
+      "log_sha256": "40c978c3abfeec64f1e3f83e1aa877b210f78773d47402e0716d661c730cccf9",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg16_BalancePush_SelectInChecksSkipClock_FallbackReached.txt",
       "trace_sha256": "5221a4f2e6ba256c6bdd1d21aeb1459ebfeebc09d9a01b4e7c5aff890ace1b71"
     },
@@ -416,7 +416,7 @@
       "states_generated": 1732871,
       "distinct_states": 95524,
       "log": "evidence/logs/tlc_sched_hp_cfg17_tip_fallback_aba.tlc.log",
-      "log_sha256": "81df9146b9ffc567eb0d2a99a81771169fb1c006196e679cd1e3448f294d6aaf",
+      "log_sha256": "05c1b40a815a08003e1a8debe26a2b51eb84f5617076e721d2c93514207b0277",
       "trace": "kernel/sched/hotplug-push/tla/traces/Cfg17_NpcPush_TipWithFallback_ABA.txt",
       "trace_sha256": "a02d5095eed5f3632c2541fe75104b7ca16d7715747add85f800bc8433301904"
     },
@@ -431,7 +431,7 @@
       "states_generated": 1800352,
       "distinct_states": 97746,
       "log": "evidence/logs/tlc_sched_hp_cfg18_tip_fallback_lock_clock_safe.tlc.log",
-      "log_sha256": "bb0be6fbeec74bdaec924426be8af0c368f3d8d785bd506e8f31ec23aa84e43a"
+      "log_sha256": "53f9b93e19d9a063df1864211fb3273f09803e33b42e86b9f27ded56ed9041a7"
     },
     {
       "id": "tlc_sched_hp_cfg19_tip_balance_fallback_safe",
@@ -444,7 +444,7 @@
       "states_generated": 249248,
       "distinct_states": 15532,
       "log": "evidence/logs/tlc_sched_hp_cfg19_tip_balance_fallback_safe.tlc.log",
-      "log_sha256": "85a1e339a5f8d8a9c73a7079d3ce1e83a2e085660c13ce392048ecbbaa487545"
+      "log_sha256": "99b68b1d4040cd6f405a958ac1b57eb4103516bbf1c8e57b1273201ab4e69bbb"
     },
     {
       "id": "tlc_raw_local_safe",
@@ -457,7 +457,7 @@
       "states_generated": 52,
       "distinct_states": 33,
       "log": "evidence/logs/tlc_raw_local_safe.tlc.log",
-      "log_sha256": "f2835697188595a329e9bafa255ef36be4c192ad9d204c6ff7502d97e960820f"
+      "log_sha256": "50eaa5196407d5e1d7b0dffef75c93451a1b781fa82d0b0044a3b56008903da4"
     },
     {
       "id": "tlc_raw_local_broken_no_flag",
@@ -471,9 +471,70 @@
       "states_generated": 19,
       "distinct_states": 18,
       "log": "evidence/logs/tlc_raw_local_broken_no_flag.tlc.log",
-      "log_sha256": "99302ae0181d71edabec58408d7d606588b08e6a258e1f47eda1cfa0312ab1cd",
+      "log_sha256": "2998cc46c536d9f3b1060f8996d1ed96afd2d5df81c95cc0207c65f559398db1",
       "trace": "kernel/locking/raw-local-trylock/tla/traces/Cfg_BrokenNoAcquiredFlag.txt",
-      "trace_sha256": "f452a3a593e7265ea86af5eeede0abb0e94229ebf5ead6005fc8cbd957fb23d6"
+      "trace_sha256": "76957a9c9a7930e6313b003649663d1f8798388811689040e1350a2688f9fdeb"
+    },
+    {
+      "id": "tlc_raw_local_v74rc5_safe",
+      "tool": "tlc",
+      "tla": "kernel/locking/raw-local-trylock/tla/RawLocalTrylock.tla",
+      "cfg": "kernel/locking/raw-local-trylock/tla/Cfg_V74rc5_LocalTrylock.cfg",
+      "expect": "pass",
+      "status": "VERIFIED_PASS",
+      "exit_code": 0,
+      "states_generated": 191,
+      "distinct_states": 124,
+      "log": "evidence/logs/tlc_raw_local_v74rc5_safe.tlc.log",
+      "log_sha256": "670dd55a1fe3598805baae1ca3ddaa7feda6e1613e535157028ecb3212fdd364"
+    },
+    {
+      "id": "tlc_raw_local_v74rc5_probe_hardirq_window",
+      "tool": "tlc",
+      "tla": "kernel/locking/raw-local-trylock/tla/RawLocalTrylock.tla",
+      "cfg": "kernel/locking/raw-local-trylock/tla/Cfg_V74rc5_Probe_HardIrqBetweenReadAndWrite.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "ProbeNoNestedAcquire",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 21,
+      "distinct_states": 17,
+      "log": "evidence/logs/tlc_raw_local_v74rc5_probe_hardirq_window.tlc.log",
+      "log_sha256": "97eb1848579c4cee3b8be9da38f3da2d986ed4d624bfc7e066c4210e25540235",
+      "trace": "kernel/locking/raw-local-trylock/tla/traces/Cfg_V74rc5_Probe_HardIrqBetweenReadAndWrite.txt",
+      "trace_sha256": "9f3aa9c23bc1e3e42ce16de73474ecaed218d2b3010599ddc83739fb4b215c8d"
+    },
+    {
+      "id": "tlc_raw_local_v74rc5_outside_flag_hardirq",
+      "tool": "tlc",
+      "tla": "kernel/locking/raw-local-trylock/tla/RawLocalTrylock.tla",
+      "cfg": "kernel/locking/raw-local-trylock/tla/Cfg_V74rc5_SectionOutsideFlag_HardIrq.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "MutualExclusion",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 16,
+      "distinct_states": 13,
+      "log": "evidence/logs/tlc_raw_local_v74rc5_outside_flag_hardirq.tlc.log",
+      "log_sha256": "8c92018dc6fc5fde89a9f316554899166b212ae74db80dac69d4f079deecb795",
+      "trace": "kernel/locking/raw-local-trylock/tla/traces/Cfg_V74rc5_SectionOutsideFlag_HardIrq.txt",
+      "trace_sha256": "9758c75d09ecec73f99933a8699668dec781999ce76938aff9a34a5ba9e81ca5"
+    },
+    {
+      "id": "tlc_raw_local_v74rc5_outside_flag_nmi",
+      "tool": "tlc",
+      "tla": "kernel/locking/raw-local-trylock/tla/RawLocalTrylock.tla",
+      "cfg": "kernel/locking/raw-local-trylock/tla/Cfg_V74rc5_SectionOutsideFlag_Nmi.cfg",
+      "expect": "invariant_violation",
+      "expected_property": "MutualExclusion",
+      "status": "VERIFIED_COUNTEREXAMPLE",
+      "exit_code": 12,
+      "states_generated": 19,
+      "distinct_states": 18,
+      "log": "evidence/logs/tlc_raw_local_v74rc5_outside_flag_nmi.tlc.log",
+      "log_sha256": "0b7861854b1e17a343ba69009269b17490f5901f2a60ebcb90e08fc605394d65",
+      "trace": "kernel/locking/raw-local-trylock/tla/traces/Cfg_V74rc5_SectionOutsideFlag_Nmi.txt",
+      "trace_sha256": "a8bc6c1d28b59ec6e59a6efcbf511df45756220287d3d71bce2eddc38566a4e7"
     },
     {
       "id": "tlc_slub_nolock_safe",
@@ -486,7 +547,7 @@
       "states_generated": 49331,
       "distinct_states": 11775,
       "log": "evidence/logs/tlc_slub_nolock_safe.tlc.log",
-      "log_sha256": "49aba56fd8347e69884169ec71330608ebd6eec8c384c4459c5f3badde08ee30"
+      "log_sha256": "f47018e9bd8ff64fe2c03c8c191c62433722a4fae0e87aae24a4b8edd0b2db11"
     },
     {
       "id": "tlc_slub_broken_reentry",
@@ -500,7 +561,7 @@
       "states_generated": 54,
       "distinct_states": 22,
       "log": "evidence/logs/tlc_slub_broken_reentry.tlc.log",
-      "log_sha256": "a8fa375de8ca31da1dba181aa7ef092bcd5d416d8d7b2712058ceb109562c0f2",
+      "log_sha256": "b8cd1c6d88f3ff52db57b69094487e150a71cdfbcbb9b49c1cfa40878e9c69c7",
       "trace": "kernel/mm/slub-nolock/tla/traces/Cfg_SlubBrokenReentry.txt",
       "trace_sha256": "192e2adae215c448ac214ebefb4709b6ae8abc30eac38a3877790583c407c6db"
     },
@@ -515,7 +576,7 @@
       "states_generated": 88,
       "distinct_states": 56,
       "log": "evidence/logs/tlc_deferred_free_safe.tlc.log",
-      "log_sha256": "05092f43f57df018a39621fb1b4f16a9e642fe799c3bebc86c8485474eb3bd82"
+      "log_sha256": "2c174b5e81fa41430406c351aa93a43ae379efc0b1aa30418de35f79c58b8318"
     },
     {
       "id": "tlc_deferred_free_broken_wake",
@@ -529,7 +590,7 @@
       "states_generated": 51,
       "distinct_states": 38,
       "log": "evidence/logs/tlc_deferred_free_broken_wake.tlc.log",
-      "log_sha256": "d81a92b7efc1b14a7b2f7b937946684ed1e5fdda4b6e6e147d38887f8faca548",
+      "log_sha256": "53196159b656f197b0dde2b21ced7754a9c430b61d1d27a0b31031c10e1193d7",
       "trace": "kernel/mm/deferred-free/tla/traces/Cfg_DeferredFreeBrokenWake.txt",
       "trace_sha256": "1bfc6afa3c1d940d838a45dc88c5844e523fe0b9b20b51cc7dee371565d45c18"
     },
@@ -544,7 +605,7 @@
       "states_generated": 353,
       "distinct_states": 120,
       "log": "evidence/logs/tlc_exec_context_safe.tlc.log",
-      "log_sha256": "f6df741ddf79991a4a3812f5f01912e7be76538051fa33d4ccb1f733a80fc753"
+      "log_sha256": "9644b4003c795da447f8ae0ff7d719e5c60506633fb7bee248e59c49a45ec2d4"
     },
     {
       "id": "tlc_exec_context_broken_rt_under_raw",
@@ -558,7 +619,7 @@
       "states_generated": 22,
       "distinct_states": 13,
       "log": "evidence/logs/tlc_exec_context_broken_rt_under_raw.tlc.log",
-      "log_sha256": "f220a359899970766b139c5ff6d478b88839769eed56210a21c55423c0662f50",
+      "log_sha256": "96ac9f1980b463322a442e19b987308f83fe5d189f41ec9d4ccc4d5902042c6d",
       "trace": "kernel/locking/execution-context/tla/traces/Cfg_ExecutionContextBrokenRtUnderRaw.txt",
       "trace_sha256": "c7efe939f0e58f7846fde53a6f243879e7e8733e0704f06a37b0407275d12ec4"
     },
@@ -573,7 +634,7 @@
       "states_generated": 91,
       "distinct_states": 25,
       "log": "evidence/logs/tlc_bpf_arena_lifecycle_safe.tlc.log",
-      "log_sha256": "09b93ba530cb7ba19bd3c771e5a35e577c9ccc631f18e1dc4753c428e782b45f"
+      "log_sha256": "674c4bfe561e6b2392c5aedec8436bb349baf470dacac3a3b3b97df2ca24af52"
     },
     {
       "id": "tlc_bpf_arena_broken_rollback",
@@ -587,7 +648,7 @@
       "states_generated": 7,
       "distinct_states": 5,
       "log": "evidence/logs/tlc_bpf_arena_broken_rollback.tlc.log",
-      "log_sha256": "c6bf60371248574fa68ebc16a387179dd0c799cb0b743fb86c667746f0672b34",
+      "log_sha256": "fd10887f3aec8a7cf40c7e3d87af15235bd6cb0d366563e3351844215891251c",
       "trace": "kernel/bpf/arena-range-tree/tla/traces/Cfg_BpfArenaBrokenRollback.txt",
       "trace_sha256": "e4ab1144457d024dea0aa37c627b1fc12e2c3611564634087215500d1dc6e159"
     },

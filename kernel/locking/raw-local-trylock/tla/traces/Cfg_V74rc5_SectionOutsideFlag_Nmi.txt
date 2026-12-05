@@ -1,0 +1,58 @@
+Error: Invariant MutualExclusion is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = FALSE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "idle", HardIRQ |-> "idle", NMI |-> "idle"]
+/\ activeCtx = "Task"
+
+State 2: <EnterHardIRQ line 94, col 5 to line 100, col 83 of module RawLocalTrylock>
+/\ inCS = {}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "idle", HardIRQ |-> "idle", NMI |-> "idle"]
+/\ activeCtx = "HardIRQ"
+
+State 3: <FlagRead line 249, col 5 to line 258, col 45 of module RawLocalTrylock>
+/\ inCS = {"HardIRQ"}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "Task"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "idle", HardIRQ |-> "write_flag", NMI |-> "idle"]
+/\ activeCtx = "HardIRQ"
+
+State 4: <EnterNMI_FromHardIRQ line 118, col 5 to line 123, col 95 of module RawLocalTrylock>
+/\ inCS = {"HardIRQ"}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "HardIRQ"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "idle", HardIRQ |-> "write_flag", NMI |-> "idle"]
+/\ activeCtx = "NMI"
+
+State 5: <FlagRead line 249, col 5 to line 258, col 45 of module RawLocalTrylock>
+/\ inCS = {"HardIRQ", "NMI"}
+/\ savedIrqIrq = FALSE
+/\ touchedRtMutex = FALSE
+/\ nmiReturnCtx = "HardIRQ"
+/\ irqDisabled = TRUE
+/\ savedIrqTask = FALSE
+/\ acquired = FALSE
+/\ pc = [Task |-> "idle", HardIRQ |-> "write_flag", NMI |-> "write_flag"]
+/\ activeCtx = "NMI"
+
+19 states generated, 18 distinct states found, 6 states left on queue.

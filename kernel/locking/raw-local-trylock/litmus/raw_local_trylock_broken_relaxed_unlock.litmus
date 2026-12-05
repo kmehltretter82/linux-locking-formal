@@ -8,6 +8,9 @@ C raw_local_trylock_broken_relaxed_unlock
  * sheaf_data write past the lock release so a subsequent acquirer observes
  * stale data or loses an update!
  *
+ * P0 and P1 are two CPUs.  The reordering needs a second CPU; it does not
+ * arise between a task and a hardirq or NMI on the same CPU.
+ *
  * Verify with herd7 (requires linux-kernel.cat from tools/memory-model/):
  *   herd7 -conf linux-kernel.cfg raw_local_trylock_broken_relaxed_unlock.litmus
  *)

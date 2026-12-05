@@ -1,0 +1,96 @@
+diff --git a/kernel/bpf/Kconfig b/kernel/bpf/Kconfig
+index 98493e32d..a349b09a3 100644
+--- a/kernel/bpf/Kconfig
++++ b/kernel/bpf/Kconfig
+@@ -127,4 +127,12 @@ config BPF_JIT_KASAN
+ 	  automatically enabled if the needed set of KASAN and BPF
+ 	  configuration options is enabled.
+ 
++config BPF_RANGE_TREE_KUNIT_TEST
++	bool "KUnit tests for the BPF arena range tree" if !KUNIT_ALL_TESTS
++	depends on BPF_SYSCALL && MMU && 64BIT && KUNIT=y
++	default KUNIT_ALL_TESTS
++	help
++	  Deterministic tests for kernel/bpf/range_tree.c, including
++	  rollback after allocation failure.
++
+ endmenu # "BPF subsystem"
+diff --git a/kernel/bpf/Makefile b/kernel/bpf/Makefile
+index 269810b12..955bc711d 100644
+--- a/kernel/bpf/Makefile
++++ b/kernel/bpf/Makefile
+@@ -76,3 +76,4 @@ CFLAGS_REMOVE_queue_stack_maps.o = $(CC_FLAGS_FTRACE)
+ CFLAGS_REMOVE_lpm_trie.o = $(CC_FLAGS_FTRACE)
+ CFLAGS_REMOVE_ringbuf.o = $(CC_FLAGS_FTRACE)
+ CFLAGS_REMOVE_rqspinlock.o = $(CC_FLAGS_FTRACE)
++obj-$(CONFIG_BPF_RANGE_TREE_KUNIT_TEST) += range_tree_kunit.o
+diff --git a/kernel/bpf/range_tree.c b/kernel/bpf/range_tree.c
+index 2460e78d6..15b588377 100644
+--- a/kernel/bpf/range_tree.c
++++ b/kernel/bpf/range_tree.c
+@@ -199,7 +199,6 @@ int is_range_tree_set(struct range_tree *rt, u32 start, u32 len)
+ int range_tree_set(struct range_tree *rt, u32 start, u32 len)
+ {
+ 	u32 last = start + len - 1;
+-	struct range_node *new_rn = NULL;
+ 	struct range_node *right;
+ 	struct range_node *left;
+ 	int err;
+@@ -209,19 +208,20 @@ int range_tree_set(struct range_tree *rt, u32 start, u32 len)
+ 	if (left && left->rn_start <= start && left->rn_last >= last)
+ 		return 0;
+ 
+-	left = range_it_iter_first(rt, start - 1, start - 1);
+-	right = range_it_iter_first(rt, last + 1, last + 1);
+-	if (!left && !right) {
+-		new_rn = kmalloc_nolock(sizeof(struct range_node),
+-					__GFP_ACCOUNT, NUMA_NO_NODE);
+-		if (!new_rn)
+-			return -ENOMEM;
+-	}
+-
+ 	/* Clear out everything in the range we want to set. */
+ 	err = range_tree_clear(rt, start, len);
+ 	if (err)
+-		goto out_free_new;
++		return err;
++
++	/* Do we have a left-adjacent range ? */
++	left = range_it_iter_first(rt, start - 1, start - 1);
++	if (left && left->rn_last + 1 != start)
++		return -EFAULT;
++
++	/* Do we have a right-adjacent range ? */
++	right = range_it_iter_first(rt, last + 1, last + 1);
++	if (right && right->rn_start != last + 1)
++		return -EFAULT;
+ 
+ 	if (left && right) {
+ 		/* Combine left and right adjacent ranges */
+@@ -241,16 +241,14 @@ int range_tree_set(struct range_tree *rt, u32 start, u32 len)
+ 		right->rn_start = start;
+ 		range_it_insert(right, rt);
+ 	} else {
+-		/* No adjacent ranges; use the pre-allocated node */
+-		new_rn->rn_start = start;
+-		new_rn->rn_last = last;
+-		range_it_insert(new_rn, rt);
++		left = kmalloc_nolock(sizeof(struct range_node), __GFP_ACCOUNT, NUMA_NO_NODE);
++		if (!left)
++			return -ENOMEM;
++		left->rn_start = start;
++		left->rn_last = last;
++		range_it_insert(left, rt);
+ 	}
+ 	return 0;
+-
+-out_free_new:
+-	kfree_nolock(new_rn);
+-	return err;
+ }
+ 
+ void range_tree_destroy(struct range_tree *rt)
+ M kernel/bpf/Kconfig
+ M kernel/bpf/Makefile
+ M kernel/bpf/range_tree.c
+?? kernel/bpf/range_tree_kunit.c

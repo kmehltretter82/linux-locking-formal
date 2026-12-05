@@ -1,0 +1,270 @@
+p3.2/slab94fa/lockdep-hrtimer-kvm/boot-01.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#1:setprio->rq_lock)
+    CPU#0: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2f308
+    CPU#1: setprio wants rq_lock 0xffff88803eb2f308 holds wait_lock 0xffff888004445000, pi_lock 0xffff888006642c58
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#3: lock wants wait_lock 0xffff888004445000
+p3.2/slab94fa/lockdep-hrtimer-kvm/boot-02.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#3:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#1: rq_lock wants lock? 0xffff88803ea2f308
+    CPU#2: idle
+    CPU#3: setprio wants rq_lock 0xffff88803ea2f308 holds wait_lock 0xffff888004445000, pi_lock 0xffff88800673ac58
+p3.2/slab94fa/lockdep-hrtimer-kvm/boot-03.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#1:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#1: setprio wants rq_lock 0xffff88803ea2f308 holds wait_lock 0xffff888004445000, pi_lock 0xffff88800691ac58
+    CPU#2: rq_lock wants lock? 0xffff88803ea2f308
+    CPU#3: csd_lock_wait
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-01.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005862090
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: csd_lock_wait
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-02.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888004bccf90
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-03.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#1: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#2: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880053d0910
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-04.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#3:setprio->rq_lock)
+    CPU#0: csd_lock_wait
+    CPU#1: csd_lock_wait
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#3: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880051da090
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-05.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff88800500cf90
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: csd_lock_wait
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-06.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005140910
+    CPU#1: double_rq_lock wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: rq_lock wants lock? 0xffff88803eb2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-07.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888004bd2090
+    CPU#1: csd_lock_wait
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: running
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-08.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: rq_lock wants lock? 0xffff88803eaac708
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880052ab810
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-09.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880053a2090
+    CPU#1: rq_lock wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: rq_lock wants lock? 0xffff88803eb2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-10.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: rq_lock wants lock? 0xffff88803eaac708
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888005c0a090
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-11.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#2: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff88800580a090
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-12.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#2:setprio->rq_lock)
+    CPU#0: running
+    CPU#1: running
+    CPU#2: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888005348910
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-13.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005170910
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: rq_lock wants lock? 0xffff88803eb2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-14.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888004bb2090
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: unlock_wake wants pi_lock 0xffff888004bb2090 holds wakee 0xffff888004bb1780
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-15.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: rq_lock wants lock? 0xffff88803eaac708
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888004f42090
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-16.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888004a10910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: lock wants wait_lock 0xffff8880034467e0
+    CPU#3: unlock_wake wants pi_lock 0xffff888004a10910 holds wakee 0xffff888004a10000
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-17.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880052f6710
+    CPU#1: rq_lock wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: rq_lock wants lock? 0xffff88803eb2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-18.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+    CPU#2: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888005c03810
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-19.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888004fecf90
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: lock wants wait_lock 0xffff8880034467e0
+    CPU#3: csd_lock_wait
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-20.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880053fa090
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: csd_lock_wait
+    CPU#3: rq_lock wants lock? 0xffff88803eaac708
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-21.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: rq_lock wants lock? 0xffff88803eaac708
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880050e8910
+    CPU#3: unlock_wake wants pi_lock 0xffff88800512cf90 holds wakee 0xffff88800512c680
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-22.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888003f4e710
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: unlock_wake wants pi_lock 0xffff888003f4e710 holds wakee 0xffff888003f4de00
+    CPU#3: unlock_wake wants pi_lock 0xffff888003f4e710 holds wakee 0xffff888003f4de00
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-23.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888005382090
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: csd_lock_wait
+    CPU#3: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+p3.2/slab94fa/prod-hrtimer-kvm-24/boot-24.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880052da090
+    CPU#1: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888005160900, pi_lock 0xffff8880052d3810
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: __rwbase_read_lock wants lock? 0xffff888005160900
+p3.2/v74rc5/lockdep-hrtimer-kvm/boot-01.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#1: rq_lock wants lock? 0xffff88803ea2f308
+    CPU#2: setprio wants rq_lock 0xffff88803ea2f308 holds wait_lock 0xffff888004445000, pi_lock 0xffff888004ffac58
+    CPU#3: csd_lock_wait
+p3.2/v74rc5/lockdep-hrtimer-kvm/boot-02.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:block->pi_lock)
+    CPU#0: block wants pi_lock 0xffff888006a70a18 holds wait_lock 0xffff88800444a180
+    CPU#1: unlock [bpf] wants wait_lock 0xffff88800444a180 holds owns 0xffff88800444a180
+    CPU#2: lock wants wait_lock 0xffff88800444a180
+    CPU#3: lock wants wait_lock 0xffff88800444a180
+p3.2/v74rc5/lockdep-hrtimer-kvm/boot-03.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaaf308 holds wait_lock 0xffff888004445000, pi_lock 0xffff8880064d8a18
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#2: lock wants wait_lock 0xffff888004445000
+    CPU#3: lock wants wait_lock 0xffff888004445000
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-01.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#3:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+    CPU#3: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888005492090
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-02.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#2:setprio->rq_lock)
+    CPU#0: lock wants wait_lock 0xffff8880034467e0
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888004ec6710
+    CPU#3: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-03.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880051a0910
+    CPU#1: unlock_wake wants pi_lock 0xffff8880051a0910 holds wakee 0xffff8880051a0000
+    CPU#2: unlock_wake wants pi_lock 0xffff8880051a0910 holds wakee 0xffff8880051a0000
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-04.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005560910
+    CPU#1: unlock_wake wants pi_lock 0xffff888005434f90 holds wakee 0xffff888005434680
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: ___task_rq_lock wants lock? 0xffff88803eb2c708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-05.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: ___task_rq_lock wants lock? 0xffff88803eaac708
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888004618910
+    CPU#3: running
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-06.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff88800590b810
+    CPU#1: lock_hrtimer_base wants lock? 0xffff88803eb1c600
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2c708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-07.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff88800558a090
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-08.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880049ca090
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: lock wants wait_lock 0xffff888003444500
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-09.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005644f90
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: csd_lock_wait
+    CPU#3: running
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-10.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888004608910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-11.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888003f38910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-12.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#1:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888005554f90
+    CPU#2: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-13.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880051ba090
+    CPU#1: running
+    CPU#2: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#3: csd_lock_wait
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-14.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#1: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#2: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff88800370cf90
+    CPU#3: lock wants wait_lock 0xffff8880034467e0
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-15.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff88800530e710
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: csd_lock_wait
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-16.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff88800559a090
+    CPU#1: rq_lock wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: csd_lock_wait
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-17.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888003f48910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-18.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888003533810
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: csd_lock_wait
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-19.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888005613810
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: csd_lock_wait
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-20.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888004bd8910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: lock wants wait_lock 0xffff888003444500
+    CPU#3: lock wants wait_lock 0xffff888003444500
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-21.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888005523810
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: rq_lock wants lock? 0xffff88803eaac708
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-22.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#3:setprio->rq_lock)
+    CPU#0: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2c708
+    CPU#1: rq_lock wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#3: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880051b6710
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-23.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880053dcf90
+    CPU#1: running
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: csd_lock_wait
+p3.2/v74rc5/prod-hrtimer-kvm-24/boot-24.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005232090
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#2: rq_lock wants lock? 0xffff88803eaac708
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708

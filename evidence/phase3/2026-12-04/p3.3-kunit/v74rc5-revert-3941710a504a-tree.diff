@@ -1,0 +1,62 @@
+diff --git a/kernel/bpf/Kconfig b/kernel/bpf/Kconfig
+index 98493e32d..a349b09a3 100644
+--- a/kernel/bpf/Kconfig
++++ b/kernel/bpf/Kconfig
+@@ -127,4 +127,12 @@ config BPF_JIT_KASAN
+ 	  automatically enabled if the needed set of KASAN and BPF
+ 	  configuration options is enabled.
+ 
++config BPF_RANGE_TREE_KUNIT_TEST
++	bool "KUnit tests for the BPF arena range tree" if !KUNIT_ALL_TESTS
++	depends on BPF_SYSCALL && MMU && 64BIT && KUNIT=y
++	default KUNIT_ALL_TESTS
++	help
++	  Deterministic tests for kernel/bpf/range_tree.c, including
++	  rollback after allocation failure.
++
+ endmenu # "BPF subsystem"
+diff --git a/kernel/bpf/Makefile b/kernel/bpf/Makefile
+index 269810b12..955bc711d 100644
+--- a/kernel/bpf/Makefile
++++ b/kernel/bpf/Makefile
+@@ -76,3 +76,4 @@ CFLAGS_REMOVE_queue_stack_maps.o = $(CC_FLAGS_FTRACE)
+ CFLAGS_REMOVE_lpm_trie.o = $(CC_FLAGS_FTRACE)
+ CFLAGS_REMOVE_ringbuf.o = $(CC_FLAGS_FTRACE)
+ CFLAGS_REMOVE_rqspinlock.o = $(CC_FLAGS_FTRACE)
++obj-$(CONFIG_BPF_RANGE_TREE_KUNIT_TEST) += range_tree_kunit.o
+diff --git a/kernel/bpf/range_tree.c b/kernel/bpf/range_tree.c
+index 2460e78d6..2e1e61333 100644
+--- a/kernel/bpf/range_tree.c
++++ b/kernel/bpf/range_tree.c
+@@ -143,22 +143,16 @@ int range_tree_clear(struct range_tree *rt, u32 start, u32 len)
+ 		if (rn->rn_start < start && rn->rn_last > last) {
+ 			u32 old_last = rn->rn_last;
+ 
+-			/*
+-			 * Pre-allocate the right-half node before modifying
+-			 * the tree. If allocation fails we return -ENOMEM
+-			 * without altering the range tree.
+-			 */
+-			new_rn = kmalloc_nolock(sizeof(struct range_node),
+-						__GFP_ACCOUNT, NUMA_NO_NODE);
+-			if (!new_rn)
+-				return -ENOMEM;
+-
+ 			/* Overlaps with the entire clearing range */
+ 			range_it_remove(rn, rt);
+ 			rn->rn_last = start - 1;
+ 			range_it_insert(rn, rt);
+ 
+-			/* Add right-half range */
++			/* Add a range */
++			new_rn = kmalloc_nolock(sizeof(struct range_node), __GFP_ACCOUNT,
++						NUMA_NO_NODE);
++			if (!new_rn)
++				return -ENOMEM;
+ 			new_rn->rn_start = last + 1;
+ 			new_rn->rn_last = old_last;
+ 			range_it_insert(new_rn, rt);
+ M kernel/bpf/Kconfig
+ M kernel/bpf/Makefile
+ M kernel/bpf/range_tree.c
+?? kernel/bpf/range_tree_kunit.c

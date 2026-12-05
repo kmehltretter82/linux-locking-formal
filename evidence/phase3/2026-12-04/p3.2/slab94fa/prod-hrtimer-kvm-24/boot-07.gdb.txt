@@ -1,0 +1,235 @@
+virt_spin_lock (lock=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt-spinlock.h:146
+146			goto __retry;
+  Id   Target Id                    Frame 
+* 1    Thread 1.1 (CPU#0 [running]) virt_spin_lock (lock=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt-spinlock.h:146
+  2    Thread 1.2 (CPU#1 [running]) 0xffffffff813b3e4d in csd_lock_wait (csd=0xffff88803eb30800) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:402
+  3    Thread 1.3 (CPU#2 [running]) virt_spin_lock (lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt-spinlock.h:146
+  4    Thread 1.4 (CPU#3 [running]) native_pause () at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/vdso/processor.h:13
+
+Thread 4 (Thread 1.4 (CPU#3 [running])):
+#0  native_pause () at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/vdso/processor.h:13
+#1  cpu_relax () at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/vdso/processor.h:18
+#2  csd_lock_wait (csd=0xffff88803eb30840) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:402
+#3  smp_call_function_many_cond (mask=<optimized out>, func=func@entry=0xffffffff8128e280 <flush_tlb_func>, info=info@entry=0xffffc90000583b00, scf_flags=scf_flags@entry=3, cond_func=cond_func@entry=0xffffffff8128d9b0 <should_flush_tlb>) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:1028
+#4  0xffffffff813b43c1 in on_each_cpu_cond_mask (cond_func=cond_func@entry=0xffffffff8128d9b0 <should_flush_tlb>, func=func@entry=0xffffffff8128e280 <flush_tlb_func>, info=info@entry=0xffffc90000583b00, wait=wait@entry=true, mask=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:1195
+#5  0xffffffff8128e906 in native_flush_tlb_multi (cpumask=<optimized out>, info=0xffffc90000583b00) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/tlb.c:1360
+#6  0xffffffff8128208c in kvm_flush_tlb_multi (cpumask=<optimized out>, info=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/arch/x86/kernel/kvm.c:716
+#7  0xffffffff8128ebe9 in __flush_tlb_multi (info=0xffffffffffffffff, cpumask=0x7fe64ffb0000) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt.h:46
+#8  flush_tlb_multi (info=0xffffffffffffffff, cpumask=0x7fe64ffb0000) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/tlb.c:1367
+#9  flush_tlb_mm_range (mm=0xffff888004bacfc0, start=140627161055232, end=140627161059328, stride_shift=stride_shift@entry=12, freed_tables=64, freed_tables@entry=false) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/tlb.c:1441
+#10 0xffffffff815b7df0 in flush_tlb_page (vma=0xffffc90000583cf0, a=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/tlbflush.h:352
+#11 ptep_clear_flush (vma=vma@entry=0xffff888003fb66c0, address=<optimized out>, ptep=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/mm/pgtable-generic.c:116
+#12 0xffffffff815a014c in wp_page_copy (vmf=0xffffc90000583c90) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:4170
+#13 do_wp_page (vmf=vmf@entry=0xffffc90000583c90) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:4569
+#14 0xffffffff815a2d1f in handle_pte_fault (vmf=0xffffc90000583c90) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:6716
+#15 __handle_mm_fault (vma=vma@entry=0xffff888003fb66c0, address=address@entry=140627161059296, flags=flags@entry=533) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:6841
+#16 0xffffffff815a3bf8 in handle_mm_fault (vma=vma@entry=0xffff888003fb66c0, address=address@entry=140627161059296, flags=flags@entry=533, regs=regs@entry=0xffffc90000583e08) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:7008
+#17 0xffffffff8128aad2 in do_user_addr_fault (regs=regs@entry=0xffffc90000583e08, error_code=error_code@entry=3, address=address@entry=140627161059296) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/fault.c:1394
+#18 0xffffffff81fc5a09 in handle_page_fault (address=140627161059296, error_code=3, regs=0xffffc90000583e08) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/fault.c:1483
+#19 exc_page_fault (regs=0xffffc90000583e08, error_code=3) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/fault.c:1536
+#20 0xffffffff8100135b in asm_exc_page_fault () at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/idtentry.h:595
+#21 0x0000000000000000 in ?? ()
+
+Thread 3 (Thread 1.3 (CPU#2 [running])):
+#0  virt_spin_lock (lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt-spinlock.h:146
+#1  queued_spin_lock_slowpath (lock=0xffff888003446840, val=1) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/qspinlock.c:163
+#2  0xffffffff81fd530a in queued_spin_lock (lock=0x46) at /home/kmehltretter/p3/src-slab94fa/include/asm-generic/qspinlock.h:115
+#3  do_raw_spin_lock (lock=0x46) at /home/kmehltretter/p3/src-slab94fa/include/linux/spinlock.h:188
+#4  __raw_spin_lock_irqsave (lock=lock@entry=0x46) at /home/kmehltretter/p3/src-slab94fa/include/linux/spinlock_api_smp.h:156
+#5  _raw_spin_lock_irqsave (lock=lock@entry=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/spinlock.c:181
+#6  0xffffffff81fd1747 in rt_mutex_slowunlock (lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/rtmutex.c:1430
+#7  0xffffffff81fd1b56 in rt_spin_unlock (lock=lock@entry=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/spinlock_rt.c:84
+#8  0xffffffff815dbe0d in spin_unlock_irqrestore (flags=0, lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/include/linux/spinlock_rt.h:141
+#9  barn_replace_empty_sheaf (barn=barn@entry=0xffff888003446840, empty=0xffff888005882c00, allow_spin=allow_spin@entry=false) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:3314
+#10 0xffffffff815e5698 in __pcs_replace_empty_main (s=s@entry=0xffff888003443900, pcs=0xffff88803eb2e9e8, gfp=gfp@entry=4727040, alloc_flags=1) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:4808
+#11 0xffffffff815eb001 in alloc_from_pcs (node=-1, alloc_flags=1, gfp=4727040, s=0xffff888003443900) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:4915
+#12 __kmalloc_nolock_noprof (size=<optimized out>, size@entry=80, gfp_flags=4727040, gfp_flags@entry=4194560, node=node@entry=-1, ac=ac@entry=0xffffc900005636c0) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:5629
+#13 0xffffffff815eb1fa in _kmalloc_nolock_noprof (size=size@entry=80, gfp_flags=gfp_flags@entry=4194560, node=node@entry=-1) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:5676
+#14 0xffffffff81463a6c in bpf_map_kmalloc_nolock (map=map@entry=0xffff888003dd2400, size=80, flags=flags@entry=256, node=node@entry=-1) at /home/kmehltretter/p3/src-slab94fa/kernel/bpf/syscall.c:545
+#15 0xffffffff814d62b8 in bpf_selem_alloc (smap=smap@entry=0xffff888003dd2400, owner=owner@entry=0xffff888004bd1780, value=value@entry=0x0, swap_uptrs=swap_uptrs@entry=false) at /home/kmehltretter/p3/src-slab94fa/kernel/bpf/bpf_local_storage.c:78
+#16 0xffffffff814d771a in bpf_local_storage_update (owner=owner@entry=0xffff888004bd1780, smap=smap@entry=0xffff888003dd2400, value=value@entry=0x0, map_flags=map_flags@entry=1, swap_uptrs=swap_uptrs@entry=false) at /home/kmehltretter/p3/src-slab94fa/kernel/bpf/bpf_local_storage.c:602
+#17 0xffffffff814d80ae in ____bpf_task_storage_get (flags=<optimized out>, value=0x0, task=0xffff888004bd1780, map=0xffff888003dd2400) at /home/kmehltretter/p3/src-slab94fa/kernel/bpf/bpf_task_storage.c:184
+#18 bpf_task_storage_get (map=18446612682134856704, task=18446612682149533568, value=0, flags=<optimized out>, __ur_1=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/kernel/bpf/bpf_task_storage.c:168
+#19 0xffffffffc00107e3 in ?? ()
+#20 0x0000000000000000 in ?? ()
+
+Thread 2 (Thread 1.2 (CPU#1 [running])):
+#0  0xffffffff813b3e4d in csd_lock_wait (csd=0xffff88803eb30800) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:402
+#1  smp_call_function_many_cond (mask=<optimized out>, func=func@entry=0xffffffff8128e280 <flush_tlb_func>, info=info@entry=0xffffc9000057bac0, scf_flags=scf_flags@entry=3, cond_func=cond_func@entry=0xffffffff8128d9b0 <should_flush_tlb>) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:1028
+#2  0xffffffff813b43c1 in on_each_cpu_cond_mask (cond_func=cond_func@entry=0xffffffff8128d9b0 <should_flush_tlb>, func=func@entry=0xffffffff8128e280 <flush_tlb_func>, info=info@entry=0xffffc9000057bac0, wait=wait@entry=true, mask=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/kernel/smp.c:1195
+#3  0xffffffff8128e906 in native_flush_tlb_multi (cpumask=<optimized out>, info=0xffffc9000057bac0) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/tlb.c:1360
+#4  0xffffffff8128208c in kvm_flush_tlb_multi (cpumask=<optimized out>, info=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/arch/x86/kernel/kvm.c:716
+#5  0xffffffff8128ebe9 in __flush_tlb_multi (info=0xffffffffffffffff, cpumask=0x7fe640000000) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt.h:46
+#6  flush_tlb_multi (info=0xffffffffffffffff, cpumask=0x7fe640000000) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/tlb.c:1367
+#7  flush_tlb_mm_range (mm=0xffff888004bacfc0, start=140626892947456, end=140626892951552, stride_shift=stride_shift@entry=12, freed_tables=freed_tables@entry=false) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/tlb.c:1441
+#8  0xffffffff815b7df0 in flush_tlb_page (vma=0xffffc9000057bce0, a=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/tlbflush.h:352
+#9  ptep_clear_flush (vma=vma@entry=0xffff888003ccff00, address=<optimized out>, ptep=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/mm/pgtable-generic.c:116
+#10 0xffffffff815a014c in wp_page_copy (vmf=0xffffc9000057bc80) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:4170
+#11 do_wp_page (vmf=vmf@entry=0xffffc9000057bc80) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:4569
+#12 0xffffffff815a2d1f in handle_pte_fault (vmf=0xffffc9000057bc80) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:6716
+#13 __handle_mm_fault (vma=vma@entry=0xffff888003ccff00, address=address@entry=140626892951088, flags=flags@entry=533) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:6841
+#14 0xffffffff815a3bf8 in handle_mm_fault (vma=vma@entry=0xffff888003ccff00, address=address@entry=140626892951088, flags=flags@entry=533, regs=regs@entry=0xffffc9000057bdf8) at /home/kmehltretter/p3/src-slab94fa/mm/memory.c:7008
+#15 0xffffffff8128aad2 in do_user_addr_fault (regs=regs@entry=0xffffc9000057bdf8, error_code=error_code@entry=3, address=address@entry=140626892951088) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/fault.c:1394
+#16 0xffffffff81fc5a09 in handle_page_fault (address=140626892951088, error_code=3, regs=0xffffc9000057bdf8) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/fault.c:1483
+#17 exc_page_fault (regs=0xffffc9000057bdf8, error_code=3) at /home/kmehltretter/p3/src-slab94fa/arch/x86/mm/fault.c:1536
+#18 0xffffffff8100135b in asm_exc_page_fault () at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/idtentry.h:595
+#19 0x0000000000000000 in ?? ()
+
+Thread 1 (Thread 1.1 (CPU#0 [running])):
+#0  virt_spin_lock (lock=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/arch/x86/include/asm/paravirt-spinlock.h:146
+#1  queued_spin_lock_slowpath (lock=0xffff88803eb2c708, val=1) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/qspinlock.c:163
+#2  0xffffffff81fd51fe in queued_spin_lock (lock=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/include/asm-generic/qspinlock.h:115
+#3  do_raw_spin_lock (lock=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/include/linux/spinlock.h:188
+#4  __raw_spin_lock (lock=lock@entry=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/include/linux/spinlock_api_smp.h:191
+#5  _raw_spin_lock (lock=lock@entry=0xffff88803eb2c708) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/spinlock.c:173
+#6  0xffffffff812f9646 in raw_spin_rq_lock_nested (subclass=0, rq=0xffff88803eb2c6c0) at /home/kmehltretter/p3/src-slab94fa/kernel/sched/core.c:677
+#7  raw_spin_rq_lock (rq=0xffff88803eb2c6c0) at /home/kmehltretter/p3/src-slab94fa/kernel/sched/sched.h:1719
+#8  ___task_rq_lock (p=p@entry=0xffff888004bd1780, rf=rf@entry=0xffffc900005e3b98) at /home/kmehltretter/p3/src-slab94fa/kernel/sched/core.c:750
+#9  0xffffffff812ff7e1 in rt_mutex_setprio (p=p@entry=0xffff888004bd1780, pi_task=0xffff888004be0000) at /home/kmehltretter/p3/src-slab94fa/kernel/sched/core.c:7770
+#10 0xffffffff81fd2293 in rt_mutex_adjust_prio (p=0xffff888004bd1780, lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/rtmutex.c:547
+#11 task_blocks_on_rt_mutex (ww_ctx=0x0, chwalk=RT_MUTEX_MIN_CHAINWALK, wake_q=0xffffc900005e3cd8, task=0xffff888004be0000, waiter=0xffffc900005e3c28, lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/rtmutex.c:1281
+#12 rtlock_slowlock_locked (lock=lock@entry=0xffff888003446840, wake_q=wake_q@entry=0xffffc900005e3cd8) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/rtmutex.c:1878
+#13 0xffffffff81fd2c0d in rtlock_slowlock (lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/rtmutex.c:1922
+#14 rtlock_lock (rtm=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/spinlock_rt.c:43
+#15 __rt_spin_lock (lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/spinlock_rt.c:49
+#16 rt_spin_lock (lock=lock@entry=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/kernel/locking/spinlock_rt.c:57
+#17 0xffffffff815dcc38 in spin_lock (lock=0xffff888003446840) at /home/kmehltretter/p3/src-slab94fa/include/linux/spinlock_rt.h:45
+#18 barn_replace_full_sheaf (barn=0xffff888003446840, full=0xffff888003457000, allow_spin=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:3337
+#19 0xffffffff815e0b66 in __pcs_replace_full_main (s=s@entry=0xffff888003443900, pcs=0xffff88803ea2e9e8, allow_spin=allow_spin@entry=true) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:6079
+#20 0xffffffff815e2674 in free_to_pcs (free_flags=<optimized out>, object=<optimized out>, slab=0xffffea000014c080, s=0xffff888003443900) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:6231
+#21 slab_free (addr=18446744071583915920, object=<optimized out>, slab=0xffffea000014c080, s=0xffff888003443900) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:6665
+#22 kfree (object=object@entry=0xffff888005302000) at /home/kmehltretter/p3/src-slab94fa/mm/slub.c:6972
+#23 0xffffffff814d5f90 in bpf_selem_free_trace_rcu (rcu=0xffff888005302028) at /home/kmehltretter/p3/src-slab94fa/kernel/bpf/bpf_local_storage.c:141
+#24 0xffffffff8136ad46 in srcu_invoke_callbacks (work=0xffff88803ea18820) at /home/kmehltretter/p3/src-slab94fa/kernel/rcu/srcutree.c:2273
+#25 0xffffffff812d5942 in process_one_work (worker=worker@entry=0xffff888005233600, work=0xffff88803ea18820) at /home/kmehltretter/p3/src-slab94fa/kernel/workqueue.c:3495
+#26 0xffffffff812d65b0 in process_scheduled_works (worker=<optimized out>) at /home/kmehltretter/p3/src-slab94fa/kernel/workqueue.c:3578
+#27 worker_thread (__worker=0xffff888005233600) at /home/kmehltretter/p3/src-slab94fa/kernel/workqueue.c:3659
+#28 0xffffffff812dfe97 in kthread (_create=0xffff888004557e80) at /home/kmehltretter/p3/src-slab94fa/kernel/kthread.c:436
+#29 0xffffffff8124c122 in ret_from_fork (prev=<optimized out>, regs=0xffffc900005e3f58, fn=0xffffffff812dfda0 <kthread>, fn_arg=0xffff888004557e80) at /home/kmehltretter/p3/src-slab94fa/arch/x86/kernel/process.c:158
+#30 0xffffffff8120252a in ret_from_fork_asm () at /home/kmehltretter/p3/src-slab94fa/arch/x86/entry/entry_64.S:245
+#31 0x0000000000000000 in ?? ()
+
+Thread 4 (Thread 1.4 (CPU#3 [running])):
+rip            0xffffffff813b3e48  0xffffffff813b3e48 <smp_call_function_many_cond+392>
+rsp            0xffffc900005839e0  0xffffc900005839e0
+rbp            0xffffc90000583a68  0xffffc90000583a68
+
+Thread 3 (Thread 1.3 (CPU#2 [running])):
+rip            0xffffffff81fd53c3  0xffffffff81fd53c3 <queued_spin_lock_slowpath+147>
+rsp            0xffffc90000563530  0xffffc90000563530
+rbp            0xffffc90000563558  0xffffc90000563558
+
+Thread 2 (Thread 1.2 (CPU#1 [running])):
+rip            0xffffffff813b3e4d  0xffffffff813b3e4d <smp_call_function_many_cond+397>
+rsp            0xffffc9000057b9a0  0xffffc9000057b9a0
+rbp            0xffffc9000057ba28  0xffffc9000057ba28
+
+Thread 1 (Thread 1.1 (CPU#0 [running])):
+rip            0xffffffff81fd53c3  0xffffffff81fd53c3 <queued_spin_lock_slowpath+147>
+rsp            0xffffc900005e3b10  0xffffc900005e3b10
+rbp            0xffffc900005e3b38  0xffffc900005e3b38
+
+Thread 4 (Thread 1.4 (CPU#3 [running])):
+0xffffc900005839e0:	0x202585500	0x200000001
+0xffffc900005839f0:	0x3	0xffff88803eb97ec0
+0xffffc90000583a00:	0x2	0x1
+0xffffc90000583a10:	0xffff8880bb909000	0x3
+0xffffc90000583a20:	0xffffffff8128e280 <flush_tlb_func>	0xffffc90000583b00
+0xffffc90000583a30:	0xffffffff8128d9b0 <should_flush_tlb>	0x300000003
+0xffffc90000583a40:	0xffffc90000583b00	0x7fe64ffb0000
+0xffffc90000583a50:	0x7fe64ffb1000	0x8000000005f77067
+0xffffc90000583a60:	0xffffc90000583c90	0xffffc90000583a78
+0xffffc90000583a70:	0xffffffff813b43c1 <on_each_cpu_cond_mask+33>	0xffffc90000583aa0
+0xffffc90000583a80:	0xffffffff8128e906 <native_flush_tlb_multi+230>	0xffffffff00000000
+0xffffc90000583a90:	0xffff888004bacfc0	0x7fe64ffb0000
+0xffffc90000583aa0:	0xffffc90000583ab0	0xffffffff8128208c <kvm_flush_tlb_multi+172>
+0xffffc90000583ab0:	0xffffc90000583bb0	0xffffffff8128ebe9 <flush_tlb_mm_range+569>
+0xffffc90000583ac0:	0xffff88803ffdcac0	0xffffc90000583ae8
+0xffffc90000583ad0:	0xffffffff81fd129d <rt_spin_trylock+45>	0xffffffff81fd1b3f <rt_spin_unlock+111>
+0xffffc90000583ae0:	0xffff888004370000	0xffffc90000583b68
+0xffffc90000583af0:	0xffffffff8161bd50 <try_charge_memcg+352>	0x0
+0xffffc90000583b00:	0xffff888004bacfc0	0x7fe64ffb0000
+0xffffc90000583b10:	0x7fe64ffb1000	0x75f
+0xffffc90000583b20:	0xc00000003	0x0
+0xffffc90000583b30:	0x0	0x0
+0xffffc90000583b40:	0xffffea000017ddc0	0xffff8880044ad380
+0xffffc90000583b50:	0xd6e599aa02585500	0xffff88800520c3f8
+
+Thread 3 (Thread 1.3 (CPU#2 [running])):
+0xffffc90000563530:	0x46	0xffff888005882c00
+0xffffc90000563540:	0xffff88800367e600	0x0
+0xffffc90000563550:	0xffff888003443900	0xffffc90000563570
+0xffffc90000563560:	0xffffffff81fd530a <_raw_spin_lock_irqsave+58>	0xffff888003446840
+0xffffc90000563570:	0xffffc900005635c8	0xffffffff81fd1747 <rt_mutex_slowunlock+71>
+0xffffc90000563580:	0x1	0xffffc90000563580
+0xffffc90000563590:	0x0	0x5463821995b7cc00
+0xffffc900005635a0:	0xffff888003446840	0xffff888005882c00
+0xffffc900005635b0:	0xffff88800367e600	0x0
+0xffffc900005635c0:	0xffff888003443900	0xffffc900005635e0
+0xffffc900005635d0:	0xffffffff81fd1b56 <rt_spin_unlock+134>	0xffff888005882c00
+0xffffc900005635e0:	0xffffc90000563608	0xffffffff815dbe0d <barn_replace_empty_sheaf+125>
+0xffffc900005635f0:	0xffff888003443900	0xffff88803eb2e9e8
+0xffffc90000563600:	0xffff888003446840	0xffffc90000563650
+0xffffc90000563610:	0xffffffff815e5698 <__pcs_replace_empty_main+136>	0x40010004535f60
+0xffffc90000563620:	0x100482100	0xffffffff
+0xffffc90000563630:	0xffff888004bd1780	0xffffc900005636c0
+0xffffc90000563640:	0x1	0xffff888003443900
+0xffffc90000563650:	0xffffc900005636b0	0xffffffff815eb001 <__kmalloc_nolock_noprof+1041>
+0xffffc90000563660:	0x40010081fd129d	0x48210000400000
+0xffffc90000563670:	0xffffc90000000001	0x0
+0xffffc90000563680:	0x5463821995b7cc00	0x400100
+0xffffc90000563690:	0x50	0xffffffff
+0xffffc900005636a0:	0x0	0xffff888004bd1780
+
+Thread 2 (Thread 1.2 (CPU#1 [running])):
+0xffffc9000057b9a0:	0x30057b9b0	0x300000001
+0xffffc9000057b9b0:	0x1	0xffff88803ea97ec0
+0xffffc9000057b9c0:	0x3	0x1
+0xffffc9000057b9d0:	0xffff8880bb989000	0x1
+0xffffc9000057b9e0:	0xffffffff8128e280 <flush_tlb_func>	0xffffc9000057bac0
+0xffffc9000057b9f0:	0xffffffff8128d9b0 <should_flush_tlb>	0x100000003
+0xffffc9000057ba00:	0xffffc9000057bac0	0x7fe640000000
+0xffffc9000057ba10:	0x7fe640001000	0x8000000005c8b067
+0xffffc9000057ba20:	0xffffc9000057bc80	0xffffc9000057ba38
+0xffffc9000057ba30:	0xffffffff813b43c1 <on_each_cpu_cond_mask+33>	0xffffc9000057ba60
+0xffffc9000057ba40:	0xffffffff8128e906 <native_flush_tlb_multi+230>	0xffffc9000057ba68
+0xffffc9000057ba50:	0xffff888004bacfc0	0x7fe640000000
+0xffffc9000057ba60:	0xffffc9000057ba70	0xffffffff8128208c <kvm_flush_tlb_multi+172>
+0xffffc9000057ba70:	0xffffc9000057bba0	0xffffffff8128ebe9 <flush_tlb_mm_range+569>
+0xffffc9000057ba80:	0xffff888000000000	0x140cca04bacfc0
+0xffffc9000057ba90:	0xffff8880037c8000	0xffffc9000057bb58
+0xffffc9000057baa0:	0xffff88803ffdcac0	0x0
+0xffffc9000057bab0:	0xffff88803ffdcac0	0x0
+0xffffc9000057bac0:	0xffff888004bacfc0	0x7fe640000000
+0xffffc9000057bad0:	0x7fe640001000	0x760
+0xffffc9000057bae0:	0xc00000001	0x0
+0xffffc9000057baf0:	0x0	0x0
+0xffffc9000057bb00:	0x0	0xffffc9000057bb68
+0xffffc9000057bb10:	0xffffffff815b7e42 <__pte_offset_map+50>	0xffffffff83294580 <preferred_node_policy>
+
+Thread 1 (Thread 1.1 (CPU#0 [running])):
+0xffffc900005e3b10:	0xffff888004bd1780	0xffff88803eb2c6c0
+0xffffc900005e3b20:	0xffffffff832236c0 <runqueues>	0xffffc900005e3b98
+0xffffc900005e3b30:	0xffff88803eb2c708	0xffffc900005e3b48
+0xffffc900005e3b40:	0xffffffff81fd51fe <_raw_spin_lock+46>	0xffffc900005e3b80
+0xffffc900005e3b50:	0xffffffff812f9646 <___task_rq_lock+70>	0xffff888004bd1780
+0xffffc900005e3b60:	0x78	0xffffc900005e3c28
+0xffffc900005e3b70:	0xffff888004be0000	0x0
+0xffffc900005e3b80:	0xffffc900005e3bd8	0xffffffff812ff7e1 <rt_mutex_setprio+113>
+0xffffc900005e3b90:	0xffff888003dd2400	0x0
+0xffffc900005e3ba0:	0x0	0x6618c56ada06c200
+0xffffc900005e3bb0:	0xffff888003446840	0xffff888004be0000
+0xffffc900005e3bc0:	0xffffc900005e3c28	0xffffc900005e3cd8
+0xffffc900005e3bd0:	0xffff888004bd1780	0xffffc900005e3cc8
+0xffffc900005e3be0:	0xffffffff81fd2293 <rtlock_slowlock_locked+1443>	0xffffc900005e3bf8
+0xffffc900005e3bf0:	0xffffffff8136a271 <__call_srcu+193>	0xffffc900005e3c08
+0xffffc900005e3c00:	0xffffffff8136a2a7 <call_srcu+23>	0x83
+0xffffc900005e3c10:	0xffffc900005e3c28	0xffff888004bd1781
+0xffffc900005e3c20:	0xffff888004bd2090	0x1
+0xffffc900005e3c30:	0x0	0x0
+0xffffc900005e3c40:	0x78	0x0
+0xffffc900005e3c50:	0x1	0x0
+0xffffc900005e3c60:	0x0	0x78
+0xffffc900005e3c70:	0x0	0xffff888004be0000
+0xffffc900005e3c80:	0xffff888003446840	0x1000
+[Inferior 1 (process 1) detached]

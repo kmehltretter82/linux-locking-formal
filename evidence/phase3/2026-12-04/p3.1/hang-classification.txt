@@ -1,0 +1,45 @@
+p3.1/slab94fa/prod-kmalloc192-kvm-24/boot-19.gdb.txt: TRYLOCK_ABBA(bpf=CPU#1,holder=CPU#2:take->pi_lock)
+    CPU#0: lock wants wait_lock 0xffff888003444500
+    CPU#1: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#2: take wants pi_lock 0xffff8880058b2090 holds wait_lock 0xffff888003444500
+    CPU#3: csd_lock_wait
+p3.1/slab94fa/prod-kmalloc192-kvm-24/boot-20.gdb.txt: UNLOCK_WAKE(bpf=CPU#3,pi_lock_holder=not on any other stack)
+    CPU#0: csd_lock_wait
+    CPU#1: running
+    CPU#2: csd_lock_wait
+    CPU#3: unlock_wake [bpf] wants pi_lock 0xffff888005b58910 holds wakee 0xffff888005b58000
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-01.gdb.txt: TRYLOCK_ABBA(bpf=CPU#2,holder=CPU#1:take->pi_lock)
+    CPU#0: running
+    CPU#1: take wants pi_lock 0xffff888005918910 holds wait_lock 0xffff888003444500
+    CPU#2: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#3: idle
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-02.gdb.txt: UNLOCK_WAKE(bpf=CPU#2,pi_lock_holder=not on any other stack)
+    CPU#0: csd_lock_wait
+    CPU#1: csd_lock_wait
+    CPU#2: unlock_wake [bpf] wants pi_lock 0xffff8880049c3810 holds wakee 0xffff8880049c2f00
+    CPU#3: unlock_wake wants pi_lock 0xffff8880049c3810 holds wakee 0xffff8880049c2f00
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-04.gdb.txt: TRYLOCK_ABBA(bpf=CPU#3,holder=CPU#1:take->pi_lock)
+    CPU#0: csd_lock_wait
+    CPU#1: take wants pi_lock 0xffff888005cd0910 holds wait_lock 0xffff888003444500
+    CPU#2: idle
+    CPU#3: trylock [bpf] wants wait_lock 0xffff888003444500
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-14.gdb.txt: TRYLOCK_ABBA(bpf=CPU#0,holder=CPU#1:take->pi_lock)
+    CPU#0: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#1: take wants pi_lock 0xffff888005e96710 holds wait_lock 0xffff888003444500
+    CPU#2: running
+    CPU#3: csd_lock_wait
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-17.gdb.txt: TRYLOCK_ABBA(bpf=CPU#1,holder=CPU#3:take->pi_lock) TRYLOCK_ABBA(bpf=CPU#0,holder=CPU#3:take->pi_lock)
+    CPU#0: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#1: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#2: lock wants wait_lock 0xffff888003444500
+    CPU#3: take wants pi_lock 0xffff888005cca090 holds wait_lock 0xffff888003444500
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-18.gdb.txt: TRYLOCK_ABBA(bpf=CPU#3,holder=CPU#1:take->pi_lock) TRYLOCK_ABBA(bpf=CPU#2,holder=CPU#1:take->pi_lock)
+    CPU#0: lock wants wait_lock 0xffff888003444500
+    CPU#1: take wants pi_lock 0xffff888006166710 holds wait_lock 0xffff888003444500
+    CPU#2: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#3: trylock [bpf] wants wait_lock 0xffff888003444500
+p3.1/v74rc5/prod-kmalloc192-kvm-24/boot-22.gdb.txt: TRYLOCK_ABBA(bpf=CPU#3,holder=CPU#0:take->pi_lock) TRYLOCK_ABBA(bpf=CPU#1,holder=CPU#0:take->pi_lock)
+    CPU#0: take wants pi_lock 0xffff8880052ba090 holds wait_lock 0xffff888003444500
+    CPU#1: trylock [bpf] wants wait_lock 0xffff888003444500
+    CPU#2: csd_lock_wait
+    CPU#3: trylock [bpf] wants wait_lock 0xffff888003444500

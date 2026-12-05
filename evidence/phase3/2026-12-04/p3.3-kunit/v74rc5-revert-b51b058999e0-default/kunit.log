@@ -1,0 +1,31 @@
+[03:23:22] Configuring KUnit Kernel ...
+Generating .config ...
+Populating config with:
+$ make ARCH=x86_64 O=/home/kmehltretter/p3/build/kunit-v74rc5-revert-b51b058999e0-default olddefconfig
+[03:23:26] Building KUnit Kernel ...
+Populating config with:
+$ make ARCH=x86_64 O=/home/kmehltretter/p3/build/kunit-v74rc5-revert-b51b058999e0-default olddefconfig
+Building with:
+$ make all compile_commands.json scripts_gdb ARCH=x86_64 O=/home/kmehltretter/p3/build/kunit-v74rc5-revert-b51b058999e0-default --jobs=16
+[03:24:38] Starting KUnit Kernel (1/1)...
+[03:24:38] ============================================================
+Running tests with:
+$ qemu-system-x86_64 -nodefaults -m 1024 -kernel /home/kmehltretter/p3/build/kunit-v74rc5-revert-b51b058999e0-default/arch/x86/boot/bzImage -append 'kunit.filter_glob=bpf_range_tree kunit.enable=1 console=ttyS0 kunit_shutdown=reboot' -no-reboot -nographic -accel kvm -accel hvf -accel tcg -serial stdio -bios qboot.rom
+[03:24:39] =============== bpf_range_tree (6 subtests) ================
+[03:24:39] [PASSED] range_tree_test_best_fit_gap_reuse
+[03:24:39] [PASSED] range_tree_test_clear_enomem_rollback
+[03:24:39] [PASSED] range_tree_test_set_enomem_rollback
+[03:24:39] # range_tree_test_set_enomem_keeps_inner_range: EXPECTATION FAILED at kernel/bpf/range_tree_kunit.c:130
+[03:24:39] Expected rt_test_is_range_tree_set(&rt, 3, 1) == 0, but
+[03:24:39]     rt_test_is_range_tree_set(&rt, 3, 1) == -3 (0xfffffffffffffffd)
+[03:24:39] [FAILED] range_tree_test_set_enomem_keeps_inner_range
+[03:24:39] [PASSED] range_tree_test_find_then_clear_zero_alloc
+[03:24:39] [PASSED] range_tree_test_arena_4g_page_boundary
+[03:24:39]     # module: range_tree_kunit
+[03:24:39] # bpf_range_tree: pass:5 fail:1 skip:0 total:6
+[03:24:39] # Totals: pass:5 fail:1 skip:0 total:6
+[03:24:39] ================= [FAILED] bpf_range_tree ==================
+[03:24:39] ============================================================
+[03:24:39] Testing complete. Ran 6 tests: passed: 5, failed: 1
+[03:24:39] Elapsed time: 77.227s total, 3.961s configuring, 71.849s building, 0.966s running
+

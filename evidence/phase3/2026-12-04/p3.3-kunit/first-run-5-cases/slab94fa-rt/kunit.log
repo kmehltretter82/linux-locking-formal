@@ -1,0 +1,24 @@
+[03:18:53] Configuring KUnit Kernel ...
+Generating .config ...
+Populating config with:
+$ make ARCH=x86_64 O=/home/kmehltretter/p3/build/kunit-slab94fa-rt olddefconfig
+[03:18:57] Building KUnit Kernel ...
+Populating config with:
+$ make ARCH=x86_64 O=/home/kmehltretter/p3/build/kunit-slab94fa-rt olddefconfig
+Building with:
+$ make all compile_commands.json scripts_gdb ARCH=x86_64 O=/home/kmehltretter/p3/build/kunit-slab94fa-rt --jobs=16
+[03:20:17] Starting KUnit Kernel (1/1)...
+[03:20:17] ============================================================
+Running tests with:
+$ qemu-system-x86_64 -nodefaults -m 1024 -kernel /home/kmehltretter/p3/build/kunit-slab94fa-rt/arch/x86/boot/bzImage -append 'kunit.filter_glob=bpf_range_tree kunit.enable=1 console=ttyS0 kunit_shutdown=reboot' -no-reboot -nographic -accel kvm -accel hvf -accel tcg -serial stdio -bios qboot.rom
+[03:20:18] =============== bpf_range_tree (5 subtests) ================
+[03:20:18] [PASSED] range_tree_test_best_fit_gap_reuse
+[03:20:18] [PASSED] range_tree_test_clear_enomem_rollback
+[03:20:18] [PASSED] range_tree_test_set_enomem_rollback
+[03:20:18] [PASSED] range_tree_test_find_then_clear_zero_alloc
+[03:20:18] [PASSED] range_tree_test_arena_4g_page_boundary
+[03:20:18] ================= [PASSED] bpf_range_tree ==================
+[03:20:18] ============================================================
+[03:20:18] Testing complete. Ran 5 tests: passed: 5
+[03:20:18] Elapsed time: 85.015s total, 4.299s configuring, 79.248s building, 1.034s running
+

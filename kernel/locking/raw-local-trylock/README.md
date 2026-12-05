@@ -24,7 +24,7 @@ Tree: v7.4-rc5 (fe6ff8d5d675) for the !PREEMPT_RT local_lock code.
 |---|---|---|
 | TLA+ (TLC) | [`tla/`](tla/README.md) | `RawLocalTrylock`, 6 configurations |
 | Generated code | [`codegen/`](codegen/README.md) | every flag store in `mm/slub.o` and `mm/memcontrol.o` of v7.4-rc5 for 12 builds (x86-64 and arm64, GCC 13/14, Clang 18 to 20), checked for section accesses outside the flag stores |
-| LKMM litmus | [`litmus/`](litmus/) | acquire/release ordering of a flag taken with a cmpxchg. Each process of a litmus test is a CPU of its own, so these tests are about a flag shared between two CPUs. LKMM has no interrupts and cannot express a same-CPU hardirq or NMI. Not run yet (P4.4 in [`docs/PLAN.md`](../../../docs/PLAN.md)). |
+| LKMM litmus | [`litmus/`](litmus/) | acquire/release ordering of a flag taken with a cmpxchg. Each process of a litmus test is a CPU of its own, so these tests are about a flag shared between two CPUs. LKMM has no interrupts and cannot express a same-CPU hardirq or NMI. Not run yet: P7 in [`docs/PLAN.md`](../../../docs/PLAN.md), formerly P4.4. |
 
 [`AUDIT.md`](AUDIT.md) goes through every critical section of
 s->cpu_sheaves->lock, barn->lock, memcg_stock.lock and obj_stock.lock in

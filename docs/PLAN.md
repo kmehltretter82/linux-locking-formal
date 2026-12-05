@@ -1,6 +1,6 @@
 # Research & Formal Verification Plan (`linux-locking-formal`)
 
-Date: 2026-12-02 (Incorporating technical review of `1f5b978` + `P5`–`P10` second-generation research architecture)
+Date: 2026-12-02, revised 2026-12-05 (Incorporating technical review of `1f5b978` + `P5`–`P10` second-generation research architecture)
 Pinned Kernel Reference: **Linux `v7.4-rc5` (`fe6ff8d5d67`)** (plus `slab/for-next` `94fa741f681` for upstream comparison)
 
 ## Central Research Question
@@ -45,9 +45,9 @@ While grounded in the concrete `PREEMPT_RT` + no-lock memory allocator (`kmalloc
 1. **Zero regressions and zero fast-path overhead for `bpf_arena` and `!RT`:** Common-case `bpf_arena_alloc_pages(uaddr=NULL)` remains zero-`kmalloc` in `range_tree_clear()`, and sleepable arena allocations/faults under `memory.max` keep reclaiming cleanly.
 2. **Concrete verification & regression tests for `kernel/bpf/range_tree.c` and `arena.c` (`P2` -> `P3.3` -> `P6.4`):**
    - Verify actual `kernel/bpf/range_tree.c` + dual RB-trees (`it_root` + `range_size_root`) with CBMC (and Frama-C WP + Lean `IntervalAlgebra` pilot) against a reference bitmap + best-fit oracle (`3941710a504a`, `b51b058999e0`, `u32` boundary preconditions, fault rollback), then extract small deterministic BPF selftests / KUnit tests.
-3. **Hard evidence on Option (c) vs. Option (e) (`P1` + `P3` + `P4.3` + `P8`):**
+3. **Hard evidence on Option (c) vs. Option (e) (`P1` + `P3` + `P4.3` + `E1`/`E2` + `P8`):**
    - **Option (c) (Alexei's Sep 25 pick):** Determine empirically on clean `PREEMPT_RT` whether `hrtimer_cpu_base->lock` and other locks under `rq->lock` actually hang without lockdep, establishing the minimal exact forbidden lock set.
-   - **Option (e) (`raw_local_trylock_t` fast path on SLUB sheaves + memcg stocks):** Test whether a bounded non-`rtmutex` per-CPU fast path gives BPF strictly better behavior than Option (c), including from `sched_waking`, `arena->spinlock`, hardirq, and NMI on `PREEMPT_RT`. The previously suggested “~99%” success rate is an **unmeasured experimental hypothesis**, not a design guarantee; NMI-enabling also requires a fresh audit of every newly reachable sheaf critical section.
+   - **Option (e) (`raw_local_trylock_t` fast path on SLUB sheaves + memcg stocks):** Test whether a bounded non-`rtmutex` per-CPU fast path gives BPF strictly better behavior than Option (c), including from `sched_waking`, `arena->spinlock`, hardirq, and NMI on `PREEMPT_RT`. The previously suggested “~99%” success rate is an **unmeasured experimental hypothesis**, not a design guarantee (`E1` measures it); NMI-enabling also requires a fresh audit of every newly reachable sheaf critical section.
 
 ---
 
@@ -96,7 +96,7 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
 
 ---
 
-## 4. Phase 1 Foundation Checklist (`P0`–`P4` — 22 Items)
+## 4. Phase 1 Foundation Checklist (`P0`–`P4`)
 
 ### P0 — Verification Integrity
 - [x] **P0.1** Reject unrelated tool failures (parse, crash, timeout, unwind).
@@ -126,19 +126,46 @@ Every model transition and C harness assumption must document its exact `v7.4-rc
 - [x] **P3.3** Generate deterministic KUnit / BPF selftest candidates for `range_tree` `-ENOMEM` rollback, best-fit gap reuse, and sleepable `uaddr == NULL` under `memory.max` *(2026-12-04, `kernel/locking/rt-spin-trylock/qemu/results-20261204/`. The in-tree `arena_memcg` test passes 3 of 3 runs on each of the four RT kernels, run from ext4 so it does not skip. The in-kernel KUnit port `kernel/bpf/arena-range-tree/kunit/kernel/range_tree_kunit.c` passes 6 of 6 on both revisions, with and without `PREEMPT_RT`, under KASAN and UBSAN. Reverting 3941710a504a or b51b058999e0 makes exactly one case fail each time. The b51b058999e0 case was added to the port and the host candidate after the revert check showed that the original five cases miss it.)*
 - [x] **P3.4** Document source-level execution paths and check status of the already-acked standalone `mm/page_alloc` v2 patch (`20261022062523.97082-1-kmehltretter@gmail.com`). *Source paths, scope boundaries, Zi Yan's Acked-by, and the 2026-12-03 not-observed-merged check against mainline `d06ce6f1eb5e` and `slab/for-next` `d59573a33dcc` are recorded in `docs/SOURCE-CORRESPONDENCE.md`.*
 
+P3.5 to P3.8 (added 2026-12-05) are what [`kernel/locking/rt-spin-trylock/DETECTION.md`](../kernel/locking/rt-spin-trylock/DETECTION.md) does not show yet. It names perf as a user but has not run it, it has not measured the cost of the mark, its unsafe lock set comes from one workload, and it has no answer for fentry, fexit and kprobe programs. These are the first questions its readers on the lists would ask. Do them in this order. P3.5 to P3.7 need a machine that runs the test kernels; P3.8 does not.
+
+- [ ] **P3.5** Run the unmodified perf tools that allocate under the rq lock, `perf record --off-cpu` and `perf kwork top -b`, built from `v7.4-rc5` `tools/perf` with their BPF skeletons, on the `v7.4-rc5` `PREEMPT_RT` lockdep and production kernels of P3.2.2. Both allocate only on the first recorded switch of a task, so the P3.2 slab churn needs a fork loop next to it. *Done when:* for each tool, the lockdep reports and the number of hangs over a stated number and length of runs are recorded under `kernel/locking/rt-spin-trylock/qemu/`, with GDB captures of every hang. If no run hangs, that bounds how often the unmodified tools hit the cycle under this workload. It does not show that they cannot.
+- [ ] **P3.6** Measure the cost of the mark of DETECTION.md (a), which Harry Yoo asked about. A measurement patch, not for posting, raises a per-CPU count at the sites (a) lists: at least the rq lock helpers, the `pi_lock` of `try_to_wake_up()` and the rt_mutex `wait_lock` paths. `can_spin_trylock()` checks the count. Measure with and without the patch, on `PREEMPT_RT` and on `!RT` (Peter Zijlstra asked for the same rules on both): `perf bench sched pipe`, `hackbench` and `perf bench futex lock-pi`. A nested KVM guest is too noisy for a few instructions per `schedule()`, so boot the kernels on the VM itself or on bare metal. Measure the noise with two runs of the same kernel. *Done when:* the raw times of a number of runs fixed beforehand, with median and spread per kernel and workload, and the configs are recorded. "Below the noise of this setup" is a valid result if the noise is stated.
+- [ ] **P3.7** Widen the lockdep closure of P3.2.2 to the three classes it names as missing, each checked in `v7.4-rc5`:
+  - `rt_rq->rt_runtime_lock` is taken only with `CONFIG_RT_GROUP_SCHED` and `rt_group_sched_enabled()` (`kernel/sched/rt.c`), so it needs SCHED_FIFO tasks in a group that runs out of its RT runtime.
+  - `sg_policy->update_lock` is taken under the rq lock in `sugov_update_shared()`, and in `sugov_update_single_freq()` without fast switching. It needs the schedutil governor and a cpufreq driver, which a KVM guest does not have.
+  - sched_ext's `dsq->lock` needs `CONFIG_SCHED_CLASS_EXT` and a running scheduler such as `tools/sched_ext/scx_simple`.
+
+  *Done when:* `qemu/lockdep_closure.py` has been run again with each workload that can be run, DETECTION.md's set and site counts are updated, and every class still not reached is listed with the reason.
+- [ ] **P3.8** List the attach targets that run under the unsafe locks. The verifier does not know which locks an fentry, fexit or kprobe target runs under, and DETECTION.md has no answer for that. From the `v7.4-rc5` call graph, list the functions that can run while a lock of the P3.2.2 set (P3.7 when done) is held, keeping those a program can attach to (`available_filter_functions` of the built kernel). Indirect calls through `sched_class` methods and hrtimer callbacks have to be resolved, or the list is not an over-approximation. This applies P4.2 and P8.1 to one question. *Done when:* the list, its method and a cross-check are in `kernel/locking/rt-spin-trylock/`. For the cross-check, every function in the recorded lockdep chains that ran with one of these locks held must be on the list.
+
 ### P4 — Initial Generalization (`Lean 4`, `RawLocalTrylock`, `LKMM`)
 - [x] **P4.1** Prove the strengthened graph-level **iff** lock-closure theorem in Lean 4: for acyclic $G = (V, E)$, held locks $H \subseteq V$, and acquired locks $A \subseteq V$,
   $$\operatorname{Acyclic}\big(G \cup (H \times A)\big) \iff H \cap \operatorname{Reach}^*_G(A) = \varnothing$$
   followed by weaker conditions for partial and context-guarded edge insertion, `IntervalAlgebra` for `range_tree`, and a **`FieldStabilization` kernel-invariant pilot** (formalizing which `is_cpu_allowed(p, cpu)` predicates are stabilized by `p->pi_lock` + RCU vs. `p->pi_lock` + `rq->lock`).
-- [ ] **P4.2** Extend static lock-closure analysis to context-sensitive graphs *(Z3 guarded lock-closure analyzer `tools/lockclosure/analyze_lockclosure.py` verified across 16 cases)* and run **Apalache** symbolically against `RtSpinTrylockDeadlock.tla` *(pending `apalache-mc` installation)*.
-- [ ] **P4.3** Audit `include/linux/local_lock*.h` variants and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section; build `RawLocalTrylock.tla` (Option e). *Current status: the acquired-flag protocol is verified in TLC (safe + NMI negative control), and `kernel/locking/raw-local-trylock/AUDIT.md` records the pinned source audit. Patch readiness remains open because NMI-enabling exposes KASAN/RCU/irq-work bodies and stock detach transformations still need source-level lifetime/accounting proofs and kernel tests. 2026-12-05: `RawLocalTrylock.tla` now also models the `v7.4-rc5` `!RT` protocol, `local_trylock()` with interrupts on and `READ_ONCE` then `WRITE_ONCE` on the flag. It passes (`Cfg_V74rc5_LocalTrylock`), and a probe shows a hardirq taking the lock between the task's read and write. Every SLUB sheaf and memcg stock site uses the non-irqsave form, so the flag is what keeps a same-CPU hardirq out. Without `CONFIG_DEBUG_LOCK_ALLOC` no compiler barrier keeps the section between the flag stores, and an access outside them lets a hardirq in (`Cfg_V74rc5_SectionOutsideFlag_HardIrq`) or, with interrupts off, an NMI (`..._Nmi`). Open: whether real builds place an access there (AUDIT.md obligation 7). 2026-12-05, later: checked in `kernel/locking/raw-local-trylock/codegen/` on one GCP Spot VM, for `mm/slub.o` and `mm/memcontrol.o` of 12 builds: x86-64 with GCC 13/14 and Clang 18/19/20 (defconfig and an Ubuntu config), arm64 with the same compilers (defconfig), each with and without debug info. No build has a section access between a preempt-count update and the flag store next to it, and negative controls show the checker catches one. A second VM run with the same objects (byte-identical) added two things. Flag stores are now also found by their per-CPU address, which does not depend on the line table, and static-key branches now count as edges: neither changed the result. Open: LTO and sanitizer builds are not covered, and C does not forbid the move, so a `barrier()` in `local_lock_internal.h` remains a candidate (not proposed).*
-- [ ] **P4.4** Add LKMM (`herd7`) litmus tests for per-CPU `raw_local_trylock_t` across task, hardirq, and NMI reentrancy *(litmus files added under `kernel/locking/raw-local-trylock/litmus/`; pending `herd7` execution. 2026-12-05: each litmus process is a CPU of its own and LKMM has no interrupts, so these tests describe a flag shared between two CPUs, not same-CPU reentrancy. The same-CPU question is covered by `RawLocalTrylock.tla` (P4.3) and, for the order of accesses, only by the generated code. herd7 is still not installed; P7 needs it for cross-CPU code such as `llist_add()` and `irq_work_queue()`.)*
+- [ ] **P4.2** Extend static lock-closure analysis to context-sensitive graphs *(Z3 guarded lock-closure analyzer `tools/lockclosure/analyze_lockclosure.py` verified across 16 cases)* and run **Apalache** symbolically against `RtSpinTrylockDeadlock.tla` *(pending `apalache-mc` installation)*. P3.8 is its first use on the allocator question.
+- [x] **P4.3** Audit `include/linux/local_lock*.h` variants and every `s->cpu_sheaves->lock`, `barn->lock`, `memcg_stock.lock`, and `obj_stock.lock` critical section; build `RawLocalTrylock.tla` (Option e). *(2026-12-05. The audit is [`kernel/locking/raw-local-trylock/AUDIT.md`](../kernel/locking/raw-local-trylock/AUDIT.md). The model in its `tla/` covers the proposed protocol and the `v7.4-rc5` `!RT` `local_trylock_t`. Its `codegen/` checked the `!RT` flag stores in the generated code of 12 builds and found no section access outside them. Results and what stays open are in its [README](../kernel/locking/raw-local-trylock/README.md). What a patch for Option (e) would still need is now E2, and the open compiler-barrier question is B1.)*
+- **P4.4** *Withdrawn 2026-12-05.* It asked for LKMM litmus tests of same-CPU reentrancy across task, hardirq and NMI. LKMM has no interrupts and each litmus process is a CPU of its own, so it cannot express that question. `RawLocalTrylock.tla` and `codegen/` cover it (P4.3). The cross-CPU litmus tests in `kernel/locking/raw-local-trylock/litmus/` move to P7 stage 2, to be run once `herd7` is installed.
+
+### Outside the Phase 1 gate
+
+Option (e) is the only answer in DETECTION.md that could keep `perf record --off-cpu` and `perf kwork top` working on `PREEMPT_RT`, and only on its per-CPU fast path. Whether it is worth building depends on E1.
+
+- [ ] **E1** Measure how often the per-CPU fast path alone could serve `kmalloc_nolock()` and `kfree_nolock()` in the contexts Option (e) is meant for: from programs on `tp_btf/sched_switch`, `sched_waking` and `hrtimer_start` under the P3.2 churn, and from perf `--off-cpu` (P3.5), on `v7.4-rc5` `PREEMPT_RT`. Count per call whether the main sheaf could serve it (allocation: not empty; free: not full) and whether the per-CPU stocks covered the memcg charge. This needs a counting patch or SLUB statistics, not Option (e) itself. It discharges AUDIT.md obligation 6, and turns “~99%” into a number or drops it. *Done when:* the counts, workloads, config and number of calls are recorded as §0 rule 6 requires.
+- [ ] **E2** Only if E1 and the outcome of the detection question favour Option (e): AUDIT.md obligations 1 to 5 for a `raw_local_trylock_t` on the sheaves and stocks. They cover the admitted contexts per call site, try-and-return on barn contention, and the KASAN, RCU, irq-work, memcg, css and objcg operations inside the sections. They also need ownership and accounting across the detach transformations (P6.1, P6.4), and `PREEMPT_RT` lockdep, KASAN/KCSAN, NMI-stress and CPU-hotplug tests. Obligation 7 applies again to the new code's flag stores, as `codegen/` did for `v7.4-rc5`. The slow path (`n->list_lock`, `zone->lock`) still takes an rt_mutex and needs the detection of P3.5 to P3.8 or a coarser rule (DETECTION.md, "Who loses what").
+- [ ] **B1** In `v7.4-rc5` without `CONFIG_DEBUG_LOCK_ALLOC`, the `!RT` `local_trylock_t` has no compiler barrier between its flag stores and the section. `codegen/` found no access outside them in 12 builds. It did not check Clang LTO, where code is generated at the vmlinux link, or sanitizer builds. Check an LTO build, then decide whether to raise a `barrier()` in `local_lock_internal.h` on its own, apart from the detection question.
 
 ---
 
 ## 5. Second-Generation Research Roadmap (`P5`–`P10`)
 
-Once `P0`–`P4` are solid, expand systematically along six research tracks:
+Once `P0`–`P4` are solid, expand systematically along six research tracks.
+
+Which parts serve the allocator question (2026-12-05):
+- P8.1: P3.8 is its first use.
+- P6.1 (`SlubNolock.tla`) and P6.4 (`MemcgAccounting.tla`): only with E2, if Option (e) is pursued.
+- P7 stage 2 (`herd7`): runs the cross-CPU litmus tests of the former P4.4.
+
+P6.6 (`SchedHotplugPush.tla`) belongs to a separate upstream thread and is already under way. The rest of P5–P10 does not bear on the allocator question and comes after the detection question is settled.
 
 ### P5 — Formal Linux Execution-Context Calculus (`kernel/locking/execution-context/` & `proofs/lean/ContextCalculus/`)
 - Represent kernel execution state as:
@@ -170,7 +197,7 @@ Avoid a monolithic kernel state machine; maintain focused, composable specs. Eac
 ### P7 — Multi-Level Weak-Memory Verification (`litmus/` & `dat3m/` next to each model)
 Five-stage memory-consistency pipeline from abstract protocol to silicon:
 1. **TLA+ / TLC & Apalache:** Logical protocol correctness.
-2. **`herd7` / LKMM:** Litmus-level weak-memory outcomes.
+2. **`herd7` / LKMM:** Litmus-level weak-memory outcomes. First: the cross-CPU litmus tests in `kernel/locking/raw-local-trylock/litmus/` (formerly P4.4).
 3. **Dartagnan (`Dat3M`) & GenMC:** SMT bounded verification and stateless DPOR exploration of concurrent C implementations (`raw_local_trylock`, `slub_freelist`, `deferred_free`, `rtmutex_owner`, `page_allocator`) directly under LKMM/RC11/IMM.
 4. **Architecture Memory Models:** Verify correspondence across `x86-64` (TSO), `ARM64` (acquire/release & weak ordering), `RISC-V` (RVWMO, LR/SC, AMOs), `POWER` (cumulative barriers), `ARM32`, and `LoongArch`.
 5. **`klitmus7` / Hardware:** Convert litmus tests into runnable kernel modules for empirical observation.
@@ -215,10 +242,10 @@ too, for example `kernel/mm/page-allocator/` (`PerCpuPages.tla`),
 **Preferred sequence immediately after completing `P0`–`P4`:**
 1. **`SchedHotplugPush.tla` + Lean 4 `FieldStabilization` (`P5`/`P6.6`):** Mechanically verify the `select_fallback_rq()` / `move_queued_task()` / `is_migration_disabled()` ABA window and the `__select_fallback_rq()`-under-`rq->lock` fix.
 2. Small **Dartagnan (`Dat3M`)** pilot on extracted C locking/sheaf primitives.
-3. **Apalache** symbolic checking against `RtSpinTrylockDeadlock.tla`.
-4. Strengthened **iff lock-closure theorem** in **Lean 4** (`LockClosure`).
-5. Core **execution-context calculus** (`ExecutionContext.tla` + Lean 4).
-6. Automatic **kernel trace conformance validator** (`trace-validator`).
-7. **SLUB token-ownership (`SlubNolock.tla`)** and **deferred-free (`DeferredFree.tla`)** models.
+3. Core **execution-context calculus** (`ExecutionContext.tla` + Lean 4).
+4. Automatic **kernel trace conformance validator** (`trace-validator`).
+5. **SLUB token-ownership (`SlubNolock.tla`)** and **deferred-free (`DeferredFree.tla`)** models.
+
+Apalache against `RtSpinTrylockDeadlock.tla` is part of P4.2, and the iff lock-closure theorem is done (P4.1).
 
 Before adding further phases, strengthen P5–P10 along four cross-cutting axes: parameterized verification beyond fixed CPU/task counts, relational `!RT`/`PREEMPT_RT` verification, configuration-aware proof coverage, and partial-observation trace semantics. These are obligations inside the existing architecture, not new roadmap breadth.

@@ -1,0 +1,20 @@
+input: lockdep/boot-02/proc-lockdep.raw (232051 bytes)
+lines 6096: header 1, class lines 1266, dependency lines 3562, blank 1267, unparsed 0, dependency lines before any class 0
+classes: 1266 (duplicate class records 0)
+edges: 3562 distinct (duplicate dependency lines 0)
+edge targets without a class record: 0
+edge target names differing from the class record: 0
+classes without a keymap row: 0; keys not resolved to a vmlinux symbol: 112
+seed rule: base name == '_T->lock' and key in a static object of rtmutex_api.c
+seeds: 1: ffffffff83f6d760 FD=12 printed-edge closure=12
+classes with the same base name '_T->lock' but another key (not seeds): 1
+reflexive closure from the seeds over printed edges: 12 classes, max depth 3
+witness self-check: PASS (12 paths, every edge present in the input, every path from a seed)
+FD check over all classes (printed-edge closure vs lockdep FD): equal 825, smaller 428, larger 13
+other rt_mutex wait_lock classes: 346 {'pi_futex': 1, 'static': 345}; in the closure from the seeds: {}
+reflexive closure from seeds + all other rt_mutex wait_lock classes: 358 classes; outside the seed closure and the wait_lock classes themselves: 0
+each other rt_mutex wait_lock class on its own: classes of the seed closure it reaches {count: classes} {0: 331, 11: 14, 12: 1}; reaching a class outside the seed closure other than itself: 0; reaching a seed: 1
+chain order (all): 17853 chains, 189530 ordered pairs; closure over printed edges + chain order 449 classes, 437 more than over printed edges; first class outside the closure on those paths: {'rcu_read_lock': 437}
+chain order (graph-only): 17853 chains, 115968 ordered pairs; closure over printed edges + chain order 12 classes, 0 more than over printed edges; first class outside the closure on those paths: {}
+chains: unparsed lines 0, keys not in /proc/lockdep 0, classes without any printed edge 46
+The closure is complete for this captured graph only, not for all kernel executions.

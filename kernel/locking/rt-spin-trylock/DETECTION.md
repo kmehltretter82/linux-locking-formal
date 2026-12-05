@@ -16,7 +16,7 @@ calls kmalloc_nolock(), with no check beyond v7.4-rc5's:
 | Lock held by the program | Model | Where a program runs with it held | Running kernel |
 |---|---|---|---|
 | the wakee's p->pi_lock | deadlock, Cfg1 | tp_btf/sched_waking | lockdep in 10 of 10 runs, 9 production runs hung |
-| its CPU's rq->__lock | deadlock, Cfg10 | tp_btf/sched_switch, as `perf record --off-cpu` does | not run yet |
+| its CPU's rq->__lock | deadlock, Cfg10 | tp_btf/sched_switch, as `perf record --off-cpu` does | lockdep in 3 of 3 runs, 24 of 24 production runs hung |
 | rq->__lock and hrtimer_cpu_base->lock | deadlock, Cfg8 | tp_btf/hrtimer_start from hrtick_start() or start_dl_timer() | 54 of 54 runs hung |
 | hrtimer_cpu_base->lock | deadlock, Cfg2, Cfg3, Cfg7 | tp_btf/hrtimer_start from tick_nohz_restart_sched_tick() and other callers without the rq lock | lockdep reports the order; 0 of 48 production runs hung |
 | arena->spinlock | no deadlock with every path of the model on, Cfg5; the program does allocate, Cfg11 | bpf_arena_alloc_pages() | arena_memcg selftest, 12 of 12 runs |
@@ -38,14 +38,49 @@ arena->spinlock is not reachable from wait_lock, the hrtimer lock is.
 Lockdep found the chain `wait_lock --> &rq->__lock --> hrtimer_bases.lock`
 in all six P3.2 lockdep runs ([`qemu/results-20261204/p3.2/lockdep-summary.txt`](qemu/results-20261204/p3.2/lockdep-summary.txt)).
 
+Cfg10 on the running kernel ([`qemu/results-20261205/p3.2.2/`](qemu/results-20261205/p3.2.2/README.md)):
+a tp_btf/sched_switch program that creates task storage for `prev`, as
+off_cpu.bpf.c does, and deletes it again so that every switch allocates.
+Under the P3.2 slab churn, lockdep reported `wait_lock --> &p->pi_lock -->
+&rq->__lock` with the rq lock taken in __schedule() in 3 of 3 runs, and 24
+of 24 production runs hung. All 27 GDB captures show one cycle: the BPF
+CPU spins in rt_mutex_slowunlock() on the wait_lock of a SLUB lock it took
+with a trylock, and the CPU holding that wait_lock boosts the owner in
+rt_mutex_setprio() and spins on the BPF CPU's rq lock. No hrtimer lock is
+involved. That is the Cfg10 trace.
+
 The model has only the hrtimer lock below the rq lock. kernel/sched/*.c
-takes about 20 more raw lock classes, among them rt_rq->rt_runtime_lock,
-dl_b->lock, cfs_b->lock, cfs_rq->removed.lock, rd->rto_lock, cp->lock,
-sg_policy->update_lock and sched_ext's dsq->lock. Much of the code that
-takes them runs under the rq lock or a pi_lock, but they have not been
-checked one by one. The dependencies lockdep records on a PREEMPT_RT
-kernel under load (/proc/lockdep) would give the real set. That has not
-been done.
+takes about 20 more raw lock classes. The set on a running kernel comes
+from /proc/lockdep of the v7.4-rc5 lockdep kernel: two boots under the
+P3.2 workload plus a PI-futex chain, with a sched_switch program that does
+not allocate, so that lockdep stays on
+([`qemu/lockdep_closure.py`](qemu/lockdep_closure.py), results as above).
+Classes are told apart by key, not by name. The wait_lock class that
+__rt_mutex_base_init() gives every rt_mutex, printed `_T->lock`, reaches
+12 classes in both boots, itself included:
+
+- wait_lock;
+- &p->pi_lock;
+- &rq->__lock, its nested subclass &rq->__lock/1 and &cfs_rq->removed.lock;
+- hrtimer_bases.lock, &mm->mm_cid.lock, &cfs_b->lock, &dl_b->lock,
+  &cp->lock, &rd->rto_lock and one seqcount (`&____s->seqcount`).
+
+Lockdep's own count of that class's forward dependencies is also 12, and
+the held-lock order of every recorded chain adds no class. This is
+complete for the captured graph only. rt_rq->rt_runtime_lock,
+sg_policy->update_lock and sched_ext's dsq->lock do not occur in it at all,
+because this configuration and workload never took them.
+init_task.pi_lock and the stopper tasks' &stop_pi_lock are classes of
+their own, and the closure does not reach them.
+
+The other wait_lock classes are not reachable from it: &pi_futex_key and
+the 345 classes of statically initialized rt_mutexes in the capture
+(`<lock>.wait_lock`). Each of them reaches only itself and part of the
+12. The PI-futex class comes before the generic one (`&pi_futex_key -->
+wait_lock`, from the hash-bucket spin_unlock() under the PI wait_lock), so
+it reaches all 12. So in this capture the locks that are unsafe to hold
+during the allocation are the wait_lock classes the allocation can take,
+and the 11 classes from &p->pi_lock down.
 
 ## (a) A mark that mm/ checks
 
@@ -64,10 +99,10 @@ Where the count has to be raised in v7.4-rc5:
   reacquisition statements, and a direct ww-mutex path adds one. This also
   covers fentry and kprobe programs reached under the lock, not only the
   contention tracepoints listed below. PI futexes give their wait_lock a
-  separate lockdep class and have seven more direct acquisition statements;
-  whether that class is in the unsafe closure is part of the lockdep work
-  not done yet. Marking every rt_mutex wait_lock conservatively would cover
-  those too.
+  separate lockdep class and have seven more direct acquisition statements.
+  In the captured graph that class is not reachable from the generic
+  wait_lock. It reaches the generic class instead. Marking every rt_mutex
+  wait_lock conservatively would cover it too.
 - rq->__lock: every acquisition goes through raw_spin_rq_lock_nested()
   (core.c:697), raw_spin_rq_trylock() (core.c:723) and the
   raw_spin_rq_unlock*() helpers (sched.h:1744-1775), plus the core
@@ -81,7 +116,9 @@ Where the count has to be raised in v7.4-rc5:
   statements, all in kernel/time/hrtimer.c: one in lock_hrtimer_base(), two
   in switch_hrtimer_base(), and 13 direct statements (including conditional
   debug-locking and CPU-hotplug paths).
-- every other lock reachable from wait_lock, see above.
+- every other lock reachable from wait_lock: in the captured graph,
+  &cfs_rq->removed.lock, &mm->mm_cid.lock, &cfs_b->lock, &dl_b->lock,
+  &cp->lock, &rd->rto_lock and a seqcount, see above.
 
 The count can mark a region instead of a lock. Raised in the rq lock
 helpers, it also covers every lock taken inside that region. That includes
@@ -163,8 +200,11 @@ In-tree programs that allocate under these locks today:
 
 - `perf record --off-cpu`: off_cpu.bpf.c creates its task storage in
   tp_btf/sched_switch (`bpf_task_storage_get(..., F_CREATE)`, lines 271-272)
-  and nowhere else, under the rq lock. On PREEMPT_RT that is Cfg10. Refused
-  there, the storage is never created and --off-cpu records nothing.
+  and nowhere else, under the rq lock. On PREEMPT_RT that is Cfg10. It
+  never deletes the entry, so it allocates on the first recorded switch of
+  each task; the runs above allocate on every switch, so they show the
+  cycle, not how often perf hits it. Refused there, the storage is never
+  created and --off-cpu records nothing.
 - `perf kwork top` with BPF: kwork_top.bpf.c creates task storage for the
   next task in tp_btf/sched_switch (lines 164-165). Same.
 - selftests/bpf timer_start_deadlock.c calls bpf_timer_start() from
@@ -180,7 +220,4 @@ either the detection above or a coarser rule.
 
 ## Not done yet
 
-- The set of locks reachable from wait_lock on a real kernel, from lockdep.
-- Cfg10 on a running kernel: a program on sched_switch that creates task
-  storage, against a task contending on the same SLUB node lock.
 - A lockdep check of the mark in (a).

@@ -29,7 +29,7 @@ point 94fa741f6811 (slab/for-7.5/kmalloc_nolock).
 | Method | Directory | What it covers |
 |---|---|---|
 | TLA+ (TLC) | [`tla/`](tla/README.md) | `RtSpinTrylockDeadlock`, 11 configurations |
-| QEMU/KVM | [`qemu/`](qemu/README.md) | PREEMPT_RT kernels of both trees with BPF reproducers on sched_waking and hrtimer_start, and the arena_memcg selftest (phase 3 of [`docs/PLAN.md`](../../../docs/PLAN.md)) |
+| QEMU/KVM | [`qemu/`](qemu/README.md) | PREEMPT_RT kernels of both trees with BPF reproducers on sched_waking and hrtimer_start, and the arena_memcg selftest. On v7.4-rc5 only, a reproducer on sched_switch and the closure of the rt_mutex wait_lock class in /proc/lockdep (phase 3 of [`docs/PLAN.md`](../../../docs/PLAN.md)) |
 | Z3 | [`tools/lockclosure/`](../../../tools/lockclosure/analyze_lockclosure.py) | the raw lock dependency graph with guarded edges, and its cycles under each guard |
 | Lean 4 | [`LockClosure.lean`](../../../proofs/lean/LockClosure.lean) | adding the edges H × A to an acyclic lock graph keeps it acyclic exactly when no held lock is reachable from an acquired one |
 
@@ -39,7 +39,7 @@ point 94fa741f6811 (slab/for-7.5/kmalloc_nolock).
 |---|---|---|
 | kmalloc_nolock() under the wakee's p->pi_lock deadlocks: rt_spin_unlock() wakes the waiter and needs that pi_lock | Cfg1; QEMU: lockdep in 10 of 10 runs, 9 hung production runs, on both trees | open |
 | From tp_btf/hrtimer_start the caller also holds rq->__lock, and a waiter's PI boost takes the owner's rq lock in rt_mutex_setprio(). That two-CPU cycle hung 54 of 54 runs on both trees. | Cfg8; QEMU | open |
-| The same cycle with the rq lock alone, as from tp_btf/sched_switch, where `perf record --off-cpu` creates its task storage | Cfg10 | model only |
+| The same cycle with the rq lock alone, as from tp_btf/sched_switch, where `perf record --off-cpu` creates its task storage. On v7.4-rc5 lockdep reported it in 3 of 3 runs and 24 of 24 production runs hung, all 27 captures in this cycle. | Cfg10; QEMU | open |
 | Option (c) refuses the allocation under the rq lock, and with it the cycle above: no deadlock, and T1 and T2 make progress | Cfg9 | model only |
 | A guard that only refuses pi_lock and rq locks (Option (c)) still deadlocks under hrtimer_cpu_base->lock, through a wake-time hrtimer_start() or in a three-CPU cycle | Cfg2, Cfg3; not seen on a running kernel with sleeper timers only (0 of 48 production runs) | model only |
 | Between SCHED_FIFO tasks of equal priority rt_mutex_steal() refuses the lateral steal and there is no cycle; a higher-priority T1 may steal and deadlocks | Cfg6, Cfg7 | — |

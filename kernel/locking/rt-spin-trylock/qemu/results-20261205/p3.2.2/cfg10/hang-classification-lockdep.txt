@@ -1,0 +1,16 @@
+cfg10/lockdep-sched-switch-kvm/boot-01.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: wake wants pi_lock 0xffff888006644e98 holds wakee 0xffff888006644480
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#2: setprio wants rq_lock 0xffff88803eaaf308 holds wait_lock 0xffff888004445000, pi_lock 0xffff888006644e98
+    CPU#3: lock wants wait_lock 0xffff888004445000
+cfg10/lockdep-sched-switch-kvm/boot-02.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#1:setprio->rq_lock)
+    CPU#0: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2f308
+    CPU#1: setprio wants rq_lock 0xffff88803eb2f308 holds wait_lock 0xffff888004445000, pi_lock 0xffff888006a30a18
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#3: lock wants wait_lock 0xffff888004445000
+cfg10/lockdep-sched-switch-kvm/boot-03.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#1:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888004445000 holds owns 0xffff888004445000
+    CPU#1: setprio wants rq_lock 0xffff88803ea2f308 holds wait_lock 0xffff888004445000, pi_lock 0xffff888006a8ce98
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2f308
+    CPU#3: lock wants wait_lock 0xffff888004445000
+(BPF caller holds, by construction: rq->__lock (tp_btf/sched_switch from __schedule()))

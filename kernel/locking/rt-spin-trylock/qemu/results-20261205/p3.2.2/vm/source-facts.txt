@@ -1,0 +1,104 @@
+# v7.4-rc5 fe6ff8d5d675c01793b9f051d16055dd4aa75244: source facts used by lockdep_closure.py
+## callers of __rt_mutex_base_init
+kernel/locking/rtmutex_api.c:58:	__rt_mutex_base_init(rtb);
+kernel/locking/rtmutex_api.c:259:	__rt_mutex_base_init(&lock->rtmutex);
+kernel/locking/rtmutex_api.c:283:	__rt_mutex_base_init(lock);
+kernel/locking/rtmutex_common.h:181:static inline void __rt_mutex_base_init(struct rt_mutex_base *lock)
+## lockdep_set_class on a wait_lock
+kernel/locking/rtmutex_api.c:293:	lockdep_set_class(&lock->wait_lock, &pi_futex_key);
+## users of the raw_spinlock_init guard
+kernel/locking/mutex.c:49:	scoped_guard (raw_spinlock_init, &lock->wait_lock) {
+kernel/locking/rtmutex_common.h:183:	scoped_guard (raw_spinlock_init, &lock->wait_lock) {
+kernel/locking/rwsem.c:324:	scoped_guard (raw_spinlock_init, &sem->wait_lock) {
+## rtmutex_common.h:178-190
+	RT_MUTEX_FULL_CHAINWALK,
+};
+
+static inline void __rt_mutex_base_init(struct rt_mutex_base *lock)
+{
+	scoped_guard (raw_spinlock_init, &lock->wait_lock) {
+		lock->waiters = RB_ROOT_CACHED;
+		lock->owner = NULL;
+	}
+}
+
+/* Debug functions */
+static inline void debug_rt_mutex_unlock(struct rt_mutex_base *lock)
+## rtmutex_api.c:276-296
+ * is not yet visible to other tasks.
+ */
+void __sched rt_mutex_init_proxy_locked(struct rt_mutex_base *lock,
+					struct task_struct *proxy_owner)
+{
+	static struct lock_class_key pi_futex_key;
+
+	__rt_mutex_base_init(lock);
+	/*
+	 * On PREEMPT_RT the futex hashbucket spinlock becomes 'sleeping'
+	 * and rtmutex based. That causes a lockdep false positive, because
+	 * some of the futex functions invoke spin_unlock(&hb->lock) with
+	 * the wait_lock of the rtmutex associated to the pi_futex held.
+	 * spin_unlock() in turn takes wait_lock of the rtmutex on which
+	 * the spinlock is based, which makes lockdep notice a lock
+	 * recursion. Give the futex/rtmutex wait_lock a separate key.
+	 */
+	lockdep_set_class(&lock->wait_lock, &pi_futex_key);
+	rt_mutex_set_owner(lock, proxy_owner);
+}
+
+## spinlock.h:604-608
+#define class_raw_spinlock_irqsave_try_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(raw_spinlock_irqsave_try, _T)
+
+DEFINE_LOCK_GUARD_1(raw_spinlock_init, raw_spinlock_t, raw_spin_lock_init(_T->lock), /* */)
+DECLARE_LOCK_GUARD_1_ATTRS(raw_spinlock_init, __acquires(_T), __releases(*(raw_spinlock_t **)_T))
+#define class_raw_spinlock_init_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(raw_spinlock_init, _T)
+## rtmutex.h:28-33
+
+#define __RT_MUTEX_BASE_INITIALIZER(rtbasename)				\
+{									\
+	.wait_lock = __RAW_SPIN_LOCK_UNLOCKED(rtbasename.wait_lock),	\
+	.waiters = RB_ROOT_CACHED,					\
+	.owner = NULL							\
+## includes of rtmutex.c
+kernel/locking/rtmutex_api.c:9:#include "rtmutex.c"
+kernel/locking/rwsem.c:1454:#include "rtmutex.c"
+kernel/locking/spinlock_rt.c:25:#include "rtmutex.c"
+kernel/locking/ww_rt_mutex.c:10:#include "rtmutex.c"
+## trace_sched_switch call site
+7431-		psi_sched_switch(prev, next, !task_on_rq_queued(prev) ||
+7432-					     prev->se.sched_delayed);
+7433-
+7434:		trace_sched_switch(preempt, prev, next, prev_state);
+## perf off_cpu and kwork_top task storage creation
+tools/perf/util/bpf_skel/off_cpu.bpf.c:49:} stacks SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:60:} offcpu_output SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:67:} offcpu_payload SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:74:} tstamp SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:81:} off_cpu SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:88:} cpu_filter SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:95:} task_filter SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:102:} cgroup_filter SEC(".maps");
+tools/perf/util/bpf_skel/off_cpu.bpf.c:272:				     BPF_LOCAL_STORAGE_GET_F_CREATE);
+tools/perf/util/bpf_skel/off_cpu.bpf.c:325:SEC("tp_btf/task_newtask")
+tools/perf/util/bpf_skel/off_cpu.bpf.c:352:SEC("tp_btf/sched_switch")
+tools/perf/util/bpf_skel/off_cpu.bpf.c:372:char LICENSE[] SEC("license") = "Dual BSD/GPL";
+tools/perf/util/bpf_skel/kwork_top.bpf.c:55:} kwork_top_task_time SEC(".maps");
+tools/perf/util/bpf_skel/kwork_top.bpf.c:62:} kwork_top_irq_time SEC(".maps");
+tools/perf/util/bpf_skel/kwork_top.bpf.c:69:} kwork_top_tasks SEC(".maps");
+tools/perf/util/bpf_skel/kwork_top.bpf.c:76:} kwork_top_works SEC(".maps");
+tools/perf/util/bpf_skel/kwork_top.bpf.c:83:} kwork_top_cpu_filter SEC(".maps");
+tools/perf/util/bpf_skel/kwork_top.bpf.c:165:				     BPF_LOCAL_STORAGE_GET_F_CREATE);
+tools/perf/util/bpf_skel/kwork_top.bpf.c:170:SEC("tp_btf/sched_switch")
+tools/perf/util/bpf_skel/kwork_top.bpf.c:194:SEC("tp_btf/irq_handler_entry")
+tools/perf/util/bpf_skel/kwork_top.bpf.c:228:SEC("tp_btf/irq_handler_exit")
+tools/perf/util/bpf_skel/kwork_top.bpf.c:266:SEC("tp_btf/softirq_entry")
+tools/perf/util/bpf_skel/kwork_top.bpf.c:300:SEC("tp_btf/softirq_exit")
+tools/perf/util/bpf_skel/kwork_top.bpf.c:338:char LICENSE[] SEC("license") = "Dual BSD/GPL";
+## rcu_lock_acquire (rcu_read_lock lockdep map): lock_acquire(map, subclass, trylock, read, check, ...)
+307:static inline void rcu_lock_acquire(struct lockdep_map *map)
+308-{
+309-	lock_acquire(map, 0, 0, 2, 0, NULL, _THIS_IP_);
+310-}
+5899:void lock_acquire(struct lockdep_map *lock, unsigned int subclass,
+5900-			  int trylock, int read, int check,
+5901-			  struct lockdep_map *nest_lock, unsigned long ip)

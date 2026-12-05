@@ -12,6 +12,38 @@ is this directory, `runtime/kunit/` is
 `evidence/phase3/<date>/` is `results-<date>/`, `tla/` is [`../tla/`](../tla/),
 and `PLAN.md` is [`docs/PLAN.md`](../../../../docs/PLAN.md).
 
+## 2026-12-05 harness (GCP VM `p322-20261205`), P3.2.2
+
+Same instance type and kernels (`vm_setup.sh`, `vm_build.sh v74rc5
+{lockdep,prod}`), built with `KBUILD_BUILD_USER=build
+KBUILD_BUILD_HOST=vm`:
+
+- `sched_switch/`: Cfg10 on a running kernel. `sched_switch_repro.bpf.c`
+  creates and deletes task storage for `prev` in `tp_btf/sched_switch`
+  (`on_sched_switch`), or only counts (`on_sched_switch_noalloc`). The
+  runner, init, launcher and initramfs builder are the `hrtimer/` ones with
+  a `sched-switch` mode (the P3.2 workload) and a `lockdep-graph` mode (the
+  same plus a PI-futex chain, then `/proc/lockdep`, `/proc/lockdep_stats`
+  and `/proc/lockdep_chains` printed between markers with their in-guest
+  size and SHA-256).
+- `vm_p3_2_2_campaign.sh graph|cfg10`: two `lockdep-graph` boots with
+  `no_hash_pointers`; then 3 lockdep and 24 prod `sched-switch` runs.
+
+Post-processing, run on the copied results:
+
+- `extract_serial_files.py <boot.log> <dir>`: the files between the
+  markers, written only if size and SHA-256 equal the guest's.
+- `lockdep_keymap.py <vmlinux> <proc-lockdep.raw> <keymap.tsv>`: class key
+  → vmlinux symbol and translation unit (needs the vmlinux; run on the
+  instance).
+- `lockdep_closure.py`: the reflexive closure of the rt_mutex `wait_lock`
+  class over the printed dependencies, with witness paths and the checks
+  described in its docstring.
+- `cfg10_hang_table.py`: a TSV of the `classify_hangs.py` matches, with a
+  check that the rq lock the PI-boosting waiter spins on is the BPF vCPU's.
+
+Results: [`results-20261205/p3.2.2/README.md`](results-20261205/p3.2.2/README.md).
+
 ## 2026-12-04 harness (GCP VM `p3rt-20261204`)
 
 Run on an `n2-standard-16` Spot VM with nested KVM, Ubuntu 24.04:

@@ -1,0 +1,121 @@
+cfg10/prod-sched-switch-kvm-24/boot-01.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880037c8910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: rq_lock wants lock? 0xffff88803eaac708
+    CPU#3: rq_lock wants lock? 0xffff88803eaac708
+cfg10/prod-sched-switch-kvm-24/boot-02.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#2:setprio->rq_lock)
+    CPU#0: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#1: csd_lock_wait
+    CPU#2: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880056ca090
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+cfg10/prod-sched-switch-kvm-24/boot-03.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880052bb810
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+cfg10/prod-sched-switch-kvm-24/boot-04.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880055be710
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+    CPU#3: csd_lock_wait
+cfg10/prod-sched-switch-kvm-24/boot-05.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880037dcf90
+    CPU#1: lock wants wait_lock 0xffff8880034467e0
+    CPU#2: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#3: rq_lock wants lock? 0xffff88803eb2c708
+cfg10/prod-sched-switch-kvm-24/boot-06.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#3:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#2: csd_lock_wait
+    CPU#3: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888005613810
+cfg10/prod-sched-switch-kvm-24/boot-07.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880054d8910
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: csd_lock_wait
+    CPU#3: lock wants wait_lock 0xffff8880034467e0
+cfg10/prod-sched-switch-kvm-24/boot-08.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880055f3810
+    CPU#1: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#2: csd_lock_wait
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+cfg10/prod-sched-switch-kvm-24/boot-09.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff88800456b810
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: lock wants wait_lock 0xffff8880034467e0
+    CPU#3: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+cfg10/prod-sched-switch-kvm-24/boot-10.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#3:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: running
+    CPU#2: csd_lock_wait
+    CPU#3: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880056dcf90
+cfg10/prod-sched-switch-kvm-24/boot-11.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#1:setprio->rq_lock)
+    CPU#0: rq_lock wants lock? 0xffff88803eb2c708
+    CPU#1: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888003732090
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#3: csd_lock_wait
+cfg10/prod-sched-switch-kvm-24/boot-12.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+    CPU#2: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888003710910
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+cfg10/prod-sched-switch-kvm-24/boot-13.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888005132090
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: rq_lock wants lock? 0xffff88803ebac708
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+cfg10/prod-sched-switch-kvm-24/boot-14.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff888005998910
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: csd_lock_wait
+    CPU#3: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+cfg10/prod-sched-switch-kvm-24/boot-15.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888005223810
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: rq_lock wants lock? 0xffff88803eaac708
+    CPU#3: unlock_wake wants pi_lock 0xffff888005223810 holds wakee 0xffff888005222f00
+cfg10/prod-sched-switch-kvm-24/boot-16.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff8880052c4f90
+    CPU#1: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#2: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ebac708
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+cfg10/prod-sched-switch-kvm-24/boot-17.gdb.txt: UNLOCK_ABBA(bpf=CPU#1,holder=CPU#2:setprio->rq_lock)
+    CPU#0: rq_lock wants lock? 0xffff88803eaac708
+    CPU#1: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#2: setprio wants rq_lock 0xffff88803eaac708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880055a4f90
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eaac708
+cfg10/prod-sched-switch-kvm-24/boot-18.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888003f22090
+    CPU#1: rq_lock wants lock? 0xffff88803ebac708
+    CPU#2: csd_lock_wait
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+cfg10/prod-sched-switch-kvm-24/boot-19.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#1:setprio->rq_lock)
+    CPU#0: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803eb2c708
+    CPU#1: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff8880037dcf90
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#3: lock wants wait_lock 0xffff888003444500
+cfg10/prod-sched-switch-kvm-24/boot-20.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#2:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: rq_lock wants lock? 0xffff88803ea2c708
+    CPU#2: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffff888003713810
+    CPU#3: _raw_spin_rq_lock_irqsave wants lock? 0xffff88803ea2c708
+cfg10/prod-sched-switch-kvm-24/boot-21.gdb.txt: UNLOCK_ABBA(bpf=CPU#3,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803ebac708 holds wait_lock 0xffff888003446840, pi_lock 0xffff88800551a090
+    CPU#1: running
+    CPU#2: running
+    CPU#3: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+cfg10/prod-sched-switch-kvm-24/boot-22.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#1:setprio->rq_lock)
+    CPU#0: csd_lock_wait
+    CPU#1: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff8880034467e0, pi_lock 0xffff8880055e3810
+    CPU#2: unlock [bpf] wants wait_lock 0xffff8880034467e0 holds owns 0xffff8880034467e0
+    CPU#3: csd_lock_wait
+cfg10/prod-sched-switch-kvm-24/boot-23.gdb.txt: UNLOCK_ABBA(bpf=CPU#0,holder=CPU#3:setprio->rq_lock)
+    CPU#0: unlock [bpf] wants wait_lock 0xffff888003444500 holds owns 0xffff888003444500
+    CPU#1: csd_lock_wait
+    CPU#2: csd_lock_wait
+    CPU#3: setprio wants rq_lock 0xffff88803ea2c708 holds wait_lock 0xffff888003444500, pi_lock 0xffffffff82c17350
+cfg10/prod-sched-switch-kvm-24/boot-24.gdb.txt: UNLOCK_ABBA(bpf=CPU#2,holder=CPU#0:setprio->rq_lock)
+    CPU#0: setprio wants rq_lock 0xffff88803eb2c708 holds wait_lock 0xffff888003446840, pi_lock 0xffff888003732090
+    CPU#1: rq_lock wants lock? 0xffff88803eb2c708
+    CPU#2: unlock [bpf] wants wait_lock 0xffff888003446840 holds owns 0xffff888003446840
+    CPU#3: unlock_wake wants pi_lock 0xffff888005140910 holds wakee 0xffff888005140000
+(BPF caller holds, by construction: rq->__lock (tp_btf/sched_switch from __schedule()))

@@ -5,4 +5,6 @@ hoist: moved 'mov (%rbx),%rdx' (mm/slub.c:6143) across 'movb $0x1,(%rax)' at .te
 sink: moved 'mov %r14,0x20(%rax,%rcx,8)' (mm/slub.c:6152) across 'movb $0x0,(%rax,%rcx,1)' at .text+0x720 (mm/slub.c:6154)
   mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
     kfree_nolock 0x710 mov %r14,0x20(%rax,%rcx,8) @mm/slub.c:6152
+line0-lock: 'movb $0x1,(%rax)' at .text+0x6e7 (mm/slub.c:6140) put on line 0: flag_window exit 0, listed for review 1
+line0-unlock: 'movb $0x0,(%rax,%rcx,1)' at .text+0x720 (mm/slub.c:6154) put on line 0: flag_window exit 0, listed for review 1
 negative controls: PASS

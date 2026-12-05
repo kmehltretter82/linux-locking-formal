@@ -5,4 +5,6 @@ hoist: moved 'ldr x10, [x9, #16]' (mm/memcontrol.c:2173) across 'strb w21, [x8]'
 sink: moved 'stclr x9, [x8]' (arch/arm64/include/asm/atomic_lse.h:131) across 'strb wzr, [x8, x21]' at .text+0x2f2c (mm/memcontrol.c:2243)
   mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
     drain_local_memcg_stock 0x2f24 stclr x9, [x8] @arch/arm64/include/asm/atomic_lse.h:131
+line0-lock: 'strb w9, [x8, x21]' at .text+0x2ebc (mm/memcontrol.c:2237) put on line 0: flag_window exit 2, listed for review 1
+line0-unlock: 'strb wzr, [x8, x21]' at .text+0x2f2c (mm/memcontrol.c:2243) put on line 0: flag_window exit 2, listed for review 1
 negative controls: PASS

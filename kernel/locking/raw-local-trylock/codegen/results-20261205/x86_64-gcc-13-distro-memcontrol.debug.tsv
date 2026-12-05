@@ -21,3 +21,11 @@ obj_cgroup_uncharge_zswap	.text	0xcc2f	unlock	mm/memcontrol.c:3314	clean	0	0
 # call lines without a flag store of their own: lock [], unlock []
 # other byte stores of 0 or 1 through a register: 1
 #   memory_stat_show 0x48b4 movb $0x0,(%rax) @include/linux/seq_buf.h:42
+# per-CPU byte stores, found by address: 23 (value 1: 5, value 0: 14, other or unknown value: 4); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 6
+# jump-label sites: 88
+#   REVIEW drain_local_memcg_stock 0x2674 movb $0x0,0x1(%r13,%rbx,1) @mm/memcontrol.c:2215 value=0
+#   REVIEW refill_stock 0x285e mov %r15b,0x1(%r14,%rbx,1) @mm/memcontrol.c:2319 value=?
+#   REVIEW refill_stock 0x2913 mov %al,0x1(%r14,%rbx,1) @mm/memcontrol.c:2303 value=?
+#   REVIEW refill_stock 0x292d mov %dl,0x68(%r14) @mm/memcontrol.c:2314 value=?
+#   REVIEW refill_stock 0x29cc movb $0x0,0x1(%r14,%rbx,1) @mm/memcontrol.c:2215 value=0
+#   REVIEW try_charge_memcg 0x90af mov %al,0x1(%r15,%r14,1) @mm/memcontrol.c:2179 value=?

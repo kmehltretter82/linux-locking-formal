@@ -54,16 +54,33 @@ kind. Clang gives some inlined `preempt_enable()` code the line of the
 unlock and a failed trylock. On arm64 a flag-set store is `strb wK`
 with `wK` holding 1 on every path.
 
+Static-key branches (jump labels) are patched at run time between a jump
+and a nop, and the listing shows only one of the two. The object's
+`__jump_table` names each site and its target, and both become edges.
+
+The line table is also checked against the code. A second, may-dataflow
+finds every byte store to a per-CPU address without using lines. Such an
+address is derived from `this_cpu_off` (x86-64), from `tpidr_el1`, or
+from a call to `__kern_my_cpu_offset()` (arm64, where GCC may not inline
+it), and the dataflow follows it through registers and stack slots. Every
+flag store found by line must be one of these per-CPU byte stores. Every
+per-CPU byte store not found by line is listed for review: a flag store
+that the line table gave line 0 or a non-call line would appear there.
+
 Checks of the checker:
 
 - Every flag store must lie in a window, else exit 2.
 - A call line without a flag store of its own (the compiler merged call
   sites, and the line table names one of them) must lie only in
   functions that have flag stores of that kind, else exit 2.
+- Every flag store found by line must also be found by address, else
+  exit 3.
 - [`negative_control.py`](negative_control.py) moves one non-stack
   access of another line across a flag-set store (hoist) and one across
   a flag-clear store (sink) in the real listing. `flag_window.py` must
-  report exactly that access as `UNEXPECTED`.
+  report exactly that access as `UNEXPECTED`. It then puts one
+  flag-set and one flag-clear store on line 0. `flag_window.py` must list
+  each of them for review.
 
 Every object is built twice, with and without debug info. Distribution
 kernels are built with debug info. Clang for arm64 schedules some
@@ -76,8 +93,12 @@ access without a line in a window counts as unexpected.
 ## Builds
 
 [`vm_setup.sh`](vm_setup.sh), [`build_one.sh`](build_one.sh) and
-[`run_matrix.sh`](run_matrix.sh) ran on one GCP Spot VM (n2-standard-16,
-Ubuntu 24.04) on 2026-12-05. v7.4-rc5 is commit fe6ff8d5d675, checked
+[`run_matrix.sh`](run_matrix.sh) ran on a GCP Spot VM (n2-standard-16,
+Ubuntu 24.04) on 2026-12-05. A first run, with scripts that had neither
+the address check nor the jump-label edges, gave the same windows and
+verdicts. The results here come from a second VM with the final scripts.
+The toolchain was the same, and all 48 objects are byte-identical to the
+first run's. v7.4-rc5 is commit fe6ff8d5d675, checked
 after a shallow clone. `defconfig` for each architecture, and for
 x86-64 also the config of the VM's Ubuntu 7.0 GCP kernel through
 `olddefconfig` ("distro"). Every build has `PREEMPT_RT=n`,
@@ -90,23 +111,27 @@ select `ARCH_HAS_PREEMPT_LAZY`, so their only `!RT` models are
 In [`results-20261205/`](results-20261205/). There is one row per build,
 and each build covers both objects with and without debug info. The
 counts below are the same for both, and so are the verdicts. In all 24
-objects no window has an unexpected access or a call, every flag store
-lies in a window, and both negative controls pass.
+objects:
 
-| Build | `-g` changes the code | `slub.o` windows (lock/unlock) | `memcontrol.o` windows | Memory accesses in the windows | Windows with stack accesses of other lines |
-|---|---|---|---|---:|---:|
-| x86-64 GCC 13.3, defconfig | no | 29/44 | 5/11 | 92 | 0 |
-| x86-64 GCC 14.2, defconfig | no | 29/48 | 5/13 | 93 | 1 |
-| x86-64 GCC 13.3, distro | no | 29/44 | 5/12 | 95 | 1 |
-| x86-64 Clang 18.1, defconfig | no | 30/48 | 9/9 | 103 | 1 |
-| x86-64 Clang 18.1, distro | no | 30/48 | 9/9 | 104 | 1 |
-| x86-64 Clang 19.1, defconfig | no | 30/48 | 9/9 | 104 | 0 |
-| x86-64 Clang 20.1, defconfig | no | 30/48 | 9/9 | 104 | 0 |
-| arm64 GCC 13.3, defconfig | no | 28/47 | 5/5 | 106 | 0 |
-| arm64 GCC 14.2, defconfig | no | 28/48 | 5/5 | 107 | 0 |
-| arm64 Clang 18.1, defconfig | yes | 30/48 | 9/9 | 119 | 0 |
-| arm64 Clang 19.1, defconfig | yes | 30/48 | 9/9 | 120 | 1 |
-| arm64 Clang 20.1, defconfig | yes | 30/48 | 9/9 | 120 | 1 |
+- no window has an unexpected access or a call;
+- every flag store lies in a window;
+- every flag store found by line is also found by address;
+- all three negative controls pass.
+
+| Build | `-g` changes the code | `slub.o` windows (lock/unlock) | `memcontrol.o` windows | Memory accesses in the windows | Windows with stack accesses of other lines | Per-CPU byte stores (`slub.o` + `memcontrol.o`) | Of them not found by line |
+|---|---|---|---|---:|---:|---:|---:|
+| x86-64 GCC 13.3, defconfig | no | 29/44 | 5/11 | 92 | 0 | 72 + 22 | 0 + 6 |
+| x86-64 GCC 14.2, defconfig | no | 29/48 | 5/13 | 93 | 1 | 76 + 24 | 0 + 6 |
+| x86-64 GCC 13.3, distro | no | 29/44 | 5/12 | 95 | 1 | 72 + 23 | 0 + 6 |
+| x86-64 Clang 18.1, defconfig | no | 30/48 | 9/9 | 103 | 1 | 77 + 23 | 0 + 5 |
+| x86-64 Clang 18.1, distro | no | 30/48 | 9/9 | 104 | 1 | 77 + 29 | 0 + 11 |
+| x86-64 Clang 19.1, defconfig | no | 30/48 | 9/9 | 104 | 0 | 77 + 23 | 0 + 5 |
+| x86-64 Clang 20.1, defconfig | no | 30/48 | 9/9 | 104 | 0 | 77 + 23 | 0 + 5 |
+| arm64 GCC 13.3, defconfig | no | 28/47 | 5/5 | 106 | 0 | 75 + 16 | 0 + 6 |
+| arm64 GCC 14.2, defconfig | no | 28/48 | 5/5 | 107 | 0 | 76 + 16 | 0 + 6 |
+| arm64 Clang 18.1, defconfig | yes | 30/48 | 9/9 | 119 | 0 | 77 + 22 | 0 + 4 |
+| arm64 Clang 19.1, defconfig | yes | 30/48 | 9/9 | 120 | 1 | 77 + 22 | 0 + 4 |
+| arm64 Clang 20.1, defconfig | yes | 30/48 | 9/9 | 120 | 1 | 77 + 22 | 0 + 4 |
 
 A window is counted once per inlined copy. The accesses in the windows
 are those of the lock code itself: the flag read of `local_trylock()`,
@@ -114,10 +139,12 @@ the per-CPU pointer and the preempt count. Per file:
 
 - `<build>-<object>.debug.tsv`, `.nodebug.tsv`: every window, with its
   verdict, its accesses, its calls and its stack accesses of other
-  lines, then the call lines and other byte stores for review
+  lines, then the call lines, the per-CPU byte stores not found by line
+  (`REVIEW`) and the number of jump-label sites
 - `.transfer.txt`, `.negative-control.txt`, `.build.log`
 - `.config.gz`, `.config-summary.txt`
-- `objects.sha256` (the 48 objects), `scripts.sha256` (the scripts as
+- `objects.sha256` (the 48 objects, which are not in the repo),
+  `scripts.sha256` (the scripts as
   they ran), `vm-env.txt` (compilers and binutils), `summary.txt`,
   `SHA256SUMS`
 
@@ -141,30 +168,37 @@ Findings:
   place of `mov x29, sp` in the prologue. The transfer placed all but 2
   or 3 instructions per `slub.o` and all of `memcontrol.o`. The objects
   without debug info give the same windows and verdicts.
+- **Every flag store is found without the line table too.** Every flag
+  store found by line is a per-CPU byte store. No per-CPU byte store in
+  `slub.o` lacks a flag-store line. In `memcontrol.o`, the 68 that do (4
+  to 11 per object) all store a field of `memcg_stock`:
+  - `nr_pages[i]` at offsets 1 to 7: `WRITE_ONCE()` at lines 2179, 2215,
+    2303 and 2319;
+  - `drain_idx` at offset 104: lines 2313 and 2314.
+
+  Nine of them show no offset in the instruction, so they were checked
+  in the code. Seven are Clang's unrolled `nr_pages[0..6] = 0` on x86-64
+  (`0x0(%r14)` with relocations `memcg_stock+0x1` to `+0x7`). Two on
+  arm64 store through a pointer that `ldrb wN, [xP, #1]!` has just moved
+  to `nr_pages[i]`. None is the flag at offset 0.
 - **Call lines without a flag store of their own:**
   - `mm/slub.c:6302` lies under `kasan_slab_pre_free()`, which is
     constant false without KASAN, so it is dead code in all 12 builds.
   - 4763, 4936, 6024 and 6256 (the x86-64 GCC builds) and 6030 (arm64
     GCC 13) are early-exit unlocks with no instruction of their own.
     That fits GCC merging them with another unlock of the same function,
-    with the line table keeping one line. If one exists as separate code
-    under some other line, the first gap below applies.
-  - The 146 other byte stores of 0 or 1 in the review lists are none of
-    them flag stores. They are `WARN_ONCE()` flags, boot-parameter
-    variables, `memset()`, a `seq_buf` terminator, and
-    `stock->nr_pages[i] = 0` inside a section.
+    with the line table keeping one line. A separate store under another
+    line would have been listed for review, and none was.
 
 ## Not covered
 
-- **Flag stores are found by their line.** Suppose the line table gave
-  a flag store line 0 or a line that is not a call, as merged code can
-  get. That store would go unchecked, as long as its function has
-  another store of the same kind. The review list of other byte stores
-  does not close this: it only has stores through a bare base register
-  (`(%reg)`, `[xN]`), while flag stores also take the forms
-  `0x0(%reg)` with a relocation and `[xA, xB]`. Recognising the flag
-  stores without the line table would close it. That needs a new build
-  run, because the objects were not kept, only their hashes.
+- **Per-CPU addresses from elsewhere:** the address check finds per-CPU
+  addresses derived within the function, from `this_cpu_off`,
+  `tpidr_el1` or `__kern_my_cpu_offset()`. A flag store through a
+  pointer that came in as an argument, or out of another call, would not
+  be found that way. The `local_lock()` macros compute
+  `this_cpu_ptr()` where they are used, and every flag store found by
+  line was found by address as well.
 - **Builds not checked:** LTO (`CONFIG_LTO_CLANG`, where code is
   generated at the vmlinux link), KASAN, KCSAN and other sanitizers,
   compilers older than GCC 13 and Clang 18 or newer than GCC 14 and

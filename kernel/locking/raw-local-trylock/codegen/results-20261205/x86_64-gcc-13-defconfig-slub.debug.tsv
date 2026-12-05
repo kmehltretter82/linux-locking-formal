@@ -83,3 +83,5 @@ kvfree_rcu_cb	.text	0xe548	unlock	mm/slub.c:6154	clean	0	0
 # other byte stores of 0 or 1 through a register: 2
 #   __fill_map 0x74b movb $0x0,(%rdi) @include/linux/bitmap.h:252
 #   new_slab 0x8cb0 movb $0x0,(%rax) @mm/slub.c:2347
+# per-CPU byte stores, found by address: 72 (value 1: 28, value 0: 44, other or unknown value: 0); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 0
+# jump-label sites: 166

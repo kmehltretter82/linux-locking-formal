@@ -23,3 +23,10 @@ refill_stock	.text	0x7a2c	unlock	mm/memcontrol.c:2322	clean	0	0
 # other byte stores of 0 or 1 through a register: 2
 #   memory_stat_show 0x55a8 movb $0x0,(%rax) @include/linux/seq_buf.h:42
 #   setup_swap_account 0x2da movb $0x0,(%rsi) @mm/memcontrol.c:6146
+# per-CPU byte stores, found by address: 23 (value 1: 9, value 0: 10, other or unknown value: 4); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 5
+# jump-label sites: 84
+#   REVIEW try_charge_memcg 0x71f5 mov %sil,0x1(%rcx,%rdx,1) @mm/memcontrol.c:2179 value=?
+#   REVIEW refill_stock 0x79c8 mov %sil,0x1(%r14,%rax,1) @mm/memcontrol.c:2319 value=?
+#   REVIEW refill_stock 0x7a1f mov %al,0x1(%r14,%rbx,1) @mm/memcontrol.c:2303 value=?
+#   REVIEW refill_stock 0x7a65 mov %cl,0x68(%r14) @mm/memcontrol.c:2313 value=?
+#   REVIEW refill_stock 0x7aa5 movb $0x0,0x1(%r14,%r15,1) @mm/memcontrol.c:2215 value=0

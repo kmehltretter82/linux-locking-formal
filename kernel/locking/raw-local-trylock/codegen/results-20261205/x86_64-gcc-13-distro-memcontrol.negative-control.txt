@@ -5,4 +5,6 @@ hoist: moved 'movq $0x0,0x8(%r13,%rbx,8)' (mm/memcontrol.c:2218) across 'movb $0
 sink: moved 'lock andb $0xfe,0x60(%r13)' (arch/x86/include/asm/bitops.h:75) across 'movb $0x0,0x0(%rax)' at .text+0x26b7 (mm/memcontrol.c:2243)
   mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
     drain_local_memcg_stock 0x26a9 lock andb $0xfe,0x60(%r13) @arch/x86/include/asm/bitops.h:75
+line0-lock: 'movb $0x1,0x0(%rax)' at .text+0x8c7 (mm/memcontrol.c:3305) put on line 0: flag_window exit 2, listed for review 1
+line0-unlock: 'movb $0x0,0x0(%rax)' at .text+0x26b7 (mm/memcontrol.c:2243) put on line 0: flag_window exit 2, listed for review 1
 negative controls: PASS

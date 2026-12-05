@@ -15,6 +15,9 @@ emitted between the preempt-count increment and WRITE_ONCE(acquired, 1)
 An interrupt that arrives there finds the flag clear while the section is
 in progress.
 
+Jump-label sites (static keys, from the object's __jump_table, --jumps)
+can go to their target or fall through, whichever form the listing shows.
+
 Windows follow control flow, not address order: window A is every
 instruction on a path from a preempt-count increment to a lock's flag store,
 window B every instruction on a path from an unlock's flag store to a
@@ -38,6 +41,13 @@ trylock, and the line table gives it the trylock's line.  Accesses to the stack 
 own stack and does not see the task's locals.  (%rbp) and [x29] count as
 stack only in a function that sets up a frame pointer.  Any other access is reported.
 
+The line table is checked against the code: every byte store to a per-CPU
+address (one derived from this_cpu_off or tpidr_el1, followed through
+registers and stack slots by a may-dataflow) is found without it.  A flag
+store found by line must be among them (else exit 3), and every other one is
+listed for review as REVIEW: a flag store the line table gave line 0 or a
+line that is no call would show up there.
+
 Output (stdout, tab separated): one row per window and per flag store that no
 window reaches, then comment lines: the call lines without a flag store of
 their own (the compiler may merge identical unlock tails, and the line table
@@ -45,7 +55,7 @@ names one of the merged lines) and every other byte store of 0 or 1 through a
 register, for review.  Exit status 0 if every window is clean and every flag
 store is in a window, 1 if a window has an unexpected access, 2 if a flag
 store is in no window or a function on a call line has no flag store of that
-kind.
+kind, 3 if a flag store found by line is no per-CPU byte store.
 """
 import argparse
 import os
@@ -267,12 +277,12 @@ class Arm64:
 
 
 def split_ops(ops):
-    """Split an operand list at top-level commas ([x1, x2] stays one operand)."""
+    """Split an operand list at top-level commas ([x1, x2] and 0x8(%r1,%r2,8) stay one operand)."""
     out, depth, cur = [], 0, ""
     for ch in ops:
-        if ch == "[":
+        if ch in "[(":
             depth += 1
-        elif ch == "]":
+        elif ch in "])":
             depth -= 1
         if ch == "," and depth == 0:
             out.append(cur.strip())
@@ -297,8 +307,10 @@ EXCL_ST = ("stxr", "stlxr", "stxp", "stlxp")
 CALL_CLOBBER = set(range(19)) | {30}
 
 
-def arm64_writes(i):
-    """General registers (by number) an arm64 instruction may write."""
+def arm64_writes(i, writeback=True):
+    """General registers (by number) an arm64 instruction may write.
+    writeback=False leaves out the base of a pre/post-index access, which
+    stays a pointer into the same object."""
     mn, ops = i["mn"], split_ops(i["ops"])
     if mn in ("bl", "blr"):
         return CALL_CLOBBER
@@ -307,7 +319,7 @@ def arm64_writes(i):
     w = set()
     for o in ops:  # pre/post-index writeback writes the base
         m = re.match(r"^\[x(\d+)(, [^\]]*)?\](!)?$", o)
-        if m and (m.group(3) or (o is ops[-2] if len(ops) > 2 else False)):
+        if writeback and m and (m.group(3) or (o is ops[-2] if len(ops) > 2 else False)):
             w.add(int(m.group(1)))
     if mn.startswith("st") and not mn.startswith(EXCL_ST):
         return w
@@ -318,6 +330,209 @@ def arm64_writes(i):
     else:
         dst = ops[:1]
     return w | {r for r in map(regnum, dst) if r is not None}
+
+
+# ---------------------------------------------------------------------------
+# Flag stores without the line table.  Every flag store is a byte store to a
+# per-CPU address: this_cpu_ptr() adds this_cpu_off (x86-64, read through
+# %gs) or tpidr_el1 (arm64) to the lock's address.  A may-dataflow over each
+# function's control flow tracks the registers and stack slots that may hold
+# such an address; every byte store through one is a per-CPU byte store.
+# These are compared with the flag stores found by line.
+
+X86_REG = {}
+for _names in (("rax", "eax", "ax", "al", "ah"), ("rbx", "ebx", "bx", "bl", "bh"),
+               ("rcx", "ecx", "cx", "cl", "ch"), ("rdx", "edx", "dx", "dl", "dh"),
+               ("rsi", "esi", "si", "sil"), ("rdi", "edi", "di", "dil"),
+               ("rbp", "ebp", "bp", "bpl"), ("rsp", "esp", "sp", "spl")):
+    for _n in _names:
+        X86_REG[_n] = _names[0]
+for _r in range(8, 16):
+    for _suf in ("", "d", "w", "b"):
+        X86_REG[f"r{_r}{_suf}"] = f"r{_r}"
+X86_BYTE = {"al", "bl", "cl", "dl", "ah", "bh", "ch", "dh", "sil", "dil", "bpl", "spl"} | \
+    {f"r{_r}b" for _r in range(8, 16)}
+X86_CALL_CLOBBER = {"rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9", "r10", "r11"}
+X86_NO_WRITE = ("cmp", "test", "bt", "push", "j", "ret", "nop", "ud2", "int3", "endbr", "lfence",
+                "mfence", "sfence", "pause", "prefetch", "clflush", "lock", "call", "hlt")
+
+
+def x86_reg(op):
+    op = op.strip()
+    return X86_REG.get(op[1:]) if op.startswith("%") else None
+
+
+def x86_mem_regs(op):
+    return {X86_REG[r] for r in re.findall(r"%(\w+)", op.split(":")[-1]) if r in X86_REG}
+
+
+def x86_slot(op):
+    # a stack slot: disp(%rsp) or disp(%rbp) without an index
+    m = re.match(r"^(-?0x[0-9a-f]+|-?\d+)?\(%(rsp|rbp)\)$", op.strip())
+    return f"{m.group(1) or '0'}({m.group(2)})" if m else None
+
+
+STRING_OP = re.compile(r"\b(movs|stos|lods|cmps|scas)[bwlq]?\b")
+
+
+def x86_writes(i):
+    """Registers an x86 instruction writes.  Kept exact or smaller: the
+    per-CPU dataflow is a may-analysis, and a register wrongly killed could
+    hide a per-CPU store."""
+    mn, ops = i["mn"], split_ops(i["ops"])
+    if mn.startswith("call"):
+        return set(X86_CALL_CLOBBER)
+    if mn.startswith(X86_NO_WRITE):
+        return set()
+    w = set()
+    whole = mn + " " + i["ops"]
+    m = STRING_OP.search(whole)
+    if m and ("%es:" in i["ops"] or "%ds:" in i["ops"]):
+        w |= {"rdi"} if m.group(1) == "stos" else {"rsi"} if m.group(1) == "lods" else {"rdi", "rsi"}
+        if m.group(1) == "lods":
+            w.add("rax")
+        if mn.startswith("rep"):
+            w.add("rcx")
+        return w
+    if mn.startswith(("xchg", "xadd")):
+        w |= {x86_reg(o) for o in ops} - {None}
+    if re.match(r"^i?(mul|div)[bwlq]?$", mn) and len(ops) == 1:
+        return {"rax", "rdx"}
+    if mn in ("cltq", "cwtl"):
+        w.add("rax")
+    if mn in ("cqto", "cltd", "cwtd"):
+        w.add("rdx")
+    if mn.startswith("cmpxchg"):
+        w.add("rax")
+    if mn == "cpuid":
+        w |= {"rax", "rbx", "rcx", "rdx"}
+    if mn in ("rdtsc", "rdmsr"):
+        w |= {"rax", "rdx"}
+    if mn == "rdtscp":
+        w |= {"rax", "rdx", "rcx"}
+    if ops and x86_reg(ops[-1]):
+        w.add(x86_reg(ops[-1]))
+    return w
+
+
+def x86_percpu_step(i, st):
+    """The may-percpu state after instruction i (st: set of registers and stack slots)."""
+    mn, ops = i["mn"], split_ops(i["ops"])
+    out = set(st) - x86_writes(i)
+    dst = x86_reg(ops[-1]) if ops else None
+    src = ops[0] if len(ops) == 2 else None
+    if dst and any("this_cpu_off" in r for r in i["relocs"]) and mn.startswith(("add", "mov")):
+        out.add(dst)
+    elif dst and src and mn.startswith("add"):
+        if dst in st or x86_reg(src) in st:
+            out.add(dst)
+    elif dst and mn.startswith("lea"):
+        if x86_mem_regs(ops[0]) & st:
+            out.add(dst)
+    elif dst and src and mn in ("mov", "movq"):
+        if x86_reg(src) in st or (x86_slot(src) and x86_slot(src) in st):
+            out.add(dst)
+    elif dst and dst in st and mn.startswith(("sub", "and", "or", "inc", "dec")):
+        out.add(dst)
+    if ops and len(ops) == 2 and x86_slot(ops[1]) and not mn.startswith(("cmp", "test")):
+        out.discard(x86_slot(ops[1]))
+        if mn in ("mov", "movq") and x86_reg(ops[0]) in st:
+            out.add(x86_slot(ops[1]))
+    return out
+
+
+def x86_byte_store(i, st):
+    """(value or None) if i is a byte store to a per-CPU address, else False."""
+    mn, ops = i["mn"], split_ops(i["ops"])
+    if len(ops) == 2 and "(" in ops[1] or (len(ops) == 2 and "%gs:" in ops[1]):
+        dst = ops[1]
+        byte = mn == "movb" or (mn == "mov" and ops[0].startswith("%") and ops[0][1:] in X86_BYTE)
+    elif len(ops) == 1 and mn.startswith("set") and ("(" in ops[0] or "%gs:" in ops[0]):
+        dst, byte = ops[0], True
+    else:
+        return False
+    if not byte or not ("%gs:" in dst or x86_mem_regs(dst) & st):
+        return False
+    m = re.match(r"^\$(0x[0-9a-f]+)$", ops[0]) if mn == "movb" else None
+    return int(m.group(1), 16) if m else None
+
+
+def a64_slot(op):
+    m = re.match(r"^\[(sp|x29)(?:, #(-?0x[0-9a-f]+|-?\d+))?\]!?$", op.strip())
+    return (m.group(1), int(m.group(2) or "0", 0)) if m else None
+
+
+def arm64_percpu_step(i, st):
+    mn, ops = i["mn"], split_ops(i["ops"])
+    out = set(st) - arm64_writes(i, writeback=False)
+    d = regnum(ops[0]) if ops and ops[0].startswith("x") else None
+    if mn == "mrs" and len(ops) == 2 and ops[1] in ("tpidr_el1", "tpidr_el2") and d is not None:
+        out.add(d)
+    elif mn == "bl" and ("<__kern_my_cpu_offset" in i["ops"]
+                         or any(r.startswith("__kern_my_cpu_offset") for r in i["relocs"])):
+        out.add(0)  # GCC may call the helper out of line; it returns the offset in x0
+    elif mn in ("add", "sub", "orr") and d is not None and len(ops) >= 3:
+        srcs = {regnum(o) for o in ops[1:3]} - {None}
+        if srcs & st and (mn == "add" or regnum(ops[1]) in st):
+            out.add(d)
+    elif mn == "mov" and d is not None and len(ops) == 2 and regnum(ops[1]) in st:
+        out.add(d)
+    elif mn in ("ldr", "ldur") and d is not None and len(ops) == 2 and a64_slot(ops[1]) in st:
+        out.add(d)
+    elif mn == "ldp" and len(ops) >= 3 and a64_slot(ops[2]):
+        b, off = a64_slot(ops[2])
+        for n, o in ((regnum(ops[0]), off), (regnum(ops[1]), off + 8)):
+            if n is not None and ops[0].startswith("x") and (b, o) in st:
+                out.add(n)
+    if mn in ("str", "stur") and len(ops) == 2 and a64_slot(ops[1]):
+        out.discard(a64_slot(ops[1]))
+        if ops[0].startswith("x") and regnum(ops[0]) in st:
+            out.add(a64_slot(ops[1]))
+    elif mn == "stp" and len(ops) >= 3 and a64_slot(ops[2]):
+        b, off = a64_slot(ops[2])
+        for r, o in ((ops[0], off), (ops[1], off + 8)):
+            out.discard((b, o))
+            if r.startswith("x") and regnum(r) in st:
+                out.add((b, o))
+    return out
+
+
+def arm64_byte_store(i, st):
+    if i["mn"] not in ("strb", "sturb", "stlrb"):
+        return False
+    ops = split_ops(i["ops"])
+    if len(ops) < 2 or not ({regnum(r) for r in re.findall(r"\bx\d+\b", ops[1])} & st):
+        return False
+    if ops[0] == "wzr":
+        return 0
+    f = i.get("facts", {}).get(regnum(ops[0]))
+    return f[1] if isinstance(f, tuple) and f[0] == "const" else None
+
+
+def percpu_byte_stores(isa, ins, index):
+    """[(k, value or None)] for the per-CPU byte stores of one function."""
+    step = x86_percpu_step if isa is X86 else arm64_percpu_step
+    store = x86_byte_store if isa is X86 else arm64_byte_store
+    if not ins:
+        return []
+    state = [None] * len(ins)
+    state[0] = frozenset()
+    work = [0]
+    while work:
+        k = work.pop()
+        out = frozenset(step(ins[k], state[k]))
+        for n in successors(isa, ins, k, index):
+            new = out if state[n] is None else state[n] | out
+            if new != state[n]:
+                state[n] = new
+                work.append(n)
+    res = []
+    for k, i in enumerate(ins):
+        v = store(i, state[k] or frozenset())
+        if v is not False:
+            res.append((k, v))
+    return res
+
 
 
 def track_consts(funcs):
@@ -371,6 +586,16 @@ def track_consts(funcs):
 def successors(isa, ins, k, index):
     i, kind = ins[k], isa.flow(ins[k])
     nxt = [k + 1] if k + 1 < len(ins) else []
+    if "jl" in i:
+        # a jump-label site: patched at run time between a jump to its
+        # target and a nop, so both the target and the next instruction
+        t = index.get(i["jl"])
+        own = [] if kind == "stop" else successors_plain(isa, ins, k, index, i, kind, nxt)
+        return sorted(set(own + nxt + ([t] if t is not None else [])))
+    return successors_plain(isa, ins, k, index, i, kind, nxt)
+
+
+def successors_plain(isa, ins, k, index, i, kind, nxt):
     if kind == "stop":
         return []
     if kind in ("jump", "cond"):
@@ -378,6 +603,40 @@ def successors(isa, ins, k, index):
         out = ([t] if t is not None else [])
         return out + (nxt if kind == "cond" else [])
     return nxt
+
+
+JUMP_RELOC = re.compile(r"^([0-9a-f]+) (R_\S+)\s+(\S+?)(?:([+-])0x([0-9a-f]+))?$")
+
+
+def apply_jumps(funcs, text):
+    """Mark jump-label sites from objdump -r -j __jump_table output: each
+    16-byte entry holds the site (offset 0) and its target (offset 4) as
+    PC-relative references to a section or function symbol plus an addend.
+    Returns the number of sites marked."""
+    where = {}
+    for f in funcs:
+        for i in f["insns"]:
+            where[(f["section"], i["addr"])] = i
+    sym = {f["name"]: (f["section"], f["insns"][0]["addr"]) for f in funcs if f["insns"]}
+    entries = {}
+    for line in text.splitlines():
+        m = JUMP_RELOC.match(line.strip())
+        if not m:
+            continue
+        off, name = int(m.group(1), 16), m.group(3)
+        add = int(m.group(5), 16) * (-1 if m.group(4) == "-" else 1) if m.group(5) else 0
+        if name in sym:
+            sec, base = sym[name]
+        else:
+            sec, base = name, 0
+        entries.setdefault(off // 16, {})[off % 16] = (sec, base + add)
+    marked = 0
+    for e in entries.values():
+        if 0 in e and 4 in e and e[0] in where:
+            # a target in another section (a .cold part) leaves the function
+            where[e[0]]["jl"] = e[4][1] if e[4][0] == e[0][0] else -1
+            marked += 1
+    return marked
 
 
 def window(isa, ins, index, start, is_target, is_stop, limit):
@@ -418,11 +677,13 @@ def main():
     ap.add_argument("--objdump", default="objdump")
     ap.add_argument("--limit", type=int, default=400, help="most instructions in one window")
     ap.add_argument("--disasm", help="read this objdump -d -l -r --no-show-raw-insn output instead")
+    ap.add_argument("--jumps", help="objdump -r -j __jump_table output of the object")
     a = ap.parse_args()
 
     isa = X86 if a.arch == "x86_64" else Arm64
     text = open(a.disasm).read() if a.disasm else None
     funcs = disassemble(a.objdump, a.obj, a.srcroot, isa.comment, text)
+    jsites = apply_jumps(funcs, open(a.jumps).read()) if a.jumps else 0
     if isa is Arm64:
         track_consts(funcs)
     calls = call_lines(a.srcroot, a.source)
@@ -433,6 +694,7 @@ def main():
 
     rows, found, others = [], {"lock": set(), "unlock": set()}, []
     bad = unreached = 0
+    struct_miss, review, percpu = [], [], {1: 0, 0: 0, None: 0, "other": 0}
     per_func = {}  # function -> {"lock": n, "unlock": n, "lines": set of source lines}
     for f in funcs:
         ins = f["insns"]
@@ -450,6 +712,16 @@ def main():
                     others.append(f"{f['name']} {hex(i['addr'])} {i['mn']} {i['ops']} @{i['loc'][0]}:{i['loc'][1]}")
         pf["lock"] += len(sets)
         pf["unlock"] += len(clears)
+        pcs = dict(percpu_byte_stores(isa, ins, index))
+        for k, v in pcs.items():
+            percpu[v if v in (0, 1, None) else "other"] += 1
+        for k in sorted((sets | clears) - pcs.keys()):
+            i = ins[k]
+            struct_miss.append(f"{f['name']} {hex(i['addr'])} {i['mn']} {i['ops']} @{i['loc'][0]}:{i['loc'][1]}")
+        for k in sorted(pcs.keys() - (sets | clears)):
+            i, v = ins[k], pcs[k]
+            review.append(f"{f['name']} {hex(i['addr'])} {i['mn']} {i['ops']} @{i['loc'][0]}:{i['loc'][1]} "
+                          f"value={'?' if v is None else v}")
         for kind in ("lock", "unlock"):
             for k in sets if kind == "lock" else clears:
                 found[kind].add(ins[k]["loc"][1])
@@ -515,10 +787,21 @@ def main():
     print(f"# other byte stores of 0 or 1 through a register: {len(others)}")
     for o in others:
         print(f"#   {o}")
+    print(f"# per-CPU byte stores, found by address: {sum(percpu.values())} (value 1: {percpu[1]}, "
+          f"value 0: {percpu[0]}, other or unknown value: {percpu[None] + percpu['other']}); "
+          f"flag stores found by line but not by address: {len(struct_miss)}; "
+          f"per-CPU byte stores not found by line: {len(review)}")
+    print(f"# jump-label sites: {jsites}")
+    for m in struct_miss:
+        print(f"#   STRUCT_MISS {m}")
+    for r in review:
+        print(f"#   REVIEW {r}")
     if bad:
         sys.exit(1)
     if unreached or uncovered:
         sys.exit(2)
+    if struct_miss:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

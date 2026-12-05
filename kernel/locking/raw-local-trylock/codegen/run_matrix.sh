@@ -32,22 +32,27 @@ for c in "${combos[@]}"; do
         cmp -s "$D/$o.plain.dis" "$N/$o.plain.dis" && same=yes || same=NO
         "$od" -d -l -r --no-show-raw-insn "$D/$o.o" > "$D/$o.dis"
         "$od" -d -r --no-show-raw-insn "$N/$o.o" > "$N/$o.dis"
+        "$od" -r -j __jump_table "$D/$o.o" > "$D/$o.jumps"
+        "$od" -r -j __jump_table "$N/$o.o" > "$N/$o.jumps"
         python3 transfer_lines.py "$D/$o.dis" "$N/$o.dis" > "$N/$o.lines.dis" 2> "results/$name-$o.transfer.txt"
         tr=$?
         python3 flag_window.py "$D/$o.o" --arch "$arch" --srcroot ~/w/linux --source "mm/$o.c" \
-            --disasm "$D/$o.dis" > "results/$name-$o.debug.tsv"
+            --disasm "$D/$o.dis" --jumps "$D/$o.jumps" > "results/$name-$o.debug.tsv"
         rd=$?
         python3 flag_window.py "$N/$o.o" --arch "$arch" --srcroot ~/w/linux --source "mm/$o.c" \
-            --disasm "$N/$o.lines.dis" > "results/$name-$o.nodebug.tsv"
+            --disasm "$N/$o.lines.dis" --jumps "$N/$o.jumps" > "results/$name-$o.nodebug.tsv"
         rn=$?
         python3 negative_control.py "$D/$o.dis" --arch "$arch" --srcroot ~/w/linux \
-            --source "mm/$o.c" --workdir "$D/nc" > "results/$name-$o.negative-control.txt"
+            --source "mm/$o.c" --workdir "$D/nc" --jumps "$D/$o.jumps" > "results/$name-$o.negative-control.txt"
         nc=$?
         for x in "$D/$o.o:debug" "$N/$o.o:nodebug"; do
             sha256sum "${x%%:*}" | sed "s|  .*|  $name-${x##*:}-$o.o|" >> results/objects.sha256
         done
         echo "$name $o same_code=$same transfer=$tr debug=$rd nodebug=$rn negctl=$nc" \
              "| debug $(grep '^# windows' "results/$name-$o.debug.tsv" | cut -c3-)" \
-             "| nodebug $(grep '^# windows' "results/$name-$o.nodebug.tsv" | cut -c3-)" | tee -a results/summary.txt
+             "| nodebug $(grep '^# windows' "results/$name-$o.nodebug.tsv" | cut -c3-)" \
+             "| by address $(grep '^# per-CPU' "results/$name-$o.debug.tsv" | sed 's/.*: \([0-9]*\) (value.*line but not by address: \([0-9]*\); .*not found by line: \([0-9]*\)/\1, by line only \2, not by line \3/')" \
+             "/ $(grep '^# per-CPU' "results/$name-$o.nodebug.tsv" | sed 's/.*: \([0-9]*\) (value.*line but not by address: \([0-9]*\); .*not found by line: \([0-9]*\)/\1, by line only \2, not by line \3/')" \
+             | tee -a results/summary.txt
     done
 done

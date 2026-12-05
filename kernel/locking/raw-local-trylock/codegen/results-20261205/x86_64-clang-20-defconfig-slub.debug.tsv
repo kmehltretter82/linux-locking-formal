@@ -82,3 +82,5 @@ flush_cpu_sheaves	.text	0xe8f6	unlock	mm/slub.c:3093	clean	0	0
 # call lines without a flag store of their own: lock [], unlock [6302]
 #   unlock mm/slub.c:6302: in no function (inlined nowhere or merged)
 # other byte stores of 0 or 1 through a register: 0
+# per-CPU byte stores, found by address: 77 (value 1: 29, value 0: 48, other or unknown value: 0); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 0
+# jump-label sites: 170

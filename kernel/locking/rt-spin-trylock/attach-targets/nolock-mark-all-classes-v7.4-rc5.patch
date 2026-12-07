@@ -1,0 +1,2207 @@
+diff --git a/include/linux/nolock_mark.h b/include/linux/nolock_mark.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..142ca0a305adeb36d8d9ef666cf40323d9ef551d
+--- /dev/null
++++ b/include/linux/nolock_mark.h
+@@ -0,0 +1,41 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Measurement only, not for merging: the mark of DETECTION.md (a) in
++ * linux-locking-formal, P3.6.  A per-CPU count of held locks under which
++ * kmalloc_nolock() must not take a lock that is an rt_mutex on PREEMPT_RT:
++ * the rq locks, p->pi_lock and rt_mutex wait_lock.  It goes up after the
++ * acquisition and down before the release, while preemption is off.
++ */
++#ifndef _LINUX_NOLOCK_MARK_H
++#define _LINUX_NOLOCK_MARK_H
++
++#include <asm/percpu.h>
++
++DECLARE_PER_CPU(unsigned int, nolock_mark);
++
++#define nolock_mark_inc()	this_cpu_inc(nolock_mark)
++#define nolock_mark_dec()	this_cpu_dec(nolock_mark)
++#define nolock_marked()		(this_cpu_read(nolock_mark) != 0)
++
++#define mark_raw_spin_lock(l)						\
++	do { raw_spin_lock(l); nolock_mark_inc(); } while (0)
++#define mark_raw_spin_lock_nested(l, s)					\
++	do { raw_spin_lock_nested(l, s); nolock_mark_inc(); } while (0)
++#define mark_raw_spin_lock_irq(l)					\
++	do { raw_spin_lock_irq(l); nolock_mark_inc(); } while (0)
++#define mark_raw_spin_lock_irqsave(l, f)				\
++	do { raw_spin_lock_irqsave(l, f); nolock_mark_inc(); } while (0)
++#define mark_raw_spin_trylock(l)					\
++	({ bool __nm = raw_spin_trylock(l); if (__nm) nolock_mark_inc(); __nm; })
++#define mark_raw_spin_unlock(l)						\
++	do { nolock_mark_dec(); raw_spin_unlock(l); } while (0)
++#define mark_raw_spin_unlock_irq(l)					\
++	do { nolock_mark_dec(); raw_spin_unlock_irq(l); } while (0)
++#define mark_raw_spin_unlock_irqrestore(l, f)				\
++	do { nolock_mark_dec(); raw_spin_unlock_irqrestore(l, f); } while (0)
++#define mark_raw_spin_unlock_irq_wake(l, w)				\
++	do { nolock_mark_dec(); raw_spin_unlock_irq_wake(l, w); } while (0)
++#define mark_raw_spin_unlock_irqrestore_wake(l, f, w)			\
++	do { nolock_mark_dec(); raw_spin_unlock_irqrestore_wake(l, f, w); } while (0)
++
++#endif /* _LINUX_NOLOCK_MARK_H */
+diff --git a/include/linux/sched.h b/include/linux/sched.h
+index e4f6323d7855542f1613a64a8e95275435cf3223..f29e9a41e50c4719be2c806b7188e5e0de1dde36 100644
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -261,11 +261,11 @@ struct user_event_mm;
+ 	do {								\
+ 		unsigned long flags; /* may shadow */			\
+ 									\
+-		raw_spin_lock_irqsave(&current->pi_lock, flags);	\
++		mark_raw_spin_lock_irqsave(&current->pi_lock, flags);	\
+ 		debug_special_state_change((state_value));		\
+ 		trace_set_current_state(state_value);			\
+ 		WRITE_ONCE(current->__state, (state_value));		\
+-		raw_spin_unlock_irqrestore(&current->pi_lock, flags);	\
++		mark_raw_spin_unlock_irqrestore(&current->pi_lock, flags);	\
+ 	} while (0)
+ 
+ /*
+@@ -296,23 +296,23 @@ struct user_event_mm;
+ #define current_save_and_set_rtlock_wait_state()			\
+ 	do {								\
+ 		lockdep_assert_irqs_disabled();				\
+-		raw_spin_lock(&current->pi_lock);			\
++		mark_raw_spin_lock(&current->pi_lock);			\
+ 		current->saved_state = current->__state;		\
+ 		debug_rtlock_wait_set_state();				\
+ 		trace_set_current_state(TASK_RTLOCK_WAIT);		\
+ 		WRITE_ONCE(current->__state, TASK_RTLOCK_WAIT);		\
+-		raw_spin_unlock(&current->pi_lock);			\
++		mark_raw_spin_unlock(&current->pi_lock);			\
+ 	} while (0);
+ 
+ #define current_restore_rtlock_saved_state()				\
+ 	do {								\
+ 		lockdep_assert_irqs_disabled();				\
+-		raw_spin_lock(&current->pi_lock);			\
++		mark_raw_spin_lock(&current->pi_lock);			\
+ 		debug_rtlock_wait_restore_state();			\
+ 		trace_set_current_state(current->saved_state);		\
+ 		WRITE_ONCE(current->__state, current->saved_state);	\
+ 		current->saved_state = TASK_RUNNING;			\
+-		raw_spin_unlock(&current->pi_lock);			\
++		mark_raw_spin_unlock(&current->pi_lock);			\
+ 	} while (0);
+ 
+ #define get_current_state()	READ_ONCE(current->__state)
+diff --git a/include/linux/spinlock.h b/include/linux/spinlock.h
+index 3d405cc4c1218c188b8cbaab24736ac7a8819ef6..f8e31f8466c0c482dce60349a22627e3c9290341 100644
+--- a/include/linux/spinlock.h
++++ b/include/linux/spinlock.h
+@@ -88,6 +88,7 @@
+  * Pull the arch_spinlock_t and arch_rwlock_t definitions:
+  */
+ #include <linux/spinlock_types.h>
++#include <linux/nolock_mark.h>
+ 
+ /*
+  * Pull the arch_spin*() functions/declarations (UP-nondebug doesn't need them):
+@@ -603,6 +604,26 @@ DEFINE_LOCK_GUARD_1_COND(raw_spinlock_irqsave, _try,
+ DECLARE_LOCK_GUARD_1_ATTRS(raw_spinlock_irqsave_try, __acquires(_T), __releases(*(raw_spinlock_t **)_T))
+ #define class_raw_spinlock_irqsave_try_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(raw_spinlock_irqsave_try, _T)
+ 
++/* P3.6 measurement: the raw spinlock guards with the nolock_mark count. */
++DEFINE_LOCK_GUARD_1(mark_raw_spinlock, raw_spinlock_t,
++		    mark_raw_spin_lock(_T->lock),
++		    mark_raw_spin_unlock(_T->lock))
++DECLARE_LOCK_GUARD_1_ATTRS(mark_raw_spinlock, __acquires(_T), __releases(*(raw_spinlock_t **)_T))
++#define class_mark_raw_spinlock_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(mark_raw_spinlock, _T)
++
++DEFINE_LOCK_GUARD_1(mark_raw_spinlock_irq, raw_spinlock_t,
++		    mark_raw_spin_lock_irq(_T->lock),
++		    mark_raw_spin_unlock_irq(_T->lock))
++DECLARE_LOCK_GUARD_1_ATTRS(mark_raw_spinlock_irq, __acquires(_T), __releases(*(raw_spinlock_t **)_T))
++#define class_mark_raw_spinlock_irq_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(mark_raw_spinlock_irq, _T)
++
++DEFINE_LOCK_GUARD_1(mark_raw_spinlock_irqsave, raw_spinlock_t,
++		    mark_raw_spin_lock_irqsave(_T->lock, _T->flags),
++		    mark_raw_spin_unlock_irqrestore(_T->lock, _T->flags),
++		    unsigned long flags)
++DECLARE_LOCK_GUARD_1_ATTRS(mark_raw_spinlock_irqsave, __acquires(_T), __releases(*(raw_spinlock_t **)_T))
++#define class_mark_raw_spinlock_irqsave_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(mark_raw_spinlock_irqsave, _T)
++
+ DEFINE_LOCK_GUARD_1(raw_spinlock_init, raw_spinlock_t, raw_spin_lock_init(_T->lock), /* */)
+ DECLARE_LOCK_GUARD_1_ATTRS(raw_spinlock_init, __acquires(_T), __releases(*(raw_spinlock_t **)_T))
+ #define class_raw_spinlock_init_constructor(_T) WITH_LOCK_GUARD_1_ATTRS(raw_spinlock_init, _T)
+diff --git a/kernel/freezer.c b/kernel/freezer.c
+index a76bf957fb32d56a9b30b5406e9d67955a388429..05afe9240a6e41a6658e680e27853cc6ff1a312b 100644
+--- a/kernel/freezer.c
++++ b/kernel/freezer.c
+@@ -72,11 +72,11 @@ bool __refrigerator(bool check_kthr_stop)
+ 	for (;;) {
+ 		bool freeze;
+ 
+-		raw_spin_lock_irq(&current->pi_lock);
++		mark_raw_spin_lock_irq(&current->pi_lock);
+ 		WRITE_ONCE(current->__state, TASK_FROZEN);
+ 		/* unstale saved_state so that __thaw_task() will wake us up */
+ 		current->saved_state = TASK_RUNNING;
+-		raw_spin_unlock_irq(&current->pi_lock);
++		mark_raw_spin_unlock_irq(&current->pi_lock);
+ 
+ 		spin_lock_irq(&freezer_lock);
+ 		freeze = freezing(current) && !(check_kthr_stop && kthread_should_stop());
+diff --git a/kernel/futex/core.c b/kernel/futex/core.c
+index a240638f69e5c65bd036434a15f3df680efb4638..b62c695debdfaab4d899924c1ff5ca9c28a72232 100644
+--- a/kernel/futex/core.c
++++ b/kernel/futex/core.c
+@@ -1372,7 +1372,7 @@ static void exit_pi_state_list(struct task_struct *curr)
+ 	 * pi_state_list anymore, but we have to be careful
+ 	 * versus waiters unqueueing themselves:
+ 	 */
+-	raw_spin_lock_irq(&curr->pi_lock);
++	mark_raw_spin_lock_irq(&curr->pi_lock);
+ 	while (!list_empty(head)) {
+ 		next = head->next;
+ 		pi_state = list_entry(next, struct futex_pi_state, list);
+@@ -1392,23 +1392,23 @@ static void exit_pi_state_list(struct task_struct *curr)
+ 			 * progress and retry the loop.
+ 			 */
+ 			if (!refcount_inc_not_zero(&pi_state->refcount)) {
+-				raw_spin_unlock_irq(&curr->pi_lock);
++				mark_raw_spin_unlock_irq(&curr->pi_lock);
+ 				cpu_relax();
+-				raw_spin_lock_irq(&curr->pi_lock);
++				mark_raw_spin_lock_irq(&curr->pi_lock);
+ 				continue;
+ 			}
+-			raw_spin_unlock_irq(&curr->pi_lock);
++			mark_raw_spin_unlock_irq(&curr->pi_lock);
+ 
+ 			spin_lock(&hb->lock);
+-			raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
+-			raw_spin_lock(&curr->pi_lock);
++			mark_raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
++			mark_raw_spin_lock(&curr->pi_lock);
+ 			/*
+ 			 * We dropped the pi-lock, so re-check whether this
+ 			 * task still owns the PI-state:
+ 			 */
+ 			if (head->next != next) {
+ 				/* retain curr->pi_lock for the loop invariant */
+-				raw_spin_unlock(&pi_state->pi_mutex.wait_lock);
++				mark_raw_spin_unlock(&pi_state->pi_mutex.wait_lock);
+ 				spin_unlock(&hb->lock);
+ 				put_pi_state(pi_state);
+ 				continue;
+@@ -1419,17 +1419,17 @@ static void exit_pi_state_list(struct task_struct *curr)
+ 			list_del_init(&pi_state->list);
+ 			pi_state->owner = NULL;
+ 
+-			raw_spin_unlock(&curr->pi_lock);
+-			raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++			mark_raw_spin_unlock(&curr->pi_lock);
++			mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 			spin_unlock(&hb->lock);
+ 		}
+ 
+ 		rt_mutex_futex_unlock(&pi_state->pi_mutex);
+ 		put_pi_state(pi_state);
+ 
+-		raw_spin_lock_irq(&curr->pi_lock);
++		mark_raw_spin_lock_irq(&curr->pi_lock);
+ 	}
+-	raw_spin_unlock_irq(&curr->pi_lock);
++	mark_raw_spin_unlock_irq(&curr->pi_lock);
+ }
+ #else
+ static inline void exit_pi_state_list(struct task_struct *curr) { }
+@@ -1531,15 +1531,15 @@ static void futex_cleanup_begin(struct task_struct *tsk)
+ 	 * the state change under tsk->pi_lock by a concurrent waiter must
+ 	 * be observed in exit_pi_state_list().
+ 	 */
+-	raw_spin_lock_irq(&tsk->pi_lock);
++	mark_raw_spin_lock_irq(&tsk->pi_lock);
+ 	tsk->futex.state = FUTEX_STATE_EXITING;
+-	raw_spin_unlock_irq(&tsk->pi_lock);
++	mark_raw_spin_unlock_irq(&tsk->pi_lock);
+ }
+ 
+ static void futex_cleanup_end(struct task_struct *tsk)
+ 	__releases(&tsk->futex.exit_mutex)
+ {
+-	scoped_guard(raw_spinlock_irq, &tsk->pi_lock)
++	scoped_guard(mark_raw_spinlock_irq, &tsk->pi_lock)
+ 		tsk->futex.state = FUTEX_STATE_DEAD;
+ 
+ 	/*
+@@ -1587,7 +1587,7 @@ void futex_exec_done(struct task_struct *tsk)
+ 	 * ordering guarantee required here is that the previous store to
+ 	 * tsk::mm in the calling code cannot be reordered against this store.
+ 	 */
+-	guard(raw_spinlock_irq)(&tsk->pi_lock);
++	guard(mark_raw_spinlock_irq)(&tsk->pi_lock);
+ 	tsk->futex.state = FUTEX_STATE_OK;
+ }
+ 
+diff --git a/kernel/futex/pi.c b/kernel/futex/pi.c
+index 98f1b962e59a092285e4246a7fa54a2b48446d8e..e3ada13c0fdac6c3386d50030718334186261c27 100644
+--- a/kernel/futex/pi.c
++++ b/kernel/futex/pi.c
+@@ -51,18 +51,18 @@ static void pi_state_update_owner(struct futex_pi_state *pi_state,
+ 	lockdep_assert_held(&pi_state->pi_mutex.wait_lock);
+ 
+ 	if (old_owner) {
+-		raw_spin_lock(&old_owner->pi_lock);
++		mark_raw_spin_lock(&old_owner->pi_lock);
+ 		WARN_ON(list_empty(&pi_state->list));
+ 		list_del_init(&pi_state->list);
+-		raw_spin_unlock(&old_owner->pi_lock);
++		mark_raw_spin_unlock(&old_owner->pi_lock);
+ 	}
+ 
+ 	if (new_owner) {
+-		raw_spin_lock(&new_owner->pi_lock);
++		mark_raw_spin_lock(&new_owner->pi_lock);
+ 		WARN_ON(!list_empty(&pi_state->list));
+ 		list_add(&pi_state->list, &new_owner->futex.pi_state_list);
+ 		pi_state->owner = new_owner;
+-		raw_spin_unlock(&new_owner->pi_lock);
++		mark_raw_spin_unlock(&new_owner->pi_lock);
+ 	}
+ }
+ 
+@@ -90,10 +90,10 @@ void put_pi_state(struct futex_pi_state *pi_state)
+ 	if (pi_state->owner) {
+ 		unsigned long flags;
+ 
+-		raw_spin_lock_irqsave(&pi_state->pi_mutex.wait_lock, flags);
++		mark_raw_spin_lock_irqsave(&pi_state->pi_mutex.wait_lock, flags);
+ 		pi_state_update_owner(pi_state, NULL);
+ 		rt_mutex_proxy_unlock(&pi_state->pi_mutex);
+-		raw_spin_unlock_irqrestore(&pi_state->pi_mutex.wait_lock, flags);
++		mark_raw_spin_unlock_irqrestore(&pi_state->pi_mutex.wait_lock, flags);
+ 	}
+ 
+ 	if (current->futex.pi_state_cache) {
+@@ -284,7 +284,7 @@ static int attach_to_pi_state(u32 __user *uaddr, u32 uval,
+ 	 * Now that we have a pi_state, we can acquire wait_lock
+ 	 * and do the state validation.
+ 	 */
+-	raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
+ 
+ 	/*
+ 	 * Since {uval, pi_state} is serialized by wait_lock, and our current
+@@ -349,7 +349,7 @@ static int attach_to_pi_state(u32 __user *uaddr, u32 uval,
+ 
+ out_attach:
+ 	get_pi_state(pi_state);
+-	raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 	*ps = pi_state;
+ 	return 0;
+ 
+@@ -366,7 +366,7 @@ static int attach_to_pi_state(u32 __user *uaddr, u32 uval,
+ 	goto out_error;
+ 
+ out_error:
+-	raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 	return ret;
+ }
+ 
+@@ -488,7 +488,7 @@ static int attach_to_pi_owner(u32 __user *uaddr, u32 uval, union futex_key *key,
+ 	 * If the state is FUTEX_STATE_OK pi_lock must be held until the waiter
+ 	 * is attached to protect against a concurrent exit()/exec().
+ 	 */
+-	raw_spin_lock_irq(&p->pi_lock);
++	mark_raw_spin_lock_irq(&p->pi_lock);
+ 
+ 	/* Validate that the task is ready for futex operations. */
+ 	if (unlikely(p->futex.state != FUTEX_STATE_OK)) {
+@@ -503,14 +503,14 @@ static int attach_to_pi_owner(u32 __user *uaddr, u32 uval, union futex_key *key,
+ 		 * re-evaluates the situation.
+ 		 */
+ 		if (p->futex.state == FUTEX_STATE_EXITING) {
+-			raw_spin_unlock_irq(&p->pi_lock);
++			mark_raw_spin_unlock_irq(&p->pi_lock);
+ 			*exiting = p;
+ 			return -EBUSY;
+ 		}
+ 
+ 		int ret = handle_exit_race(uaddr, uval);
+ 
+-		raw_spin_unlock_irq(&p->pi_lock);
++		mark_raw_spin_unlock_irq(&p->pi_lock);
+ 		put_task_struct(p);
+ 		return ret;
+ 	}
+@@ -524,14 +524,14 @@ static int attach_to_pi_owner(u32 __user *uaddr, u32 uval, union futex_key *key,
+ 		 * key's mm is freed.
+ 		 */
+ 		if (unlikely(p->mm != key->private.mm)) {
+-			raw_spin_unlock_irq(&p->pi_lock);
++			mark_raw_spin_unlock_irq(&p->pi_lock);
+ 			put_task_struct(p);
+ 			return -EPERM;
+ 		}
+ 	}
+ 
+ 	__attach_to_pi_owner(p, key, ps);
+-	raw_spin_unlock_irq(&p->pi_lock);
++	mark_raw_spin_unlock_irq(&p->pi_lock);
+ 
+ 	put_task_struct(p);
+ 
+@@ -650,9 +650,9 @@ int futex_lock_pi_atomic(u32 __user *uaddr, struct futex_hash_bucket *hb,
+ 		 * because @task is known and valid.
+ 		 */
+ 		if (set_waiters) {
+-			raw_spin_lock_irq(&task->pi_lock);
++			mark_raw_spin_lock_irq(&task->pi_lock);
+ 			__attach_to_pi_owner(task, key, ps);
+-			raw_spin_unlock_irq(&task->pi_lock);
++			mark_raw_spin_unlock_irq(&task->pi_lock);
+ 		}
+ 		return 1;
+ 	}
+@@ -728,7 +728,7 @@ static int wake_futex_pi(u32 __user *uaddr, u32 uval,
+ 	}
+ 
+ out_unlock:
+-	raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 
+ 	if (postunlock)
+ 		rt_mutex_postunlock(&wqh);
+@@ -858,7 +858,7 @@ static int __fixup_pi_state_owner(u32 __user *uaddr, struct futex_q *q,
+ 	 * Dropping the pi_mutex->wait_lock requires the state revalidate.
+ 	 */
+ handle_err:
+-	raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 	spin_unlock(q->lock_ptr);
+ 
+ 	switch (err) {
+@@ -877,7 +877,7 @@ static int __fixup_pi_state_owner(u32 __user *uaddr, struct futex_q *q,
+ 	}
+ 
+ 	futex_q_lockptr_lock(q);
+-	raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
+ 
+ 	/*
+ 	 * Check if someone else fixed it for us:
+@@ -918,9 +918,9 @@ static int fixup_pi_state_owner(u32 __user *uaddr, struct futex_q *q,
+ 
+ 	lockdep_assert_held(q->lock_ptr);
+ 
+-	raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
+ 	ret = __fixup_pi_state_owner(uaddr, q, argowner);
+-	raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++	mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 	return ret;
+ }
+ 
+@@ -1091,7 +1091,7 @@ int futex_lock_pi(u32 __user *uaddr, unsigned int flags, ktime_t *time, int tryl
+ 		 * handoff -- such that the latter can observe the futex_q::pi_state
+ 		 * before __rt_mutex_start_proxy_lock() is done.
+ 		 */
+-		raw_spin_lock_irq(&q.pi_state->pi_mutex.wait_lock);
++		mark_raw_spin_lock_irq(&q.pi_state->pi_mutex.wait_lock);
+ 		spin_unlock(q.lock_ptr);
+ 		/*
+ 		 * __rt_mutex_start_proxy_lock() unconditionally enqueues the @rt_waiter
+@@ -1099,7 +1099,7 @@ int futex_lock_pi(u32 __user *uaddr, unsigned int flags, ktime_t *time, int tryl
+ 		 * it sees the futex_q::pi_state.
+ 		 */
+ 		ret = __rt_mutex_start_proxy_lock(&q.pi_state->pi_mutex, &rt_waiter, current, &wake_q);
+-		raw_spin_unlock_irq_wake(&q.pi_state->pi_mutex.wait_lock, &wake_q);
++		mark_raw_spin_unlock_irq_wake(&q.pi_state->pi_mutex.wait_lock, &wake_q);
+ 
+ 		if (ret) {
+ 			if (ret == 1)
+@@ -1256,7 +1256,7 @@ static int __futex_unlock_pi(u32 __user *uaddr, unsigned int flags)
+ 		 * complete such that we're guaranteed to observe the
+ 		 * rt_waiter.
+ 		 */
+-		raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
++		mark_raw_spin_lock_irq(&pi_state->pi_mutex.wait_lock);
+ 
+ 		/*
+ 		 * Futex vs rt_mutex waiter state -- if there are no rt_mutex
+@@ -1277,7 +1277,7 @@ static int __futex_unlock_pi(u32 __user *uaddr, unsigned int flags)
+ 				top_waiter->drop_fph = futex_private_hash(key.private.mm);
+ 
+ 			__futex_unqueue(top_waiter);
+-			raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
++			mark_raw_spin_unlock_irq(&pi_state->pi_mutex.wait_lock);
+ 			goto retry_hb;
+ 		}
+ 
+diff --git a/kernel/kthread.c b/kernel/kthread.c
+index fdb8fb07f40bda162510a484c5f5e098f1558ed1..3a90d57e40f2af8c44277abc4eb28efee20f6c1e 100644
+--- a/kernel/kthread.c
++++ b/kernel/kthread.c
+@@ -570,7 +570,7 @@ static void __kthread_bind_mask(struct task_struct *p, const struct cpumask *mas
+ 		return;
+ 	}
+ 
+-	scoped_guard (raw_spinlock_irqsave, &p->pi_lock)
++	scoped_guard (mark_raw_spinlock_irqsave, &p->pi_lock)
+ 		set_cpus_allowed_force(p, mask);
+ 
+ 	/* It's safe because the task is inactive. */
+@@ -864,7 +864,7 @@ int kthread_affine_preferred(struct task_struct *p, const struct cpumask *mask)
+ 	list_add_tail(&kthread->affinity_node, &kthread_affinity_list);
+ 	kthread_fetch_affinity(kthread, affinity);
+ 
+-	scoped_guard (raw_spinlock_irqsave, &p->pi_lock)
++	scoped_guard (mark_raw_spinlock_irqsave, &p->pi_lock)
+ 		set_cpus_allowed_force(p, affinity);
+ 
+ 	mutex_unlock(&kthread_affinity_lock);
+diff --git a/kernel/locking/lockdep.c b/kernel/locking/lockdep.c
+index fdae495bf918bdacc01990b5c1ea64583f2b3d53..5e6d6754a74a5ca6f999c8ff9c2018e664f77514 100644
+--- a/kernel/locking/lockdep.c
++++ b/kernel/locking/lockdep.c
+@@ -6917,6 +6917,11 @@ asmlinkage __visible void lockdep_sys_exit(void)
+ 		nbcon_cpu_emergency_exit();
+ 	}
+ 
++	/* P3.6 measurement: a missed acquisition or release of a marked lock. */
++	WARN_ONCE(this_cpu_read(nolock_mark),
++		  "nolock_mark %u when returning to user space\n",
++		  this_cpu_read(nolock_mark));
++
+ 	/*
+ 	 * The lock history for each syscall should be independent. So wipe the
+ 	 * slate clean on return to userspace.
+diff --git a/kernel/locking/rtmutex.c b/kernel/locking/rtmutex.c
+index 5a9534c715b8453a5e0e575f182e40f98fc234e7..ba47624ac43932d6051c0ddab96d5103eb934f74 100644
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -274,7 +274,7 @@ static __always_inline bool unlock_rt_mutex_safe(struct rt_mutex_base *lock,
+ 	struct task_struct *owner = rt_mutex_owner(lock);
+ 
+ 	clear_rt_mutex_waiters(lock);
+-	raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
+ 	/*
+ 	 * If a new waiter comes in between the unlock and the cmpxchg
+ 	 * we have two situations:
+@@ -347,7 +347,7 @@ static __always_inline bool unlock_rt_mutex_safe(struct rt_mutex_base *lock,
+ 	__releases(lock->wait_lock)
+ {
+ 	lock->owner = NULL;
+-	raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
+ 	return true;
+ }
+ #endif
+@@ -737,7 +737,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 	/*
+ 	 * [1] Task cannot go away as we did a get_task() before !
+ 	 */
+-	raw_spin_lock_irq(&task->pi_lock);
++	mark_raw_spin_lock_irq(&task->pi_lock);
+ 
+ 	/*
+ 	 * [2] Get the waiter on which @task is blocked on.
+@@ -850,8 +850,8 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 	 * inverting this lock order is infeasible from a life-time
+ 	 * perspective.
+ 	 */
+-	if (!raw_spin_trylock(&lock->wait_lock)) {
+-		raw_spin_unlock_irq(&task->pi_lock);
++	if (!mark_raw_spin_trylock(&lock->wait_lock)) {
++		mark_raw_spin_unlock_irq(&task->pi_lock);
+ 		cpu_relax();
+ 		goto retry;
+ 	}
+@@ -880,7 +880,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 		if (IS_ENABLED(CONFIG_PREEMPT_RT) && orig_waiter && orig_waiter->ww_ctx)
+ 			ret = 0;
+ 
+-		raw_spin_unlock(&lock->wait_lock);
++		mark_raw_spin_unlock(&lock->wait_lock);
+ 		goto out_unlock_pi;
+ 	}
+ 
+@@ -894,7 +894,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 		/*
+ 		 * No requeue[7] here. Just release @task [8]
+ 		 */
+-		raw_spin_unlock(&task->pi_lock);
++		mark_raw_spin_unlock(&task->pi_lock);
+ 		put_task_struct(task);
+ 
+ 		/*
+@@ -902,13 +902,13 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 		 * If there is no owner of the lock, end of chain.
+ 		 */
+ 		if (!rt_mutex_owner(lock)) {
+-			raw_spin_unlock_irq(&lock->wait_lock);
++			mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 			return 0;
+ 		}
+ 
+ 		/* [10] Grab the next task, i.e. owner of @lock */
+ 		task = get_task_struct(rt_mutex_owner(lock));
+-		raw_spin_lock(&task->pi_lock);
++		mark_raw_spin_lock(&task->pi_lock);
+ 
+ 		/*
+ 		 * No requeue [11] here. We just do deadlock detection.
+@@ -923,8 +923,8 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 		top_waiter = rt_mutex_top_waiter(lock);
+ 
+ 		/* [13] Drop locks */
+-		raw_spin_unlock(&task->pi_lock);
+-		raw_spin_unlock_irq(&lock->wait_lock);
++		mark_raw_spin_unlock(&task->pi_lock);
++		mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 
+ 		/* If owner is not blocked, end of chain. */
+ 		if (!next_lock)
+@@ -964,7 +964,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 	 * Since we hold lock->waiter_lock, task cannot unblock, even if we
+ 	 * release task->pi_lock.
+ 	 */
+-	raw_spin_unlock(&task->pi_lock);
++	mark_raw_spin_unlock(&task->pi_lock);
+ 	put_task_struct(task);
+ 
+ 	/*
+@@ -983,7 +983,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 		top_waiter = rt_mutex_top_waiter(lock);
+ 		if (prerequeue_top_waiter != top_waiter)
+ 			wake_up_state(top_waiter->task, top_waiter->wake_state);
+-		raw_spin_unlock_irq(&lock->wait_lock);
++		mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 		return 0;
+ 	}
+ 
+@@ -994,7 +994,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 	 * must be an owner and it cannot go away.
+ 	 */
+ 	task = get_task_struct(rt_mutex_owner(lock));
+-	raw_spin_lock(&task->pi_lock);
++	mark_raw_spin_lock(&task->pi_lock);
+ 
+ 	/* [11] requeue the pi waiters if necessary */
+ 	if (waiter == rt_mutex_top_waiter(lock)) {
+@@ -1050,8 +1050,8 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 	top_waiter = rt_mutex_top_waiter(lock);
+ 
+ 	/* [13] Drop the locks */
+-	raw_spin_unlock(&task->pi_lock);
+-	raw_spin_unlock_irq(&lock->wait_lock);
++	mark_raw_spin_unlock(&task->pi_lock);
++	mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 
+ 	/*
+ 	 * Make the actual exit decisions [12], based on the stored
+@@ -1074,7 +1074,7 @@ static int __sched rt_mutex_adjust_prio_chain(struct task_struct *task,
+ 	goto again;
+ 
+  out_unlock_pi:
+-	raw_spin_unlock_irq(&task->pi_lock);
++	mark_raw_spin_unlock_irq(&task->pi_lock);
+  out_put_task:
+ 	put_task_struct(task);
+ 
+@@ -1181,7 +1181,7 @@ try_to_take_rt_mutex(struct rt_mutex_base *lock, struct task_struct *task,
+ 	 * case, but conditionals are more expensive than a redundant
+ 	 * store.
+ 	 */
+-	raw_spin_lock(&task->pi_lock);
++	mark_raw_spin_lock(&task->pi_lock);
+ 	task->pi_blocked_on = NULL;
+ 	/*
+ 	 * Finish the lock acquisition. @task is the new owner. If
+@@ -1190,7 +1190,7 @@ try_to_take_rt_mutex(struct rt_mutex_base *lock, struct task_struct *task,
+ 	 */
+ 	if (rt_mutex_has_waiters(lock))
+ 		rt_mutex_enqueue_pi(task, rt_mutex_top_waiter(lock));
+-	raw_spin_unlock(&task->pi_lock);
++	mark_raw_spin_unlock(&task->pi_lock);
+ 
+ takeit:
+ 	/*
+@@ -1239,7 +1239,7 @@ static int __sched task_blocks_on_rt_mutex(struct rt_mutex_base *lock,
+ 	if (owner == task && !(build_ww_mutex() && ww_ctx))
+ 		return -EDEADLK;
+ 
+-	raw_spin_lock(&task->pi_lock);
++	mark_raw_spin_lock(&task->pi_lock);
+ 	waiter->task = task;
+ 	waiter->lock = lock;
+ 	waiter_update_prio(waiter, task);
+@@ -1252,7 +1252,7 @@ static int __sched task_blocks_on_rt_mutex(struct rt_mutex_base *lock,
+ 
+ 	task->pi_blocked_on = waiter;
+ 
+-	raw_spin_unlock(&task->pi_lock);
++	mark_raw_spin_unlock(&task->pi_lock);
+ 
+ 	if (build_ww_mutex() && ww_ctx) {
+ 		struct rt_mutex *rtm;
+@@ -1262,10 +1262,10 @@ static int __sched task_blocks_on_rt_mutex(struct rt_mutex_base *lock,
+ 		__assume_ctx_lock(&rtm->rtmutex.wait_lock);
+ 		res = __ww_mutex_add_waiter(waiter, rtm, ww_ctx, wake_q);
+ 		if (res) {
+-			raw_spin_lock(&task->pi_lock);
++			mark_raw_spin_lock(&task->pi_lock);
+ 			rt_mutex_dequeue(lock, waiter);
+ 			task->pi_blocked_on = NULL;
+-			raw_spin_unlock(&task->pi_lock);
++			mark_raw_spin_unlock(&task->pi_lock);
+ 			return res;
+ 		}
+ 	}
+@@ -1273,7 +1273,7 @@ static int __sched task_blocks_on_rt_mutex(struct rt_mutex_base *lock,
+ 	if (!owner)
+ 		return 0;
+ 
+-	raw_spin_lock(&owner->pi_lock);
++	mark_raw_spin_lock(&owner->pi_lock);
+ 	if (waiter == rt_mutex_top_waiter(lock)) {
+ 		rt_mutex_dequeue_pi(owner, top_waiter);
+ 		rt_mutex_enqueue_pi(owner, waiter);
+@@ -1288,7 +1288,7 @@ static int __sched task_blocks_on_rt_mutex(struct rt_mutex_base *lock,
+ 	/* Store the lock on which owner is blocked or NULL */
+ 	next_lock = task_blocked_on_lock(owner);
+ 
+-	raw_spin_unlock(&owner->pi_lock);
++	mark_raw_spin_unlock(&owner->pi_lock);
+ 	/*
+ 	 * Even if full deadlock detection is on, if the owner is not
+ 	 * blocked itself, we can avoid finding this out in the chain
+@@ -1304,12 +1304,12 @@ static int __sched task_blocks_on_rt_mutex(struct rt_mutex_base *lock,
+ 	 */
+ 	get_task_struct(owner);
+ 
+-	raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++	mark_raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+ 	res = rt_mutex_adjust_prio_chain(owner, chwalk, lock,
+ 					 next_lock, waiter, task);
+ 
+-	raw_spin_lock_irq(&lock->wait_lock);
++	mark_raw_spin_lock_irq(&lock->wait_lock);
+ 
+ 	return res;
+ }
+@@ -1328,7 +1328,7 @@ static void __sched mark_wakeup_next_waiter(struct rt_wake_q_head *wqh,
+ 
+ 	lockdep_assert_held(&lock->wait_lock);
+ 
+-	raw_spin_lock(&current->pi_lock);
++	mark_raw_spin_lock(&current->pi_lock);
+ 
+ 	waiter = rt_mutex_top_waiter(lock);
+ 
+@@ -1364,7 +1364,7 @@ static void __sched mark_wakeup_next_waiter(struct rt_wake_q_head *wqh,
+ 	 */
+ 	preempt_disable();
+ 	rt_mutex_wake_q_add(wqh, waiter);
+-	raw_spin_unlock(&current->pi_lock);
++	mark_raw_spin_unlock(&current->pi_lock);
+ }
+ 
+ static int __sched __rt_mutex_slowtrylock(struct rt_mutex_base *lock)
+@@ -1401,11 +1401,11 @@ static int __sched rt_mutex_slowtrylock(struct rt_mutex_base *lock)
+ 	 * The mutex has currently no owner. Lock the wait lock and try to
+ 	 * acquire the lock. We use irqsave here to support early boot calls.
+ 	 */
+-	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 
+ 	ret = __rt_mutex_slowtrylock(lock);
+ 
+-	raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
+ 
+ 	return ret;
+ }
+@@ -1427,7 +1427,7 @@ static void __sched rt_mutex_slowunlock(struct rt_mutex_base *lock)
+ 	unsigned long flags;
+ 
+ 	/* irqsave required to support early boot calls */
+-	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 
+ 	debug_rt_mutex_unlock(lock);
+ 
+@@ -1467,7 +1467,7 @@ static void __sched rt_mutex_slowunlock(struct rt_mutex_base *lock)
+ 		if (unlock_rt_mutex_safe(lock, flags) == true)
+ 			return;
+ 		/* Relock the rtmutex and try again */
+-		raw_spin_lock_irqsave(&lock->wait_lock, flags);
++		mark_raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 	}
+ 
+ 	trace_contended_release(lock);
+@@ -1478,7 +1478,7 @@ static void __sched rt_mutex_slowunlock(struct rt_mutex_base *lock)
+ 	 * Queue the next waiter for wakeup once we release the wait_lock.
+ 	 */
+ 	mark_wakeup_next_waiter(&wqh, lock);
+-	raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
+ 
+ 	rt_mutex_wake_up_q(&wqh);
+ }
+@@ -1566,7 +1566,7 @@ static void __sched remove_waiter(struct rt_mutex_base *lock,
+ 	if (!waiter_task) /* never enqueued */
+ 		return;
+ 
+-	scoped_guard(raw_spinlock, &waiter_task->pi_lock) {
++	scoped_guard(mark_raw_spinlock, &waiter_task->pi_lock) {
+ 		rt_mutex_dequeue(lock, waiter);
+ 		waiter_task->pi_blocked_on = NULL;
+ 	}
+@@ -1578,7 +1578,7 @@ static void __sched remove_waiter(struct rt_mutex_base *lock,
+ 	if (!owner || !is_top_waiter)
+ 		return;
+ 
+-	raw_spin_lock(&owner->pi_lock);
++	mark_raw_spin_lock(&owner->pi_lock);
+ 
+ 	rt_mutex_dequeue_pi(owner, waiter);
+ 
+@@ -1590,7 +1590,7 @@ static void __sched remove_waiter(struct rt_mutex_base *lock,
+ 	/* Store the lock on which owner is blocked or NULL */
+ 	next_lock = task_blocked_on_lock(owner);
+ 
+-	raw_spin_unlock(&owner->pi_lock);
++	mark_raw_spin_unlock(&owner->pi_lock);
+ 
+ 	/*
+ 	 * Don't walk the chain, if the owner task is not blocked
+@@ -1602,12 +1602,12 @@ static void __sched remove_waiter(struct rt_mutex_base *lock,
+ 	/* gets dropped in rt_mutex_adjust_prio_chain()! */
+ 	get_task_struct(owner);
+ 
+-	raw_spin_unlock_irq(&lock->wait_lock);
++	mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 
+ 	rt_mutex_adjust_prio_chain(owner, RT_MUTEX_MIN_CHAINWALK, lock,
+ 				   next_lock, NULL, waiter_task);
+ 
+-	raw_spin_lock_irq(&lock->wait_lock);
++	mark_raw_spin_lock_irq(&lock->wait_lock);
+ }
+ 
+ /**
+@@ -1663,14 +1663,14 @@ static int __sched rt_mutex_slowlock_block(struct rt_mutex_base *lock,
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
+-		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++		mark_raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+ 		if (!owner || !rtmutex_spin_on_owner(lock, waiter, owner)) {
+ 			lockevent_inc(rtmutex_slow_sleep);
+ 			rt_mutex_schedule();
+ 		}
+ 
+-		raw_spin_lock_irq(&lock->wait_lock);
++		mark_raw_spin_lock_irq(&lock->wait_lock);
+ 		set_current_state(state);
+ 	}
+ 
+@@ -1693,7 +1693,7 @@ static void __sched rt_mutex_handle_deadlock(int res, int detect_deadlock,
+ 	if (build_ww_mutex() && w->ww_ctx)
+ 		return;
+ 
+-	raw_spin_unlock_irq(&lock->wait_lock);
++	mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 
+ 	WARN(1, "rtmutex deadlock detected\n");
+ 
+@@ -1823,9 +1823,9 @@ static int __sched rt_mutex_slowlock(struct rt_mutex_base *lock,
+ 	 * enable interrupts in that early boot case. So we need to use the
+ 	 * irqsave/restore variants.
+ 	 */
+-	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 	ret = __rt_mutex_slowlock_locked(lock, ww_ctx, state, &wake_q);
+-	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
++	mark_raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
+ 	rt_mutex_post_schedule();
+ 
+ 	return ret;
+@@ -1888,14 +1888,14 @@ static void __sched rtlock_slowlock_locked(struct rt_mutex_base *lock,
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
+-		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++		mark_raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+ 		if (!owner || !rtmutex_spin_on_owner(lock, &waiter, owner)) {
+ 			lockevent_inc(rtlock_slow_sleep);
+ 			schedule_rtlock();
+ 		}
+ 
+-		raw_spin_lock_irq(&lock->wait_lock);
++		mark_raw_spin_lock_irq(&lock->wait_lock);
+ 		set_current_state(TASK_RTLOCK_WAIT);
+ 	}
+ 
+@@ -1918,9 +1918,9 @@ static __always_inline void __sched rtlock_slowlock(struct rt_mutex_base *lock)
+ 	unsigned long flags;
+ 	DEFINE_WAKE_Q(wake_q);
+ 
+-	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 	rtlock_slowlock_locked(lock, &wake_q);
+-	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
++	mark_raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
+ }
+ 
+ #endif /* RT_MUTEX_BUILD_SPINLOCKS */
+diff --git a/kernel/locking/rtmutex_api.c b/kernel/locking/rtmutex_api.c
+index eb18b094473c9add3012d03de2f1e5a6568dfead..e2c1b8f99e1c0e774727a5ff7e13d557fb4a7a5c 100644
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -233,9 +233,9 @@ void __sched rt_mutex_futex_unlock(struct rt_mutex_base *lock)
+ 	unsigned long flags;
+ 	bool postunlock;
+ 
+-	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 	postunlock = __rt_mutex_futex_unlock(lock, &wqh);
+-	raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
+ 
+ 	if (postunlock)
+ 		rt_mutex_postunlock(&wqh);
+@@ -388,12 +388,12 @@ int __sched rt_mutex_start_proxy_lock(struct rt_mutex_base *lock,
+ 	int ret;
+ 	DEFINE_WAKE_Q(wake_q);
+ 
+-	raw_spin_lock_irq(&lock->wait_lock);
++	mark_raw_spin_lock_irq(&lock->wait_lock);
+ 	ret = __rt_mutex_start_proxy_lock(lock, waiter, task, &wake_q);
+ 	if (unlikely(ret < 0))
+ 		remove_waiter(lock, waiter);
+ 	preempt_disable();
+-	raw_spin_unlock_irq(&lock->wait_lock);
++	mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 	wake_up_q(&wake_q);
+ 	preempt_enable();
+ 
+@@ -424,7 +424,7 @@ int __sched rt_mutex_wait_proxy_lock(struct rt_mutex_base *lock,
+ 	int ret;
+ 
+ 	rt_mutex_futex_pre_schedule();
+-	raw_spin_lock_irq(&lock->wait_lock);
++	mark_raw_spin_lock_irq(&lock->wait_lock);
+ 	/* sleep on the mutex */
+ 	set_current_state(TASK_INTERRUPTIBLE);
+ 	ret = rt_mutex_slowlock_block(lock, NULL, TASK_INTERRUPTIBLE, to, waiter, NULL);
+@@ -433,7 +433,7 @@ int __sched rt_mutex_wait_proxy_lock(struct rt_mutex_base *lock,
+ 	 * have to fix that up.
+ 	 */
+ 	fixup_rt_mutex_waiters(lock, true);
+-	raw_spin_unlock_irq(&lock->wait_lock);
++	mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 	rt_mutex_futex_post_schedule();
+ 
+ 	return ret;
+@@ -464,7 +464,7 @@ bool __sched rt_mutex_cleanup_proxy_lock(struct rt_mutex_base *lock,
+ {
+ 	bool cleanup = false;
+ 
+-	raw_spin_lock_irq(&lock->wait_lock);
++	mark_raw_spin_lock_irq(&lock->wait_lock);
+ 	/*
+ 	 * Do an unconditional try-lock, this deals with the lock stealing
+ 	 * state where __rt_mutex_futex_unlock() -> mark_wakeup_next_waiter()
+@@ -491,7 +491,7 @@ bool __sched rt_mutex_cleanup_proxy_lock(struct rt_mutex_base *lock,
+ 	 */
+ 	fixup_rt_mutex_waiters(lock, false);
+ 
+-	raw_spin_unlock_irq(&lock->wait_lock);
++	mark_raw_spin_unlock_irq(&lock->wait_lock);
+ 
+ 	return cleanup;
+ }
+@@ -507,15 +507,15 @@ void __sched rt_mutex_adjust_pi(struct task_struct *task)
+ 	struct rt_mutex_base *next_lock;
+ 	unsigned long flags;
+ 
+-	raw_spin_lock_irqsave(&task->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&task->pi_lock, flags);
+ 
+ 	waiter = task->pi_blocked_on;
+ 	if (!waiter || rt_waiter_node_equal(&waiter->tree, task_to_waiter_node(task))) {
+-		raw_spin_unlock_irqrestore(&task->pi_lock, flags);
++		mark_raw_spin_unlock_irqrestore(&task->pi_lock, flags);
+ 		return;
+ 	}
+ 	next_lock = waiter->lock;
+-	raw_spin_unlock_irqrestore(&task->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&task->pi_lock, flags);
+ 
+ 	/* gets dropped in rt_mutex_adjust_prio_chain()! */
+ 	get_task_struct(task);
+diff --git a/kernel/locking/rwbase_rt.c b/kernel/locking/rwbase_rt.c
+index 2835c9ef9b3f34a2e3f8c8578cb96ec2ba609e7c..9c062ac76672147d935b6e3bb26ade15e9af46f3 100644
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -73,7 +73,7 @@ static int __sched __rwbase_read_lock(struct rwbase_rt *rwb,
+ 	int ret;
+ 
+ 	rwbase_pre_schedule();
+-	raw_spin_lock_irq(&rtm->wait_lock);
++	mark_raw_spin_lock_irq(&rtm->wait_lock);
+ 
+ 	/*
+ 	 * Call into the slow lock path with the rtmutex->wait_lock
+@@ -124,7 +124,7 @@ static int __sched __rwbase_read_lock(struct rwbase_rt *rwb,
+ 		atomic_inc(&rwb->readers);
+ 
+ 	preempt_disable();
+-	raw_spin_unlock_irq(&rtm->wait_lock);
++	mark_raw_spin_unlock_irq(&rtm->wait_lock);
+ 	wake_up_q(&wake_q);
+ 	preempt_enable();
+ 
+@@ -154,7 +154,7 @@ static void __sched __rwbase_read_unlock(struct rwbase_rt *rwb,
+ 	struct task_struct *owner;
+ 	DEFINE_RT_WAKE_Q(wqh);
+ 
+-	raw_spin_lock_irq(&rtm->wait_lock);
++	mark_raw_spin_lock_irq(&rtm->wait_lock);
+ 	/*
+ 	 * Wake the writer, i.e. the rtmutex owner. It might release the
+ 	 * rtmutex concurrently in the fast path (due to a signal), but to
+@@ -167,7 +167,7 @@ static void __sched __rwbase_read_unlock(struct rwbase_rt *rwb,
+ 
+ 	/* Pairs with the preempt_enable in rt_mutex_wake_up_q() */
+ 	preempt_disable();
+-	raw_spin_unlock_irq(&rtm->wait_lock);
++	mark_raw_spin_unlock_irq(&rtm->wait_lock);
+ 	rt_mutex_wake_up_q(&wqh);
+ }
+ 
+@@ -197,7 +197,7 @@ static inline void __rwbase_write_unlock(struct rwbase_rt *rwb, int bias,
+ 	 * with atomic_try_cmpxchg_acquire() in rwbase_read_trylock().
+ 	 */
+ 	(void)atomic_add_return_release(READER_BIAS - bias, &rwb->readers);
+-	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 	rwbase_rtmutex_unlock(rtm);
+ }
+ 
+@@ -206,7 +206,7 @@ static inline void rwbase_write_unlock(struct rwbase_rt *rwb)
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+ 	unsigned long flags;
+ 
+-	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 	if (trace_contended_release_enabled() && rt_mutex_has_waiters(rtm))
+ 		trace_call__contended_release(rwb);
+ 	__rwbase_write_unlock(rwb, WRITER_BIAS, flags);
+@@ -217,7 +217,7 @@ static inline void rwbase_write_downgrade(struct rwbase_rt *rwb)
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+ 	unsigned long flags;
+ 
+-	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 	if (trace_contended_release_enabled() && rt_mutex_has_waiters(rtm))
+ 		trace_call__contended_release(rwb);
+ 	/* Release it and account current as reader */
+@@ -256,7 +256,7 @@ static int __sched rwbase_write_lock(struct rwbase_rt *rwb,
+ 
+ 	rwbase_pre_schedule();
+ 
+-	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 	if (__rwbase_write_trylock(rwb))
+ 		goto out_unlock;
+ 
+@@ -275,9 +275,9 @@ static int __sched rwbase_write_lock(struct rwbase_rt *rwb,
+ 		if (__rwbase_write_trylock(rwb))
+ 			break;
+ 
+-		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		mark_raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 		rwbase_schedule();
+-		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++		mark_raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 
+ 		set_current_state(state);
+ 	}
+@@ -285,7 +285,7 @@ static int __sched rwbase_write_lock(struct rwbase_rt *rwb,
+ 	trace_contention_end(rwb, 0);
+ 
+ out_unlock:
+-	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 	rwbase_post_schedule();
+ 	return 0;
+ }
+@@ -300,9 +300,9 @@ static inline int rwbase_write_trylock(struct rwbase_rt *rwb)
+ 
+ 	atomic_sub(READER_BIAS, &rwb->readers);
+ 
+-	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	mark_raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 	if (__rwbase_write_trylock(rwb)) {
+-		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		mark_raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 		return 1;
+ 	}
+ 	__rwbase_write_unlock(rwb, 0, flags);
+diff --git a/kernel/locking/ww_mutex.h b/kernel/locking/ww_mutex.h
+index d62b49b53ec3f805e28cdb1b3dbbf19ee57078d6..90aa88a9bb10579dff37c25d5a4d10b6334ffc22 100644
+--- a/kernel/locking/ww_mutex.h
++++ b/kernel/locking/ww_mutex.h
+@@ -179,13 +179,13 @@ __ww_mutex_has_waiters(struct rt_mutex *lock)
+ static inline void lock_wait_lock(struct rt_mutex *lock, unsigned long *flags)
+ 	__acquires(&lock->rtmutex.wait_lock)
+ {
+-	raw_spin_lock_irqsave(&lock->rtmutex.wait_lock, *flags);
++	mark_raw_spin_lock_irqsave(&lock->rtmutex.wait_lock, *flags);
+ }
+ 
+ static inline void unlock_wait_lock(struct rt_mutex *lock, unsigned long *flags)
+ 	__releases(&lock->rtmutex.wait_lock)
+ {
+-	raw_spin_unlock_irqrestore(&lock->rtmutex.wait_lock, *flags);
++	mark_raw_spin_unlock_irqrestore(&lock->rtmutex.wait_lock, *flags);
+ }
+ 
+ static inline void lockdep_assert_wait_lock_held(struct rt_mutex *lock)
+diff --git a/kernel/rcu/rcutorture.c b/kernel/rcu/rcutorture.c
+index 93ca7f06371e474b01e7588fda5156bbdb40a151..72da1a78c9bc5d4d430562e57072ab6ebe893242 100644
+--- a/kernel/rcu/rcutorture.c
++++ b/kernel/rcu/rcutorture.c
+@@ -891,10 +891,10 @@ static void srcu_torture_deferred_free(struct rcu_torture *rp)
+ 	bool lockit = jiffies & 0x1;
+ 
+ 	if (lockit)
+-		raw_spin_lock_irqsave(&current->pi_lock, flags);
++		mark_raw_spin_lock_irqsave(&current->pi_lock, flags);
+ 	call_srcu(srcu_ctlp, &rp->rtort_rcu, rcu_torture_cb);
+ 	if (lockit)
+-		raw_spin_unlock_irqrestore(&current->pi_lock, flags);
++		mark_raw_spin_unlock_irqrestore(&current->pi_lock, flags);
+ }
+ 
+ static void srcu_torture_synchronize(void)
+@@ -2344,12 +2344,12 @@ static void rcutorture_one_extend(int *readstate, int newstate, struct torture_r
+ 
+ 		lockit = !cur_ops->no_pi_lock && !statesnew && !(torture_random(trsp) & 0xffff);
+ 		if (lockit)
+-			raw_spin_lock_irqsave(&current->pi_lock, flags);
++			mark_raw_spin_lock_irqsave(&current->pi_lock, flags);
+ 		cur_ops->readunlock((idxold1 & RCUTORTURE_RDR_MASK_1) >> RCUTORTURE_RDR_SHIFT_1);
+ 		WARN_ON_ONCE(idxnew1 != -1);
+ 		idxold1 = 0;
+ 		if (lockit)
+-			raw_spin_unlock_irqrestore(&current->pi_lock, flags);
++			mark_raw_spin_unlock_irqrestore(&current->pi_lock, flags);
+ 	}
+ 	if (statesold & RCUTORTURE_RDR_UPDOWN) {
+ 		cur_ops->up_read((idxold1 & RCUTORTURE_RDR_MASK_1) >> RCUTORTURE_RDR_SHIFT_1);
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index 8f5e15af3c4e139127f75a9141684c3fda4b8367..85143997ebbd871f21f80afb4e21a33d8da0dfcf 100644
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -128,6 +128,9 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(sched_dl_server_start_tp);
+ EXPORT_TRACEPOINT_SYMBOL_GPL(sched_dl_server_stop_tp);
+ 
+ DEFINE_PER_CPU_SHARED_ALIGNED(struct rq, runqueues);
++/* P3.6 measurement: see include/linux/nolock_mark.h. */
++DEFINE_PER_CPU(unsigned int, nolock_mark);
++EXPORT_PER_CPU_SYMBOL_GPL(nolock_mark);
+ DEFINE_PER_CPU(struct rnd_state, sched_rnd_state);
+ 
+ #ifdef CONFIG_SCHED_PROXY_EXEC
+@@ -438,7 +441,7 @@ static void sched_core_lock(int cpu, unsigned long *flags)
+ 
+ 	local_irq_save(*flags);
+ 	for_each_cpu(t, smt_mask)
+-		raw_spin_lock_nested(&cpu_rq(t)->__lock, i++);
++		mark_raw_spin_lock_nested(&cpu_rq(t)->__lock, i++);
+ }
+ 
+ static void sched_core_unlock(int cpu, unsigned long *flags)
+@@ -449,7 +452,7 @@ static void sched_core_unlock(int cpu, unsigned long *flags)
+ 	int t;
+ 
+ 	for_each_cpu(t, smt_mask)
+-		raw_spin_unlock(&cpu_rq(t)->__lock);
++		mark_raw_spin_unlock(&cpu_rq(t)->__lock);
+ 	local_irq_restore(*flags);
+ }
+ 
+@@ -702,7 +705,7 @@ void raw_spin_rq_lock_nested(struct rq *rq, int subclass)
+ 	/* Matches synchronize_rcu() in __sched_core_enable() */
+ 	preempt_disable();
+ 	if (sched_core_disabled()) {
+-		raw_spin_lock_nested(&rq->__lock, subclass);
++		mark_raw_spin_lock_nested(&rq->__lock, subclass);
+ 		/* preempt_count *MUST* be > 1 */
+ 		preempt_enable_no_resched();
+ 		return;
+@@ -710,13 +713,13 @@ void raw_spin_rq_lock_nested(struct rq *rq, int subclass)
+ 
+ 	for (;;) {
+ 		lock = __rq_lockp(rq);
+-		raw_spin_lock_nested(lock, subclass);
++		mark_raw_spin_lock_nested(lock, subclass);
+ 		if (likely(lock == __rq_lockp(rq))) {
+ 			/* preempt_count *MUST* be > 1 */
+ 			preempt_enable_no_resched();
+ 			return;
+ 		}
+-		raw_spin_unlock(lock);
++		mark_raw_spin_unlock(lock);
+ 	}
+ }
+ 
+@@ -729,19 +732,19 @@ bool raw_spin_rq_trylock(struct rq *rq)
+ 	/* Matches synchronize_rcu() in __sched_core_enable() */
+ 	preempt_disable();
+ 	if (sched_core_disabled()) {
+-		ret = raw_spin_trylock(&rq->__lock);
++		ret = mark_raw_spin_trylock(&rq->__lock);
+ 		preempt_enable();
+ 		return ret;
+ 	}
+ 
+ 	for (;;) {
+ 		lock = __rq_lockp(rq);
+-		ret = raw_spin_trylock(lock);
++		ret = mark_raw_spin_trylock(lock);
+ 		if (!ret || (likely(lock == __rq_lockp(rq)))) {
+ 			preempt_enable();
+ 			return ret;
+ 		}
+-		raw_spin_unlock(lock);
++		mark_raw_spin_unlock(lock);
+ 	}
+ }
+ 
+@@ -795,7 +798,7 @@ struct rq *_task_rq_lock(struct task_struct *p, struct rq_flags *rf)
+ 	struct rq *rq;
+ 
+ 	for (;;) {
+-		raw_spin_lock_irqsave(&p->pi_lock, rf->flags);
++		mark_raw_spin_lock_irqsave(&p->pi_lock, rf->flags);
+ 		rq = task_rq(p);
+ 		raw_spin_rq_lock(rq);
+ 		/*
+@@ -820,7 +823,7 @@ struct rq *_task_rq_lock(struct task_struct *p, struct rq_flags *rf)
+ 			return rq;
+ 		}
+ 		raw_spin_rq_unlock(rq);
+-		raw_spin_unlock_irqrestore(&p->pi_lock, rf->flags);
++		mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf->flags);
+ 
+ 		while (unlikely(task_on_rq_migrating(p)))
+ 			cpu_relax();
+@@ -2200,12 +2203,12 @@ unsigned long get_wchan(struct task_struct *p)
+ 		return 0;
+ 
+ 	/* Only get wchan if task is blocked and we can keep it that way. */
+-	raw_spin_lock_irq(&p->pi_lock);
++	mark_raw_spin_lock_irq(&p->pi_lock);
+ 	state = READ_ONCE(p->__state);
+ 	smp_rmb(); /* see try_to_wake_up() */
+ 	if (state != TASK_RUNNING && state != TASK_WAKING && !p->on_rq)
+ 		ip = __get_wchan(p);
+-	raw_spin_unlock_irq(&p->pi_lock);
++	mark_raw_spin_unlock_irq(&p->pi_lock);
+ 
+ 	return ip;
+ }
+@@ -2368,7 +2371,7 @@ int task_state_match(struct task_struct *p, unsigned int state)
+ 	 * Serialize against current_save_and_set_rtlock_wait_state(),
+ 	 * current_restore_rtlock_saved_state(), and __refrigerator().
+ 	 */
+-	guard(raw_spinlock_irq)(&p->pi_lock);
++	guard(mark_raw_spinlock_irq)(&p->pi_lock);
+ 	return __task_state_match(p, state);
+ }
+ 
+@@ -2709,7 +2712,7 @@ static int migration_cpu_stop(void *data)
+ 	 */
+ 	context_unsafe_alias(rq);
+ 
+-	raw_spin_lock(&p->pi_lock);
++	mark_raw_spin_lock(&p->pi_lock);
+ 	rq_lock(rq, &rf);
+ 
+ 	/*
+@@ -2778,7 +2781,7 @@ static int migration_cpu_stop(void *data)
+ 		WARN_ON_ONCE(!pending->stop_pending);
+ 		preempt_disable();
+ 		rq_unlock(rq, &rf);
+-		raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
++		mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
+ 		stop_one_cpu_nowait(task_cpu(p), migration_cpu_stop,
+ 				    &pending->arg, &pending->stop_work);
+ 		preempt_enable();
+@@ -2788,7 +2791,7 @@ static int migration_cpu_stop(void *data)
+ 	if (pending)
+ 		pending->stop_pending = false;
+ 	rq_unlock(rq, &rf);
+-	raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
++	mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
+ 
+ 	if (complete)
+ 		complete_all(&pending->done);
+@@ -2801,7 +2804,7 @@ int push_cpu_stop(void *arg)
+ 	struct rq *lowest_rq = NULL, *rq = this_rq();
+ 	struct task_struct *p = arg;
+ 
+-	raw_spin_lock_irq(&p->pi_lock);
++	mark_raw_spin_lock_irq(&p->pi_lock);
+ 	raw_spin_rq_lock(rq);
+ 
+ 	if (task_rq(p) != rq)
+@@ -2833,7 +2836,7 @@ int push_cpu_stop(void *arg)
+ out_unlock:
+ 	rq->push_busy = false;
+ 	raw_spin_rq_unlock(rq);
+-	raw_spin_unlock_irq(&p->pi_lock);
++	mark_raw_spin_unlock_irq(&p->pi_lock);
+ 
+ 	put_task_struct(p);
+ 	return 0;
+@@ -2927,12 +2930,12 @@ int dup_user_cpus_ptr(struct task_struct *dst, struct task_struct *src,
+ 	 * Though unlikely, user_cpus_ptr can be reset to NULL by a concurrent
+ 	 * set_cpus_allowed_force().
+ 	 */
+-	raw_spin_lock_irqsave(&src->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&src->pi_lock, flags);
+ 	if (src->user_cpus_ptr) {
+ 		swap(dst->user_cpus_ptr, user_mask);
+ 		cpumask_copy(dst->user_cpus_ptr, src->user_cpus_ptr);
+ 	}
+-	raw_spin_unlock_irqrestore(&src->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&src->pi_lock, flags);
+ 
+ 	if (unlikely(user_mask))
+ 		kfree(user_mask);
+@@ -3517,7 +3520,7 @@ static int migrate_swap_stop(void *data)
+ 	src_rq = cpu_rq(arg->src_cpu);
+ 	dst_rq = cpu_rq(arg->dst_cpu);
+ 
+-	guard(double_raw_spinlock)(&arg->src_task->pi_lock, &arg->dst_task->pi_lock);
++	guard(mark_double_raw_spinlock)(&arg->src_task->pi_lock, &arg->dst_task->pi_lock);
+ 	guard(double_rq_lock)(src_rq, dst_rq);
+ 
+ 	if (task_cpu(arg->dst_task) != arg->dst_cpu)
+@@ -4396,7 +4399,7 @@ int try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
+ 	 * reordered with p->state check below. This pairs with smp_store_mb()
+ 	 * in set_current_state() that the waiting thread does.
+ 	 */
+-	scoped_guard (raw_spinlock_irqsave, &p->pi_lock) {
++	scoped_guard (mark_raw_spinlock_irqsave, &p->pi_lock) {
+ 		smp_mb__after_spinlock();
+ 
+ 		if (!ttwu_state_match(p, state, &success))
+@@ -4575,7 +4578,7 @@ int task_call_func(struct task_struct *p, task_call_f func, void *arg)
+ 	struct rq_flags rf;
+ 	int ret;
+ 
+-	raw_spin_lock_irqsave(&p->pi_lock, rf.flags);
++	mark_raw_spin_lock_irqsave(&p->pi_lock, rf.flags);
+ 
+ 	if (__task_needs_rq_lock(p)) {
+ 		struct rq *rq = __task_rq_lock(p, &rf);
+@@ -4597,7 +4600,7 @@ int task_call_func(struct task_struct *p, task_call_f func, void *arg)
+ 		ret = func(p, arg);
+ 	}
+ 
+-	raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
++	mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
+ 	return ret;
+ }
+ 
+@@ -4981,7 +4984,7 @@ int sched_cgroup_fork(struct task_struct *p, struct kernel_clone_args *kargs)
+ 	 * Because we're not yet on the pid-hash, p->pi_lock isn't strictly
+ 	 * required yet, but lockdep gets upset if rules are violated.
+ 	 */
+-	raw_spin_lock_irqsave(&p->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&p->pi_lock, flags);
+ #ifdef CONFIG_CGROUP_SCHED
+ 	if (1) {
+ 		struct task_group *tg;
+@@ -4998,7 +5001,7 @@ int sched_cgroup_fork(struct task_struct *p, struct kernel_clone_args *kargs)
+ 	__set_task_cpu(p, smp_processor_id());
+ 	if (p->sched_class->task_fork)
+ 		p->sched_class->task_fork(p);
+-	raw_spin_unlock_irqrestore(&p->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&p->pi_lock, flags);
+ 
+ 	return scx_fork(p, kargs);
+ }
+@@ -5047,7 +5050,7 @@ void wake_up_new_task(struct task_struct *p)
+ 	int wake_flags = WF_FORK;
+ 	int en_flags = ENQUEUE_NOCLOCK | ENQUEUE_INITIAL;
+ 
+-	raw_spin_lock_irqsave(&p->pi_lock, rf.flags);
++	mark_raw_spin_lock_irqsave(&p->pi_lock, rf.flags);
+ 	WRITE_ONCE(p->__state, TASK_RUNNING);
+ 	/*
+ 	 * Fork balancing, do it here and not earlier because:
+@@ -5728,7 +5731,7 @@ void sched_exec(void)
+ 	struct migration_arg arg;
+ 	int dest_cpu;
+ 
+-	scoped_guard (raw_spinlock_irqsave, &p->pi_lock) {
++	scoped_guard (mark_raw_spinlock_irqsave, &p->pi_lock) {
+ 		dest_cpu = p->sched_class->select_task_rq(p, task_cpu(p), WF_EXEC);
+ 		if (dest_cpu == smp_processor_id())
+ 			return;
+@@ -8304,7 +8307,7 @@ void __init init_idle(struct task_struct *idle, int cpu)
+ 	struct rq *rq = cpu_rq(cpu);
+ 	unsigned long flags;
+ 
+-	raw_spin_lock_irqsave(&idle->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&idle->pi_lock, flags);
+ 	raw_spin_rq_lock(rq);
+ 
+ 	idle->__state = TASK_RUNNING;
+@@ -8341,7 +8344,7 @@ void __init init_idle(struct task_struct *idle, int cpu)
+ 	idle->on_rq = TASK_ON_RQ_QUEUED;
+ 	idle->on_cpu = 1;
+ 	raw_spin_rq_unlock(rq);
+-	raw_spin_unlock_irqrestore(&idle->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&idle->pi_lock, flags);
+ 
+ 	/* Set the preempt count _outside_ the spinlocks! */
+ 	init_idle_preempt_count(idle, cpu);
+@@ -8454,7 +8457,7 @@ static int __balance_push_cpu_stop(void *arg)
+ 	struct rq_flags rf;
+ 	int cpu;
+ 
+-	scoped_guard (raw_spinlock_irq, &p->pi_lock) {
++	scoped_guard (mark_raw_spinlock_irq, &p->pi_lock) {
+ 		/*
+ 		 * We may change the underlying rq, but the locks held will
+ 		 * appropriately be "transferred" when switching.
+@@ -9895,7 +9898,7 @@ static int tg_set_cfs_bandwidth(struct task_group *tg,
+ 	if (runtime_enabled && !runtime_was_enabled)
+ 		cfs_bandwidth_usage_inc();
+ 
+-	scoped_guard (raw_spinlock_irq, &cfs_b->lock) {
++	scoped_guard (mark_raw_spinlock_irq, &cfs_b->lock) {
+ 		cfs_b->period = ns_to_ktime(period);
+ 		cfs_b->quota = quota;
+ 		cfs_b->burst = burst;
+@@ -11056,7 +11059,7 @@ static void sched_mm_cid_fork(struct task_struct *t)
+ 	WARN_ON_ONCE(t->mm_cid.cid != MM_CID_UNSET);
+ 
+ 	guard(mutex)(&mm->mm_cid.mutex);
+-	scoped_guard(raw_spinlock_irq, &mm->mm_cid.lock) {
++	scoped_guard(mark_raw_spinlock_irq, &mm->mm_cid.lock) {
+ 		struct mm_cid_pcpu *pcp = this_cpu_ptr(mm->mm_cid.pcpu);
+ 
+ 		/* First user ? */
+@@ -11145,7 +11148,7 @@ void sched_mm_cid_exit(struct task_struct *t)
+ 	scoped_guard(mutex, &mm->mm_cid.mutex) {
+ 		/* mm_cid::mutex is sufficient to protect mm_cid::users */
+ 		if (likely(mm->mm_cid.users > 1)) {
+-			scoped_guard(raw_spinlock_irq, &mm->mm_cid.lock) {
++			scoped_guard(mark_raw_spinlock_irq, &mm->mm_cid.lock) {
+ 				if (!__sched_mm_cid_exit(t))
+ 					return;
+ 				/*
+@@ -11160,7 +11163,7 @@ void sched_mm_cid_exit(struct task_struct *t)
+ 			return;
+ 		}
+ 		/* Last user */
+-		scoped_guard(raw_spinlock_irq, &mm->mm_cid.lock) {
++		scoped_guard(mark_raw_spinlock_irq, &mm->mm_cid.lock) {
+ 			/* Required across execve() */
+ 			if (t == current)
+ 				mm_cid_transit_to_task(t, this_cpu_ptr(mm->mm_cid.pcpu));
+@@ -11203,7 +11206,7 @@ static void mm_cid_work_fn(struct work_struct *work)
+ 	if (!mm->mm_cid.users)
+ 		return;
+ 
+-	scoped_guard(raw_spinlock_irq, &mm->mm_cid.lock) {
++	scoped_guard(mark_raw_spinlock_irq, &mm->mm_cid.lock) {
+ 		/* Have fork() or exit() handled it already? */
+ 		if (!mm->mm_cid.update_deferred)
+ 			return;
+@@ -11362,7 +11365,7 @@ static int sched_non_preferred_cpu_push_stop(void *arg)
+ 		return 0;
+ 	}
+ 
+-	scoped_guard (raw_spinlock_irq, &p->pi_lock) {
++	scoped_guard (mark_raw_spinlock_irq, &p->pi_lock) {
+ 		/*
+ 		 * select_fallback_rq() may acquire the rq lock in case of
+ 		 * fallback. So call it before grabbing rq lock. If the task
+diff --git a/kernel/sched/core_sched.c b/kernel/sched/core_sched.c
+index d56be1c31435f615a5f6849bac8a87f531ac0827..7b6892876deb767bc42507e3b3176a93df73b073 100644
+--- a/kernel/sched/core_sched.c
++++ b/kernel/sched/core_sched.c
+@@ -102,9 +102,9 @@ static unsigned long sched_core_clone_cookie(struct task_struct *p)
+ {
+ 	unsigned long cookie, flags;
+ 
+-	raw_spin_lock_irqsave(&p->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&p->pi_lock, flags);
+ 	cookie = sched_core_get_cookie(p->core_cookie);
+-	raw_spin_unlock_irqrestore(&p->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&p->pi_lock, flags);
+ 
+ 	return cookie;
+ }
+diff --git a/kernel/sched/cpudeadline.c b/kernel/sched/cpudeadline.c
+index 0a2b7e30fd10c1b99e6ac1ce9533eaeaf44404de..7d803b1b6c7f685a78d530aa842399efb0ab2b3b 100644
+--- a/kernel/sched/cpudeadline.c
++++ b/kernel/sched/cpudeadline.c
+@@ -179,7 +179,7 @@ void cpudl_clear(struct cpudl *cp, int cpu, bool online)
+ 
+ 	WARN_ON(!cpu_present(cpu));
+ 
+-	raw_spin_lock_irqsave(&cp->lock, flags);
++	mark_raw_spin_lock_irqsave(&cp->lock, flags);
+ 
+ 	old_idx = cp->elements[cpu].idx;
+ 	if (old_idx == IDX_INVALID) {
+@@ -202,7 +202,7 @@ void cpudl_clear(struct cpudl *cp, int cpu, bool online)
+ 	else
+ 		__cpumask_clear_cpu(cpu, cp->free_cpus);
+ 
+-	raw_spin_unlock_irqrestore(&cp->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cp->lock, flags);
+ }
+ 
+ /*
+@@ -222,7 +222,7 @@ void cpudl_set(struct cpudl *cp, int cpu, u64 dl)
+ 
+ 	WARN_ON(!cpu_present(cpu));
+ 
+-	raw_spin_lock_irqsave(&cp->lock, flags);
++	mark_raw_spin_lock_irqsave(&cp->lock, flags);
+ 
+ 	old_idx = cp->elements[cpu].idx;
+ 	if (old_idx == IDX_INVALID) {
+@@ -238,7 +238,7 @@ void cpudl_set(struct cpudl *cp, int cpu, u64 dl)
+ 		cpudl_heapify(cp, old_idx);
+ 	}
+ 
+-	raw_spin_unlock_irqrestore(&cp->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cp->lock, flags);
+ }
+ 
+ /*
+diff --git a/kernel/sched/deadline.c b/kernel/sched/deadline.c
+index dfae08625342e0f978e7f06cfb3509aa699f0e5c..093f9e0227e4460a5679f77951b83399c284930c 100644
+--- a/kernel/sched/deadline.c
++++ b/kernel/sched/deadline.c
+@@ -446,9 +446,9 @@ static void task_non_contending(struct sched_dl_entity *dl_se, bool dl_task)
+ 
+ 				if (dl_task && READ_ONCE(p->__state) == TASK_DEAD)
+ 					sub_rq_bw(dl_se, &rq->dl);
+-				raw_spin_lock(&dl_b->lock);
++				mark_raw_spin_lock(&dl_b->lock);
+ 				__dl_sub(dl_b, dl_se->dl_bw, dl_bw_cpus(task_cpu(p)));
+-				raw_spin_unlock(&dl_b->lock);
++				mark_raw_spin_unlock(&dl_b->lock);
+ 				__dl_clear_params(dl_se);
+ 			}
+ 		}
+@@ -700,14 +700,14 @@ static struct rq *dl_task_offline_migration(struct rq *rq, struct task_struct *p
+ 	 * domain.
+ 	 */
+ 	dl_b = &rq->rd->dl_bw;
+-	raw_spin_lock(&dl_b->lock);
++	mark_raw_spin_lock(&dl_b->lock);
+ 	__dl_sub(dl_b, p->dl.dl_bw, cpumask_weight(rq->rd->span));
+-	raw_spin_unlock(&dl_b->lock);
++	mark_raw_spin_unlock(&dl_b->lock);
+ 
+ 	dl_b = &later_rq->rd->dl_bw;
+-	raw_spin_lock(&dl_b->lock);
++	mark_raw_spin_lock(&dl_b->lock);
+ 	__dl_add(dl_b, p->dl.dl_bw, cpumask_weight(later_rq->rd->span));
+-	raw_spin_unlock(&dl_b->lock);
++	mark_raw_spin_unlock(&dl_b->lock);
+ 
+ 	set_task_cpu(p, later_rq->cpu);
+ 	double_unlock_balance(later_rq, rq);
+@@ -1895,7 +1895,7 @@ void __dl_server_attach_root(struct sched_dl_entity *dl_se, struct rq *rq)
+ 		return;
+ 
+ 	dl_b = dl_bw_of(cpu_of(rq));
+-	guard(raw_spinlock)(&dl_b->lock);
++	guard(mark_raw_spinlock)(&dl_b->lock);
+ 
+ 	if (!dl_bw_cpus(cpu))
+ 		return;
+@@ -1915,7 +1915,7 @@ int dl_server_apply_params(struct sched_dl_entity *dl_se, u64 runtime, u64 perio
+ 	int cpus;
+ 
+ 	dl_b = dl_bw_of(cpu);
+-	guard(raw_spinlock)(&dl_b->lock);
++	guard(mark_raw_spinlock)(&dl_b->lock);
+ 
+ 	cpus = dl_bw_cpus(cpu);
+ 	cap = dl_bw_capacity(cpu);
+@@ -2077,7 +2077,7 @@ void dl_server_detach_bw(struct sched_dl_entity *dl_se)
+ 		return;
+ 
+ 	dl_b = dl_bw_of(cpu);
+-	guard(raw_spinlock)(&dl_b->lock);
++	guard(mark_raw_spinlock)(&dl_b->lock);
+ 	cpus = dl_bw_cpus(cpu);
+ 	__dl_server_detach_bw_locked(dl_se, dl_b, cpus);
+ }
+@@ -2179,9 +2179,9 @@ static enum hrtimer_restart inactive_task_timer(struct hrtimer *timer)
+ 			dl_se->dl_non_contending = 0;
+ 		}
+ 
+-		raw_spin_lock(&dl_b->lock);
++		mark_raw_spin_lock(&dl_b->lock);
+ 		__dl_sub(dl_b, p->dl.dl_bw, dl_bw_cpus(task_cpu(p)));
+-		raw_spin_unlock(&dl_b->lock);
++		mark_raw_spin_unlock(&dl_b->lock);
+ 		__dl_clear_params(dl_se);
+ 
+ 		goto unlock;
+@@ -3432,9 +3432,9 @@ void dl_add_task_root_domain(struct task_struct *p)
+ 	unsigned int cpu;
+ 	struct cpumask *msk;
+ 
+-	raw_spin_lock_irqsave(&p->pi_lock, rf.flags);
++	mark_raw_spin_lock_irqsave(&p->pi_lock, rf.flags);
+ 	if (!dl_task(p) || dl_entity_is_special(&p->dl)) {
+-		raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
++		mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
+ 		return;
+ 	}
+ 
+@@ -3445,10 +3445,10 @@ void dl_add_task_root_domain(struct task_struct *p)
+ 	rq = cpu_rq(cpu);
+ 	dl_b = &rq->rd->dl_bw;
+ 
+-	raw_spin_lock(&dl_b->lock);
++	mark_raw_spin_lock(&dl_b->lock);
+ 	__dl_add(dl_b, p->dl.dl_bw, cpumask_weight(rq->rd->span));
+-	raw_spin_unlock(&dl_b->lock);
+-	raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
++	mark_raw_spin_unlock(&dl_b->lock);
++	mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf.flags);
+ }
+ 
+ static void dl_server_add_bw(struct root_domain *rd, int cpu)
+@@ -3711,10 +3711,10 @@ int sched_dl_global_validate(void)
+ 		dl_b = dl_bw_of(cpu);
+ 		cpus = dl_bw_cpus(cpu);
+ 
+-		raw_spin_lock_irqsave(&dl_b->lock, flags);
++		mark_raw_spin_lock_irqsave(&dl_b->lock, flags);
+ 		if (new_bw * cpus < dl_b->total_bw)
+ 			ret = -EBUSY;
+-		raw_spin_unlock_irqrestore(&dl_b->lock, flags);
++		mark_raw_spin_unlock_irqrestore(&dl_b->lock, flags);
+ 
+ next:
+ 		rcu_read_unlock_sched();
+@@ -3763,9 +3763,9 @@ void sched_dl_do_global(void)
+ 
+ 		dl_b = dl_bw_of(cpu);
+ 
+-		raw_spin_lock_irqsave(&dl_b->lock, flags);
++		mark_raw_spin_lock_irqsave(&dl_b->lock, flags);
+ 		dl_b->bw = new_bw;
+-		raw_spin_unlock_irqrestore(&dl_b->lock, flags);
++		mark_raw_spin_unlock_irqrestore(&dl_b->lock, flags);
+ 
+ 		rcu_read_unlock_sched();
+ 	}
+@@ -3801,7 +3801,7 @@ int sched_dl_overflow(struct task_struct *p, int policy,
+ 	 * its parameters, we may need to update accordingly the total
+ 	 * allocated bandwidth of the container.
+ 	 */
+-	raw_spin_lock(&dl_b->lock);
++	mark_raw_spin_lock(&dl_b->lock);
+ 	cpus = dl_bw_cpus(cpu);
+ 	cap = dl_bw_capacity(cpu);
+ 
+@@ -3832,7 +3832,7 @@ int sched_dl_overflow(struct task_struct *p, int policy,
+ 		 */
+ 		err = 0;
+ 	}
+-	raw_spin_unlock(&dl_b->lock);
++	mark_raw_spin_unlock(&dl_b->lock);
+ 
+ 	return err;
+ }
+@@ -4018,7 +4018,7 @@ static int dl_bw_manage(enum dl_bw_request req, int cpu, u64 dl_bw)
+ 
+ 	rcu_read_lock_sched();
+ 	dl_b = dl_bw_of(cpu);
+-	raw_spin_lock_irqsave(&dl_b->lock, flags);
++	mark_raw_spin_lock_irqsave(&dl_b->lock, flags);
+ 
+ 	cap = dl_bw_capacity(cpu);
+ 	switch (req) {
+@@ -4074,7 +4074,7 @@ static int dl_bw_manage(enum dl_bw_request req, int cpu, u64 dl_bw)
+ 		break;
+ 	}
+ 
+-	raw_spin_unlock_irqrestore(&dl_b->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&dl_b->lock, flags);
+ 	rcu_read_unlock_sched();
+ 
+ 	return overflow ? -EBUSY : 0;
+diff --git a/kernel/sched/ext/idle.c b/kernel/sched/ext/idle.c
+index 922fbc3065ccf7feeaa350429ee779bd554f2658..95ca1daf598ecaaf6369f785b50b0930d01010b6 100644
+--- a/kernel/sched/ext/idle.c
++++ b/kernel/sched/ext/idle.c
+@@ -1029,7 +1029,7 @@ static s32 select_cpu_from_kfunc(struct scx_sched *sch, struct task_struct *p,
+ 		if (task_rq(p) != scx_locked_rq())
+ 			goto cross_task;
+ 	} else {
+-		raw_spin_lock_irqsave(&p->pi_lock, irq_flags);
++		mark_raw_spin_lock_irqsave(&p->pi_lock, irq_flags);
+ 		we_locked = true;
+ 	}
+ 
+@@ -1048,7 +1048,7 @@ static s32 select_cpu_from_kfunc(struct scx_sched *sch, struct task_struct *p,
+ 					 allowed ?: p->cpus_ptr, flags);
+ 
+ 	if (we_locked)
+-		raw_spin_unlock_irqrestore(&p->pi_lock, irq_flags);
++		mark_raw_spin_unlock_irqrestore(&p->pi_lock, irq_flags);
+ 
+ 	return cpu;
+ 
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 8a55571b9719dcb82205e1cab224574683066d6a..3a141eaaa2affa678287ba614efca2ce332df5b3 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -5817,12 +5817,12 @@ update_cfs_rq_load_avg(u64 now, struct cfs_rq *cfs_rq)
+ 		unsigned long r;
+ 		u32 divider = get_pelt_divider(&cfs_rq->avg);
+ 
+-		raw_spin_lock(&cfs_rq->removed.lock);
++		mark_raw_spin_lock(&cfs_rq->removed.lock);
+ 		swap(cfs_rq->removed.util_avg, removed_util);
+ 		swap(cfs_rq->removed.load_avg, removed_load);
+ 		swap(cfs_rq->removed.runnable_avg, removed_runnable);
+ 		cfs_rq->removed.nr = 0;
+-		raw_spin_unlock(&cfs_rq->removed.lock);
++		mark_raw_spin_unlock(&cfs_rq->removed.lock);
+ 
+ 		r = removed_load;
+ 		__update_sa(sa, load, -r, -r*divider);
+@@ -6083,12 +6083,12 @@ static void remove_entity_load_avg(struct sched_entity *se)
+ 
+ 	sync_entity_load_avg(se);
+ 
+-	raw_spin_lock_irqsave(&cfs_rq->removed.lock, flags);
++	mark_raw_spin_lock_irqsave(&cfs_rq->removed.lock, flags);
+ 	++cfs_rq->removed.nr;
+ 	cfs_rq->removed.util_avg	+= se->avg.util_avg;
+ 	cfs_rq->removed.load_avg	+= se->avg.load_avg;
+ 	cfs_rq->removed.runnable_avg	+= se->avg.runnable_avg;
+-	raw_spin_unlock_irqrestore(&cfs_rq->removed.lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cfs_rq->removed.lock, flags);
+ }
+ 
+ static inline unsigned long cfs_rq_runnable_avg(struct cfs_rq *cfs_rq)
+@@ -7154,7 +7154,7 @@ static bool throttle_cfs_rq(struct cfs_rq *cfs_rq)
+ 	struct sched_entity *curr = cfs_rq->h_curr;
+ 	struct rq *rq = rq_of(cfs_rq);
+ 
+-	scoped_guard(raw_spinlock, &cfs_b->lock) {
++	scoped_guard(mark_raw_spinlock, &cfs_b->lock) {
+ 		u64 target_runtime = 1;
+ 
+ 		/*
+@@ -7237,7 +7237,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+ 
+ 	cfs_rq->throttled = 0;
+ 
+-	scoped_guard(raw_spinlock, &cfs_b->lock) {
++	scoped_guard(mark_raw_spinlock, &cfs_b->lock) {
+ 		list_del_rcu(&cfs_rq->throttled_list);
+ 
+ 		if (!cfs_rq->throttled_clock)
+@@ -7373,7 +7373,7 @@ static bool distribute_cfs_runtime(struct cfs_bandwidth *cfs_b)
+ 		/* By the above checks, this should never be true */
+ 		WARN_ON_ONCE(cfs_rq->runtime_remaining > 0);
+ 
+-		scoped_guard(raw_spinlock, &cfs_b->lock) {
++		scoped_guard(mark_raw_spinlock, &cfs_b->lock) {
+ 			runtime = -cfs_rq->runtime_remaining + 1;
+ 			if (runtime > cfs_b->runtime)
+ 				runtime = cfs_b->runtime;
+@@ -7461,10 +7461,10 @@ static int do_sched_cfs_period_timer(struct cfs_bandwidth *cfs_b, int overrun, u
+ 	 * This check is repeated as we release cfs_b->lock while we unthrottle.
+ 	 */
+ 	while (throttled && cfs_b->runtime > 0) {
+-		raw_spin_unlock_irqrestore(&cfs_b->lock, flags);
++		mark_raw_spin_unlock_irqrestore(&cfs_b->lock, flags);
+ 		/* we can't nest cfs_b->lock while distributing bandwidth */
+ 		throttled = distribute_cfs_runtime(cfs_b);
+-		raw_spin_lock_irqsave(&cfs_b->lock, flags);
++		mark_raw_spin_lock_irqsave(&cfs_b->lock, flags);
+ 	}
+ 
+ 	/*
+@@ -7539,7 +7539,7 @@ static void __return_cfs_rq_runtime(struct cfs_rq *cfs_rq)
+ 	if (slack_runtime <= 0)
+ 		return;
+ 
+-	guard(raw_spinlock)(&cfs_b->lock);
++	guard(mark_raw_spinlock)(&cfs_b->lock);
+ 
+ 	if (cfs_b->quota != RUNTIME_INF) {
+ 		cfs_b->runtime += slack_runtime;
+@@ -7572,7 +7572,7 @@ static __always_inline void return_cfs_rq_runtime(struct cfs_rq *cfs_rq)
+ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
+ {
+ 	/* confirm we're still not at a refresh boundary */
+-	scoped_guard(raw_spinlock_irqsave, &cfs_b->lock) {
++	scoped_guard(mark_raw_spinlock_irqsave, &cfs_b->lock) {
+ 		u64 runtime = 0, slice = sched_cfs_bandwidth_slice();
+ 
+ 		cfs_b->slack_started = false;
+@@ -7657,7 +7657,7 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
+ 	int idle = 0;
+ 	int count = 0;
+ 
+-	CLASS(raw_spinlock_irqsave, cfsb_guard)(&cfs_b->lock);
++	CLASS(mark_raw_spinlock_irqsave, cfsb_guard)(&cfs_b->lock);
+ 
+ 	for (;;) {
+ 		overrun = hrtimer_forward_now(timer, cfs_b->period);
+@@ -7799,7 +7799,7 @@ static void __maybe_unused update_runtime_enabled(struct rq *rq)
+ 		struct cfs_bandwidth *cfs_b = &tg->cfs_bandwidth;
+ 		struct cfs_rq *cfs_rq = tg_cfs_rq(tg, cpu_of(rq));
+ 
+-		scoped_guard(raw_spinlock, &cfs_b->lock)
++		scoped_guard(mark_raw_spinlock, &cfs_b->lock)
+ 			cfs_rq->runtime_enabled = cfs_b->quota != RUNTIME_INF;
+ 	}
+ }
+diff --git a/kernel/sched/rt.c b/kernel/sched/rt.c
+index 1535046a23ffa0705d90dce301fa4c5b015703a1..85acaf8b0387e49ac0bf591b86bd5035ec894f68 100644
+--- a/kernel/sched/rt.c
++++ b/kernel/sched/rt.c
+@@ -2201,7 +2201,7 @@ static void tell_cpu_to_push(struct rq *rq)
+ 	if (!rto_start_trylock(&rq->rd->rto_loop_start))
+ 		return;
+ 
+-	raw_spin_lock(&rq->rd->rto_lock);
++	mark_raw_spin_lock(&rq->rd->rto_lock);
+ 
+ 	/*
+ 	 * The rto_cpu is updated under the lock, if it has a valid CPU
+@@ -2212,7 +2212,7 @@ static void tell_cpu_to_push(struct rq *rq)
+ 	if (rq->rd->rto_cpu < 0)
+ 		cpu = rto_next_cpu(rq->rd);
+ 
+-	raw_spin_unlock(&rq->rd->rto_lock);
++	mark_raw_spin_unlock(&rq->rd->rto_lock);
+ 
+ 	rto_start_unlock(&rq->rd->rto_loop_start);
+ 
+@@ -2244,12 +2244,12 @@ void rto_push_irq_work_func(struct irq_work *work)
+ 		raw_spin_rq_unlock(rq);
+ 	}
+ 
+-	raw_spin_lock(&rd->rto_lock);
++	mark_raw_spin_lock(&rd->rto_lock);
+ 
+ 	/* Pass the IPI to the next rt overloaded queue */
+ 	cpu = rto_next_cpu(rd);
+ 
+-	raw_spin_unlock(&rd->rto_lock);
++	mark_raw_spin_unlock(&rd->rto_lock);
+ 
+ 	if (cpu < 0) {
+ 		sched_put_rd(rd);
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 804c70317637d2e2f2591586cc201dc6187d3428..707cce78909dd37e78e46067f21a99372c25d29c 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -1744,7 +1744,7 @@ static inline void raw_spin_rq_lock(struct rq *rq)
+ static inline void raw_spin_rq_unlock(struct rq *rq)
+ 	__releases(__rq_lockp(rq))
+ {
+-	raw_spin_unlock(rq_lockp(rq));
++	mark_raw_spin_unlock(rq_lockp(rq));
+ }
+ 
+ static inline void raw_spin_rq_lock_irq(struct rq *rq)
+@@ -2044,7 +2044,7 @@ task_rq_unlock(struct rq *rq, struct task_struct *p, struct rq_flags *rf)
+ 	__releases(__rq_lockp(rq), &p->pi_lock)
+ {
+ 	__task_rq_unlock(rq, p, rf);
+-	raw_spin_unlock_irqrestore(&p->pi_lock, rf->flags);
++	mark_raw_spin_unlock_irqrestore(&p->pi_lock, rf->flags);
+ }
+ 
+ DEFINE_LOCK_GUARD_1(task_rq_lock, struct task_struct,
+@@ -3510,6 +3510,18 @@ DECLARE_LOCK_GUARD_2_ATTRS(double_raw_spinlock,
+ #define class_double_raw_spinlock_constructor(_T1, _T2) \
+ 	WITH_LOCK_GUARD_2_ATTRS(double_raw_spinlock, _T1, _T2)
+ 
++/* P3.6 measurement: double_raw_spinlock with the nolock_mark count. */
++DEFINE_LOCK_GUARD_2(mark_double_raw_spinlock, raw_spinlock_t,
++		    double_raw_lock(_T->lock, _T->lock2); nolock_mark_inc(); nolock_mark_inc(),
++		    nolock_mark_dec(); nolock_mark_dec(); double_raw_unlock(_T->lock, _T->lock2))
++
++DECLARE_LOCK_GUARD_2_ATTRS(mark_double_raw_spinlock,
++			   __acquires(_T1, _T2),
++			   __releases(*(raw_spinlock_t **)_T1),
++			   __releases(*(raw_spinlock_t **)_T2));
++#define class_mark_double_raw_spinlock_constructor(_T1, _T2) \
++	WITH_LOCK_GUARD_2_ATTRS(mark_double_raw_spinlock, _T1, _T2)
++
+ /*
+  * double_rq_unlock - safely unlock two runqueues
+  *
+diff --git a/kernel/sched/syscalls.c b/kernel/sched/syscalls.c
+index 0ec401af80d12747812b87fb8e2dba81452acf5f..dc3ea1bad8531861b5abb0f7dba64fa46a41b10c 100644
+--- a/kernel/sched/syscalls.c
++++ b/kernel/sched/syscalls.c
+@@ -1293,7 +1293,7 @@ long sched_getaffinity(pid_t pid, struct cpumask *mask)
+ 	if (retval)
+ 		return retval;
+ 
+-	guard(raw_spinlock_irqsave)(&p->pi_lock);
++	guard(mark_raw_spinlock_irqsave)(&p->pi_lock);
+ 	cpumask_and(mask, &p->cpus_mask, cpu_active_mask);
+ 
+ 	return 0;
+@@ -1417,7 +1417,7 @@ int __sched yield_to(struct task_struct *p, bool preempt)
+ 	struct rq *rq, *p_rq;
+ 	int yielded = 0;
+ 
+-	scoped_guard (raw_spinlock_irqsave, &p->pi_lock) {
++	scoped_guard (mark_raw_spinlock_irqsave, &p->pi_lock) {
+ 		rq = this_rq();
+ 		curr = rq->donor;
+ 
+diff --git a/kernel/task_work.c b/kernel/task_work.c
+index 0f7519f8e7c93f9a4536c26a341255799c320432..106a2fb65658bce713eecdc1e89cc249a2e66970 100644
+--- a/kernel/task_work.c
++++ b/kernel/task_work.c
+@@ -129,7 +129,7 @@ task_work_cancel_match(struct task_struct *task,
+ 	 * new entry before this work, we will find it again. Or
+ 	 * we raced with task_work_run(), *pprev == NULL/exited.
+ 	 */
+-	raw_spin_lock_irqsave(&task->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&task->pi_lock, flags);
+ 	work = READ_ONCE(*pprev);
+ 	while (work) {
+ 		if (!match(work, data)) {
+@@ -138,7 +138,7 @@ task_work_cancel_match(struct task_struct *task,
+ 		} else if (try_cmpxchg(pprev, &work, work->next))
+ 			break;
+ 	}
+-	raw_spin_unlock_irqrestore(&task->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&task->pi_lock, flags);
+ 
+ 	return work;
+ }
+@@ -225,8 +225,8 @@ void task_work_run(void)
+ 		 * the first entry == work, cmpxchg(task_works) must fail.
+ 		 * But it can remove another entry from the ->next list.
+ 		 */
+-		raw_spin_lock_irq(&task->pi_lock);
+-		raw_spin_unlock_irq(&task->pi_lock);
++		mark_raw_spin_lock_irq(&task->pi_lock);
++		mark_raw_spin_unlock_irq(&task->pi_lock);
+ 
+ 		do {
+ 			next = work->next;
+diff --git a/kernel/time/hrtimer.c b/kernel/time/hrtimer.c
+index a9dc2d53aa92aa75bc33e72a01bb0851e0157a09..f4faafbb8e555e2e29ea7fd41854117ba60e16d7 100644
+--- a/kernel/time/hrtimer.c
++++ b/kernel/time/hrtimer.c
+@@ -189,11 +189,11 @@ static struct hrtimer_clock_base *lock_hrtimer_base(const struct hrtimer *timer,
+ 		struct hrtimer_clock_base *base = READ_ONCE(timer->base);
+ 
+ 		if (likely(base != &migration_base)) {
+-			raw_spin_lock_irqsave(&base->cpu_base->lock, *flags);
++			mark_raw_spin_lock_irqsave(&base->cpu_base->lock, *flags);
+ 			if (likely(base == timer->base))
+ 				return base;
+ 			/* The timer has migrated to another CPU: */
+-			raw_spin_unlock_irqrestore(&base->cpu_base->lock, *flags);
++			mark_raw_spin_unlock_irqrestore(&base->cpu_base->lock, *flags);
+ 		}
+ 		cpu_relax();
+ 	}
+@@ -293,12 +293,12 @@ switch_hrtimer_base(struct hrtimer *timer, struct hrtimer_clock_base *base, bool
+ 
+ 		/* See the comment in lock_hrtimer_base() */
+ 		WRITE_ONCE(timer->base, &migration_base);
+-		raw_spin_unlock(&base->cpu_base->lock);
+-		raw_spin_lock(&new_base->cpu_base->lock);
++		mark_raw_spin_unlock(&base->cpu_base->lock);
++		mark_raw_spin_lock(&new_base->cpu_base->lock);
+ 
+ 		if (!hrtimer_suitable_target(timer, new_base, new_cpu_base, this_cpu_base)) {
+-			raw_spin_unlock(&new_base->cpu_base->lock);
+-			raw_spin_lock(&base->cpu_base->lock);
++			mark_raw_spin_unlock(&new_base->cpu_base->lock);
++			mark_raw_spin_lock(&base->cpu_base->lock);
+ 			new_cpu_base = this_cpu_base;
+ 			WRITE_ONCE(timer->base, base);
+ 			goto again;
+@@ -321,7 +321,7 @@ static inline struct hrtimer_clock_base *lock_hrtimer_base(const struct hrtimer
+ {
+ 	struct hrtimer_clock_base *base = timer->base;
+ 
+-	raw_spin_lock_irqsave(&base->cpu_base->lock, *flags);
++	mark_raw_spin_lock_irqsave(&base->cpu_base->lock, *flags);
+ 	return base;
+ }
+ 
+@@ -995,7 +995,7 @@ void clock_was_set(unsigned int bases)
+ 		for_each_online_cpu(cpu) {
+ 			struct hrtimer_cpu_base *cpu_base = &per_cpu(hrtimer_bases, cpu);
+ 
+-			guard(raw_spinlock_irqsave)(&cpu_base->lock);
++			guard(mark_raw_spinlock_irqsave)(&cpu_base->lock);
+ 			if (update_needs_ipi(cpu_base, bases))
+ 				cpumask_set_cpu(cpu, mask);
+ 		}
+@@ -1040,7 +1040,7 @@ void hrtimers_resume_local(void)
+ static inline void unlock_hrtimer_base(const struct hrtimer *timer, unsigned long *flags)
+ 	__releases(&timer->base->cpu_base->lock)
+ {
+-	raw_spin_unlock_irqrestore(&timer->base->cpu_base->lock, *flags);
++	mark_raw_spin_unlock_irqrestore(&timer->base->cpu_base->lock, *flags);
+ }
+ 
+ /**
+@@ -1055,7 +1055,7 @@ void hrtimer_update_function(struct hrtimer *timer,
+ 			     enum hrtimer_restart (*function)(struct hrtimer *))
+ {
+ #ifdef CONFIG_PROVE_LOCKING
+-	guard(raw_spinlock_irqsave)(&timer->base->cpu_base->lock);
++	guard(mark_raw_spinlock_irqsave)(&timer->base->cpu_base->lock);
+ 
+ 	if (WARN_ON_ONCE(hrtimer_is_queued(timer)))
+ 		return;
+@@ -1701,10 +1701,10 @@ static void hrtimer_cpu_base_unlock_expiry(struct hrtimer_cpu_base *base)
+ static void hrtimer_sync_wait_running(struct hrtimer_cpu_base *cpu_base, unsigned long flags)
+ {
+ 	if (atomic_read(&cpu_base->timer_waiters)) {
+-		raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
++		mark_raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
+ 		spin_unlock(&cpu_base->softirq_expiry_lock);
+ 		spin_lock(&cpu_base->softirq_expiry_lock);
+-		raw_spin_lock_irq(&cpu_base->lock);
++		mark_raw_spin_lock_irq(&cpu_base->lock);
+ 	}
+ }
+ 
+@@ -1834,7 +1834,7 @@ ktime_t hrtimer_get_next_event(void)
+ 	if (hrtimer_hres_active(cpu_base))
+ 		return KTIME_MAX;
+ 
+-	guard(raw_spinlock_irqsave)(&cpu_base->lock);
++	guard(mark_raw_spinlock_irqsave)(&cpu_base->lock);
+ 	return __hrtimer_get_next_event(cpu_base, HRTIMER_ACTIVE_ALL);
+ }
+ 
+@@ -1851,7 +1851,7 @@ ktime_t hrtimer_next_event_without(const struct hrtimer *exclude)
+ 	ktime_t expires = KTIME_MAX;
+ 	unsigned int active;
+ 
+-	guard(raw_spinlock_irqsave)(&cpu_base->lock);
++	guard(mark_raw_spinlock_irqsave)(&cpu_base->lock);
+ 	if (!hrtimer_hres_active(cpu_base))
+ 		return expires;
+ 
+@@ -2072,7 +2072,7 @@ static void __run_hrtimer(struct hrtimer_cpu_base *cpu_base, struct hrtimer_cloc
+ 	 * protected against migration to a different CPU even if the lock
+ 	 * is dropped.
+ 	 */
+-	raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
+ 	trace_hrtimer_expire_entry(timer, now);
+ 	expires_in_hardirq = lockdep_hrtimer_enter(timer);
+ 
+@@ -2080,7 +2080,7 @@ static void __run_hrtimer(struct hrtimer_cpu_base *cpu_base, struct hrtimer_cloc
+ 
+ 	lockdep_hrtimer_exit(expires_in_hardirq);
+ 	trace_hrtimer_expire_exit(timer);
+-	raw_spin_lock_irq(&cpu_base->lock);
++	mark_raw_spin_lock_irq(&cpu_base->lock);
+ 
+ 	/*
+ 	 * Note: We clear the running state after enqueue_hrtimer and
+@@ -2147,7 +2147,7 @@ static __latent_entropy void hrtimer_run_softirq(void)
+ 	ktime_t now;
+ 
+ 	hrtimer_cpu_base_lock_expiry(cpu_base);
+-	raw_spin_lock_irqsave(&cpu_base->lock, flags);
++	mark_raw_spin_lock_irqsave(&cpu_base->lock, flags);
+ 
+ 	now = hrtimer_update_base(cpu_base);
+ 	__hrtimer_run_queues(cpu_base, now, flags, HRTIMER_ACTIVE_SOFT);
+@@ -2155,7 +2155,7 @@ static __latent_entropy void hrtimer_run_softirq(void)
+ 	cpu_base->softirq_activated = false;
+ 	hrtimer_update_softirq_timer(cpu_base, true);
+ 
+-	raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
+ 	hrtimer_cpu_base_unlock_expiry(cpu_base);
+ }
+ 
+@@ -2190,7 +2190,7 @@ void __hrtimer_rearm_deferred(void)
+ 	if (!cpu_base->deferred_rearm)
+ 		return;
+ 
+-	guard(raw_spinlock)(&cpu_base->lock);
++	guard(mark_raw_spinlock)(&cpu_base->lock);
+ 	if (cpu_base->deferred_needs_update) {
+ 		hrtimer_update_base(cpu_base);
+ 		expires_next = hrtimer_update_next_event(cpu_base);
+@@ -2234,7 +2234,7 @@ void hrtimer_interrupt(struct clock_event_device *dev)
+ 	dev->next_event = KTIME_MAX;
+ 	dev->next_event_forced = 0;
+ 
+-	raw_spin_lock_irqsave(&cpu_base->lock, flags);
++	mark_raw_spin_lock_irqsave(&cpu_base->lock, flags);
+ 	entry_time = now = hrtimer_update_base(cpu_base);
+ retry:
+ 	cpu_base->deferred_rearm = true;
+@@ -2280,7 +2280,7 @@ void hrtimer_interrupt(struct clock_event_device *dev)
+ 	}
+ 
+ 	hrtimer_interrupt_rearm(cpu_base, expires_next);
+-	raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
+ }
+ 
+ #endif /* !CONFIG_HIGH_RES_TIMERS */
+@@ -2309,7 +2309,7 @@ void hrtimer_run_queues(void)
+ 		return;
+ 	}
+ 
+-	raw_spin_lock_irqsave(&cpu_base->lock, flags);
++	mark_raw_spin_lock_irqsave(&cpu_base->lock, flags);
+ 	now = hrtimer_update_base(cpu_base);
+ 
+ 	if (!ktime_before(now, cpu_base->softirq_expires_next)) {
+@@ -2319,7 +2319,7 @@ void hrtimer_run_queues(void)
+ 	}
+ 
+ 	__hrtimer_run_queues(cpu_base, now, flags, HRTIMER_ACTIVE_HARD);
+-	raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&cpu_base->lock, flags);
+ }
+ 
+ /*
+diff --git a/kernel/time/timer_list.c b/kernel/time/timer_list.c
+index 0406bf4488e9feccfb99746ee0684596c13fc071..25eded66c2132b022672d34b903d80938763b3a6 100644
+--- a/kernel/time/timer_list.c
++++ b/kernel/time/timer_list.c
+@@ -68,7 +68,7 @@ static void print_active_timers(struct seq_file *m, struct hrtimer_clock_base *b
+ 
+ 	touch_nmi_watchdog();
+ 
+-	raw_spin_lock_irqsave(&base->cpu_base->lock, flags);
++	mark_raw_spin_lock_irqsave(&base->cpu_base->lock, flags);
+ 
+ 	curr = timerqueue_linked_first(&base->active);
+ 	/*
+@@ -84,13 +84,13 @@ static void print_active_timers(struct seq_file *m, struct hrtimer_clock_base *b
+ 
+ 		timer = container_of(curr, struct hrtimer, node);
+ 		tmp = *timer;
+-		raw_spin_unlock_irqrestore(&base->cpu_base->lock, flags);
++		mark_raw_spin_unlock_irqrestore(&base->cpu_base->lock, flags);
+ 
+ 		print_timer(m, timer, &tmp, i, now);
+ 		next++;
+ 		goto next_one;
+ 	}
+-	raw_spin_unlock_irqrestore(&base->cpu_base->lock, flags);
++	mark_raw_spin_unlock_irqrestore(&base->cpu_base->lock, flags);
+ }
+ 
+ static void
+diff --git a/kernel/trace/trace_osnoise.c b/kernel/trace/trace_osnoise.c
+index fbba422867474b6dc58374a12a4b91887c1033cb..7a2e03ea2fb3fd5b8ba703942b3b250e2e11d35e 100644
+--- a/kernel/trace/trace_osnoise.c
++++ b/kernel/trace/trace_osnoise.c
+@@ -1715,9 +1715,9 @@ static int osnoise_main(void *data)
+ 	 * flag.
+ 	 */
+ 	migrate_disable();
+-	raw_spin_lock_irqsave(&current->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&current->pi_lock, flags);
+ 	current->flags &= ~(PF_NO_SETAFFINITY);
+-	raw_spin_unlock_irqrestore(&current->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&current->pi_lock, flags);
+ 
+ 	while (!kthread_should_stop()) {
+ 		if (osnoise_migration_pending())
+@@ -1918,9 +1918,9 @@ static int timerlat_main(void *data)
+ 	 * flag.
+ 	 */
+ 	migrate_disable();
+-	raw_spin_lock_irqsave(&current->pi_lock, flags);
++	mark_raw_spin_lock_irqsave(&current->pi_lock, flags);
+ 	current->flags &= ~(PF_NO_SETAFFINITY);
+-	raw_spin_unlock_irqrestore(&current->pi_lock, flags);
++	mark_raw_spin_unlock_irqrestore(&current->pi_lock, flags);
+ 
+ 	tlat->count = 0;
+ 	tlat->tracing_thread = false;
+diff --git a/mm/internal.h b/mm/internal.h
+index 96cb55d7816b13aae059412a3e4765347e26deb1..3c5904522fde983520db8e26882a5ba1f705979e 100644
+--- a/mm/internal.h
++++ b/mm/internal.h
+@@ -1679,6 +1679,9 @@ static inline bool can_spin_trylock(void)
+ 	 * Note, irqs_disabled() case is ok. spin_trylock() can be called
+ 	 * from raw_spin_lock_irqsave region.
+ 	 */
++	if (nolock_marked())
++		return false;
++
+ 	if (IS_ENABLED(CONFIG_PREEMPT_RT) && (in_nmi() || in_hardirq()))
+ 		return false;
+ 
+diff --git a/mm/memcontrol.c b/mm/memcontrol.c
+index afbb638e7e1cbbf8516d32ea4fb1ed26983171ed..4568ecfc5a7a85eb82ac568990759b1200c95bec 100644
+--- a/mm/memcontrol.c
++++ b/mm/memcontrol.c
+@@ -3302,7 +3302,7 @@ void __memcg_kmem_uncharge_page(struct page *page, int order)
+ 
+ static struct obj_stock_pcp *trylock_stock(void)
+ {
+-	if (local_trylock(&obj_stock.lock))
++	if (!nolock_marked() && local_trylock(&obj_stock.lock))
+ 		return this_cpu_ptr(&obj_stock);
+ 
+ 	return NULL;
+diff --git a/mm/slub.c b/mm/slub.c
+index 5c33d12470601511e6e8d002dfad46d5813d224a..f30721c0487713d1aa562bd37cd8ccef8cbccf9a 100644
+--- a/mm/slub.c
++++ b/mm/slub.c
+@@ -6987,7 +6987,8 @@ void kfree_nolock(const void *object)
+ 	 */
+ 	kasan_slab_free(s, x, false, false, /* skip quarantine */true);
+ 
+-	if (likely(can_free_to_pcs(slab)) && likely(free_to_pcs(s, x, false)))
++	if (likely(!nolock_marked()) && likely(can_free_to_pcs(slab)) &&
++	    likely(free_to_pcs(s, x, false)))
+ 		return;
+ 
+ 	/*

@@ -1,0 +1,1093 @@
+NCR5380_information_transfer	drivers/scsi/NCR5380.c:1661	__releases(&hostdata->lock) __acquires(&hostdata->lock)
+NCR5380_select	drivers/scsi/NCR5380.c:965	__releases(&hostdata->lock) __acquires(&hostdata->lock)
+___task_rq_lock	kernel/sched/sched.h:2028	__acquires_ret;
+__bit_spin_unlock	include/linux/bit_spinlock.h:90	__releases(__bitlock(bitnum, addr))
+__bpf_prog_enter	kernel/bpf/trampoline.c:1471	__acquires(RCU)
+__bpf_prog_enter_lsm_cgroup	kernel/bpf/trampoline.c:1397	__acquires(RCU)
+__bpf_prog_enter_recur	kernel/bpf/trampoline.c:1341	__acquires(RCU)
+__bpf_prog_exit	kernel/bpf/trampoline.c:1482	__releases(RCU)
+__bpf_prog_exit_lsm_cgroup	kernel/bpf/trampoline.c:1411	__releases(RCU)
+__bpf_prog_exit_recur	kernel/bpf/trampoline.c:1386	__releases(RCU)
+__build_xattrs	fs/ceph/xattr.c:791	__releases(ci->i_ceph_lock) __acquires(ci->i_ceph_lock)
+__call_rcu_nocb_wake	kernel/rcu/tree_nocb.h:616	__releases(rdp->nocb_lock)
+__ceph_flush_snaps	fs/ceph/caps.c:1752	__releases(ci->i_ceph_lock) __acquires(ci->i_ceph_lock)
+__core_scsi3_free_registration	drivers/target/target_core_pr.c:1314	__releases(&pr_tmpl->registration_lock) __acquires(&pr_tmpl->registration_lock)
+__css_rstat_lock	kernel/cgroup/rstat.c:370	__acquires(ss_rstat_lock(css->ss))
+__css_rstat_unlock	kernel/cgroup/rstat.c:387	__releases(ss_rstat_lock(css->ss))
+__do_once_done	lib/once.c:62	__releases(once_lock)
+__do_once_sleepable_done	lib/once.c:92	__releases(once_mutex)
+__do_once_sleepable_start	lib/once.c:73	__acquires(once_mutex)
+__do_once_start	lib/once.c:43	__acquires(once_lock)
+__ext4_grp_locked_error	fs/ext4/super.c:1105	__releases(bitlock) __acquires(bitlock)
+__ffs_ep0_queue_wait	drivers/usb/gadget/function/f_fs.c:315	__releases(&ffs->ev.waitq.lock)
+__ffs_ep0_read_events	drivers/usb/gadget/function/f_fs.c:511	__releases(&ffs->ev.waitq.lock)
+__find_and_get_sess	drivers/block/rnbd/rnbd-clt.c:856	__releases(&sess_lock) __acquires(&sess_lock)
+__free_fw_priv	drivers/base/firmware_loader/main.c:204	__releases(&fwc->lock)
+__iio_dev_mode_lock	include/linux/iio/iio.h:707	__acquires(indio_dev); void __iio_dev_mode_unlock(struct iio_dev *indio_dev) __releases(indio_dev);
+__iio_dev_mode_unlock	include/linux/iio/iio.h:708	__releases(indio_dev);
+__io_uring_register	io_uring/register.c:802	__releases(ctx->uring_lock) __acquires(ctx->uring_lock)
+__irq_put_desc_unlock	kernel/irq/irqdesc.c:974	__releases(&desc->lock)
+__j1939_rx_release	net/can/j1939/main.c:211	__releases(&j1939_netdev_lock)
+__jbd2_log_wait_for_space	fs/jbd2/checkpoint.c:50	__acquires(&journal->j_state_lock) __releases(&journal->j_state_lock)
+__key_link_end	security/keys/keyring.c:1406	__releases(&keyring->sem) __releases(&keyring_serialise_link_lock)
+__key_link_lock	security/keys/keyring.c:1259	__acquires(&keyring->sem) __acquires(&keyring_serialise_link_lock)
+__key_move_lock	security/keys/keyring.c:1281	__acquires(&l_keyring->sem) __acquires(&u_keyring->sem) __acquires(&keyring_serialise_link_lock)
+__key_unlink_end	security/keys/keyring.c:1548	__releases(&keyring->sem)
+__key_unlink_lock	security/keys/keyring.c:1493	__acquires(&keyring->sem)
+__kick_flushing_caps	fs/ceph/caps.c:2726	__releases(ci->i_ceph_lock) __acquires(ci->i_ceph_lock)
+__lock_sock	net/core/sock.c:3310	__releases(&sk->sk_lock.slock) __acquires(&sk->sk_lock.slock)
+__lock_sock_fast	net/core/sock.c:3955	__acquires(&sk->sk_lock.slock) | __acquires(&sk->sk_lock.slock);
+__mctp_key_done_in	net/mctp/route.c:314	__releases(&key->lock)
+__mctp_key_remove	net/mctp/af_mctp.c:364	__releases(&key->lock)
+__mutex_lock	kernel/locking/mutex.c:819	__cond_acquires(0, lock)
+__mutex_lock_common	kernel/locking/rtmutex_api.c:556	__acquires(lock) __no_context_analysis | __cond_acquires(0, lock)
+__mutex_lock_interruptible_slowpath	kernel/locking/mutex.c:1177	__cond_acquires(0, lock)
+__mutex_lock_killable_slowpath	kernel/locking/mutex.c:1170	__cond_acquires(0, lock)
+__mutex_lock_slowpath	kernel/locking/mutex.c:291	__acquires(lock);
+__mutex_trylock_fast	kernel/locking/mutex.c:154	__cond_acquires(true, lock)
+__mutex_unlock_fast	kernel/locking/mutex.c:168	__cond_releases(true, lock)
+__mutex_unlock_slowpath	kernel/locking/mutex.c:558	__releases(lock);
+__put_nommu_region	mm/nommu.c:531	__releases(nommu_region_sem)
+__raw_read_lock	include/linux/rwlock_api_smp.h:160	__acquires_shared(lock) __no_context_analysis
+__raw_read_lock_bh	include/linux/rwlock_api_smp.h:189	__acquires_shared(lock) __no_context_analysis
+__raw_read_lock_irq	include/linux/rwlock_api_smp.h:180	__acquires_shared(lock) __no_context_analysis
+__raw_read_lock_irqsave	include/linux/rwlock_api_smp.h:168	__acquires_shared(lock) __no_context_analysis
+__raw_read_trylock	include/linux/rwlock_api_smp.h:119	__cond_acquires_shared(true, lock)
+__raw_read_unlock	include/linux/rwlock_api_smp.h:252	__releases_shared(lock)
+__raw_read_unlock_bh	include/linux/rwlock_api_smp.h:279	__releases_shared(lock)
+__raw_read_unlock_irq	include/linux/rwlock_api_smp.h:270	__releases_shared(lock)
+__raw_read_unlock_irqrestore	include/linux/rwlock_api_smp.h:261	__releases_shared(lock)
+__raw_spin_lock	include/linux/spinlock_api_smp.h:187	__acquires(lock) __no_context_analysis
+__raw_spin_lock_bh	include/linux/spinlock_api_smp.h:179	__acquires(lock) __no_context_analysis
+__raw_spin_lock_irq	include/linux/spinlock_api_smp.h:161	__acquires(lock) __no_context_analysis
+__raw_spin_lock_irq_disable	include/linux/spinlock_api_smp.h:170	__acquires(lock) __no_context_analysis
+__raw_spin_lock_irqsave	include/linux/spinlock_api_smp.h:149	__acquires(lock) __no_context_analysis
+__raw_spin_trylock	include/linux/spinlock_api_smp.h:100	__cond_acquires(true, lock)
+__raw_spin_trylock_bh	include/linux/spinlock_api_smp.h:241	__cond_acquires(true, lock)
+__raw_spin_unlock	include/linux/spinlock_api_smp.h:197	__releases(lock)
+__raw_spin_unlock_bh	include/linux/spinlock_api_smp.h:233	__releases(lock)
+__raw_spin_unlock_irq	include/linux/spinlock_api_smp.h:215	__releases(lock)
+__raw_spin_unlock_irq_enable	include/linux/spinlock_api_smp.h:224	__releases(lock)
+__raw_spin_unlock_irqrestore	include/linux/spinlock_api_smp.h:206	__releases(lock)
+__raw_write_lock	include/linux/rwlock_api_smp.h:226	__acquires(lock) __no_context_analysis
+__raw_write_lock_bh	include/linux/rwlock_api_smp.h:218	__acquires(lock) __no_context_analysis
+__raw_write_lock_irq	include/linux/rwlock_api_smp.h:209	__acquires(lock) __no_context_analysis
+__raw_write_lock_irqsave	include/linux/rwlock_api_smp.h:197	__acquires(lock) __no_context_analysis
+__raw_write_lock_nested	include/linux/rwlock_api_smp.h:234	__acquires(lock) __no_context_analysis
+__raw_write_trylock	include/linux/rwlock_api_smp.h:131	__cond_acquires(true, lock)
+__raw_write_unlock	include/linux/rwlock_api_smp.h:244	__releases(lock)
+__raw_write_unlock_bh	include/linux/rwlock_api_smp.h:306	__releases(lock)
+__raw_write_unlock_irq	include/linux/rwlock_api_smp.h:297	__releases(lock)
+__raw_write_unlock_irqrestore	include/linux/rwlock_api_smp.h:288	__releases(lock)
+__rcu_report_exp_rnp	kernel/rcu/tree_exp.h:194	__releases(rnp->lock)
+__read_seqlock_excl_irqsave	include/linux/seqlock.h:1080	__acquires_shared(sl) __no_context_analysis
+__release_sock	net/core/sock.c:3328	__releases(&sk->sk_lock.slock) __acquires(&sk->sk_lock.slock)
+__rpm_callback	drivers/base/power/runtime.c:379	__releases(&dev->power.lock) __acquires(&dev->power.lock)
+__rt_mutex_lock_common	kernel/locking/rtmutex_api.c:44	__cond_acquires(0, lock)
+__rwbase_write_unlock	kernel/locking/rwbase_rt.c:191	__releases(&rwb->rtmutex.wait_lock)
+__scoped_seqlock_cleanup_ctx	include/linux/seqlock.h:1332	__releases_shared(*((seqlock_t **)s)) __no_context_analysis {}
+__set_cpus_allowed_ptr_locked	kernel/sched/core.c:3193	__releases(__rq_lockp(rq), &p->pi_lock)
+__srcu_read_lock	include/linux/srcutree.h:250	__acquires_shared(ssp);
+__srcu_read_lock_fast	include/linux/srcutree.h:303	__acquires_shared(ssp)
+__srcu_read_lock_fast_updown	include/linux/srcutree.h:347	__acquires_shared(ssp)
+__srcu_read_lock_nmisafe	include/linux/srcu.h:196	__acquires_shared(ssp); void __srcu_read_unlock_nmisafe(struct srcu_struct *ssp, int idx) __releases_shared(ssp);
+__srcu_read_unlock_fast	include/linux/srcutree.h:327	__releases_shared(ssp)
+__srcu_read_unlock_fast_updown	include/linux/srcutree.h:371	__releases_shared(ssp)
+__srcu_read_unlock_nmisafe	include/linux/srcu.h:197	__releases_shared(ssp);
+__start	kernel/trace/trace_events.c:1899	__acquires(RCU)
+__task_rq_unlock	kernel/sched/sched.h:2036	__releases(__rq_lockp(rq))
+__transport_wait_for_tasks	drivers/target/target_core_transport.c:3301	__releases(&cmd->t_state_lock) __acquires(&cmd->t_state_lock)
+__wake_nocb_gp	kernel/rcu/tree_nocb.h:259	__releases(rdp_gp->nocb_gp_lock)
+__write_seqlock_irqsave	include/linux/seqlock.h:956	__acquires(sl) __no_context_analysis
+__ww_mutex_lock	kernel/locking/mutex.c:827	__cond_acquires(0, lock)
+__ww_mutex_lock_interruptible_slowpath	kernel/locking/mutex.c:1193	__cond_acquires(0, lock)
+__ww_mutex_lock_slowpath	kernel/locking/mutex.c:1184	__cond_acquires(0, lock)
+_atomic_dec_and_lock_irqsave	include/linux/spinlock.h:533	__cond_acquires(true, lock);
+_atomic_dec_and_raw_lock_irqsave	include/linux/spinlock.h:539	__cond_acquires(true, lock);
+_crypto_acomp_lock_stream_bh	include/crypto/internal/acompress.h:197	__acquires_ret;
+_double_lock_balance	kernel/sched/sched.h:3398	__acquires(__rq_lockp(busiest))
+_down_write_nest_lock	include/linux/rwsem.h:308	__acquires(sem);
+_ep_nuke	drivers/usb/chipidea/udc.c:909	__releases(hwep->lock) __acquires(hwep->lock)
+_fifo_start	block/mq-deadline.c:802	__acquires(&DD_DATA_FROM_RQ(RQ_FROM_SEQ_FILE(m))->lock) \
+_mutex_lock_killable	include/linux/mutex.h:190	__cond_acquires(0, lock); extern void mutex_lock_io_nested(struct mutex *lock, unsigned int subclass) __acquires(lock);
+_mutex_lock_nest_lock	include/linux/mutex.h:186	__acquires(lock);
+_mutex_trylock_nest_lock	include/linux/mutex.h:235	__cond_acquires(true, lock);
+_qp_stats_seq_start	drivers/infiniband/hw/hfi1/debugfs.c:191	__acquires(RCU)
+_qp_stats_seq_stop	drivers/infiniband/hw/hfi1/debugfs.c:231	__releases(RCU)
+_raw_read_lock	include/linux/rwlock_api_smp.h:18	__acquires_shared(lock); void __lockfunc _raw_write_lock(rwlock_t *lock) __acquires(lock); void __lockfunc _raw_write_lock_nested(rwlock_t *lock, int subclass) __acquires(lock); void __lockfunc _raw_read_lock_bh(rwlock_t *lock) __acquires_shared(lock); void __lockfunc _raw_write_lock_bh(rwlock_t *lock) __acquires(lock);
+_raw_read_lock_bh	include/linux/rwlock_api_smp.h:21	__acquires_shared(lock); void __lockfunc _raw_write_lock_bh(rwlock_t *lock) __acquires(lock); void __lockfunc _raw_read_lock_irq(rwlock_t *lock) __acquires_shared(lock); void __lockfunc _raw_write_lock_irq(rwlock_t *lock) __acquires(lock);
+_raw_read_lock_irq	include/linux/rwlock_api_smp.h:23	__acquires_shared(lock); void __lockfunc _raw_write_lock_irq(rwlock_t *lock) __acquires(lock);
+_raw_read_lock_irqsave	include/linux/rwlock_api_smp.h:26	__acquires_shared(lock);
+_raw_read_trylock	include/linux/rwlock_api_smp.h:29	__cond_acquires_shared(true, lock); int __lockfunc _raw_write_trylock(rwlock_t *lock) __cond_acquires(true, lock); void __lockfunc _raw_read_unlock(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock(rwlock_t *lock) __releases(lock); void __lockfunc _raw_read_unlock_bh(rwlock_t *lock) __releases_shared(lock);
+_raw_read_unlock	include/linux/rwlock_api_smp.h:31	__releases_shared(lock); void __lockfunc _raw_write_unlock(rwlock_t *lock) __releases(lock); void __lockfunc _raw_read_unlock_bh(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock_bh(rwlock_t *lock) __releases(lock); void __lockfunc _raw_read_unlock_irq(rwlock_t *lock) __releases_shared(lock);
+_raw_read_unlock_bh	include/linux/rwlock_api_smp.h:33	__releases_shared(lock); void __lockfunc _raw_write_unlock_bh(rwlock_t *lock) __releases(lock); void __lockfunc _raw_read_unlock_irq(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock_irq(rwlock_t *lock) __releases(lock);
+_raw_read_unlock_irq	include/linux/rwlock_api_smp.h:35	__releases_shared(lock); void __lockfunc _raw_write_unlock_irq(rwlock_t *lock) __releases(lock);
+_raw_read_unlock_irqrestore	include/linux/rwlock_api_smp.h:39	__releases_shared(lock);
+_raw_spin_lock	include/linux/spinlock_api_smp.h:22	__acquires(lock);
+_raw_spin_lock_bh	include/linux/spinlock_api_smp.h:28	__acquires(lock);
+_raw_spin_lock_irq	include/linux/spinlock_api_smp.h:30	__acquires(lock);
+_raw_spin_lock_irq_disable	include/linux/spinlock_api_smp.h:32	__acquires(lock);
+_raw_spin_lock_irqsave	include/linux/spinlock_api_smp.h:35	__acquires(lock);
+_raw_spin_lock_irqsave_nested	include/linux/spinlock_api_smp.h:38	__acquires(lock); int __lockfunc _raw_spin_trylock(raw_spinlock_t *lock) __cond_acquires(true, lock); int __lockfunc _raw_spin_trylock_bh(raw_spinlock_t *lock) __cond_acquires(true, lock); void __lockfunc _raw_spin_unlock(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_bh(raw_spinlock_t *lock) __releases(lock);
+_raw_spin_lock_nest_lock	include/linux/spinlock_api_smp.h:27	__acquires(lock); void __lockfunc _raw_spin_lock_bh(raw_spinlock_t *lock) __acquires(lock);
+_raw_spin_lock_nested	include/linux/spinlock_api_smp.h:24	__acquires(lock);
+_raw_spin_rq_lock_irqsave	kernel/sched/sched.h:1765	__acquires(__rq_lockp(rq))
+_raw_spin_trylock	include/linux/spinlock_api_up.h:87	__cond_acquires(true, lock) | __cond_acquires(true, lock); int __lockfunc _raw_spin_trylock_bh(raw_spinlock_t *lock) __cond_acquires(true, lock); void __lockfunc _raw_spin_unlock(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_bh(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_irq(raw_spinlock_t *lock) __releases(lock);
+_raw_spin_trylock_bh	include/linux/spinlock_api_up.h:94	__cond_acquires(true, lock) | __cond_acquires(true, lock); void __lockfunc _raw_spin_unlock(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_bh(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_irq(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_irq_enable(raw_spinlock_t *lock) __releases(lock);
+_raw_spin_trylock_irq	include/linux/spinlock_api_up.h:101	__cond_acquires(true, lock)
+_raw_spin_trylock_irq_disable	include/linux/spinlock_api_up.h:108	__cond_acquires(true, lock)
+_raw_spin_trylock_irqsave	include/linux/spinlock_api_up.h:115	__cond_acquires(true, lock)
+_raw_spin_unlock	include/linux/spinlock_api_smp.h:41	__releases(lock); void __lockfunc _raw_spin_unlock_bh(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_irq(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_irq_enable(raw_spinlock_t *lock) __releases(lock);
+_raw_spin_unlock_bh	include/linux/spinlock_api_smp.h:42	__releases(lock); void __lockfunc _raw_spin_unlock_irq(raw_spinlock_t *lock) __releases(lock); void __lockfunc _raw_spin_unlock_irq_enable(raw_spinlock_t *lock) __releases(lock);
+_raw_spin_unlock_irq	include/linux/spinlock_api_smp.h:43	__releases(lock); void __lockfunc _raw_spin_unlock_irq_enable(raw_spinlock_t *lock) __releases(lock);
+_raw_spin_unlock_irq_enable	include/linux/spinlock_api_smp.h:44	__releases(lock);
+_raw_spin_unlock_irqrestore	include/linux/spinlock_api_smp.h:47	__releases(lock);
+_raw_write_lock	include/linux/rwlock_api_smp.h:19	__acquires(lock); void __lockfunc _raw_write_lock_nested(rwlock_t *lock, int subclass) __acquires(lock); void __lockfunc _raw_read_lock_bh(rwlock_t *lock) __acquires_shared(lock); void __lockfunc _raw_write_lock_bh(rwlock_t *lock) __acquires(lock); void __lockfunc _raw_read_lock_irq(rwlock_t *lock) __acquires_shared(lock);
+_raw_write_lock_bh	include/linux/rwlock_api_smp.h:22	__acquires(lock); void __lockfunc _raw_read_lock_irq(rwlock_t *lock) __acquires_shared(lock); void __lockfunc _raw_write_lock_irq(rwlock_t *lock) __acquires(lock);
+_raw_write_lock_irq	include/linux/rwlock_api_smp.h:24	__acquires(lock);
+_raw_write_lock_irqsave	include/linux/rwlock_api_smp.h:28	__acquires(lock); int __lockfunc _raw_read_trylock(rwlock_t *lock) __cond_acquires_shared(true, lock); int __lockfunc _raw_write_trylock(rwlock_t *lock) __cond_acquires(true, lock); void __lockfunc _raw_read_unlock(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock(rwlock_t *lock) __releases(lock);
+_raw_write_lock_nested	include/linux/rwlock_api_smp.h:20	__acquires(lock); void __lockfunc _raw_read_lock_bh(rwlock_t *lock) __acquires_shared(lock); void __lockfunc _raw_write_lock_bh(rwlock_t *lock) __acquires(lock); void __lockfunc _raw_read_lock_irq(rwlock_t *lock) __acquires_shared(lock); void __lockfunc _raw_write_lock_irq(rwlock_t *lock) __acquires(lock);
+_raw_write_trylock	include/linux/rwlock_api_smp.h:30	__cond_acquires(true, lock); void __lockfunc _raw_read_unlock(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock(rwlock_t *lock) __releases(lock); void __lockfunc _raw_read_unlock_bh(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock_bh(rwlock_t *lock) __releases(lock);
+_raw_write_trylock_irqsave	include/linux/rwlock_api_smp.h:143	__cond_acquires(true, lock) __no_context_analysis
+_raw_write_unlock	include/linux/rwlock_api_smp.h:32	__releases(lock); void __lockfunc _raw_read_unlock_bh(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock_bh(rwlock_t *lock) __releases(lock); void __lockfunc _raw_read_unlock_irq(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock_irq(rwlock_t *lock) __releases(lock);
+_raw_write_unlock_bh	include/linux/rwlock_api_smp.h:34	__releases(lock); void __lockfunc _raw_read_unlock_irq(rwlock_t *lock) __releases_shared(lock); void __lockfunc _raw_write_unlock_irq(rwlock_t *lock) __releases(lock);
+_raw_write_unlock_irq	include/linux/rwlock_api_smp.h:36	__releases(lock);
+_raw_write_unlock_irqrestore	include/linux/rwlock_api_smp.h:42	__releases(lock);
+_rq_list_start	block/blk-mq-debugfs.c:499	__acquires(&TO_CTX(m)->lock) \
+_rt_mutex_lock_nest_lock	include/linux/rtmutex.h:116	__acquires(lock);
+_scomp_lock_scratch	crypto/scompress.c:141	__acquires_ret
+_spin_trylock_irqsave	include/linux/spinlock.h:442	__cond_acquires(true, lock) __no_context_analysis
+_task_rq_lock	kernel/sched/sched.h:2032	__acquires(&p->pi_lock) __acquires_ret;
+_this_rq_lock_irq	kernel/sched/sched.h:2142	__acquires_ret
+_write_trylock_irqsave	include/linux/rwlock_rt.h:128	__cond_acquires(true, rwlock)
+_xfs_mru_cache_clear_reap_list	fs/xfs/xfs_mru_cache.c:230	__releases(mru->lock) __acquires(mru->lock)
+ac6_seq_start	net/ipv6/anycast.c:584	__acquires(RCU)
+ac6_seq_stop	net/ipv6/anycast.c:599	__releases(RCU)
+acpi_os_acquire_lock	drivers/acpi/osl.c:1565	__acquires(lockp)
+acpi_os_release_lock	drivers/acpi/osl.c:1576	__releases(lockp)
+adc5_gen3_mutex_lock	drivers/iio/adc/qcom-spmi-adc5-gen3.c:666	__acquires(&adc->lock)
+adc5_gen3_mutex_unlock	drivers/iio/adc/qcom-spmi-adc5-gen3.c:676	__releases(&adc->lock)
+affine_move_task	kernel/sched/core.c:3038	__releases(__rq_lockp(rq), &p->pi_lock)
+afs_break_volume_callback	fs/afs/callback.c:153	__releases(RCU)
+afs_dispatch_fs_probe	fs/afs/fs_probe.c:389	__releases(&net->fs_lock)
+afs_proc_cell_vlservers_start	fs/afs/proc.c:379	__acquires(rcu)
+afs_proc_cell_vlservers_stop	fs/afs/proc.c:419	__releases(rcu)
+afs_proc_cell_volumes_start	fs/afs/proc.c:286	__acquires(cell->proc_lock)
+afs_proc_cell_volumes_stop	fs/afs/proc.c:303	__releases(cell->proc_lock)
+afs_proc_cells_start	fs/afs/proc.c:60	__acquires(rcu)
+afs_proc_cells_stop	fs/afs/proc.c:72	__releases(rcu)
+afs_proc_servers_start	fs/afs/proc.c:485	__acquires(rcu)
+afs_proc_servers_stop	fs/afs/proc.c:497	__releases(rcu)
+afs_proc_sysname_start	fs/afs/proc.c:525	__acquires(&net->sysnames_lock)
+afs_proc_sysname_stop	fs/afs/proc.c:550	__releases(&net->sysnames_lock)
+afs_read_dir	fs/afs/internal.h:1113	__acquires(&dvnode->validate_lock);
+ahc_lock	drivers/scsi/aic7xxx/aic7xxx_osm.h:392	__acquires(&ahc->platform_data->spin_lock)
+ahc_unlock	drivers/scsi/aic7xxx/aic7xxx_osm.h:399	__releases(&ahc->platform_data->spin_lock)
+ahd_lock	drivers/scsi/aic7xxx/aic79xx_osm.h:379	__acquires(&ahd->platform_data->spin_lock)
+ahd_unlock	drivers/scsi/aic7xxx/aic79xx_osm.h:386	__releases(&ahd->platform_data->spin_lock)
+ata_eh_acquire	drivers/ata/libata.h:191	__acquires(&ap->host->eh_mutex);
+ata_eh_release	drivers/ata/libata.h:193	__releases(&ap->host->eh_mutex);
+ath_txq_unlock_complete	drivers/net/wireless/ath/ath9k/xmit.c:107	__releases(&txq->axq_lock)
+atmci_request_end	drivers/mmc/host/atmel-mci.c:1580	__releases(&host->lock) __acquires(&host->lock)
+atmel_spi_lock	drivers/spi/spi-atmel.c:470	__acquires(&as->lock)
+atmel_spi_unlock	drivers/spi/spi-atmel.c:475	__releases(&as->lock)
+atomic_dec_and_lock	include/linux/spinlock.h:530	__cond_acquires(true, lock);
+atomic_dec_and_mutex_lock	include/linux/mutex.h:251	__cond_acquires(true, lock);
+atomic_dec_and_raw_lock	include/linux/spinlock.h:536	__cond_acquires(true, lock);
+auth_domain_release	net/sunrpc/svcauth.c:222	__releases(&auth_domain_lock)
+bit_spin_lock	include/linux/bit_spinlock.h:29	__acquires(__bitlock(bitnum, addr))
+bit_spin_trylock	include/linux/bit_spinlock.h:55	__cond_acquires(true, __bitlock(bitnum, addr))
+bit_spin_unlock	include/linux/bit_spinlock.h:72	__releases(__bitlock(bitnum, addr))
+blk_crypto_hw_enter	block/blk-crypto-profile.c:46	__acquires(&profile->lock)
+blk_crypto_hw_exit	block/blk-crypto-profile.c:59	__releases(&profile->lock)
+blk_debugfs_lock	block/blk.h:826	__acquires(&q->debugfs_mutex)
+blk_debugfs_lock_nomemsave	block/blk.h:814	__acquires(&q->debugfs_mutex)
+blk_debugfs_unlock	block/blk.h:836	__releases(&q->debugfs_mutex)
+blk_debugfs_unlock_nomemrestore	block/blk.h:820	__releases(&q->debugfs_mutex)
+blkg_conf_close_bdev	block/blk-cgroup.h:229	__releases(&ctx->bdev->bd_queue->rq_qos_mutex);
+blkg_conf_open_bdev	block/blk-cgroup.h:222	__cond_acquires(0, &ctx->bdev->bd_queue->rq_qos_mutex);
+blkg_conf_prep	block/blk-cgroup.h:225	__cond_acquires(0, &ctx->bdev->bd_disk->queue->queue_lock);
+blkg_conf_unprep	block/blk-cgroup.h:227	__releases(ctx->bdev->bd_disk->queue->queue_lock);
+bnx2_init_phy	drivers/net/ethernet/broadcom/bnx2.c:2403	__releases(&bp->phy_lock) __acquires(&bp->phy_lock)
+bnx2_setup_copper_phy	drivers/net/ethernet/broadcom/bnx2.c:2090	__releases(&bp->phy_lock) __acquires(&bp->phy_lock)
+bnx2_setup_phy	drivers/net/ethernet/broadcom/bnx2.c:2182	__releases(&bp->phy_lock) __acquires(&bp->phy_lock)
+bnx2_setup_remote_phy	drivers/net/ethernet/broadcom/bnx2.c:1713	__releases(&bp->phy_lock) __acquires(&bp->phy_lock)
+bnx2_setup_serdes_phy	drivers/net/ethernet/broadcom/bnx2.c:1772	__releases(&bp->phy_lock) __acquires(&bp->phy_lock)
+bnxt_qplib_acquire_cq_flush_locks	drivers/infiniband/hw/bnxt_re/qplib_fp.c:98	__acquires(&qp->scq->flush_lock) __acquires(&qp->rcq->flush_lock)
+bnxt_qplib_release_cq_flush_locks	drivers/infiniband/hw/bnxt_re/qplib_fp.c:109	__releases(&qp->scq->flush_lock) __releases(&qp->rcq->flush_lock)
+bnxt_re_lock_cqs	drivers/infiniband/hw/bnxt_re/ib_verbs.c:924	__acquires(&qp->scq->cq_lock) __acquires(&qp->rcq->cq_lock)
+bnxt_re_unlock_cqs	drivers/infiniband/hw/bnxt_re/ib_verbs.c:939	__releases(&qp->scq->cq_lock) __releases(&qp->rcq->cq_lock)
+bond_info_seq_start	drivers/net/bonding/bond_procfs.c:13	__acquires(RCU)
+bond_info_seq_stop	drivers/net/bonding/bond_procfs.c:54	__releases(RCU)
+bool	include/kvm/arm_vgic.h:259	__releases(&irq->irq_lock);
+bpf_rhash_map_seq_start	kernel/bpf/hashtab.c:3605	__acquires(RCU)
+bpf_rhash_map_seq_stop	kernel/bpf/hashtab.c:3675	__releases(RCU)
+bpf_sk_storage_map_seq_find_next	net/core/bpf_sk_storage.c:740	__acquires(RCU) __releases(RCU)
+bpf_sk_storage_map_seq_stop	net/core/bpf_sk_storage.c:900	__releases(RCU)
+bpf_test_timer_enter	net/bpf/test_run.c:37	__acquires(rcu)
+bpf_test_timer_leave	net/bpf/test_run.c:44	__releases(rcu)
+br2684_seq_start	net/atm/br2684.c:767	__acquires(devs_lock)
+br2684_seq_stop	net/atm/br2684.c:779	__releases(devs_lock)
+brcmf_commonring_lock	drivers/net/wireless/broadcom/brcm80211/brcmfmac/commonring.c:52	__acquires(&commonring->lock)
+brcmf_commonring_unlock	drivers/net/wireless/broadcom/brcm80211/brcmfmac/commonring.c:62	__releases(&commonring->lock)
+brcmf_fws_lock	drivers/net/wireless/broadcom/brcm80211/brcmfmac/fwsignal.c:533	__acquires(&fws->spinlock)
+brcmf_fws_unlock	drivers/net/wireless/broadcom/brcm80211/brcmfmac/fwsignal.c:539	__releases(&fws->spinlock)
+bt_seq_start	net/bluetooth/af_bluetooth.c:819	__acquires_shared(&((struct bt_sock_list *)
+bt_seq_stop	net/bluetooth/af_bluetooth.c:836	__releases_shared(&((struct bt_sock_list *)
+btrfs_lock_cluster	fs/btrfs/extent-tree.c:3788	__acquires(&cluster->refill_lock)
+btrfs_tree_lock_nested	fs/btrfs/locking.c:182	__acquires(&eb->lock)
+c_start	crypto/proc.c:22	__acquires_shared(&crypto_alg_sem) | __acquires(&console_mutex)
+c_stop	crypto/proc.c:35	__releases_shared(&crypto_alg_sem) | __releases(&console_mutex)
+cache_disable	arch/x86/kernel/cpu/cacheinfo.c:661	__acquires(cache_disable_lock)
+cache_enable	arch/x86/kernel/cpu/cacheinfo.c:694	__releases(cache_disable_lock)
+cache_seq_start_rcu	net/sunrpc/cache.c:1402	__acquires(RCU)
+cache_seq_stop_rcu	net/sunrpc/cache.c:1416	__releases(RCU)
+cancel_bulk_urbs	drivers/usb/core/devio.c:586	__releases(ps->lock) __acquires(ps->lock)
+cgroup_css_set_fork	kernel/cgroup/cgroup.c:6927	__acquires(&cgroup_mutex) __acquires(&cgroup_threadgroup_rwsem)
+cgroup_css_set_put_fork	kernel/cgroup/cgroup.c:7028	__releases(&cgroup_threadgroup_rwsem) __releases(&cgroup_mutex)
+cgroup_post_fork	kernel/cgroup/cgroup.c:7124	__releases(&cgroup_threadgroup_rwsem) __releases(&cgroup_mutex)
+cgroup_procs_write_finish	kernel/cgroup/cgroup-internal.h:255	__releases(&cgroup_threadgroup_rwsem);
+cgroup_procs_write_start	kernel/cgroup/cgroup-internal.h:252	__acquires(&cgroup_threadgroup_rwsem);
+clk_enable_lock	drivers/clk/clk.c:301	__acquires(enable_lock)
+clk_enable_unlock	drivers/clk/clk.c:329	__releases(enable_lock)
+clk_imx8ulp_sim_lpav_lock	drivers/clk/imx/clk-imx8ulp-sim-lpav.c:46	__acquires(&data->lock)
+clk_imx8ulp_sim_lpav_unlock	drivers/clk/imx/clk-imx8ulp-sim-lpav.c:53	__releases(&data->lock)
+close_pdeo	fs/proc/inode.c:219	__releases(&pde->pde_unload_lock)
+cm_queue_work_unlock	drivers/infiniband/core/cm.c:908	__releases(&cm_id_priv->lock)
+collapse_scan_mm_slot	mm/khugepaged.c:2919	__releases(&khugepaged_mm_lock) __acquires(&khugepaged_mm_lock)
+compact_lock_irqsave	mm/compaction.c:508	__acquires(lock)
+complete_req	drivers/usb/gadget/udc/pch_udc.c:1421	__releases(&dev->lock) __acquires(&dev->lock) | __releases(ep->dev->lock) __acquires(ep->dev->lock)
+cond_wait_interruptible_timeout_irqrestore	drivers/usb/serial/digi_acceleport.c:332	__releases(lock)
+console_list_lock	kernel/printk/printk.c:248	__acquires(&console_mutex)
+console_list_unlock	kernel/printk/printk.c:273	__releases(&console_mutex)
+console_srcu_read_lock	kernel/printk/printk.c:289	__acquires(&console_srcu)
+console_srcu_read_unlock	kernel/printk/printk.c:303	__releases(&console_srcu)
+context_switch	kernel/sched/core.c:5561	__releases(__rq_lockp(rq))
+cpuset_update_sd_hk_unlock	kernel/cgroup/cpuset.c:1467	__releases(&cpuset_mutex) __releases(&cpuset_top_mutex)
+crypto_acomp_unlock_stream_bh	include/crypto/internal/acompress.h:200	__releases(&stream->lock)
+ct_seq_start	net/netfilter/nf_conntrack_standalone.c:149	__acquires(RCU)
+ct_seq_stop	net/netfilter/nf_conntrack_standalone.c:180	__releases(RCU)
+cyber2000fb_disable_ddc	drivers/video/fbdev/cyber2000fb.c:1128	__releases(&cfb->reg_b0_lock)
+cyber2000fb_enable_ddc	drivers/video/fbdev/cyber2000fb.c:1121	__acquires(&cfb->reg_b0_lock)
+dbc_do_start_tx	drivers/usb/host/xhci-dbgtty.c:51	__releases(&port->port_lock) __acquires(&port->port_lock)
+dbc_start_rx	drivers/usb/host/xhci-dbgtty.c:102	__releases(&port->port_lock) __acquires(&port->port_lock)
+deadline_dispatch_start	block/mq-deadline.c:925	__acquires(&DD_DATA_FROM_RQ(RQ_FROM_SEQ_FILE(m))->lock)
+deadline_dispatch_stop	block/mq-deadline.c:943	__releases(&DD_DATA_FROM_RQ(RQ_FROM_SEQ_FILE(m))->lock)
+debugfs_enter_cancellation	include/linux/debugfs.h:249	__acquires(cancellation);
+debugfs_leave_cancellation	include/linux/debugfs.h:251	__releases(cancellation);
+dentry_unlink_inode	fs/dcache.c:487	__releases(dentry->d_lock) __releases(dentry->d_inode->i_lock)
+destroy_id_handler_unlock	drivers/infiniband/core/cma.c:2097	__releases(&idprv->handler_mutex)
+dev_seq_start	net/core/net-procfs.c:23	__acquires(RCU)
+dev_seq_stop	net/core/net-procfs.c:39	__releases(RCU)
+device_links_read_lock	drivers/base/core.c:330	__acquires(&device_links_srcu)
+device_links_read_unlock	drivers/base/core.c:335	__releases(&device_links_srcu)
+dio48e_regmap_lock	drivers/gpio/gpio-104-dio-48e.c:125	__acquires(&dio48egpio->lock)
+dio48e_regmap_unlock	drivers/gpio/gpio-104-dio-48e.c:134	__releases(&dio48egpio->lock)
+dl_seq_start	net/netfilter/xt_hashlimit.c:1071	__acquires(htable->lock)
+dl_seq_stop	net/netfilter/xt_hashlimit.c:1102	__releases(htable->lock)
+dlm_refcount_dec_and_write_lock_bh	fs/dlm/lock.c:346	__cond_acquires(true, lock)
+dm_dax_get_live_target	drivers/md/dm.c:1203	__acquires(md->io_barrier)
+dm_get_live_table	drivers/md/dm.c:685	__acquires(md->io_barrier)
+dm_get_live_table_fast	drivers/md/dm.c:708	__acquires(RCU)
+dm_put_live_table	drivers/md/dm.c:693	__releases(md->io_barrier)
+dm_put_live_table_fast	drivers/md/dm.c:714	__releases(RCU)
+do_dup2	fs/file.c:1448	__releases(&files->file_lock)
+do_freezer_trap	kernel/signal.c:2775	__releases(&current->sighand->siglock)
+do_nocb_deferred_wakeup_common	kernel/rcu/tree_nocb.h:1029	__releases(rdp_gp->nocb_gp_lock)
+do_raw_read_lock	include/linux/rwlock.h:32	__acquires_shared(lock); extern int do_raw_read_trylock(rwlock_t *lock) __cond_acquires_shared(true, lock); extern void do_raw_read_unlock(rwlock_t *lock) __releases_shared(lock); extern void do_raw_write_lock(rwlock_t *lock) __acquires(lock); extern int do_raw_write_trylock(rwlock_t *lock) __cond_acquires(true, lock);
+do_raw_read_trylock	include/linux/rwlock.h:33	__cond_acquires_shared(true, lock); extern void do_raw_read_unlock(rwlock_t *lock) __releases_shared(lock); extern void do_raw_write_lock(rwlock_t *lock) __acquires(lock); extern int do_raw_write_trylock(rwlock_t *lock) __cond_acquires(true, lock); extern void do_raw_write_unlock(rwlock_t *lock) __releases(lock); | __cond_acquires_shared(true, rwlock)
+do_raw_read_unlock	include/linux/rwlock.h:34	__releases_shared(lock); extern void do_raw_write_lock(rwlock_t *lock) __acquires(lock); extern int do_raw_write_trylock(rwlock_t *lock) __cond_acquires(true, lock); extern void do_raw_write_unlock(rwlock_t *lock) __releases(lock);
+do_raw_spin_lock	include/linux/spinlock.h:182	__acquires(lock); extern int do_raw_spin_trylock(raw_spinlock_t *lock) __cond_acquires(true, lock); extern void do_raw_spin_unlock(raw_spinlock_t *lock) __releases(lock);
+do_raw_spin_trylock	include/linux/spinlock.h:183	__cond_acquires(true, lock); extern void do_raw_spin_unlock(raw_spinlock_t *lock) __releases(lock);
+do_raw_spin_unlock	include/linux/spinlock.h:184	__releases(lock);
+do_raw_write_lock	include/linux/rwlock.h:35	__acquires(lock); extern int do_raw_write_trylock(rwlock_t *lock) __cond_acquires(true, lock); extern void do_raw_write_unlock(rwlock_t *lock) __releases(lock);
+do_raw_write_trylock	include/linux/rwlock.h:36	__cond_acquires(true, lock); extern void do_raw_write_unlock(rwlock_t *lock) __releases(lock); | __cond_acquires(true, rwlock)
+do_raw_write_unlock	include/linux/rwlock.h:37	__releases(lock);
+do_sched_disable	drivers/gpu/drm/i915/gt/uc/intel_guc_submission.c:3311	__releases(ce->guc_state.lock)
+do_signal_stop	kernel/signal.c:2629	__releases(&current->sighand->siglock)
+do_vsie_run	arch/s390/kvm/s390/vsie.c:1149	__releases(vcpu->kvm->srcu) __acquires(vcpu->kvm->srcu)
+do_wp_page	mm/memory.c:4481	__releases(vmf->ptl)
+do_xmote	fs/gfs2/glock.c:624	__releases(&gl->gl_lockref.lock) __acquires(&gl->gl_lockref.lock)
+done	drivers/usb/gadget/udc/fsl_udc_core.c:156	__releases(ep->udc->lock) __acquires(ep->udc->lock)
+double_lock	kernel/sched/sched.h:3466	__acquires(l1, l2)
+double_lock_balance	kernel/sched/sched.h:3448	__acquires(__rq_lockp(busiest))
+double_lock_hb	kernel/futex/futex.h:404	__acquires(&hb1->lock) __acquires(&hb2->lock)
+double_lock_irq	kernel/sched/sched.h:3476	__acquires(l1, l2)
+double_pt_lock	mm/internal.h:635	__acquires(ptl1) __acquires(ptl2)
+double_pt_unlock	mm/internal.h:648	__releases(ptl1) __releases(ptl2)
+double_raw_lock	kernel/sched/sched.h:3486	__acquires(l1, l2)
+double_raw_unlock	kernel/sched/sched.h:3496	__releases(l1, l2)
+double_rq_lock	kernel/sched/sched.h:3384	__acquires(__rq_lockp(rq1), __rq_lockp(rq2));
+double_rq_unlock	kernel/sched/sched.h:3532	__releases(__rq_lockp(rq1), __rq_lockp(rq2))
+double_unlock_balance	kernel/sched/sched.h:3456	__releases(__rq_lockp(busiest))
+double_unlock_hb	kernel/futex/futex.h:418	__releases(&hb1->lock) __releases(&hb2->lock)
+down_read	include/linux/rwsem.h:229	__acquires_shared(sem); extern int __must_check down_read_interruptible(struct rw_semaphore *sem) __cond_acquires_shared(0, sem); extern int __must_check down_read_killable(struct rw_semaphore *sem) __cond_acquires_shared(0, sem);
+down_read_interruptible	include/linux/rwsem.h:230	__cond_acquires_shared(0, sem); extern int __must_check down_read_killable(struct rw_semaphore *sem) __cond_acquires_shared(0, sem);
+down_read_killable	include/linux/rwsem.h:231	__cond_acquires_shared(0, sem);
+down_read_killable_nested	include/linux/rwsem.h:305	__cond_acquires_shared(0, sem); extern void down_write_nested(struct rw_semaphore *sem, int subclass) __acquires(sem); extern int down_write_killable_nested(struct rw_semaphore *sem, int subclass) __cond_acquires(0, sem); extern void _down_write_nest_lock(struct rw_semaphore *sem, struct lockdep_map *nest_lock) __acquires(sem);
+down_read_nested	include/linux/rwsem.h:304	__acquires_shared(sem); extern int __must_check down_read_killable_nested(struct rw_semaphore *sem, int subclass) __cond_acquires_shared(0, sem); extern void down_write_nested(struct rw_semaphore *sem, int subclass) __acquires(sem); extern int down_write_killable_nested(struct rw_semaphore *sem, int subclass) __cond_acquires(0, sem); extern void _down_write_nest_lock(struct rw_semaphore *sem, struct lockdep_map *nest_lock) __acquires(sem);
+down_read_non_owner	include/linux/rwsem.h:322	__acquires_shared(sem); extern void up_read_non_owner(struct rw_semaphore *sem) __releases_shared(sem);
+down_read_trylock	include/linux/rwsem.h:236	__cond_acquires_shared(true, sem);
+down_write	include/linux/rwsem.h:241	__acquires(sem); extern int __must_check down_write_killable(struct rw_semaphore *sem) __cond_acquires(0, sem);
+down_write_killable	include/linux/rwsem.h:242	__cond_acquires(0, sem);
+down_write_killable_nested	include/linux/rwsem.h:307	__cond_acquires(0, sem); extern void _down_write_nest_lock(struct rw_semaphore *sem, struct lockdep_map *nest_lock) __acquires(sem);
+down_write_nested	include/linux/rwsem.h:306	__acquires(sem); extern int down_write_killable_nested(struct rw_semaphore *sem, int subclass) __cond_acquires(0, sem); extern void _down_write_nest_lock(struct rw_semaphore *sem, struct lockdep_map *nest_lock) __acquires(sem);
+down_write_trylock	include/linux/rwsem.h:247	__cond_acquires(true, sem);
+downgrade_write	include/linux/rwsem.h:288	__releases(sem) __acquires_shared(sem);
+drbd_endio_read_sec_final	drivers/block/drbd/drbd_worker.c:81	__releases(local)
+drbd_endio_write_sec_final	drivers/block/drbd/drbd_worker.c:102	__releases(local)
+dw_mci_request_end	drivers/mmc/host/dw_mmc.c:1886	__releases(&host->lock) __acquires(&host->lock)
+ehci_urb_done	drivers/usb/host/oxu210hp-hcd.c:1328	__releases(oxu->lock) __acquires(oxu->lock)
+enter_turnstile	arch/um/include/shared/skas/mm_id.h:25	__acquires(__get_turnstile(mm_id)); void exit_turnstile(struct mm_id *mm_id) __releases(__get_turnstile(mm_id));
+ep0_handle_setup	drivers/usb/mtu3/mtu3_gadget_ep0.c:638	__releases(mtu->lock) __acquires(mtu->lock)
+exit_turnstile	arch/um/include/shared/skas/mm_id.h:26	__releases(__get_turnstile(mm_id));
+exp_seq_start	net/netfilter/nf_conntrack_expect.c:686	__acquires(RCU)
+exp_seq_stop	net/netfilter/nf_conntrack_expect.c:699	__releases(RCU)
+expand_fdtable	fs/file.c:253	__releases(files->file_lock) __acquires(files->file_lock)
+expand_files	fs/file.c:289	__releases(files->file_lock) __acquires(files->file_lock)
+ext4_trim_extent	fs/ext4/mballoc.c:6882	__releases(bitlock) __acquires(bitlock)
+ext4_try_to_trim_range	fs/ext4/mballoc.c:6932	__acquires(ext4_group_lock_ptr(sb, e4b->bd_group)) __releases(ext4_group_lock_ptr(sb, e4b->bd_group))
+fb_open	drivers/video/fbdev/core/fb_chrdev.c:327	__acquires(&info->lock) __releases(&info->lock)
+fb_release	drivers/video/fbdev/core/fb_chrdev.c:367	__acquires(&info->lock) __releases(&info->lock)
+fc_fcp_lock_pkt	drivers/scsi/libfc/fc_fcp.c:211	__cond_acquires(0, &fsp->scsi_pkt_lock)
+fc_fcp_unlock_pkt	drivers/scsi/libfc/fc_fcp.c:229	__releases(&fsp->scsi_pkt_lock)
+fib_route_seq_start	net/ipv4/fib_trie.c:2877	__acquires(RCU)
+fib_route_seq_stop	net/ipv4/fib_trie.c:2925	__releases(RCU)
+fib_trie_seq_start	net/ipv4/fib_trie.c:2688	__acquires(RCU)
+fib_trie_seq_stop	net/ipv4/fib_trie.c:2735	__releases(RCU)
+find_child_reaper	kernel/exit.c:604	__releases(&tasklist_lock) __acquires(&tasklist_lock)
+finish_dput	fs/dcache.c:1030	__releases(dentry->d_lock)
+finish_lock_switch	kernel/sched/core.c:5339	__releases(__rq_lockp(rq))
+finish_permission_event	fs/notify/fanotify/fanotify_user.c:409	__releases(&group->notification_lock)
+finish_request	drivers/usb/host/r8a66597-hcd.c:1269	__releases(r8a66597->lock) __acquires(r8a66597->lock) | __releases(isp116x->lock) __acquires(isp116x->lock) | __releases(sl811->lock) __acquires(sl811->lock)
+finish_task_switch	kernel/sched/core.c:5427	__releases(__rq_lockp(this_rq()))
+finish_urb	drivers/usb/host/ohci-q.c:42	__releases(ohci->lock) __acquires(ohci->lock)
+fnpid_start	kernel/trace/ftrace.c:8879	__acquires(RCU)
+forward_to_driver	drivers/usb/musb/musb_gadget_ep0.c:624	__releases(musb->lock) __acquires(musb->lock) | __releases(mtu->lock) __acquires(mtu->lock)
+fpid_start	kernel/trace/ftrace.c:8826	__acquires(RCU)
+fpid_stop	kernel/trace/ftrace.c:8855	__releases(RCU)
+free_user	kernel/user.c:162	__releases(&uidhash_lock)
+freeque	ipc/msg.c:274	__releases(RCU) __releases(&msq->q_perm)
+frontbuffer_release	drivers/gpu/drm/i915/gem/i915_gem_object_frontbuffer.c:77	__releases(&i915->frontbuffer_lock)
+fscache_caches_seq_start	fs/netfs/fscache_cache.c:406	__acquires(fscache_addremove_sem)
+fscache_caches_seq_stop	fs/netfs/fscache_cache.c:418	__releases(fscache_addremove_sem)
+fscache_cookies_seq_start	fs/netfs/fscache_cookie.c:1160	__acquires(fscache_cookies_lock)
+fscache_cookies_seq_stop	fs/netfs/fscache_cookie.c:1172	__releases(rcu)
+fscache_volumes_seq_start	fs/netfs/fscache_volume.c:509	__acquires(&fscache_addremove_sem)
+fscache_volumes_seq_stop	fs/netfs/fscache_volume.c:521	__releases(&fscache_addremove_sem)
+fsnotify_finish_user_wait	fs/notify/mark.c:592	__acquires(&fsnotify_mark_srcu)
+fsnotify_prepare_user_wait	fs/notify/mark.c:557	__releases(&fsnotify_mark_srcu)
+ftrace_arch_code_modify_post_process	arch/x86/kernel/ftrace.c:54	__releases(&text_mutex)
+ftrace_arch_code_modify_prepare	arch/x86/kernel/ftrace.c:42	__acquires(&text_mutex)
+fuse_dev_wake_and_unlock	fs/fuse/dev.c:225	__releases(fiq->lock)
+fuse_flush_writepages	fs/fuse/file.c:2043	__releases(fi->lock) __acquires(fi->lock)
+fuse_read_batch_forget	fs/fuse/dev.c:1363	__releases(fiq->lock)
+fuse_read_forget	fs/fuse/dev.c:1408	__releases(fiq->lock)
+fuse_read_interrupt	fs/fuse/dev.c:1285	__releases(fiq->lock)
+fuse_read_single_forget	fs/fuse/dev.c:1333	__releases(fiq->lock)
+fuse_send_writepage	fs/fuse/file.c:1988	__releases(fi->lock) __acquires(fi->lock)
+futex_cleanup_begin	kernel/futex/core.c:1513	__acquires(&tsk->futex.exit_mutex)
+futex_cleanup_end	kernel/futex/core.c:1540	__releases(&tsk->futex.exit_mutex)
+futex_q_lock	kernel/futex/futex.h:381	__acquires(&hb->lock) __acquires(q->lock_ptr);
+futex_q_lockptr_lock	kernel/futex/futex.h:236	__acquires(q->lock_ptr);
+futex_q_unlock	kernel/futex/futex.h:385	__releases(&hb->lock);
+futex_queue	kernel/futex/futex.h:330	__releases(&hb->lock) __releases(q->lock_ptr)
+gaudi2_hw_queues_lock	drivers/accel/habanalabs/gaudi2/gaudi2.c:7867	__acquires(&gaudi2->hw_queues_lock)
+gaudi2_hw_queues_unlock	drivers/accel/habanalabs/gaudi2/gaudi2.c:7875	__releases(&gaudi2->hw_queues_lock)
+gaudi_hw_queues_lock	drivers/accel/habanalabs/gaudi/gaudi.c:8163	__acquires(&gaudi->hw_queues_lock)
+gaudi_hw_queues_unlock	drivers/accel/habanalabs/gaudi/gaudi.c:8171	__releases(&gaudi->hw_queues_lock)
+genpd_lock_interruptible_raw_spin	drivers/pmdomain/core.c:156	__acquires(&genpd->raw_slock)
+genpd_lock_interruptible_spin	drivers/pmdomain/core.c:114	__acquires(&genpd->slock)
+genpd_lock_nested_raw_spin	drivers/pmdomain/core.c:147	__acquires(&genpd->raw_slock)
+genpd_lock_nested_spin	drivers/pmdomain/core.c:105	__acquires(&genpd->slock)
+genpd_lock_raw_spin	drivers/pmdomain/core.c:137	__acquires(&genpd->raw_slock)
+genpd_lock_spin	drivers/pmdomain/core.c:95	__acquires(&genpd->slock)
+genpd_unlock_raw_spin	drivers/pmdomain/core.c:166	__releases(&genpd->raw_slock)
+genpd_unlock_spin	drivers/pmdomain/core.c:124	__releases(&genpd->slock)
+get_hash_bucket	kernel/dma/debug.c:255	__acquires(&dma_entry_hash[idx].lock)
+get_status	drivers/usb/gadget/udc/m66592-udc.c:963	__releases(m66592->lock) __acquires(m66592->lock) | __releases(r8a66597->lock) __acquires(r8a66597->lock)
+gfs2_ail1_start_one	fs/gfs2/log.c:95	__releases(&sdp->sd_ail_lock) __acquires(&sdp->sd_ail_lock)
+gfs2_glock_seq_start	fs/gfs2/glock.c:2336	__acquires(RCU)
+gfs2_glock_seq_stop	fs/gfs2/glock.c:2372	__releases(RCU)
+gnet_stats_start_copy_compat	net/core/gen_stats.c:62	__acquires(lock)
+goya_hw_queues_lock	drivers/accel/habanalabs/goya/goya.c:5199	__acquires(&goya->hw_queues_lock)
+goya_hw_queues_unlock	drivers/accel/habanalabs/goya/goya.c:5207	__releases(&goya->hw_queues_lock)
+gr_ep0_setup	drivers/usb/gadget/udc/gr_udc.c:1042	__releases(&dev->lock) __acquires(&dev->lock)
+gr_finish_request	drivers/usb/gadget/udc/gr_udc.c:284	__releases(&dev->lock) __acquires(&dev->lock)
+gs_start_rx	drivers/usb/gadget/function/u_serial.c:328	__releases(&port->port_lock) __acquires(&port->port_lock)
+gs_start_tx	drivers/usb/gadget/function/u_serial.c:255	__releases(&port->port_lock) __acquires(&port->port_lock)
+handle_cap_flush_ack	fs/ceph/caps.c:4161	__releases(ci->i_ceph_lock)
+handle_cap_grant	fs/ceph/caps.c:3748	__releases(ci->i_ceph_lock) __releases(session->s_mdsc->snap_rwsem)
+handle_stat1_irqs	drivers/usb/gadget/udc/net2280.c:3359	__releases(dev->lock) __acquires(dev->lock)
+hctx_dispatch_start	block/blk-mq-debugfs.c:307	__acquires(&TO_HCTX(m)->lock)
+hctx_dispatch_stop	block/blk-mq-debugfs.c:323	__releases(&TO_HCTX(m)->lock)
+hlist_bl_lock	include/linux/list_bl.h:147	__acquires(__bitlock(0, b))
+hlist_bl_unlock	include/linux/list_bl.h:153	__releases(__bitlock(0, b))
+hns_roce_lock_cqs	drivers/infiniband/hw/hns/hns_roce_qp.c:1506	__acquires(&send_cq->lock) __acquires(&recv_cq->lock)
+hns_roce_unlock_cqs	drivers/infiniband/hw/hns/hns_roce_qp.c:1530	__releases(&send_cq->lock) __releases(&recv_cq->lock)
+hrtimer_cpu_base_lock_expiry	kernel/time/hrtimer.c:1683	__acquires(&base->softirq_expiry_lock)
+hrtimer_cpu_base_unlock_expiry	kernel/time/hrtimer.c:1689	__releases(&base->softirq_expiry_lock)
+i915_gem_context_lock_engines	drivers/gpu/drm/i915/gem/i915_gem_context.h:191	__acquires(&ctx->engines_mutex)
+i915_gem_context_unlock_engines	drivers/gpu/drm/i915/gem/i915_gem_context.h:199	__releases(&ctx->engines_mutex)
+ib_umem_odp_map_dma_and_lock	drivers/infiniband/core/umem_odp.c:326	__acquires(&umem_odp->umem_mutex)
+ieee80211_ibss_add_sta	net/mac80211/ibss.c:569	__acquires(RCU)
+ieee80211_ibss_finish_sta	net/mac80211/ibss.c:539	__acquires(RCU)
+ieee80211_ocb_finish_sta	net/mac80211/ocb.c:97	__acquires(RCU)
+if6_seq_start	net/ipv6/addrconf.c:4524	__acquires(rcu)
+if6_seq_stop	net/ipv6/addrconf.c:4540	__releases(rcu)
+igmp6_mc_seq_start	net/ipv6/mcast.c:3008	__acquires(RCU)
+igmp6_mc_seq_stop	net/ipv6/mcast.c:3023	__releases(RCU)
+igmp6_mcf_seq_start	net/ipv6/mcast.c:3128	__acquires(RCU)
+igmp6_mcf_seq_stop	net/ipv6/mcast.c:3146	__releases(RCU)
+igmp_mc_seq_start	net/ipv4/igmp.c:3006	__acquires(rcu)
+igmp_mc_seq_stop	net/ipv4/igmp.c:3024	__releases(rcu)
+igmp_mcf_seq_start	net/ipv4/igmp.c:3153	__acquires(rcu)
+igmp_mcf_seq_stop	net/ipv4/igmp.c:3171	__releases(rcu)
+inet_csk_prepare_forced_close	net/ipv4/inet_connection_sock.c:1325	__releases(&sk->sk_lock.slock)
+inode_sleep_on_writeback	fs/fs-writeback.c:1669	__releases(inode->i_lock)
+inode_to_wb_and_lock_list	fs/fs-writeback.c:374	__acquires(&wb->list_lock)
+int	include/linux/blkdev.h:1681	__releases(&bdev->bd_holder_lock); | __releases(RCU);
+intel_context_lock_pinned	drivers/gpu/drm/i915/gt/intel_context.h:107	__acquires(ce->pin_mutex)
+intel_context_timeline_lock	drivers/gpu/drm/i915/gt/intel_context.h:249	__acquires(&ce->timeline->mutex)
+intel_context_timeline_unlock	drivers/gpu/drm/i915/gt/intel_context.h:268	__releases(&tl->mutex)
+intel_context_unlock_pinned	drivers/gpu/drm/i915/gt/intel_context.h:141	__releases(ce->pin_mutex)
+intel_gt_mcr_lock	drivers/gpu/drm/i915/gt/intel_gt_mcr.c:328	__acquires(&gt->mcr_lock)
+intel_gt_mcr_unlock	drivers/gpu/drm/i915/gt/intel_gt_mcr.c:391	__releases(&gt->mcr_lock)
+intel_gt_reset_unlock	drivers/gpu/drm/i915/gt/intel_reset.c:1609	__releases(&gt->reset.backoff_srcu)
+intel_vblank_section_enter	drivers/gpu/drm/i915/display/intel_vblank.c:307	__acquires(uncore->lock)
+intel_vblank_section_exit	drivers/gpu/drm/i915/display/intel_vblank.c:314	__releases(uncore->lock)
+intel_wakeref_lock	drivers/gpu/drm/i915/intel_wakeref.h:199	__acquires(wf->mutex)
+intel_wakeref_unlock	drivers/gpu/drm/i915/intel_wakeref.h:212	__releases(wf->mutex)
+io_acct_run_queue	io_uring/io-wq.c:285	__acquires(&acct->lock)
+io_cq_lock	io_uring/io_uring.c:548	__acquires(ctx->completion_lock)
+io_cq_unlock_post	io_uring/io_uring.c:567	__releases(ctx->completion_lock)
+io_sq_thread_park	io_uring/sqpoll.c:52	__acquires(&sqd->lock)
+io_sq_thread_unpark	io_uring/sqpoll.c:36	__releases(&sqd->lock)
+io_worker_handle_work	io_uring/io-wq.c:614	__releases(&acct->lock)
+ioat_check_space_lock	drivers/dma/ioat/dma.c:464	__acquires(&ioat_chan->prep_lock)
+ioat_tx_submit_unlock	drivers/dma/ioat/dma.c:310	__releases(&ioat_chan->prep_lock)
+ip6fl_seq_start	net/ipv6/ip6_flowlabel.c:837	__acquires(RCU)
+ip6fl_seq_stop	net/ipv6/ip6_flowlabel.c:860	__releases(RCU)
+ip6mr_vif_seq_start	net/ipv6/ip6mr.c:445	__acquires(RCU)
+ip6mr_vif_seq_stop	net/ipv6/ip6mr.c:464	__releases(RCU)
+ip_vs_conn_seq_start	net/netfilter/ipvs/ip_vs_conn.c:1649	__acquires(RCU)
+ip_vs_conn_seq_stop	net/netfilter/ipvs/ip_vs_conn.c:1701	__releases(RCU)
+ip_vs_info_seq_start	net/netfilter/ipvs/ip_vs_ctl.c:3043	__acquires(RCU)
+ip_vs_info_seq_stop	net/netfilter/ipvs/ip_vs_ctl.c:3091	__releases(RCU)
+ipmi_ssif_lock_cond	drivers/char/ipmi/ipmi_ssif.c:312	__acquires(&ssif_info->lock)
+ipmi_ssif_unlock_cond	drivers/char/ipmi/ipmi_ssif.c:320	__releases(&ssif_info->lock)
+ipmr_vif_seq_start	net/ipv4/ipmr.c:3170	__acquires(RCU)
+ipmr_vif_seq_stop	net/ipv4/ipmr.c:3189	__releases(RCU)
+ipv6_route_native_seq_stop	net/ipv6/ip6_fib.c:2787	__releases(RCU)
+ipv6_route_seq_start	net/ipv6/ip6_fib.c:2761	__acquires(RCU)
+irq_control_stage	drivers/usb/gadget/udc/m66592-udc.c:1155	__releases(m66592->lock) __acquires(m66592->lock) | __releases(r8a66597->lock) __acquires(r8a66597->lock)
+isp1760_urb_done	drivers/usb/isp1760/isp1760-hcd.c:951	__releases(priv->lock) __acquires(priv->lock)
+isr_get_status_response	drivers/usb/chipidea/udc.c:1162	__releases(hwep->lock) __acquires(hwep->lock)
+isr_reset_handler	drivers/usb/chipidea/udc.c:1040	__releases(ci->lock) __acquires(ci->lock)
+isr_setup_packet_handler	drivers/usb/chipidea/udc.c:1321	__releases(ci->lock) __acquires(ci->lock)
+isr_tr_complete_handler	drivers/usb/chipidea/udc.c:1491	__releases(ci->lock) __acquires(ci->lock)
+isr_tr_complete_low	drivers/usb/chipidea/udc.c:1278	__releases(hwep->lock) __acquires(hwep->lock)
+journal_try_write	drivers/md/bcache/journal.c:758	__releases(c->journal.lock)
+journal_wait_for_write	drivers/md/bcache/journal.c:775	__acquires(&c->journal.lock)
+kcm_seq_start	net/kcm/kcmproc.c:62	__acquires(rcu)
+kcm_seq_stop	net/kcm/kcmproc.c:73	__releases(rcu)
+kernfs_drain	fs/kernfs/dir.c:511	__releases(&kernfs_root(kn)->kernfs_rwsem) __acquires(&kernfs_root(kn)->kernfs_rwsem)
+kref_put_lock	include/linux/kref.h:106	__cond_acquires(true, lock)
+kref_put_mutex	include/linux/kref.h:84	__cond_acquires(true, mutex)
+l2cap_chan_lock	include/net/bluetooth/l2cap.h:851	__acquires(&chan->lock)
+l2cap_chan_lock_conn	include/net/bluetooth/l2cap.h:1012	__acquires(&chan->lock) __cond_acquires(true, &chan->conn->lock);
+l2cap_chan_try_sibling_lock	net/bluetooth/l2cap_core.c:4057	__cond_acquires(true, &chan->lock)
+l2cap_chan_unlock	include/net/bluetooth/l2cap.h:857	__releases(&chan->lock)
+lock_all_device_hash_locks_irq	drivers/md/raid5.c:104	__acquires(&conf->device_lock)
+lock_device_hash_lock	drivers/md/raid5.c:90	__acquires(&conf->device_lock)
+lock_hrtimer_base	kernel/time/hrtimer.c:186	__acquires(&timer->base->lock) | __acquires(&timer->base->cpu_base->lock)
+lock_map	drivers/nvdimm/btt.c:1096	__acquires(&arena->map_locks[idx].lock)
+lock_task_sighand	include/linux/sched/signal.h:781	__cond_acquires(nonnull, &task->sighand->siglock);
+lock_timer_base	kernel/time/timer.c:990	__acquires(timer->base->lock)
+lock_two_stripes	drivers/md/raid5.c:885	__acquires(&sh1->stripe_lock) __acquires(&sh2->stripe_lock)
+lock_wait_lock	kernel/locking/ww_mutex.h:99	__acquires(&lock->wait_lock) | __acquires(&lock->rtmutex.wait_lock)
+locked_inode_to_wb_and_lock_list	fs/fs-writeback.c:337	__releases(&inode->i_lock) __acquires(&wb->list_lock)
+lockref_put_or_lock	include/linux/lockref.h:54	__cond_acquires(false, &lockref->lock);
+locks_start	fs/locks.c:3099	__acquires(&blocked_lock_lock)
+locks_stop	fs/locks.c:3118	__releases(&blocked_lock_lock)
+m66592_usb_disconnect	drivers/usb/gadget/udc/m66592-udc.c:84	__releases(m66592->lock) __acquires(m66592->lock)
+maybe_create_worker	kernel/workqueue.c:3267	__releases(&pool->lock) __acquires(&pool->lock)
+mcr_lock	drivers/gpu/drm/xe/xe_gt_mcr.c:700	__acquires(&gt->mcr_lock)
+mcr_unlock	drivers/gpu/drm/xe/xe_gt_mcr.c:720	__releases(&gt->mcr_lock)
+mctp_lookup_key	net/mctp/route.c:187	__acquires(&key->lock)
+md_bitmap_checkpage	drivers/md/md-bitmap.c:256	__releases(bitmap->lock) __acquires(bitmap->lock)
+md_bitmap_get_counter	drivers/md/md-bitmap.c:1630	__releases(bitmap->lock) __acquires(bitmap->lock)
+md_seq_start	drivers/md/md.c:9007	__acquires(&all_mddevs_lock)
+md_seq_stop	drivers/md/md.c:9021	__releases(&all_mddevs_lock)
+mesh_sta_info_get	net/mac80211/mesh_plink.c:594	__acquires(RCU)
+mlx4_ib_lock_cqs	drivers/infiniband/hw/mlx4/qp.c:1284	__acquires(&send_cq->lock) __acquires(&recv_cq->lock)
+mlx4_ib_unlock_cqs	drivers/infiniband/hw/mlx4/qp.c:1299	__releases(&send_cq->lock) __releases(&recv_cq->lock)
+mlx5_eq_async_int_lock	drivers/net/ethernet/mellanox/mlx5/core/eq.c:168	__acquires(&eq->lock)
+mlx5_eq_async_int_unlock	drivers/net/ethernet/mellanox/mlx5/core/eq.c:178	__releases(&eq->lock)
+mlx5_ib_lock_cqs	drivers/infiniband/hw/mlx5/qp.c:2608	__acquires(&send_cq->lock) __acquires(&recv_cq->lock)
+mlx5_ib_unlock_cqs	drivers/infiniband/hw/mlx5/qp.c:2638	__releases(&send_cq->lock) __releases(&recv_cq->lock)
+mlxbf2_gpio_lock_release	drivers/gpio/gpio-mlxbf2.c:167	__releases(&gs->chip.lock) __releases(yu_arm_gpio_lock_param.lock)
+mmap_offset_lock	drivers/gpu/drm/i915/gem/selftests/i915_gem_mman.c:647	__acquires(&i915->drm.vma_offset_manager->vm_lock)
+mmap_offset_unlock	drivers/gpu/drm/i915/gem/selftests/i915_gem_mman.c:653	__releases(&i915->drm.vma_offset_manager->vm_lock)
+mt76_connac_mutex_acquire	drivers/net/wireless/mediatek/mt76/mt76_connac.h:434	__acquires(&dev->mutex)
+mt76_connac_mutex_release	drivers/net/wireless/mediatek/mt76/mt76_connac.h:442	__releases(&dev->mutex)
+mt76_tx_status_lock	drivers/net/wireless/mediatek/mt76/mt76.h:1581	__acquires(&dev->status_lock);
+mt76_tx_status_unlock	drivers/net/wireless/mediatek/mt76/mt76.h:1583	__releases(&dev->status_lock);
+mtd_blktrans_work	drivers/mtd/mtd_blkdevs.c:122	__releases(&dev->queue_lock) __acquires(&dev->queue_lock)
+mthca_lock_cqs	drivers/infiniband/hw/mthca/mthca_qp.c:1337	__acquires(&send_cq->lock) __acquires(&recv_cq->lock)
+mthca_unlock_cqs	drivers/infiniband/hw/mthca/mthca_qp.c:1352	__releases(&send_cq->lock) __releases(&recv_cq->lock)
+mtk_wed_attach	drivers/net/ethernet/mediatek/mtk_wed.c:2413	__releases(RCU)
+mtu3_req_complete	drivers/usb/mtu3/mtu3_gadget.c:16	__releases(mep->mtu->lock) __acquires(mep->mtu->lock)
+musb_g_giveback	drivers/usb/musb/musb_gadget.c:127	__releases(ep->musb->lock) __acquires(ep->musb->lock)
+musb_g_reset	drivers/usb/musb/musb_gadget.c:2029	__releases(musb->lock) __acquires(musb->lock)
+musb_giveback	drivers/usb/musb/musb_host.c:279	__releases(musb->lock) __acquires(musb->lock)
+mutex_lock	include/linux/mutex.h:214	__acquires(lock); extern int __must_check mutex_lock_interruptible(struct mutex *lock) __cond_acquires(0, lock); extern int __must_check mutex_lock_killable(struct mutex *lock) __cond_acquires(0, lock); extern void mutex_lock_io(struct mutex *lock) __acquires(lock);
+mutex_lock_interruptible	include/linux/mutex.h:215	__cond_acquires(0, lock); extern int __must_check mutex_lock_killable(struct mutex *lock) __cond_acquires(0, lock); extern void mutex_lock_io(struct mutex *lock) __acquires(lock);
+mutex_lock_interruptible_nested	include/linux/mutex.h:188	__cond_acquires(0, lock);
+mutex_lock_io	include/linux/mutex.h:217	__acquires(lock);
+mutex_lock_io_nested	include/linux/mutex.h:191	__acquires(lock);
+mutex_lock_killable	include/linux/mutex.h:216	__cond_acquires(0, lock); extern void mutex_lock_io(struct mutex *lock) __acquires(lock);
+mutex_lock_nested	include/linux/mutex.h:185	__acquires(lock); extern void _mutex_lock_nest_lock(struct mutex *lock, struct lockdep_map *nest_lock) __acquires(lock);
+mutex_trylock	include/linux/mutex.h:245	__cond_acquires(true, lock);
+mutex_unlock	include/linux/mutex.h:249	__releases(lock); | __releases(lock) __no_context_analysis
+mwifiex_11n_aggregate_pkt	drivers/net/wireless/marvell/mwifiex/11n_aggr.h:19	__releases(&priv->wmm.ra_list_spinlock);
+mwifiex_send_processed_packet	drivers/net/wireless/marvell/mwifiex/wmm.c:1314	__releases(&priv->wmm.ra_list_spinlock)
+mwifiex_send_single_packet	drivers/net/wireless/marvell/mwifiex/wmm.c:1231	__releases(&priv->wmm.ra_list_spinlock)
+nd_region_acquire_lane	drivers/nvdimm/region_devs.c:917	__acquires(&nd_region->lane[lane].lock)
+nd_region_release_lane	drivers/nvdimm/region_devs.c:930	__releases(&nd_region->lane[lane].lock)
+need_seqretry	include/linux/seqlock.h:1163	__releases_shared(lock) __no_context_analysis
+neigh_fill_info	net/core/neighbour.c:2786	__releases(neigh->lock) __acquires(neigh->lock)
+neigh_invalidate	net/core/neighbour.c:1066	__releases(neigh->lock) __acquires(neigh->lock)
+neigh_probe	net/core/neighbour.c:1091	__releases(neigh->lock)
+neigh_seq_start	net/core/neighbour.c:3456	__acquires(tbl->lock) __acquires(rcu)
+neigh_seq_stop	net/core/neighbour.c:3499	__releases(tbl->lock) __releases(rcu)
+neigh_update_process_arp_queue	net/core/neighbour.c:1316	__releases(neigh->lock) __acquires(neigh->lock)
+netconsole_device_lock	drivers/net/netconsole.c:2521	__acquires(&target_list_lock)
+netconsole_device_unlock	drivers/net/netconsole.c:2528	__releases(&target_list_lock)
+netfs_end_io_direct	fs/netfs/locking.c:206	__releases(inode->i_rwsem)
+netfs_end_io_read	fs/netfs/locking.c:93	__releases(inode->i_rwsem)
+netfs_end_io_write	fs/netfs/locking.c:130	__releases(inode->i_rwsem)
+netfs_requests_seq_start	fs/netfs/main.c:82	__acquires(rcu)
+netfs_requests_seq_stop	fs/netfs/main.c:94	__releases(rcu)
+netfs_start_io_direct	fs/netfs/locking.c:173	__acquires(inode->i_rwsem)
+netfs_start_io_read	fs/netfs/locking.c:62	__acquires(inode->i_rwsem)
+netfs_start_io_write	fs/netfs/locking.c:107	__acquires(inode->i_rwsem)
+netlink_seq_start	net/netlink/af_netlink.c:2695	__acquires(RCU)
+netlink_table_grab	net/netlink/af_netlink.c:412	__acquires(nl_table_lock)
+netlink_table_ungrab	net/netlink/af_netlink.c:437	__releases(nl_table_lock)
+nf_conntrack_all_lock	net/netfilter/nf_conntrack_core.c:162	__acquires(&nf_conntrack_locks_all_lock)
+nf_conntrack_all_unlock	net/netfilter/nf_conntrack_core.c:190	__releases(&nf_conntrack_locks_all_lock)
+nf_conntrack_lock	net/netfilter/nf_conntrack_core.c:104	__acquires(lock)
+nfp_ccm_mbox_run_queue_unlock	drivers/net/ethernet/netronome/nfp/ccm_mbox.c:375	__releases(&nn->mbox_cmsg.queue.lock)
+nfp_ccm_mbox_unlink_unlock	drivers/net/ethernet/netronome/nfp/ccm_mbox.c:436	__releases(&nn->mbox_cmsg.queue.lock)
+nfp_ctrl_lock	drivers/net/ethernet/netronome/nfp/nfp_net.h:931	__acquires(&nn->r_vecs[0].lock)
+nfp_ctrl_unlock	drivers/net/ethernet/netronome/nfp/nfp_net.h:937	__releases(&nn->r_vecs[0].lock)
+nfs_server_list_start	fs/nfs/client.c:1360	__acquires(&nn->nfs_client_lock)
+nfs_server_list_stop	fs/nfs/client.c:1383	__releases(&nn->nfs_client_lock)
+nfs_volume_list_start	fs/nfs/client.c:1427	__acquires(&nn->nfs_client_lock)
+nfs_volume_list_stop	fs/nfs/client.c:1450	__releases(&nn->nfs_client_lock)
+nfsd4_drop_revoked_stid	fs/nfsd/nfs4state.c:98	__releases(&s->sc_client->cl_lock);
+np_start	kernel/trace/trace_events.c:1931	__acquires(RCU)
+null_insert_page	drivers/block/null_blk/main.c:1015	__releases(&nullb->lock) __acquires(&nullb->lock)
+nv04_fifo_pause	drivers/gpu/drm/nouveau/nvkm/engine/fifo/nv04.c:213	__acquires(fifo->lock)
+nv04_fifo_start	drivers/gpu/drm/nouveau/nvkm/engine/fifo/nv04.c:248	__releases(fifo->lock)
+nv_do_stats_poll	drivers/net/ethernet/nvidia/forcedeth.c:4259	__acquires(&netdev_priv(dev)->hwstats_lock) __releases(&netdev_priv(dev)->hwstats_lock)
+nv_get_ethtool_stats	drivers/net/ethernet/nvidia/forcedeth.c:5005	__acquires(&netdev_priv(dev)->hwstats_lock) __releases(&netdev_priv(dev)->hwstats_lock)
+nv_get_stats64	drivers/net/ethernet/nvidia/forcedeth.c:1755	__acquires(&netdev_priv(dev)->hwstats_lock) __releases(&netdev_priv(dev)->hwstats_lock)
+nvme_ns_head_ctrl_ioctl	drivers/nvme/host/ioctl.c:731	__releases_shared(&head->srcu)
+nvme_passthru_end	drivers/nvme/host/nvme.h:1353	__cond_releases(nonzero, &ctrl->scan_lock) __cond_releases(nonzero, &ctrl->subsys->lock);
+nvme_passthru_start	drivers/nvme/host/nvme.h:1347	__cond_acquires(nonzero, &ctrl->subsys->lock) __cond_acquires(nonzero, &ctrl->scan_lock);
+nvme_setup_io_queues_trylock	drivers/nvme/host/pci.c:2436	__cond_acquires(0, &dev->shutdown_lock)
+nxpwifi_11n_aggregate_pkt	drivers/net/wireless/nxp/nxpwifi/11n_aggr.h:19	__releases(&priv->wmm.ra_list_spinlock);
+nxpwifi_send_processed_packet	drivers/net/wireless/nxp/nxpwifi/wmm.c:1102	__releases(&priv->wmm.ra_list_spinlock)
+nxpwifi_send_single_packet	drivers/net/wireless/nxp/nxpwifi/wmm.c:1025	__releases(&priv->wmm.ra_list_spinlock)
+obj_class_get_and_lock	mm/zsmalloc.c:1416	__acquires(&(*classp)->lock)
+ocelot_lock_inj_grp	drivers/net/ethernet/mscc/ocelot.c:1275	__acquires(&ocelot->inj_lock)
+ocelot_lock_xtr_grp	drivers/net/ethernet/mscc/ocelot.c:1289	__acquires(&ocelot->inj_lock)
+ocelot_lock_xtr_grp_bh	drivers/net/ethernet/mscc/ocelot.c:1303	__acquires(&ocelot->xtr_lock)
+ocelot_unlock_inj_grp	drivers/net/ethernet/mscc/ocelot.c:1282	__releases(&ocelot->inj_lock)
+ocelot_unlock_xtr_grp	drivers/net/ethernet/mscc/ocelot.c:1296	__releases(&ocelot->inj_lock)
+ocelot_unlock_xtr_grp_bh	drivers/net/ethernet/mscc/ocelot.c:1310	__releases(&ocelot->xtr_lock)
+ocfs2_inode_cache_lock	fs/ocfs2/inode.c:2036	__acquires(&oi->ip_lock)
+ocfs2_inode_cache_unlock	fs/ocfs2/inode.c:2044	__releases(&oi->ip_lock)
+ocfs2_refcount_cache_lock	fs/ocfs2/refcounttree.c:210	__acquires(&rf->rf_lock)
+ocfs2_refcount_cache_unlock	fs/ocfs2/refcounttree.c:218	__releases(&rf->rf_lock)
+ohci_rh_resume	drivers/usb/host/ohci-hub.c:153	__releases(ohci->lock) __acquires(ohci->lock)
+ohci_rh_suspend	drivers/usb/host/ohci-hub.c:48	__releases(ohci->lock) __acquires(ohci->lock)
+orangefs_clean_up_interrupted_operation	fs/orangefs/waitqueue.c:25	__releases(op->lock);
+p_start	kernel/trace/trace_events.c:1925	__acquires(RCU)
+p_stop	kernel/trace/trace_events.c:1937	__releases(RCU)
+packet_seq_start	net/packet/af_packet.c:4871	__acquires(RCU)
+packet_seq_stop	net/packet/af_packet.c:4886	__releases(RCU)
+page_pool_producer_lock	net/core/page_pool.c:160	__acquires(&pool->ring.producer_lock)
+page_pool_producer_unlock	net/core/page_pool.c:174	__releases(&pool->ring.producer_lock)
+pch_udc_svc_control_out	drivers/usb/gadget/udc/pch_udc.c:2306	__releases(&dev->lock) __acquires(&dev->lock)
+pdc_cpu_rendezvous_lock	arch/parisc/kernel/firmware.c:337	__acquires(&pdc_lock)
+pdc_cpu_rendezvous_unlock	arch/parisc/kernel/firmware.c:345	__releases(&pdc_lock)
+pfkey_seq_start	net/key/af_key.c:3826	__acquires(rcu)
+pfkey_seq_stop	net/key/af_key.c:3844	__releases(rcu)
+pic_lock	arch/x86/kvm/i8259.c:47	__acquires(&s->lock)
+pic_unlock	arch/x86/kvm/i8259.c:53	__releases(&s->lock)
+ping_seq_start	net/ipv4/ping.c:1053	__acquires(ping_table.lock)
+ping_seq_stop	net/ipv4/ping.c:1083	__releases(ping_table.lock)
+pit_regmap_lock	drivers/gpio/gpio-104-dio-48e.c:141	__acquires(&dio48egpio->lock)
+pit_regmap_unlock	drivers/gpio/gpio-104-dio-48e.c:152	__releases(&dio48egpio->lock)
+pl011_dma_flush_buffer	drivers/tty/serial/amba-pl011.c:859	__releases(&uap->port.lock) __acquires(&uap->port.lock)
+pl011_rx_chars	drivers/tty/serial/amba-pl011.c:1552	__releases(&uap->port.lock) __acquires(&uap->port.lock)
+plx_dma_prep_memcpy	drivers/dma/plx_dma.c:254	__acquires(plxdev->ring_lock)
+plx_dma_tx_submit	drivers/dma/plx_dma.c:301	__releases(plxdev->ring_lock)
+pm_clk_list_lock	drivers/base/power/clock_ops.c:53	__acquires(&psd->lock)
+pm_clk_list_unlock	drivers/base/power/clock_ops.c:65	__releases(&psd->lock)
+pmd_write_lock_in_core	drivers/md/dm-thin-metadata.c:421	__acquires(pmd->root_lock)
+pmd_write_unlock	drivers/md/dm-thin-metadata.c:434	__releases(pmd->root_lock)
+pn_res_seq_start	net/phonet/socket.c:728	__acquires(resource_mutex)
+pn_res_seq_stop	net/phonet/socket.c:747	__releases(resource_mutex)
+pn_sock_seq_start	net/phonet/socket.c:554	__acquires(rcu)
+pn_sock_seq_stop	net/phonet/socket.c:573	__releases(rcu)
+pnfs_find_alloc_layout	fs/nfs/pnfs.c:1930	__releases(&ino->i_lock) __acquires(&ino->i_lock)
+pppoe_seq_start	drivers/net/ppp/pppoe.c:990	__acquires(RCU)
+pppoe_seq_stop	drivers/net/ppp/pppoe.c:1029	__releases(RCU)
+pqi_ctrl_block_device_reset	drivers/scsi/smartpqi/smartpqi_init.c:338	__acquires(&ctrl_info->lun_reset_mutex)
+pqi_ctrl_block_scan	drivers/scsi/smartpqi/smartpqi_init.c:319	__acquires(&ctrl_info->scan_mutex)
+pqi_ctrl_ofa_done	drivers/scsi/smartpqi/smartpqi_init.c:453	__releases(&ctrl_info->ofa_mutex)
+pqi_ctrl_ofa_start	drivers/scsi/smartpqi/smartpqi_init.c:447	__acquires(&ctrl_info->ofa_mutex)
+pqi_ctrl_unblock_device_reset	drivers/scsi/smartpqi/smartpqi_init.c:344	__releases(&ctrl_info->lun_reset_mutex)
+pqi_ctrl_unblock_scan	drivers/scsi/smartpqi/smartpqi_init.c:326	__releases(&ctrl_info->scan_mutex)
+pqi_freeze	drivers/scsi/smartpqi/smartpqi_init.c:9759	__acquires(&TO_CTRL_INFO(dev)->scan_mutex) __acquires(&TO_CTRL_INFO(dev)->lun_reset_mutex)
+pqi_ofa_ctrl_quiesce	drivers/scsi/smartpqi/smartpqi_init.c:101	__acquires(&ctrl_info->scan_mutex) __acquires(&ctrl_info->lun_reset_mutex);
+pqi_ofa_ctrl_unquiesce	drivers/scsi/smartpqi/smartpqi_init.c:104	__releases(&ctrl_info->lun_reset_mutex) __releases(&ctrl_info->scan_mutex);
+pqi_ofa_memory_alloc_worker	drivers/scsi/smartpqi/smartpqi_init.c:3731	__acquires(&alloc_work_to_ctrl_info(work)->ofa_mutex)
+pqi_ofa_quiesce_worker	drivers/scsi/smartpqi/smartpqi_init.c:3746	__acquires(&quiesce_work_to_ctrl_info(work)->scan_mutex) __acquires(&quiesce_work_to_ctrl_info(work)->lun_reset_mutex)
+pqi_resume_or_restore	drivers/scsi/smartpqi/smartpqi_init.c:9734	__cond_releases(0, &TO_CTRL_INFO(dev)->lun_reset_mutex) __cond_releases(0, &TO_CTRL_INFO(dev)->scan_mutex)
+pqi_suspend	drivers/scsi/smartpqi/smartpqi_init.c:9727	__acquires(&TO_CTRL_INFO(dev)->scan_mutex) __acquires(&TO_CTRL_INFO(dev)->lun_reset_mutex)
+pqi_suspend_or_freeze	drivers/scsi/smartpqi/smartpqi_init.c:9692	__acquires(&TO_CTRL_INFO(dev)->scan_mutex) __acquires(&TO_CTRL_INFO(dev)->lun_reset_mutex)
+pqi_thaw	drivers/scsi/smartpqi/smartpqi_init.c:9766	__cond_releases(0, &TO_CTRL_INFO(dev)->lun_reset_mutex) __cond_releases(0, &TO_CTRL_INFO(dev)->scan_mutex)
+prb_clear_blk_fill_status	net/packet/af_packet.c:1005	__releases(&pkc->blk_fill_in_prog_lock)
+prb_fill_curr_block	net/packet/af_packet.c:1060	__acquires(&pkc->blk_fill_in_prog_lock)
+prepare_lock_switch	kernel/sched/core.c:5316	__releases(__rq_lockp(rq)) __acquires(__rq_lockp(this_rq()))
+prepare_report_consumer	kernel/kcsan/report.c:610	__cond_acquires(true, &report_lock)
+proc_key_users_start	security/keys/proc.c:275	__acquires(key_user_lock)
+proc_key_users_stop	security/keys/proc.c:298	__releases(key_user_lock)
+proc_keys_start	security/keys/proc.c:113	__acquires(key_serial_lock)
+proc_keys_stop	security/keys/proc.c:148	__releases(key_serial_lock)
+process_one_work	kernel/workqueue.c:3386	__releases(&pool->lock) __acquires(&pool->lock)
+proto_seq_start	net/core/sock.c:4432	__acquires(proto_list_mutex)
+proto_seq_stop	net/core/sock.c:4444	__releases(proto_list_mutex)
+proxy_reacquire_rq_lock	kernel/sched/core.c:6976	__acquires(__rq_lockp(rq))
+proxy_release_rq_lock	kernel/sched/core.c:6956	__releases(__rq_lockp(rq))
+ps2_do_sendbyte	drivers/input/serio/libps2.c:46	__releases(&ps2dev->serio->lock) __acquires(&ps2dev->serio->lock)
+pscsi_create_type_disk	drivers/target/target_core_pscsi.c:351	__releases(&sh->host_lock)
+pscsi_create_type_nondisk	drivers/target/target_core_pscsi.c:396	__releases(&sh->host_lock)
+ptrace_stop	kernel/signal.c:2429	__releases(&current->sighand->siglock) __acquires(&current->sighand->siglock)
+ptype_seq_start	net/core/net-procfs.c:223	__acquires(RCU)
+ptype_seq_stop	net/core/net-procfs.c:288	__releases(RCU)
+put_hash_bucket	kernel/dma/debug.c:270	__releases(&bucket->lock)
+pvrdma_lock_cqs	drivers/infiniband/hw/vmw_pvrdma/pvrdma_qp.c:69	__acquires(scq->cq_lock) __acquires(rcq->cq_lock)
+pvrdma_unlock_cqs	drivers/infiniband/hw/vmw_pvrdma/pvrdma_qp.c:88	__releases(scq->cq_lock) __releases(rcq->cq_lock)
+pwrdm_lock	arch/arm/mach-omap2/powerdomain.c:391	__acquires(&pwrdm->_lock)
+pwrdm_unlock	arch/arm/mach-omap2/powerdomain.c:403	__releases(&pwrdm->_lock)
+qcuefi_acquire	drivers/firmware/qcom/qcom_qseecom_uefisecapp.c:713	__acquires(__qcuefi_lock)
+qcuefi_release	drivers/firmware/qcom/qcom_qseecom_uefisecapp.c:724	__releases(__qcuefi_lock)
+qla2x00_abort_srb	drivers/scsi/qla2xxx/qla_os.c:1782	__releases(qp->qp_lock_ptr) __acquires(qp->qp_lock_ptr)
+queue_limits_cancel_update	include/linux/blkdev.h:1122	__releases(&q->limits_lock)
+queue_limits_commit_update	include/linux/blkdev.h:1108	__releases(&q->limits_lock);
+queue_limits_commit_update_frozen	include/linux/blkdev.h:1106	__releases(&q->limits_lock);
+queue_limits_start_update	include/linux/blkdev.h:1100	__acquires(&q->limits_lock)
+queue_requeue_list_start	block/blk-mq-debugfs.c:25	__acquires(&TO_REQUEST_QUEUE(m)->requeue_lock)
+queue_requeue_list_stop	block/blk-mq-debugfs.c:41	__releases(&TO_REQUEST_QUEUE(m)->requeue_lock)
+r8a66597_check_syssts	drivers/usb/host/r8a66597-hcd.c:1012	__releases(r8a66597->lock) __acquires(r8a66597->lock)
+r8a66597_endpoint_disable	drivers/usb/host/r8a66597-hcd.c:1979	__acquires(r8a66597->lock) __releases(r8a66597->lock)
+r8a66597_urb_done	drivers/usb/host/r8a66597-hcd.c:814	__releases(r8a66597->lock) __acquires(r8a66597->lock)
+r8a66597_usb_disconnect	drivers/usb/gadget/udc/r8a66597-udc.c:83	__releases(r8a66597->lock) __acquires(r8a66597->lock)
+r_start	kernel/resource.c:96	__acquires(resource_lock)
+r_stop	kernel/resource.c:121	__releases(resource_lock)
+raw_seq_start	net/ipv4/raw.c:1020	__acquires(&h->lock)
+raw_seq_stop	net/ipv4/raw.c:1042	__releases(&h->lock)
+raw_spin_rq_lock	kernel/sched/sched.h:1739	__acquires(__rq_lockp(rq))
+raw_spin_rq_lock_irq	kernel/sched/sched.h:1751	__acquires(__rq_lockp(rq))
+raw_spin_rq_lock_nested	kernel/sched/sched.h:1733	__acquires(__rq_lockp(rq));
+raw_spin_rq_trylock	kernel/sched/sched.h:1736	__cond_acquires(true, __rq_lockp(rq));
+raw_spin_rq_unlock	kernel/sched/sched.h:1745	__releases(__rq_lockp(rq))
+raw_spin_rq_unlock_irq	kernel/sched/sched.h:1758	__releases(__rq_lockp(rq))
+raw_spin_rq_unlock_irqrestore	kernel/sched/sched.h:1776	__releases(__rq_lockp(rq))
+raw_spin_unlock_irq_wake	include/linux/sched/wake_q.h:81	__releases(lock)
+raw_spin_unlock_irqrestore_wake	include/linux/sched/wake_q.h:94	__releases(lock)
+raw_spin_unlock_wake	include/linux/sched/wake_q.h:69	__releases(lock)
+rcu_initiate_boost	kernel/rcu/tree_plugin.h:1284	__releases(rnp->lock)
+rcu_nocb_bypass_lock	kernel/rcu/tree_nocb.h:93	__acquires(&rdp->nocb_bypass_lock)
+rcu_nocb_bypass_unlock	kernel/rcu/tree_nocb.h:120	__releases(&rdp->nocb_bypass_lock)
+rcu_preempt_ctxt_queue	kernel/rcu/tree_plugin.h:161	__releases(rnp->lock) /* But leaves rrupts disabled. */
+rcu_print_task_stall	kernel/rcu/tree_stall.h:349	__releases(rnp->lock)
+rcu_read_lock	include/linux/rcupdate.h:845	__acquires_shared(RCU)
+rcu_read_lock_bh	include/linux/rcupdate.h:900	__acquires_shared(RCU) __acquires_shared(RCU_BH)
+rcu_read_lock_dont_migrate	include/linux/rcupdate.h:987	__acquires_shared(RCU)
+rcu_read_lock_sched	include/linux/rcupdate.h:942	__acquires_shared(RCU) __acquires_shared(RCU_SCHED)
+rcu_read_lock_sched_notrace	include/linux/rcupdate.h:954	__acquires_shared(RCU) __acquires_shared(RCU_SCHED)
+rcu_read_unlock	include/linux/rcupdate.h:876	__releases_shared(RCU)
+rcu_read_unlock_bh	include/linux/rcupdate.h:916	__releases_shared(RCU) __releases_shared(RCU_BH)
+rcu_read_unlock_migrate	include/linux/rcupdate.h:995	__releases_shared(RCU)
+rcu_read_unlock_sched	include/linux/rcupdate.h:967	__releases_shared(RCU) __releases_shared(RCU_SCHED)
+rcu_read_unlock_sched_notrace	include/linux/rcupdate.h:979	__releases_shared(RCU) __releases_shared(RCU_SCHED)
+rcu_report_exp_cpu_mult	kernel/rcu/tree_exp.h:241	__releases(rnp->lock)
+rcu_report_qs_rnp	kernel/rcu/tree.c:2374	__releases(rnp->lock)
+rcu_report_qs_rsp	kernel/rcu/tree.c:2349	__releases(rcu_get_root()->lock)
+rcu_report_unblock_qs_rnp	kernel/rcu/tree.c:2438	__releases(rnp->lock)
+rcu_scale_read_lock	kernel/rcu/rcuscale.c:168	__acquires(RCU)
+rcu_scale_read_unlock	kernel/rcu/rcuscale.c:174	__releases(RCU)
+read_lock	include/linux/rwlock_rt.h:36	__acquires_shared(rwlock)
+read_lock_bh	include/linux/rwlock_rt.h:42	__acquires_shared(rwlock)
+read_lock_irq	include/linux/rwlock_rt.h:49	__acquires_shared(rwlock)
+read_seqbegin	include/linux/seqlock.h:836	__acquires_shared(sl) __no_context_analysis
+read_seqbegin_or_lock	include/linux/seqlock.h:1147	__acquires_shared(lock) __no_context_analysis
+read_seqbegin_or_lock_irqsave	include/linux/seqlock.h:1205	__acquires_shared(lock) __no_context_analysis
+read_seqlock_excl	include/linux/seqlock.h:1012	__acquires_shared(sl) __no_context_analysis
+read_seqlock_excl_bh	include/linux/seqlock.h:1037	__acquires_shared(sl) __no_context_analysis
+read_seqlock_excl_irq	include/linux/seqlock.h:1063	__acquires_shared(sl) __no_context_analysis
+read_seqretry	include/linux/seqlock.h:853	__releases_shared(sl) __no_context_analysis
+read_sequnlock_excl	include/linux/seqlock.h:1022	__releases_shared(sl) __no_context_analysis
+read_sequnlock_excl_bh	include/linux/seqlock.h:1048	__releases_shared(sl) __no_context_analysis
+read_sequnlock_excl_irq	include/linux/seqlock.h:1074	__releases_shared(sl) __no_context_analysis
+read_sequnlock_excl_irqrestore	include/linux/seqlock.h:1110	__releases_shared(sl) __no_context_analysis
+read_unlock	include/linux/rwlock_rt.h:64	__releases_shared(rwlock)
+read_unlock_bh	include/linux/rwlock_rt.h:70	__releases_shared(rwlock)
+read_unlock_irq	include/linux/rwlock_rt.h:77	__releases_shared(rwlock)
+read_unlock_irqrestore	include/linux/rwlock_rt.h:84	__releases_shared(rwlock)
+recent_seq_start	net/netfilter/xt_recent.c:481	__acquires(recent_lock)
+recent_seq_stop	net/netfilter/xt_recent.c:514	__releases(recent_lock)
+recv_resync_read	drivers/block/drbd/drbd_receiver.c:1877	__releases(local)
+refcount_dec_and_lock	include/linux/refcount.h:482	__cond_acquires(true, lock);
+refcount_dec_and_lock_irqsave	include/linux/refcount.h:485	__cond_acquires(true, lock);
+refcount_dec_and_mutex_lock	include/linux/refcount.h:481	__cond_acquires(true, lock); extern __must_check bool refcount_dec_and_lock(refcount_t *r, spinlock_t *lock) __cond_acquires(true, lock);
+referring_call_exists	fs/nfs/callback_proc.c:482	__releases(lock) __acquires(lock)
+regmap_lock_raw_spinlock	drivers/base/regmap/regmap.c:473	__acquires(&map->raw_spinlock)
+regmap_lock_spinlock	drivers/base/regmap/regmap.c:456	__acquires(&map->spinlock)
+regmap_unlock_raw_spinlock	drivers/base/regmap/regmap.c:483	__releases(&map->raw_spinlock)
+regmap_unlock_spinlock	drivers/base/regmap/regmap.c:466	__releases(&map->spinlock)
+release_extent_buffer	fs/btrfs/extent_io.c:4012	__releases(&eb->refs_lock)
+release_inode	security/landlock/fs.c:61	__releases(object->lock)
+release_report	kernel/kcsan/report.c:503	__releases(&report_lock)
+rhashtable_walk_start	include/linux/rhashtable.h:244	__acquires_shared(RCU)
+rhashtable_walk_start_check	include/linux/rhashtable.h:241	__acquires_shared(RCU);
+rhashtable_walk_stop	include/linux/rhashtable.h:251	__releases_shared(RCU);
+rht_assign_unlock	include/linux/rhashtable.h:421	__releases(__bitlock(0, bkt))
+rht_lock	include/linux/rhashtable.h:337	__acquires(__bitlock(0, bkt))
+rht_lock_nested	include/linux/rhashtable.h:325	__acquires(__bitlock(0, bucket))
+rht_unlock	include/linux/rhashtable.h:345	__releases(__bitlock(0, bkt))
+rpm_resume	drivers/base/power/runtime.c:791	__releases(&dev->power.lock) __acquires(&dev->power.lock)
+rpm_suspend	drivers/base/power/runtime.c:588	__releases(&dev->power.lock) __acquires(&dev->power.lock)
+rq_lock	kernel/sched/sched.h:2077	__acquires(__rq_lockp(rq))
+rq_lock_irq	kernel/sched/sched.h:2070	__acquires(__rq_lockp(rq))
+rq_lock_irqsave	kernel/sched/sched.h:2063	__acquires(__rq_lockp(rq))
+rq_unlock	kernel/sched/sched.h:2098	__releases(__rq_lockp(rq))
+rq_unlock_irq	kernel/sched/sched.h:2091	__releases(__rq_lockp(rq))
+rq_unlock_irqrestore	kernel/sched/sched.h:2084	__releases(__rq_lockp(rq))
+rt_mutex_lock	include/linux/rtmutex.h:125	__acquires(lock);
+rt_mutex_lock_interruptible	include/linux/rtmutex.h:131	__cond_acquires(0, lock);
+rt_mutex_lock_killable	include/linux/rtmutex.h:133	__cond_acquires(0, lock);
+rt_mutex_lock_nested	include/linux/rtmutex.h:114	__acquires(lock);
+rt_mutex_slowlock_block	kernel/locking/rtmutex.c:1631	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
+rt_mutex_trylock	include/linux/rtmutex.h:135	__cond_acquires(true, lock);
+rt_mutex_unlock	include/linux/rtmutex.h:138	__releases(lock);
+rt_read_lock	include/linux/rwlock_rt.h:27	__acquires_shared(rwlock); extern int rt_read_trylock(rwlock_t *rwlock) __cond_acquires_shared(true, rwlock); extern void rt_read_unlock(rwlock_t *rwlock) __releases_shared(rwlock); extern void rt_write_lock(rwlock_t *rwlock) __acquires(rwlock); extern void rt_write_lock_nested(rwlock_t *rwlock, int subclass) __acquires(rwlock); | __acquires(RCU)
+rt_read_trylock	include/linux/rwlock_rt.h:28	__cond_acquires_shared(true, rwlock); extern void rt_read_unlock(rwlock_t *rwlock) __releases_shared(rwlock); extern void rt_write_lock(rwlock_t *rwlock) __acquires(rwlock); extern void rt_write_lock_nested(rwlock_t *rwlock, int subclass) __acquires(rwlock); extern int rt_write_trylock(rwlock_t *rwlock) __cond_acquires(true, rwlock);
+rt_read_unlock	include/linux/rwlock_rt.h:29	__releases_shared(rwlock); extern void rt_write_lock(rwlock_t *rwlock) __acquires(rwlock); extern void rt_write_lock_nested(rwlock_t *rwlock, int subclass) __acquires(rwlock); extern int rt_write_trylock(rwlock_t *rwlock) __cond_acquires(true, rwlock); extern void rt_write_unlock(rwlock_t *rwlock) __releases(rwlock); | __releases(RCU)
+rt_spin_lock	include/linux/spinlock_rt.h:34	__acquires(lock); extern void rt_spin_lock_nested(spinlock_t *lock, int subclass) __acquires(lock); extern void rt_spin_lock_nest_lock(spinlock_t *lock, struct lockdep_map *nest_lock) __acquires(lock); extern void rt_spin_unlock(spinlock_t *lock) __releases(lock); | __acquires(RCU)
+rt_spin_lock_nest_lock	include/linux/spinlock_rt.h:36	__acquires(lock); extern void rt_spin_unlock(spinlock_t *lock) __releases(lock);
+rt_spin_lock_nested	include/linux/spinlock_rt.h:35	__acquires(lock); extern void rt_spin_lock_nest_lock(spinlock_t *lock, struct lockdep_map *nest_lock) __acquires(lock); extern void rt_spin_unlock(spinlock_t *lock) __releases(lock);
+rt_spin_trylock	include/linux/spinlock_rt.h:40	__cond_acquires(true, lock);
+rt_spin_trylock_bh	include/linux/spinlock_rt.h:39	__cond_acquires(true, lock); extern int rt_spin_trylock(spinlock_t *lock) __cond_acquires(true, lock);
+rt_spin_unlock	include/linux/spinlock_rt.h:37	__releases(lock); | __releases(RCU)
+rt_write_lock	include/linux/rwlock_rt.h:30	__acquires(rwlock); extern void rt_write_lock_nested(rwlock_t *rwlock, int subclass) __acquires(rwlock); extern int rt_write_trylock(rwlock_t *rwlock) __cond_acquires(true, rwlock); extern void rt_write_unlock(rwlock_t *rwlock) __releases(rwlock); | __acquires(RCU)
+rt_write_lock_nested	include/linux/rwlock_rt.h:31	__acquires(rwlock); extern int rt_write_trylock(rwlock_t *rwlock) __cond_acquires(true, rwlock); extern void rt_write_unlock(rwlock_t *rwlock) __releases(rwlock); | __acquires(RCU)
+rt_write_trylock	include/linux/rwlock_rt.h:32	__cond_acquires(true, rwlock); extern void rt_write_unlock(rwlock_t *rwlock) __releases(rwlock);
+rt_write_unlock	include/linux/rwlock_rt.h:33	__releases(rwlock); | __releases(RCU)
+rtlock_slowlock_locked	kernel/locking/rtmutex.c:1858	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
+rtw89_wait_for_cond_eval	drivers/net/wireless/realtek/rtw89/core.h:9550	__releases(rtw89_wait);
+rtw89_wait_for_cond_prep	drivers/net/wireless/realtek/rtw89/core.h:9547	__acquires(rtw89_wait);
+run_queue	fs/gfs2/glock.c:722	__releases(&gl->gl_lockref.lock) __acquires(&gl->gl_lockref.lock)
+rwsem_del_wake_waiter	kernel/locking/rwsem.c:600	__releases(&sem->wait_lock)
+rxrpc_bundle_seq_start	net/rxrpc/proc.c:207	__acquires(rxnet->conn_lock)
+rxrpc_bundle_seq_stop	net/rxrpc/proc.c:224	__releases(rxnet->conn_lock)
+rxrpc_call_seq_start	net/rxrpc/proc.c:32	__acquires(rcu)
+rxrpc_call_seq_stop	net/rxrpc/proc.c:48	__releases(rcu)
+rxrpc_connection_seq_start	net/rxrpc/proc.c:120	__acquires(rxnet->conn_lock)
+rxrpc_connection_seq_stop	net/rxrpc/proc.c:137	__releases(rxnet->conn_lock)
+rxrpc_local_seq_start	net/rxrpc/proc.c:432	__acquires(rcu)
+rxrpc_local_seq_stop	net/rxrpc/proc.c:460	__releases(rcu)
+rxrpc_new_client_call	net/rxrpc/ar-internal.h:1085	__releases(&rx->sk.sk_lock) __acquires(&call->user_mutex);
+rxrpc_new_client_call_for_sendmsg	net/rxrpc/sendmsg.c:613	__releases(&rx->sk.sk_lock) __acquires(&call->user_mutex)
+rxrpc_peer_seq_start	net/rxrpc/proc.c:317	__acquires(rcu)
+rxrpc_peer_seq_stop	net/rxrpc/proc.c:389	__releases(rcu)
+rxrpc_send_data	net/rxrpc/sendmsg.c:324	__releases(&call->user_mutex)
+sbitmap_queue_show	block/kyber-iosched.c:900	__acquires(&KYBER_HCTX_DATA(HCTX_FROM_SEQ_FILE(m))->lock) \
+sched_core_lock	kernel/sched/core.c:437	__acquires(&runqueues.__lock) /* overapproximation */
+sched_core_unlock	kernel/sched/core.c:449	__releases(&runqueues.__lock) /* overapproximation */
+schedule_tail	kernel/sched/core.c:5529	__releases(__rq_lockp(this_rq()))
+scomp_unlock_scratch	crypto/scompress.c:161	__releases(&scratch->lock)
+sctp_err_finish	net/sctp/input.c:543	__releases(&((__sk)->sk_lock.slock))
+sctp_transport_walk_start	net/sctp/socket.c:5370	__acquires(RCU)
+sctp_transport_walk_stop	net/sctp/socket.c:5377	__releases(RCU)
+sdeb_data_lock	drivers/scsi/scsi_debug.c:4180	__acquires(&sip->macc_data_lck)
+sdeb_data_read_lock	drivers/scsi/scsi_debug.c:4095	__acquires_shared(&sip->macc_data_lck)
+sdeb_data_read_unlock	drivers/scsi/scsi_debug.c:4104	__releases_shared(&sip->macc_data_lck)
+sdeb_data_sector_lock	drivers/scsi/scsi_debug.c:4207	__acquires(&sip->macc_sector_lck)
+sdeb_data_sector_read_lock	drivers/scsi/scsi_debug.c:4131	__acquires_shared(&sip->macc_sector_lck)
+sdeb_data_sector_read_unlock	drivers/scsi/scsi_debug.c:4140	__releases_shared(&sip->macc_sector_lck)
+sdeb_data_sector_unlock	drivers/scsi/scsi_debug.c:4220	__releases(&sip->macc_sector_lck)
+sdeb_data_sector_write_lock	drivers/scsi/scsi_debug.c:4149	__acquires(&sip->macc_sector_lck)
+sdeb_data_sector_write_unlock	drivers/scsi/scsi_debug.c:4158	__releases(&sip->macc_sector_lck)
+sdeb_data_unlock	drivers/scsi/scsi_debug.c:4193	__releases(&sip->macc_data_lck)
+sdeb_data_write_lock	drivers/scsi/scsi_debug.c:4113	__acquires(&sip->macc_data_lck)
+sdeb_data_write_unlock	drivers/scsi/scsi_debug.c:4122	__releases(&sip->macc_data_lck)
+sdeb_meta_read_lock	drivers/scsi/scsi_debug.c:4233	__acquires_shared(&sip->macc_meta_lck)
+sdeb_meta_read_unlock	drivers/scsi/scsi_debug.c:4250	__releases_shared(&sip->macc_meta_lck)
+sdeb_meta_write_lock	drivers/scsi/scsi_debug.c:4267	__acquires(&sip->macc_meta_lck)
+sdeb_meta_write_unlock	drivers/scsi/scsi_debug.c:4284	__releases(&sip->macc_meta_lck)
+sdeb_read_lock	drivers/scsi/scsi_debug.c:4055	__acquires_shared(lock)
+sdeb_read_unlock	drivers/scsi/scsi_debug.c:4065	__releases_shared(lock)
+sdeb_write_lock	drivers/scsi/scsi_debug.c:4075	__acquires(lock)
+sdeb_write_unlock	drivers/scsi/scsi_debug.c:4085	__releases(lock)
+sdhci_send_command_retry	drivers/mmc/host/sdhci.c:1759	__releases(host->lock) __acquires(host->lock)
+sdhci_uhs2_send_command_retry	drivers/mmc/host/sdhci-uhs2.c:735	__releases(host->lock) __acquires(host->lock)
+seq_list_next	block/kyber-iosched.c:919	__releases(&KYBER_HCTX_DATA(HCTX_FROM_SEQ_FILE(m))->lock) \ | __releases(&TO_CTX(m)->lock) \ | __releases(&DD_DATA_FROM_RQ(RQ_FROM_SEQ_FILE(m))->lock) \
+seq_start	net/netfilter/nfnetlink_log.c:1111	__acquires(rcu) | __acquires(nfnl_queue_pernet(seq_file_net(s))->instances_lock)
+seq_stop	net/netfilter/nfnetlink_log.c:1124	__releases(rcu) | __releases(nfnl_queue_pernet(seq_file_net(s))->instances_lock)
+service_level_start	arch/s390/kernel/sysinfo.c:328	__acquires_shared(service_level_sem)
+service_level_stop	arch/s390/kernel/sysinfo.c:340	__releases_shared(service_level_sem)
+service_zero_data_request	drivers/usb/musb/musb_gadget_ep0.c:206	__releases(musb->lock) __acquires(musb->lock)
+setup_received_irq	drivers/usb/gadget/udc/fsl_udc_core.c:1392	__releases(udc->lock) __acquires(udc->lock)
+shutdown	drivers/usb/gadget/udc/snps_udc_core.c:1960	__releases(dev->lock) __acquires(dev->lock)
+sidtab_freeze_begin	security/selinux/ss/sidtab.h:131	__acquires(&s->lock);
+sidtab_freeze_end	security/selinux/ss/sidtab.h:133	__releases(&s->lock);
+sigaltstack_lock	kernel/signal.c:4457	__acquires(&current->sighand->siglock)
+sigaltstack_unlock	kernel/signal.c:4463	__releases(&current->sighand->siglock)
+smb2_close_cached_fid	fs/smb/client/cached_dir.c:466	__releases(&cfid->cfids->cfid_list_lock)
+sock_hash_seq_start	net/core/sock_map.c:1364	__acquires(rcu)
+sock_hash_seq_stop	net/core/sock_map.c:1410	__releases(rcu)
+sock_map_seq_start	net/core/sock_map.c:750	__acquires(rcu)
+sock_map_seq_stop	net/core/sock_map.c:797	__releases(rcu)
+sock_map_sk_acquire	net/core/sock_map.c:119	__acquires(&sk->sk_lock.slock)
+sock_map_sk_release	net/core/sock_map.c:126	__releases(&sk->sk_lock.slock)
+softleaf_entry_wait_on_locked	include/linux/migrate.h:70	__releases(ptl);
+spin_lock	include/linux/spinlock.h:346	__acquires(lock) __no_context_analysis
+spin_lock_bh	include/linux/spinlock.h:352	__acquires(lock) __no_context_analysis
+spin_lock_irq	include/linux/spinlock.h:376	__acquires(lock) __no_context_analysis
+spin_lock_irq_disable	include/linux/spinlock.h:382	__acquires(lock) __no_context_analysis
+spin_trylock	include/linux/spinlock.h:358	__cond_acquires(true, lock) __no_context_analysis
+spin_trylock_bh	include/linux/spinlock.h:430	__cond_acquires(true, lock) __no_context_analysis
+spin_trylock_irq	include/linux/spinlock.h:436	__cond_acquires(true, lock) __no_context_analysis
+spin_trylock_irq_disable	include/linux/spinlock.h:449	__cond_acquires(true, lock) __no_context_analysis
+spin_unlock	include/linux/spinlock.h:400	__releases(lock) __no_context_analysis
+spin_unlock_bh	include/linux/spinlock.h:406	__releases(lock) __no_context_analysis
+spin_unlock_irq	include/linux/spinlock.h:412	__releases(lock) __no_context_analysis
+spin_unlock_irq_enable	include/linux/spinlock.h:418	__releases(lock) __no_context_analysis
+spin_unlock_irqrestore	include/linux/spinlock.h:424	__releases(lock) __no_context_analysis
+srcu_down_read	include/linux/srcu.h:577	__acquires_shared(ssp)
+srcu_down_read_fast	include/linux/srcu.h:512	__acquires_shared(ssp)
+srcu_read_lock	include/linux/srcu.h:359	__acquires_shared(ssp)
+srcu_read_lock_atomic	include/linux/srcu.h:386	__acquires_shared(ssp)
+srcu_read_lock_fast	include/linux/srcu.h:434	__acquires_shared(ssp) __acquires_shared(ssp)
+srcu_read_lock_fast_notrace	include/linux/srcu.h:491	__acquires_shared(ssp)
+srcu_read_lock_fast_updown	include/linux/srcu.h:475	__acquires_shared(ssp)
+srcu_read_lock_nmisafe	include/linux/srcu.h:532	__acquires_shared(ssp)
+srcu_read_lock_notrace	include/linux/srcu.h:545	__acquires_shared(ssp)
+srcu_read_unlock	include/linux/srcu.h:592	__releases_shared(ssp)
+srcu_read_unlock_atomic	include/linux/srcu.h:606	__releases_shared(ssp)
+srcu_read_unlock_fast	include/linux/srcu.h:625	__releases_shared(ssp)
+srcu_read_unlock_fast_notrace	include/linux/srcu.h:655	__releases_shared(ssp)
+srcu_read_unlock_fast_updown	include/linux/srcu.h:641	__releases_shared(ssp)
+srcu_read_unlock_nmisafe	include/linux/srcu.h:686	__releases_shared(ssp)
+srcu_read_unlock_notrace	include/linux/srcu.h:696	__releases_shared(ssp)
+srcu_scale_read_lock	kernel/rcu/rcuscale.c:210	__acquires(srcu_ctlp)
+srcu_scale_read_unlock	kernel/rcu/rcuscale.c:215	__releases(srcu_ctlp)
+srcu_up_read	include/linux/srcu.h:711	__releases_shared(ssp)
+srcu_up_read_fast	include/linux/srcu.h:670	__releases_shared(ssp)
+st_common_ioctl	drivers/scsi/st.c:3576	__releases(&STp->lock)
+sta_info_insert_finish	net/mac80211/sta_info.c:920	__acquires(RCU)
+sta_info_insert_rcu	net/mac80211/sta_info.c:1035	__acquires(RCU) | __acquires(RCU);
+sta_show	drivers/net/wireless/ath/wil6210/debugfs.c:1598	__acquires(&p->tid_rx_lock) __releases(&p->tid_rx_lock)
+starfive_wdt_lock	drivers/watchdog/starfive-wdt.c:215	__releases(&wdt->lock)
+starfive_wdt_unlock	drivers/watchdog/starfive-wdt.c:208	__acquires(&wdt->lock)
+states_start	fs/nfsd/nfs4state.c:3293	__acquires(&clp->cl_lock)
+states_stop	fs/nfsd/nfs4state.c:3319	__releases(&clp->cl_lock)
+suspend_rh	drivers/usb/host/uhci-hcd.c:289	__releases(uhci->lock) __acquires(uhci->lock)
+switchtec_dma_prep_desc	drivers/dma/switchtec_dma.c:619	__acquires(swdma_chan->submit_lock)
+switchtec_dma_prep_memcpy	drivers/dma/switchtec_dma.c:683	__acquires(swdma_chan->submit_lock)
+switchtec_dma_tx_submit	drivers/dma/switchtec_dma.c:701	__releases(swdma_chan->submit_lock)
+synchronize_rcu	include/linux/srcu.h:106	__releases_shared(ssp);
+system_ctlreg_lock	arch/s390/kernel/ctlreg.c:24	__acquires(&system_ctl_lock)
+system_ctlreg_unlock	arch/s390/kernel/ctlreg.c:30	__releases(&system_ctl_lock)
+taprio_dump_class_stats	net/sched/sch_taprio.c:2516	__releases(d->lock) __acquires(d->lock)
+task_lock	include/linux/sched/task.h:217	__acquires(&p->alloc_lock)
+task_rq_unlock	kernel/sched/sched.h:2044	__releases(__rq_lockp(rq), &p->pi_lock)
+task_unlock	include/linux/sched/task.h:223	__releases(&p->alloc_lock)
+tasks_start	net/sunrpc/debugfs.c:43	__acquires(&clnt->cl_lock)
+tasks_stop	net/sunrpc/debugfs.c:73	__releases(&clnt->cl_lock)
+tcp_child_process	net/ipv4/tcp_minisocks.c:1000	__releases(&((child)->sk_lock.slock))
+tg3_chip_reset	drivers/net/ethernet/broadcom/tg3.c:9163	__releases(tp->lock) __acquires(tp->lock)
+tg3_irq_quiesce	drivers/net/ethernet/broadcom/tg3.c:7494	__releases(tp->lock) __acquires(tp->lock)
+tg3_restart_hw	drivers/net/ethernet/broadcom/tg3.c:11251	__releases(tp->lock) __acquires(tp->lock) __releases(tp->dev->lock) __acquires(tp->dev->lock)
+timer_lock_remote_bases	kernel/time/timer.c:2101	__acquires(timer_bases[BASE_LOCAL]->lock) __acquires(timer_bases[BASE_GLOBAL]->lock)
+timer_sync_wait_running	kernel/time/timer.c:1519	__releases(&base->lock) __releases(&base->expiry_lock) __acquires(&base->expiry_lock) __acquires(&base->lock)
+timer_unlock_remote_bases	kernel/time/timer.c:2082	__releases(timer_bases[BASE_LOCAL]->lock) __releases(timer_bases[BASE_GLOBAL]->lock)
+tipc_node_read_lock	net/tipc/node.c:373	__acquires(n->lock)
+tipc_node_read_unlock	net/tipc/node.c:379	__releases(n->lock)
+tipc_node_write_lock	net/tipc/node.c:385	__acquires(n->lock)
+tipc_node_write_unlock	net/tipc/node.c:397	__releases(n->lock)
+tipc_node_write_unlock_fast	net/tipc/node.c:391	__releases(n->lock)
+tomoyo_read_lock	security/tomoyo/common.h:1110	__acquires_shared(&tomoyo_ss)
+tomoyo_read_unlock	security/tomoyo/common.h:1123	__releases_shared(&tomoyo_ss)
+torture_lock_spin_write_unlock_irq	kernel/locking/locktorture.c:296	__releases(torture_spinlock)
+torture_mutex_lock	kernel/locking/locktorture.c:552	__acquires(torture_mutex)
+torture_mutex_unlock	kernel/locking/locktorture.c:568	__releases(torture_mutex)
+torture_percpu_rwsem_down_read	kernel/locking/locktorture.c:867	__acquires(pcpu_rwsem)
+torture_percpu_rwsem_down_write	kernel/locking/locktorture.c:854	__acquires(pcpu_rwsem)
+torture_percpu_rwsem_up_read	kernel/locking/locktorture.c:874	__releases(pcpu_rwsem)
+torture_percpu_rwsem_up_write	kernel/locking/locktorture.c:861	__releases(pcpu_rwsem)
+torture_raw_spin_lock_write_lock	kernel/locking/locktorture.c:315	__acquires(torture_raw_spinlock)
+torture_raw_spin_lock_write_lock_irq	kernel/locking/locktorture.c:339	__acquires(torture_raw_spinlock)
+torture_raw_spin_lock_write_unlock	kernel/locking/locktorture.c:322	__releases(torture_raw_spinlock)
+torture_raw_spin_lock_write_unlock_irq	kernel/locking/locktorture.c:349	__releases(torture_raw_spinlock)
+torture_rtmutex_lock	kernel/locking/locktorture.c:720	__acquires(torture_rtmutex)
+torture_rtmutex_unlock	kernel/locking/locktorture.c:744	__releases(torture_rtmutex)
+torture_rwlock_read_lock	kernel/locking/locktorture.c:448	__acquires(torture_rwlock)
+torture_rwlock_read_lock_irq	kernel/locking/locktorture.c:501	__acquires(torture_rwlock)
+torture_rwlock_read_unlock	kernel/locking/locktorture.c:468	__releases(torture_rwlock)
+torture_rwlock_read_unlock_irq	kernel/locking/locktorture.c:511	__releases(torture_rwlock)
+torture_rwlock_write_lock	kernel/locking/locktorture.c:422	__acquires(torture_rwlock)
+torture_rwlock_write_lock_irq	kernel/locking/locktorture.c:485	__acquires(torture_rwlock)
+torture_rwlock_write_unlock	kernel/locking/locktorture.c:442	__releases(torture_rwlock)
+torture_rwlock_write_unlock_irq	kernel/locking/locktorture.c:495	__releases(torture_rwlock)
+torture_rwsem_down_read	kernel/locking/locktorture.c:806	__acquires(torture_rwsem)
+torture_rwsem_down_write	kernel/locking/locktorture.c:784	__acquires(torture_rwsem)
+torture_rwsem_up_read	kernel/locking/locktorture.c:824	__releases(torture_rwsem)
+torture_rwsem_up_write	kernel/locking/locktorture.c:800	__releases(torture_rwsem)
+torture_spin_lock_write_lock	kernel/locking/locktorture.c:243	__acquires(torture_spinlock)
+torture_spin_lock_write_lock_irq	kernel/locking/locktorture.c:286	__acquires(torture_spinlock)
+torture_spin_lock_write_unlock	kernel/locking/locktorture.c:269	__releases(torture_spinlock)
+torture_ww_mutex_lock	kernel/locking/locktorture.c:625	__acquires(torture_ww_mutex_0) __acquires(torture_ww_mutex_1) __acquires(torture_ww_mutex_2)
+torture_ww_mutex_unlock	kernel/locking/locktorture.c:669	__releases(torture_ww_mutex_0) __releases(torture_ww_mutex_1) __releases(torture_ww_mutex_2)
+transfer_complete	drivers/usb/gadget/udc/m66592-udc.c:707	__releases(m66592->lock) __acquires(m66592->lock) | __releases(r8a66597->lock) __acquires(r8a66597->lock)
+try_nonblocking_invalidate	fs/ceph/caps.c:2095	__releases(ci->i_ceph_lock) __acquires(ci->i_ceph_lock)
+tscm_hwdep_read_locked	sound/firewire/tascam/tascam-hwdep.c:20	__releases(&tscm->lock)
+tscm_hwdep_read_queue	sound/firewire/tascam/tascam-hwdep.c:40	__releases(&tscm->lock)
+udc_control_out_isr	drivers/usb/gadget/udc/snps_udc_core.c:2424	__releases(dev->lock) __acquires(dev->lock)
+udc_dev_isr	drivers/usb/gadget/udc/snps_udc_core.c:2740	__releases(dev->lock) __acquires(dev->lock)
+ufs_debugfs_get_user_access	drivers/ufs/core/ufs-debugfs.c:71	__cond_acquires(0, ufs_debugfs)
+ufs_debugfs_put_user_access	drivers/ufs/core/ufs-debugfs.c:90	__releases(ufs_debugfs)
+ufshcd_clock_scaling_prepare	drivers/ufs/core/ufshcd.c:1454	__cond_acquires(0, &hba->host->scan_mutex) __cond_acquires(0, &hba->wb_mutex) __cond_acquires(0, &hba->clk_scaling_lock)
+ufshcd_clock_scaling_unprepare	drivers/ufs/core/ufshcd.c:1486	__releases(&hba->clk_scaling_lock) __releases(&hba->wb_mutex) __releases(&hba->host->scan_mutex)
+ufshcd_dev_man_lock	drivers/ufs/core/ufshcd.c:3349	__acquires(&hba->dev_cmd.lock) __acquires_shared(&hba->clk_scaling_lock)
+ufshcd_dev_man_unlock	drivers/ufs/core/ufshcd.c:3358	__releases_shared(&hba->clk_scaling_lock) __releases(&hba->dev_cmd.lock)
+ufshcd_pause_command_processing	drivers/ufs/core/ufshcd.c:1357	__cond_acquires(0, &hba->host->scan_mutex) __cond_acquires(0, &hba->clk_scaling_lock)
+ufshcd_resume_command_processing	drivers/ufs/core/ufshcd.c:1383	__releases(&hba->clk_scaling_lock) __releases(&hba->host->scan_mutex)
+uhci_giveback_urb	drivers/usb/host/uhci-q.c:1518	__releases(uhci->lock) __acquires(uhci->lock)
+unloaded_tainted_modules_seq_start	kernel/module/tracking.c:68	__acquires(rcu)
+unloaded_tainted_modules_seq_stop	kernel/module/tracking.c:80	__releases(rcu)
+unlock_all_device_hash_locks_irq	drivers/md/raid5.c:114	__releases(&conf->device_lock)
+unlock_device_hash_lock	drivers/md/raid5.c:97	__releases(&conf->device_lock)
+unlock_hrtimer_base	kernel/time/hrtimer.c:1041	__releases(&timer->base->cpu_base->lock)
+unlock_map	drivers/nvdimm/btt.c:1104	__releases(&arena->map_locks[idx].lock)
+unlock_ovpn	drivers/net/ovpn/peer.c:27	__releases(&ovpn->lock)
+unlock_rt_mutex_safe	kernel/locking/rtmutex.c:272	__releases(lock->wait_lock)
+unlock_sock_fast	include/net/sock.h:1770	__releases(&sk->sk_lock.slock)
+unlock_task_sighand	include/linux/sched/signal.h:785	__releases(&task->sighand->siglock)
+unlock_two_stripes	drivers/md/raid5.c:898	__releases(&sh1->stripe_lock) __releases(&sh2->stripe_lock)
+unlock_wait_lock	kernel/locking/ww_mutex.h:105	__releases(&lock->wait_lock) | __releases(&lock->rtmutex.wait_lock)
+up_read	include/linux/rwsem.h:252	__releases_shared(sem);
+up_read_non_owner	include/linux/rwsem.h:323	__releases_shared(sem);
+up_write	include/linux/rwsem.h:257	__releases(sem);
+usb_lock_port	drivers/usb/core/hub.c:3268	__acquires(&port_dev->status_lock)
+usb_unlock_port	drivers/usb/core/hub.c:3275	__releases(&port_dev->status_lock)
+vcc_seq_start	net/atm/proc.c:115	__acquires(vcc_sklist_lock)
+vcc_seq_stop	net/atm/proc.c:126	__releases(vcc_sklist_lock)
+vgic_queue_irq_unlock	arch/arm64/kvm/vgic/vgic.c:433	__releases(&irq->irq_lock) | __releases(&irq->irq_lock);
+vgic_v5_ppi_queue_irq_unlock	arch/arm64/kvm/vgic/vgic-v5.c:931	__releases(&irq->irq_lock)
+vgic_v5_spi_queue_irq_unlock	arch/arm64/kvm/vgic/vgic-v5.c:1136	__releases(&irq->irq_lock)
+vkms_crtc_atomic_begin	drivers/gpu/drm/vkms/vkms_crtc.c:163	__acquires(&vkms_output->lock)
+vkms_crtc_atomic_flush	drivers/gpu/drm/vkms/vkms_crtc.c:175	__releases(&vkms_output->lock)
+vlan_seq_start	net/8021q/vlanproc.c:181	__acquires(rcu)
+vlan_seq_stop	net/8021q/vlanproc.c:197	__releases(rcu)
+void	security/landlock/object.h:26	__releases(object->lock); | __releases(&bdev->bd_holder_lock);
+vrf_map_lock	drivers/net/vrf.c:211	__acquires(&vmap->vmap_lock)
+vrf_map_unlock	drivers/net/vrf.c:216	__releases(&vmap->vmap_lock)
+wait_attach_done_lock	kernel/cgroup/cpuset.c:378	__acquires(&cpuset_mutex)
+wait_for_matching_downcall	fs/orangefs/waitqueue.c:23	__acquires(op->lock);
+wait_for_rtrs_disconnection	drivers/block/rnbd/rnbd-clt.c:834	__releases(&sess_lock) __acquires(&sess_lock)
+wait_permit	drivers/md/dm-vdo/data-vio.c:940	__releases(&limiter->pool->lock)
+wait_transaction_locked	fs/jbd2/transaction.c:139	__releases(journal->j_state_lock)
+wait_transaction_switching	fs/jbd2/transaction.c:162	__releases(journal->j_state_lock)
+wake_futex_pi	kernel/futex/pi.c:684	__releases(&pi_state->pi_mutex.wait_lock)
+wakeup_rh	drivers/usb/host/uhci-hcd.c:411	__releases(uhci->lock) __acquires(uhci->lock)
+wbc_attach_and_unlock_inode	fs/fs-writeback.c:842	__releases(&inode->i_lock)
+wil_addba_rx_request	drivers/net/wireless/ath/wil6210/rx_reorder.c:301	__acquires(&sta->tid_rx_lock) __releases(&sta->tid_rx_lock)
+wil_disconnect_cid_complete	drivers/net/wireless/ath/wil6210/main.c:244	__acquires(&sta->tid_rx_lock) __releases(&sta->tid_rx_lock)
+wil_rx_reorder	drivers/net/wireless/ath/wil6210/rx_reorder.c:83	__acquires(&sta->tid_rx_lock) __releases(&sta->tid_rx_lock)
+wil_tx_latency_debugfs_show	drivers/net/wireless/ath/wil6210/debugfs.c:1707	__acquires(&p->tid_rx_lock) __releases(&p->tid_rx_lock)
+wiphy_lock	include/net/cfg80211.h:6972	__acquires(&wiphy->mtx)
+wiphy_unlock	include/net/cfg80211.h:6983	__releases(&wiphy->mtx)
+wmi_evt_delba	drivers/net/wireless/ath/wil6210/wmi.c:1315	__acquires(&sta->tid_rx_lock) __releases(&sta->tid_rx_lock)
+wp_page_reuse	mm/memory.c:3984	__releases(vmf->ptl)
+wp_page_shared	mm/memory.c:4300	__releases(vmf->ptl)
+wq_sleep	ipc/mqueue.c:717	__releases(&info->lock)
+write_lock	include/linux/rwlock_rt.h:90	__acquires(rwlock)
+write_lock_bh	include/linux/rwlock_rt.h:106	__acquires(rwlock)
+write_lock_irq	include/linux/rwlock_rt.h:113	__acquires(rwlock)
+write_lock_nested	include/linux/rwlock_rt.h:97	__acquires(rwlock)
+write_seqlock	include/linux/seqlock.h:878	__acquires(sl) __no_context_analysis
+write_seqlock_bh	include/linux/seqlock.h:906	__acquires(sl) __no_context_analysis
+write_seqlock_irq	include/linux/seqlock.h:935	__acquires(sl) __no_context_analysis
+write_sequnlock	include/linux/seqlock.h:892	__releases(sl) __no_context_analysis
+write_sequnlock_bh	include/linux/seqlock.h:921	__releases(sl) __no_context_analysis
+write_sequnlock_irq	include/linux/seqlock.h:949	__releases(sl) __no_context_analysis
+write_sequnlock_irqrestore	include/linux/seqlock.h:989	__releases(sl) __no_context_analysis
+write_unlock	include/linux/rwlock_rt.h:136	__releases(rwlock)
+write_unlock_bh	include/linux/rwlock_rt.h:142	__releases(rwlock)
+write_unlock_irq	include/linux/rwlock_rt.h:149	__releases(rwlock)
+write_unlock_irqrestore	include/linux/rwlock_rt.h:156	__releases(rwlock)
+ws16c48_handle_post_irq	drivers/gpio/gpio-ws16c48.c:124	__releases(&ws16c48gpio->lock)
+ws16c48_handle_pre_irq	drivers/gpio/gpio-ws16c48.c:114	__acquires(&ws16c48gpio->lock)
+ww_acquire_fini	include/linux/ww_mutex.h:202	__releases(ctx) __no_context_analysis
+ww_acquire_init	include/linux/ww_mutex.h:145	__acquires(ctx) __no_context_analysis
+ww_mutex_deadlock_injection	kernel/locking/mutex.c:920	__cond_releases(nonzero, lock)
+ww_mutex_lock	include/linux/ww_mutex.h:253	__cond_acquires(0, lock) __must_hold(ctx);
+ww_mutex_lock_interruptible	include/linux/ww_mutex.h:287	__cond_acquires(0, lock) __must_hold(ctx);
+ww_mutex_lock_slow	include/linux/ww_mutex.h:314	__acquires(lock) __must_hold(ctx) __no_context_analysis
+ww_mutex_lock_slow_interruptible	include/linux/ww_mutex.h:352	__cond_acquires(0, lock) __must_hold(ctx)
+ww_mutex_trylock	include/linux/ww_mutex.h:364	__cond_acquires(true, lock) __must_hold(ctx);
+ww_mutex_unlock	include/linux/ww_mutex.h:360	__releases(lock);
+x25_seq_forward_start	net/x25/x25_proc.c:113	__acquires(x25_forward_list_lock)
+x25_seq_forward_stop	net/x25/x25_proc.c:125	__releases(x25_forward_list_lock)
+x25_seq_route_start	net/x25/x25_proc.c:26	__acquires(x25_route_list_lock)
+x25_seq_route_stop	net/x25/x25_proc.c:38	__releases(x25_route_list_lock)
+x25_seq_socket_start	net/x25/x25_proc.c:61	__acquires(x25_list_lock)
+x25_seq_socket_stop	net/x25/x25_proc.c:73	__releases(x25_list_lock)
+xe_guc_ct_lock	drivers/gpu/drm/xe/xe_guc_ct.h:106	__acquires(&ct->lock)
+xe_guc_ct_unlock	drivers/gpu/drm/xe/xe_guc_ct.h:121	__releases(&ct->lock)
+xe_hw_engine_group_get_mode	drivers/gpu/drm/xe/xe_hw_engine_group.c:423	__acquires(&group->mode_sem)
+xe_hw_engine_group_put	drivers/gpu/drm/xe/xe_hw_engine_group.c:467	__releases(&group->mode_sem)
+xfs_ail_update_finish	fs/xfs/xfs_trans_priv.h:102	__releases(ailp->ail_lock);
+xfs_extent_busy_update_extent	fs/xfs/xfs_extent_busy.c:164	__releases(&xg->xg_busy_extents->eb_lock) __acquires(&xg->xg_busy_extents->eb_lock)
+xfs_iget_cache_hit	fs/xfs/xfs_icache.c:501	__releases_shared(RCU)
+xfs_inode_item_push	fs/xfs/xfs_inode_item.c:749	__releases(&lip->li_ailp->ail_lock) __acquires(&lip->li_ailp->ail_lock)
+xfs_mru_cache_done	fs/xfs/xfs_mru_cache.c:538	__releases(mru->lock)
+xfs_qm_dquot_isolate	fs/xfs/xfs_qm.c:417	__releases(&lru->lock) __acquires(&lru->lock)
+xfs_qm_dquot_logitem_push	fs/xfs/xfs_dquot_item.c:122	__releases(&lip->li_ailp->ail_lock) __acquires(&lip->li_ailp->ail_lock)
+xfs_trans_ail_update	fs/xfs/xfs_trans_priv.h:92	__releases(ailp->ail_lock)
+xfs_trans_ail_update_bulk	fs/xfs/xfs_trans_priv.h:75	__releases(ailp->ail_lock);
+xfs_try_open_zone	fs/xfs/xfs_zone_alloc.c:510	__releases(&mp->m_zone_info->zi_open_zones_lock) __acquires(&mp->m_zone_info->zi_open_zones_lock)
+xhci_dbc_giveback	drivers/usb/host/xhci-dbgcap.c:174	__releases(&dbc->lock) __acquires(&dbc->lock)
+xhci_get_port_status	drivers/usb/host/xhci-hub.c:1137	__releases(&xhci->lock) __acquires(&xhci->lock)
+xlog_cil_push_background	fs/xfs/xfs_log_cil.c:1634	__releases_shared(&log->l_cilp->xc_ctx_lock)
+xlog_force_and_check_iclog	fs/xfs/xfs_log.c:2836	__releases(&log->l_icloglock) __acquires(&log->l_icloglock)
+xlog_force_iclog	fs/xfs/xfs_log.c:753	__releases(&log->l_icloglock) __acquires(&log->l_icloglock)
+xlog_grant_head_wait	fs/xfs/xfs_log.c:199	__releases(&head->lock) __acquires(&head->lock)
+xlog_state_do_iclog_callbacks	fs/xfs/xfs_log.c:2482	__releases(&log->l_icloglock) __acquires(&log->l_icloglock)
+xlog_state_release_iclog	fs/xfs/xfs_log.c:475	__releases(&log->l_icloglock) __acquires(&log->l_icloglock)
+xlog_state_shutdown_callbacks	fs/xfs/xfs_log.c:425	__releases(&log->l_icloglock) __acquires(&log->l_icloglock)
+xlog_wait	fs/xfs/xfs_log_priv.h:599	__releases(lock)
+xlog_wait_on_iclog	fs/xfs/xfs_log.c:790	__releases(log->l_icloglock) | __releases(log->l_icloglock);
+z_erofs_get_gbuf	fs/erofs/zutil.c:37	__acquires(gbuf->lock)
+z_erofs_put_gbuf	fs/erofs/zutil.c:55	__releases(gbuf->lock)
+zpci_bus_release	arch/s390/pci/pci_bus.c:217	__releases(&zbus_list_lock)
+zpci_release_device	arch/s390/pci/pci.c:979	__releases(&zpci_list_lock)

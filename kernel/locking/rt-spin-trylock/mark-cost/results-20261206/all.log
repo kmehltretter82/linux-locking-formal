@@ -1,0 +1,81 @@
+=== STEP bash /home/kmehltretter/p3/harness/vm_setup.sh 2026-12-06T18:36:31Z ===
+crw-rw-rw- 1 root kvm 10, 232 Dec  6 18:31 /dev/kvm
+src-v74rc5: fe6ff8d5d675c01793b9f051d16055dd4aa75244 Linux 7.4-rc5
+src-slab94fa: 94fa741f6811adb21ed611c31ba5d1fe24435eca Merge branch 'slab/for-7.5/kmalloc_nolock' into slab/for-next
+=== SETUP_DONE ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh patch 2026-12-06T18:36:38Z ===
+pi_lock   include/linux/sched.h              calls   6 guards 0
+pi_lock   kernel/freezer.c                   calls   2 guards 0
+pi_lock   kernel/futex/core.c                calls  10 guards 2
+pi_lock   kernel/futex/pi.c                  calls  11 guards 0
+pi_lock   kernel/kthread.c                   calls   0 guards 2
+pi_lock   kernel/locking/rtmutex.c           calls  21 guards 1
+pi_lock   kernel/locking/rtmutex_api.c       calls   3 guards 0
+pi_lock   kernel/rcu/rcutorture.c            calls   4 guards 0
+pi_lock   kernel/sched/core.c                calls  18 guards 6
+pi_lock   kernel/sched/core_sched.c          calls   2 guards 0
+pi_lock   kernel/sched/deadline.c            calls   3 guards 0
+pi_lock   kernel/sched/ext/idle.c            calls   2 guards 0
+pi_lock   kernel/sched/sched.h               calls   1 guards 0
+pi_lock   kernel/sched/syscalls.c            calls   0 guards 2
+pi_lock   kernel/task_work.c                 calls   4 guards 0
+pi_lock   kernel/trace/trace_osnoise.c       calls   4 guards 0
+wait_lock kernel/futex/core.c                calls   3 guards 0
+wait_lock kernel/futex/pi.c                  calls  14 guards 0
+wait_lock kernel/locking/rtmutex.c           calls  26 guards 0
+wait_lock kernel/locking/rtmutex_api.c       calls   8 guards 0
+wait_lock kernel/locking/rwbase_rt.c         calls  13 guards 0
+wait_lock kernel/locking/ww_mutex.h          calls   2 guards 0
+=== MARK_PATCH_APPLIED ===
+PATCH_SAME_AS_COMMITTED
+1e7f8e1a1bf888290eeaf8ec35498b2758445b9434b356d9694cda4a88946a85  /home/kmehltretter/p3/results/p3.6/nolock-mark.patch
+=== P3_6_PREPARED patch ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh qemu 2026-12-06T18:36:41Z ===
+=== BUILT v74rc5mark-lockdep 7.4.0-rc5-rt-lockdep-v74rc5mark-dirty ===
+config-qemu-lockdep DIFFERS
+=== BUILT v74rc5mark-prod 7.4.0-rc5-rt-prod-v74rc5mark-dirty ===
+config-qemu-prod DIFFERS
+=== P3_6_PREPARED qemu ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh tools 2026-12-06T18:43:57Z ===
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+=== PERF_BUILT perf version 7.4.rc5.gfe6ff8d5d675 ===
+=== P3_6_PREPARED tools ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh host 2026-12-06T18:44:22Z ===
+.config:11713:warning: symbol value 'm' invalid for MULTIPLEXER
+FAILED: CONFIG_GVE missing
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh host 2026-12-06T18:48:17Z ===
+.config:11713:warning: symbol value 'm' invalid for MULTIPLEXER
+=== START host-nrt-base 2026-12-06T18:48:45Z ===
+=== BUILT host-nrt-base 7.4.0-rc5-p36-nrt-base 2026-12-06T18:55:12Z ===
+=== START host-nrt-mark 2026-12-06T18:55:16Z ===
+=== BUILT host-nrt-mark 7.4.0-rc5-p36-nrt-mark 2026-12-06T19:00:51Z ===
+=== START host-rt-base 2026-12-06T19:00:55Z ===
+=== BUILT host-rt-base 7.4.0-rc5-p36-rt-base 2026-12-06T19:06:24Z ===
+=== START host-rt-mark 2026-12-06T19:06:28Z ===
+=== BUILT host-rt-mark 7.4.0-rc5-p36-rt-mark 2026-12-06T19:12:04Z ===
+=== P3_6_PREPARED host ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_functional.sh cfg10 2026-12-06T19:12:04Z ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=sched-switch accel=kvm runs=3 pass=3 hang=0 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=prod mode=sched-switch accel=kvm runs=24 pass=24 hang=0 circular_lockdep=0 ===
+=== P3_6_FUNCTIONAL_DONE cfg10 ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_functional.sh offcpu 2026-12-06T19:18:08Z ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=perf-offcpu accel=kvm runs=3 pass=3 hang=0 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=prod mode=perf-offcpu accel=kvm runs=24 pass=24 hang=0 circular_lockdep=0 ===
+=== P3_6_FUNCTIONAL_DONE offcpu ===
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh chain 2026-12-06T19:36:39Z ===
+grep: /boot/grub/grub.cfg: Permission denied
+FAILED: no grub entry for 7.0.0-1021-gcp
+=== STEP bash /home/kmehltretter/p3/harness/mark-cost/vm_p3_6_prepare.sh chain 2026-12-06T19:38:01Z ===
+Created symlink /etc/systemd/system/multi-user.target.wants/p36-step.service → /etc/systemd/system/p36-step.service.
+=== CHAIN_READY 12 boots ===
+=== P3_6_PREPARED chain ===
+=== START_CHAIN 2026-12-06T19:38:07Z ===

@@ -1,0 +1,170 @@
+function	address	insn	under_lock
+common_startup_64	ffffffff81242ae1	call *0x1e23799(%rip)        # ffffffff83066280 <initial_code>	no
+ibt_selftest	ffffffff8124cb87	jmp *%rax	maybe
+wakeup_long64	ffffffff812795aa	jmp *%rax	no
+asm_acpi_mp_play_dead	ffffffff8127b020	jmp *%rdi	maybe
+machine_kexec	ffffffff8128a79c	call ffffffff8204f360 <__pi___x86_indirect_thunk_r11>	maybe
+__efi_call	ffffffff812a8833	call ffffffff8204f2e0 <__pi___x86_indirect_thunk_rdi>	maybe
+restore_image	ffffffff8201015a	jmp *%rcx	maybe
+core_restore_code	ffffffff820101a9	jmp *%r8	no
+__x86_indirect_thunk_array	ffffffff8204f200	call ffffffff8204f206 <__x86_indirect_thunk_array+0x6>	no
+__pi___x86_indirect_thunk_rcx	ffffffff8204f220	call ffffffff8204f226 <__pi___x86_indirect_thunk_rcx+0x6>	no
+__pi___x86_indirect_thunk_rdx	ffffffff8204f240	call ffffffff8204f246 <__pi___x86_indirect_thunk_rdx+0x6>	no
+__pi___x86_indirect_thunk_rbx	ffffffff8204f260	call ffffffff8204f266 <__pi___x86_indirect_thunk_rbx+0x6>	no
+__pi___x86_indirect_thunk_rsp	ffffffff8204f280	call ffffffff8204f286 <__pi___x86_indirect_thunk_rsp+0x6>	no
+__pi___x86_indirect_thunk_rbp	ffffffff8204f2a0	call ffffffff8204f2a6 <__pi___x86_indirect_thunk_rbp+0x6>	no
+__pi___x86_indirect_thunk_rsi	ffffffff8204f2c0	call ffffffff8204f2c6 <__pi___x86_indirect_thunk_rsi+0x6>	no
+__pi___x86_indirect_thunk_rdi	ffffffff8204f2e0	call ffffffff8204f2e6 <__pi___x86_indirect_thunk_rdi+0x6>	no
+__pi___x86_indirect_thunk_r8	ffffffff8204f300	call ffffffff8204f306 <__pi___x86_indirect_thunk_r8+0x6>	no
+__pi___x86_indirect_thunk_r9	ffffffff8204f320	call ffffffff8204f326 <__pi___x86_indirect_thunk_r9+0x6>	no
+__pi___x86_indirect_thunk_r10	ffffffff8204f340	call ffffffff8204f346 <__pi___x86_indirect_thunk_r10+0x6>	no
+__pi___x86_indirect_thunk_r11	ffffffff8204f360	call ffffffff8204f366 <__pi___x86_indirect_thunk_r11+0x6>	no
+__pi___x86_indirect_thunk_r12	ffffffff8204f380	call ffffffff8204f386 <__pi___x86_indirect_thunk_r12+0x6>	no
+__pi___x86_indirect_thunk_r13	ffffffff8204f3a0	call ffffffff8204f3a6 <__pi___x86_indirect_thunk_r13+0x6>	no
+__pi___x86_indirect_thunk_r14	ffffffff8204f3c0	call ffffffff8204f3c6 <__pi___x86_indirect_thunk_r14+0x6>	no
+__pi___x86_indirect_thunk_r15	ffffffff8204f3e0	call ffffffff8204f3e6 <__pi___x86_indirect_thunk_r15+0x6>	no
+__x86_indirect_call_thunk_array	ffffffff8204f409	call ffffffff8204f40f <__x86_indirect_call_thunk_array+0xf>	no
+__x86_indirect_call_thunk_rcx	ffffffff8204f429	call ffffffff8204f42f <__x86_indirect_call_thunk_rcx+0xf>	no
+__x86_indirect_call_thunk_rdx	ffffffff8204f449	call ffffffff8204f44f <__x86_indirect_call_thunk_rdx+0xf>	no
+__x86_indirect_call_thunk_rbx	ffffffff8204f469	call ffffffff8204f46f <__x86_indirect_call_thunk_rbx+0xf>	no
+__x86_indirect_call_thunk_rsp	ffffffff8204f489	call ffffffff8204f48f <__x86_indirect_call_thunk_rsp+0xf>	no
+__x86_indirect_call_thunk_rbp	ffffffff8204f4a9	call ffffffff8204f4af <__x86_indirect_call_thunk_rbp+0xf>	no
+__x86_indirect_call_thunk_rsi	ffffffff8204f4c9	call ffffffff8204f4cf <__x86_indirect_call_thunk_rsi+0xf>	no
+__x86_indirect_call_thunk_rdi	ffffffff8204f4e9	call ffffffff8204f4ef <__x86_indirect_call_thunk_rdi+0xf>	no
+__x86_indirect_call_thunk_r8	ffffffff8204f509	call ffffffff8204f50f <__x86_indirect_call_thunk_r8+0xf>	no
+__x86_indirect_call_thunk_r9	ffffffff8204f529	call ffffffff8204f52f <__x86_indirect_call_thunk_r9+0xf>	no
+__x86_indirect_call_thunk_r10	ffffffff8204f549	call ffffffff8204f54f <__x86_indirect_call_thunk_r10+0xf>	no
+__x86_indirect_call_thunk_r11	ffffffff8204f569	call ffffffff8204f56f <__x86_indirect_call_thunk_r11+0xf>	no
+__x86_indirect_call_thunk_r12	ffffffff8204f589	call ffffffff8204f58f <__x86_indirect_call_thunk_r12+0xf>	no
+__x86_indirect_call_thunk_r13	ffffffff8204f5a9	call ffffffff8204f5af <__x86_indirect_call_thunk_r13+0xf>	no
+__x86_indirect_call_thunk_r14	ffffffff8204f5c9	call ffffffff8204f5cf <__x86_indirect_call_thunk_r14+0xf>	no
+__x86_indirect_call_thunk_r15	ffffffff8204f5e9	call ffffffff8204f5ef <__x86_indirect_call_thunk_r15+0xf>	no
+__x86_indirect_its_thunk_array	ffffffff8204f820	jmp *%rax	no
+__x86_indirect_its_thunk_rcx	ffffffff8204f860	jmp *%rcx	no
+__x86_indirect_its_thunk_rdx	ffffffff8204f8a0	jmp *%rdx	no
+__x86_indirect_its_thunk_rbx	ffffffff8204f8e0	jmp *%rbx	no
+__x86_indirect_its_thunk_rsp	ffffffff8204f920	jmp *%rsp	no
+__x86_indirect_its_thunk_rbp	ffffffff8204f960	jmp *%rbp	no
+__x86_indirect_its_thunk_rsi	ffffffff8204f9a0	jmp *%rsi	no
+__x86_indirect_its_thunk_rdi	ffffffff8204f9e0	jmp *%rdi	no
+__x86_indirect_its_thunk_r8	ffffffff8204fa20	jmp *%r8	no
+__x86_indirect_its_thunk_r9	ffffffff8204fa60	jmp *%r9	no
+__x86_indirect_its_thunk_r10	ffffffff8204faa0	jmp *%r10	no
+__x86_indirect_its_thunk_r11	ffffffff8204fae0	jmp *%r11	no
+__x86_indirect_its_thunk_r12	ffffffff8204fb20	jmp *%r12	no
+__x86_indirect_its_thunk_r13	ffffffff8204fb60	jmp *%r13	no
+__x86_indirect_its_thunk_r14	ffffffff8204fba0	jmp *%r14	no
+__x86_indirect_its_thunk_r15	ffffffff8204fbe0	jmp *%r15	no
+relocate_kernel	ffffffff83094e77	jmp *%rsi	no
+identity_mapped	ffffffff83094f2a	call *%rdx	no
+pr_nybble	ffffffff83095074	jmp *%rsi	no
+pr_qword	ffffffff8309508a	jmp *%rsi	no
+exc_handler	ffffffff83095121	call *%rsi	no
+exc_handler	ffffffff83095125	call *%rsi	no
+exc_handler	ffffffff83095129	call *%rsi	no
+exc_handler	ffffffff8309512d	call *%rsi	no
+exc_handler	ffffffff8309513b	call *%rsi	no
+exc_handler	ffffffff8309513f	call *%rsi	no
+exc_handler	ffffffff83095143	call *%rsi	no
+exc_handler	ffffffff83095147	call *%rsi	no
+exc_handler	ffffffff83095155	call *%rsi	no
+exc_handler	ffffffff83095159	call *%rsi	no
+exc_handler	ffffffff8309515d	call *%rsi	no
+exc_handler	ffffffff83095161	call *%rsi	no
+exc_handler	ffffffff8309516f	call *%rsi	no
+exc_handler	ffffffff83095173	call *%rsi	no
+exc_handler	ffffffff83095177	call *%rsi	no
+exc_handler	ffffffff8309517b	call *%rsi	no
+exc_handler	ffffffff83095189	call *%rsi	no
+exc_handler	ffffffff8309518d	call *%rsi	no
+exc_handler	ffffffff83095191	call *%rsi	no
+exc_handler	ffffffff83095195	call *%rsi	no
+exc_handler	ffffffff830951a3	call *%rsi	no
+exc_handler	ffffffff830951a7	call *%rsi	no
+exc_handler	ffffffff830951ab	call *%rsi	no
+exc_handler	ffffffff830951af	call *%rsi	no
+exc_handler	ffffffff830951bd	call *%rsi	no
+exc_handler	ffffffff830951c1	call *%rsi	no
+exc_handler	ffffffff830951c5	call *%rsi	no
+exc_handler	ffffffff830951c9	call *%rsi	no
+exc_handler	ffffffff830951d7	call *%rsi	no
+exc_handler	ffffffff830951db	call *%rsi	no
+exc_handler	ffffffff830951df	call *%rsi	no
+exc_handler	ffffffff830951e3	call *%rsi	no
+exc_handler	ffffffff830951f1	call *%rsi	no
+exc_handler	ffffffff830951f5	call *%rsi	no
+exc_handler	ffffffff830951f9	call *%rsi	no
+exc_handler	ffffffff830951fd	call *%rsi	no
+exc_handler	ffffffff8309520a	call *%rsi	no
+exc_handler	ffffffff8309520e	call *%rsi	no
+exc_handler	ffffffff83095212	call *%rsi	no
+exc_handler	ffffffff83095216	call *%rsi	no
+exc_handler	ffffffff83095222	call *%rsi	no
+exc_handler	ffffffff83095226	call *%rsi	no
+exc_handler	ffffffff8309522a	call *%rsi	no
+exc_handler	ffffffff8309522e	call *%rsi	no
+exc_handler	ffffffff8309523a	call *%rsi	no
+exc_handler	ffffffff8309523e	call *%rsi	no
+exc_handler	ffffffff83095242	call *%rsi	no
+exc_handler	ffffffff83095246	call *%rsi	no
+exc_handler	ffffffff83095252	call *%rsi	no
+exc_handler	ffffffff83095256	call *%rsi	no
+exc_handler	ffffffff8309525a	call *%rsi	no
+exc_handler	ffffffff8309525e	call *%rsi	no
+exc_handler	ffffffff8309526a	call *%rsi	no
+exc_handler	ffffffff8309526e	call *%rsi	no
+exc_handler	ffffffff83095272	call *%rsi	no
+exc_handler	ffffffff83095276	call *%rsi	no
+exc_handler	ffffffff83095282	call *%rsi	no
+exc_handler	ffffffff83095286	call *%rsi	no
+exc_handler	ffffffff8309528a	call *%rsi	no
+exc_handler	ffffffff8309528e	call *%rsi	no
+exc_handler	ffffffff8309529a	call *%rsi	no
+exc_handler	ffffffff8309529e	call *%rsi	no
+exc_handler	ffffffff830952a2	call *%rsi	no
+exc_handler	ffffffff830952a6	call *%rsi	no
+exc_handler	ffffffff830952b2	call *%rsi	no
+exc_handler	ffffffff830952b6	call *%rsi	no
+exc_handler	ffffffff830952ba	call *%rsi	no
+exc_handler	ffffffff830952be	call *%rsi	no
+exc_handler	ffffffff830952ca	call *%rsi	no
+exc_handler	ffffffff830952ce	call *%rsi	no
+exc_handler	ffffffff830952d2	call *%rsi	no
+exc_handler	ffffffff830952d6	call *%rsi	no
+exc_handler	ffffffff830952e2	call *%rsi	no
+exc_handler	ffffffff830952e6	call *%rsi	no
+exc_handler	ffffffff830952ea	call *%rsi	no
+exc_handler	ffffffff830952ee	call *%rsi	no
+startup_64	ffffffff830d614e	jmp *0x169cfc(%rip)        # ffffffff8323fe50 <zx_arch_events_map+0x70>	no
+.altinstr_replacement	ffffffff833d1adc	jmp *%rax	no
+.altinstr_replacement	ffffffff833d1adf	jmp *%rax	no
+.altinstr_replacement	ffffffff833d1ae4	jmp *%rcx	no
+.altinstr_replacement	ffffffff833d1ae7	jmp *%rcx	no
+.altinstr_replacement	ffffffff833d1aec	jmp *%rdx	no
+.altinstr_replacement	ffffffff833d1aef	jmp *%rdx	no
+.altinstr_replacement	ffffffff833d1af4	jmp *%rbx	no
+.altinstr_replacement	ffffffff833d1af7	jmp *%rbx	no
+.altinstr_replacement	ffffffff833d1afc	jmp *%rsp	no
+.altinstr_replacement	ffffffff833d1aff	jmp *%rsp	no
+.altinstr_replacement	ffffffff833d1b04	jmp *%rbp	no
+.altinstr_replacement	ffffffff833d1b07	jmp *%rbp	no
+.altinstr_replacement	ffffffff833d1b0c	jmp *%rsi	no
+.altinstr_replacement	ffffffff833d1b0f	jmp *%rsi	no
+.altinstr_replacement	ffffffff833d1b14	jmp *%rdi	no
+.altinstr_replacement	ffffffff833d1b17	jmp *%rdi	no
+.altinstr_replacement	ffffffff833d1b1c	jmp *%r8	no
+.altinstr_replacement	ffffffff833d1b20	jmp *%r8	no
+.altinstr_replacement	ffffffff833d1b26	jmp *%r9	no
+.altinstr_replacement	ffffffff833d1b2a	jmp *%r9	no
+.altinstr_replacement	ffffffff833d1b30	jmp *%r10	no
+.altinstr_replacement	ffffffff833d1b34	jmp *%r10	no
+.altinstr_replacement	ffffffff833d1b3a	jmp *%r11	no
+.altinstr_replacement	ffffffff833d1b3e	jmp *%r11	no
+.altinstr_replacement	ffffffff833d1b44	jmp *%r12	no
+.altinstr_replacement	ffffffff833d1b48	jmp *%r12	no
+.altinstr_replacement	ffffffff833d1b4e	jmp *%r13	no
+.altinstr_replacement	ffffffff833d1b52	jmp *%r13	no
+.altinstr_replacement	ffffffff833d1b58	jmp *%r14	no
+.altinstr_replacement	ffffffff833d1b5c	jmp *%r14	no
+.altinstr_replacement	ffffffff833d1b62	jmp *%r15	no
+.altinstr_replacement	ffffffff833d1b66	jmp *%r15	no

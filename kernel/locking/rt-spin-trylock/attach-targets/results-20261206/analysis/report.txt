@@ -1,0 +1,17 @@
+functions: 114982; with __cfi_ hash: 44673; distinct hashes: 14296
+call sites: {'direct': 224723, 'tail': 346, 'kcfi': 10664, 'static': 4150, 'unresolved': 169, 'pv_ops': 19}
+jump-label entries: 5976
+mark increments: 225 in 147 functions; decrements: 354 in 179; other updates: []
+functions that can reach a mark update: 38855; summary rounds: 38884; never return: 214
+lock helpers: 15 annotated or found, 13 with a non-zero summary; found without annotation: []
+unannotated functions assumed balanced although the analysis gives other values: 21
+entered with the count possibly > 0 (fentry): 42983; without going through a BPF program: 42669
+core tier (no kCFI type class but sched_class methods, hrtimer callbacks, tracepoint probes): 9988; without going through a BPF program: 4543; of these without the call sites of assumed-balanced functions the analysis gives positive values: 4540
+returning with it possibly > 0 (fexit): 42818
+bpf node callees: 1290 (helpers by hash 0x9e4709a9: 274)
+address-taken functions: 41599; with a kCFI hash: 22268 of 44673
+static_call_update sites: trampolines with tracked updates 34, untracked 46, sites with unknown trampoline outside tracepoint.c: []; untyped NULL-default trampolines resolved by their source field: 41, to every address-taken function: []
+pv_ops slots stored in code: 1; untracked: 0
+unresolved indirect calls: 169, in functions that may run under the lock: 5
+tracepoints called under the lock: 1136 (without a BPF program: 1135); core tier: 281 (without a BPF program: 211; and without unconfirmed sites: 211)
+available_filter_functions (distinct names): 42939; on the fentry list: 34719 (without a BPF program: 34462); fexit list: 34597; core tier: 7457 (without a BPF program: 3139; and without unconfirmed sites: 3136)

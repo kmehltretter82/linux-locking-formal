@@ -1,0 +1,565 @@
+No EFI environment detected.
+early console in extract_kernel
+input_data: 0x00000000028e52c4
+input_len: 0x0000000000c61d44
+output: 0x0000000001000000
+output_len: 0x0000000002500d54
+kernel_total_size: 0x0000000002302000
+needed_size: 0x0000000002600000
+trampoline_32bit: 0x0000000000000000
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+Decompressing Linux... Parsing ELF... No relocation needed... done.
+Booting the kernel (entry_offset: 0x0000000001ee5310).
+Poking KASLR using RDRAND RDTSC...
+[    0.000000] Linux version 7.4.0-rc5-rt-prod-v74rc5mark-dirty (build@vm) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_RT Sun Dec  6 18:43:29 UTC 2026
+[    0.000000] Command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr rdinit=/init panic=-1 repro_mode=perf-offcpu repro_iters=10000 repro_dur=120
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000003ffdefff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000003ffdf000-0x000000003fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000040000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000feffbfff]
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000ff000000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] printk: legacy bootconsole [earlyser0] enabled
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 3.0.0 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] last_pfn = 0x3ffdf max_arch_pfn = 0x400000000
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000001] kvm-clock: using sched offset of 494375054 cycles
+[    0.000002] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000005] tsc: Detected 2799.998 MHz processor
+[    0.001139] last_pfn = 0x3ffdf max_arch_pfn = 0x400000000
+[    0.001522] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.001537] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.006958] found SMP MP-table at [mem 0x000f5480-0x000f548f]
+[    0.006974] Using GB pages for direct mapping
+[    0.007115] RAMDISK: [mem 0x3f84a000-0x3ffcffff]
+[    0.007162] ACPI: Early table checksum verification disabled
+[    0.007166] ACPI: RSDP 0x00000000000F52C0 000014 (v00 BOCHS )
+[    0.007194] ACPI: RSDT 0x000000003FFE2425 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007200] ACPI: FACP 0x000000003FFE2205 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007205] ACPI: DSDT 0x000000003FFE0040 0021C5 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007208] ACPI: FACS 0x000000003FFE0000 000040
+[    0.007210] ACPI: APIC 0x000000003FFE22F9 000090 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007213] ACPI: HPET 0x000000003FFE2389 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007215] ACPI: MCFG 0x000000003FFE23C1 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007217] ACPI: WAET 0x000000003FFE23FD 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.007219] ACPI: Reserving FACP table memory at [mem 0x3ffe2205-0x3ffe22f8]
+[    0.007220] ACPI: Reserving DSDT table memory at [mem 0x3ffe0040-0x3ffe2204]
+[    0.007221] ACPI: Reserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
+[    0.007221] ACPI: Reserving APIC table memory at [mem 0x3ffe22f9-0x3ffe2388]
+[    0.007222] ACPI: Reserving HPET table memory at [mem 0x3ffe2389-0x3ffe23c0]
+[    0.007222] ACPI: Reserving MCFG table memory at [mem 0x3ffe23c1-0x3ffe23fc]
+[    0.007223] ACPI: Reserving WAET table memory at [mem 0x3ffe23fd-0x3ffe2424]
+[    0.009372] No NUMA configuration found
+[    0.009373] Faking a node at [mem 0x0000000000000000-0x000000003ffdefff]
+[    0.009375] NODE_DATA(0) allocated [mem 0x3ffdb5c0-0x3ffdefff]
+[    0.012157] ACPI: PM-Timer IO Port: 0x608
+[    0.012205] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.012379] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.012383] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.012384] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.012385] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.012386] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.012387] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.012390] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.012392] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.012394] TSC deadline timer available
+[    0.012397] CPU topo: Max. logical packages:   1
+[    0.012397] CPU topo: Max. logical nodes:      1
+[    0.012398] CPU topo: Num. nodes per package:  1
+[    0.012400] CPU topo: Max. logical dies:       1
+[    0.012400] CPU topo: Max. dies per package:   1
+[    0.012404] CPU topo: Max. threads per core:   1
+[    0.012405] CPU topo: Num. cores per package:     4
+[    0.012405] CPU topo: Num. threads per package:   4
+[    0.012406] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.012457] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.012517] kvm-guest: KVM setup pv remote TLB flush
+[    0.012556] kvm-guest: setup PV sched yield
+[    0.012563] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.012565] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.012567] [gap 0x40000000-0xafffffff] available for PCI devices
+[    0.012568] Booting paravirtualized kernel on KVM
+[    0.012570] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.012578] Zone ranges:
+[    0.012579]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.012580]   DMA32    [mem 0x0000000001000000-0x000000003ffdefff]
+[    0.012581]   Normal   empty
+[    0.012582] Movable zone start for each node
+[    0.012583] Early memory node ranges
+[    0.012583]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.012584]   node   0: [mem 0x0000000000100000-0x000000003ffdefff]
+[    0.012585] Initmem setup node 0 [mem 0x0000000000001000-0x000000003ffdefff]
+[    0.012915] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.012943] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.016153] On node 0, zone DMA32: 33 pages in unavailable ranges
+[    0.016166] setup_percpu: NR_CPUS:16 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.016676] percpu: Embedded 54 pages/cpu s188656 r0 d32528 u524288
+[    0.016803] Kernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr rdinit=/init panic=-1 repro_mode=perf-offcpu repro_iters=10000 repro_dur=120
+[    0.016880] Unknown kernel command line parameters "repro_mode=perf-offcpu repro_iters=10000 repro_dur=120", will be passed to user space.
+[    0.016889] random: crng init done
+[    0.016890] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.017242] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.017291] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.017459] Fallback order for Node 0: 0 
+[    0.017464] Built 1 zonelists, mobility grouping on.  Total pages: 262013
+[    0.017464] Policy zone: DMA32
+[    0.017466] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.019177] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.028965] ftrace: allocating 46431 entries in 184 pages
+[    0.028969] ftrace: allocated 184 pages with 4 groups
+[    0.029396] rcu: Preemptible hierarchical RCU implementation.
+[    0.029398] rcu: 	RCU event tracing is enabled.
+[    0.029398] rcu: 	RCU restricting CPUs from NR_CPUS=16 to nr_cpu_ids=4.
+[    0.029399] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+[    0.029400] rcu: 	RCU_SOFTIRQ processing moved to rcuc kthreads.
+[    0.029401] 	No expedited grace period (rcu_normal_after_boot).
+[    0.029401] 	Trampoline variant of Tasks RCU enabled.
+[    0.029401] 	Rude variant of Tasks RCU enabled.
+[    0.029402] 	Tracing variant of Tasks RCU enabled.
+[    0.029402] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.029403] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.029411] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.029413] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.037648] NR_IRQS: 4352, nr_irqs: 456, preallocated irqs: 16
+[    0.038008] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.038033] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.066965] Console: colour VGA+ 80x25
+[    0.564145] printk: console [ttyS0] enabled
+[    0.564148] printk: legacy bootconsole [earlyser0] disabled
+[    0.564178] ACPI: Core revision 20260408
+[    0.573167] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.579111] APIC: Switch to symmetric I/O mode setup
+[    0.583974] x2apic enabled
+[    0.587267] APIC: Switched APIC routing to: physical x2apic
+[    0.590817] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.595399] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.600974] kvm-guest: setup PV IPIs
+[    0.609975] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.613847] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x285c3ee517e, max_idle_ns: 440795257231 ns
+[    0.620527] Calibrating delay loop (skipped) preset value.. 5599.99 BogoMIPS (lpj=2799998)
+[    0.623559] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.625227] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    0.625524] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    0.627567] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.628528] Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl
+[    0.630526] Spectre V2 : Mitigation: Enhanced / Automatic IBRS
+[    0.631525] RETBleed: Mitigation: Enhanced IBRS
+[    0.632524] ITS: Mitigation: Aligned branch/return thunks
+[    0.633524] TAA: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.634524] MMIO Stale Data: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.635525] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.636540] Spectre V2 : Spectre v2 / PBRSB-eIBRS: Retire a single CALL on VMEXIT
+[    0.637531] Spectre V2 : Enabling IBPB for BPF
+[    0.638525] Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier
+[    0.639532] active return thunk: its_return_thunk
+[    0.640525] Spectre V2 : Spectre BHI mitigation: SW BHB clearing on syscall and VM exit
+[    0.642660] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.643524] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.644524] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.645524] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.646524] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.647524] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.649524] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.650524] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+[    0.651524] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+[    0.652524] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+[    0.653524] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.
+[    0.655649] CPA detected W^X violation: 8000000000000123 -> 0000000000000123 range: 0xffffffffc0000000 - 0xffffffffc0000fff PFN 3c00
+[    0.676945] pid_max: default: 32768 minimum: 301
+[    0.677587] SELinux:  Initializing.
+[    0.678669] VFS: Disk quotas dquot_6.6.0
+[    0.679526] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.680537] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.681528] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.683599] VFS: Finished mounting rootfs on nullfs
+[    0.685001] smpboot: CPU0: Intel(R) Xeon(R) CPU @ 2.80GHz (family: 0x6, model: 0x55, stepping: 0x7)
+[    0.685706] Performance Events: unsupported CPU family 6 model 85 no PMU driver, software events only.
+[    0.686715] signal: max sigframe size: 3632
+[    0.687581] rcu: Hierarchical SRCU implementation.
+[    0.688543] rcu: 	Max phase no-delay instances is 400.
+[    0.689598] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.691343] smp: Bringing up secondary CPUs ...
+[    0.691788] smpboot: x86: Booting SMP configuration:
+[    0.692546] .... node  #0, CPUs:      #1 #2 #3
+[    0.702660] smp: Brought up 1 node, 4 CPUs
+[    0.704542] smpboot: Total of 4 processors activated (22399.98 BogoMIPS)
+[    0.706603] Memory: 976636K/1048052K available (16253K kernel code, 2759K rwdata, 10472K rodata, 3392K init, 684K bss, 62924K reserved, 0K cma-reserved)
+[    0.707932] devtmpfs: initialized
+[    0.708826] posixtimers hash table entries: 2048 (order: 5, 81920 bytes, linear)
+[    0.709568] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    0.711094] PM: RTC time: 19:22:19, date: 2026-12-06
+[    0.712259] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.712663] audit: initializing netlink subsys (disabled)
+[    0.713559] audit: type=2000 audit(1796584938.962:1): state=initialized audit_enabled=0 res=1
+[    0.720847] thermal_sys: Registered thermal governor 'step_wise'
+[    0.720880] cpuidle: using governor menu
+[    0.723194] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    0.723538] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    0.724544] PCI: Using configuration type 1 for base access
+[    0.725604] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.725644] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.725644] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.729136] ACPI: Added _OSI(Module Device)
+[    0.729138] ACPI: Added _OSI(Processor Device)
+[    0.729139] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.731012] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.737537] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    0.737779] ACPI: Interpreter enabled
+[    0.737779] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.737779] ACPI: Using IOAPIC for interrupt routing
+[    0.737779] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.737779] PCI: Using E820 reservations for host bridge windows
+[    0.737948] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    0.742760] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.742768] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    0.742835] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    0.742931] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    0.743000] PCI host bridge to bus 0000:00
+[    0.743003] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.743005] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.743007] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.743008] pci_bus 0000:00: root bus resource [mem 0x40000000-0xafffffff window]
+[    0.743010] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    0.743011] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    0.743013] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.743015] acpi PNP0A08:00: OS native features: SHPCHotplug- PCIeHotplug- PME+ AER- DPC- LTR-
+[    0.743313] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    0.746661] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.752613] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    0.752735] pci 0000:00:01.0: BAR 2 [mem 0xfebd4000-0xfebd4fff]
+[    0.752987] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+[    0.753374] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.754952] pci 0000:00:02.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    0.759598] pci 0000:00:02.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    0.759657] pci 0000:00:02.0: BAR 1 [mem 0xfeba0000-0xfebbffff]
+[    0.759715] pci 0000:00:02.0: BAR 2 [io  0xc040-0xc05f]
+[    0.759772] pci 0000:00:02.0: BAR 3 [mem 0xfebd0000-0xfebd3fff]
+[    0.759977] pci 0000:00:02.0: ROM [mem 0xfeb00000-0xfeb7ffff pref]
+[    0.766656] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    0.769539] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    0.771181] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    0.774255] pci 0000:00:1f.2: BAR 4 [io  0xc060-0xc07f]
+[    0.774314] pci 0000:00:1f.2: BAR 5 [mem 0xfebd5000-0xfebd5fff]
+[    0.776931] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    0.779715] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    0.789424] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.789741] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.790036] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.790339] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.790670] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    0.790981] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    0.791283] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    0.791586] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    0.791726] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    0.791742] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    0.791753] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    0.791765] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    0.791776] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    0.791788] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    0.791798] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    0.791809] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    0.792643] iommu: Default domain type: Translated
+[    0.792644] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.795609] SCSI subsystem initialized
+[    0.796593] pps_core: LinuxPPS API ver. 1 registered
+[    0.796594] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.796596] PTP clock support registered
+[    0.798676] NetLabel: Initializing
+[    0.798678] NetLabel:  domain hash size = 128
+[    0.798679] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.798692] NetLabel:  unlabeled traffic allowed by default
+[    0.799557] PCI: Using ACPI for IRQ routing
+[    1.241540] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    1.241540] e820: register RAM buffer resource [mem 0x3ffdf000-0x3fffffff]
+[    1.241596] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    1.241596] pci 0000:00:01.0: vgaarb: bridge control possible
+[    1.241596] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    1.241596] vgaarb: loaded
+[    1.242623] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    1.242627] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    1.245668] clocksource: Switched to clocksource kvm-clock
+[    1.251128] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    1.251146] pnp: PnP ACPI init
+[    1.251960] pnp: PnP ACPI: found 4 devices
+[    1.257113] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.257159] NET: Registered PF_INET protocol family
+[    1.257190] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.257474] tcp_listen_portaddr_hash hash table entries: 512 (order: 3, 20480 bytes, linear)
+[    1.257524] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.257527] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    1.257542] TCP bind hash table entries: 8192 (order: 8, 655360 bytes, linear)
+[    1.257627] TCP: Hash tables configured (established 8192 bind 8192)
+[    1.257652] UDP hash table entries: 512 (order: 5, 81920 bytes, linear)
+[    1.257692] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.258061] RPC: Registered named UNIX socket transport module.
+[    1.258062] RPC: Registered udp transport module.
+[    1.258062] RPC: Registered tcp transport module.
+[    1.258063] RPC: Registered tcp-with-tls transport module.
+[    1.258063] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.258070] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.258073] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.258074] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.258075] pci_bus 0000:00: resource 7 [mem 0x40000000-0xafffffff window]
+[    1.258076] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    1.258077] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    1.258412] PCI: CLS 0 bytes, default 64
+[    1.258723] NET: Registered PF_INET6 protocol family
+[    1.259122] Segment Routing with IPv6
+[    1.259127] In-situ OAM (IOAM) with IPv6
+[    1.259222] RAPL PMU: API unit is 2^-32 Joules, 0 fixed counters, 10737418240 ms ovfl timer
+[    1.259228] Unpacking initramfs...
+[    1.259255] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x285c3ee517e, max_idle_ns: 440795257231 ns
+[    1.270805] Initialise system trusted keyrings
+[    1.270999] workingset: timestamp_bits=40 (anon: 35) max_order=18 bucket_order=0 (anon: 0)
+[    1.271103] Key type nfs_keyring registered
+[    1.271247] NFS: Registering the id_resolver key type
+[    1.271251] Key type id_resolver registered
+[    1.271251] Key type id_legacy registered
+[    1.271253] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    1.271254] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    1.271330] 9p: Installing v9fs 9p2000 file system support
+[    1.272060] Key type asymmetric registered
+[    1.272062] Asymmetric key parser 'x509' registered
+[    1.272074] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    1.272083] io scheduler mq-deadline registered
+[    1.272084] io scheduler kyber registered
+[    1.273649] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.273837] ACPI: button: Power Button [PWRF]
+[    1.276104] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.328344] 00:03: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.337644] Non-volatile memory driver v1.3
+[    1.341059] loop: module loaded
+[    1.341639] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    1.345560] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    1.345563] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    1.345564] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    1.349184] scsi host0: ahci
+[    1.349373] scsi host1: ahci
+[    1.349620] scsi host2: ahci
+[    1.349770] scsi host3: ahci
+[    1.349918] scsi host4: ahci
+[    1.350070] scsi host5: ahci
+[    1.350138] ata1: SATA max UDMA/133 abar m4096@0xfebd5000 port 0xfebd5100 irq 24 lpm-pol 1
+[    1.350165] ata2: SATA max UDMA/133 abar m4096@0xfebd5000 port 0xfebd5180 irq 24 lpm-pol 1
+[    1.350192] ata3: SATA max UDMA/133 abar m4096@0xfebd5000 port 0xfebd5200 irq 24 lpm-pol 1
+[    1.350218] ata4: SATA max UDMA/133 abar m4096@0xfebd5000 port 0xfebd5280 irq 24 lpm-pol 1
+[    1.350243] ata5: SATA max UDMA/133 abar m4096@0xfebd5000 port 0xfebd5300 irq 24 lpm-pol 1
+[    1.350269] ata6: SATA max UDMA/133 abar m4096@0xfebd5000 port 0xfebd5380 irq 24 lpm-pol 1
+[    1.350435] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.352424] irq/12-i8042 (106) used greatest stack depth: 15232 bytes left
+[    1.354817] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.354824] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.355026] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.359347] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    1.362874] rtc_cmos PNP0B00:00: registered as rtc0
+[    1.363150] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    1.363455] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.363467] intel_pstate: CPU model not supported
+[    1.363559] hid: raw HID events driver (C) Jiri Kosina
+[    1.363711] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    1.363711] Please contact the netfilter-devel mailing list if you still need this.
+[    1.363791] Initializing XFRM netlink socket
+[    1.363802] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.363956] NET: Registered PF_PACKET protocol family
+[    1.363984] 9pnet: Installing 9P2000 support
+[    1.364005] Key type dns_resolver registered
+[    1.366853] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    1.367063] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    1.374834] Freeing initrd memory: 7704K
+[    1.377446] IPI shorthand broadcast: enabled
+[    1.379697] sched_clock: Marking stable (806028407, 573490542)->(1574862020, -195343071)
+[    1.380138] registered taskstats version 1
+[    1.380266] Loading compiled-in X.509 certificates
+[    1.387290] Demotion targets for Node 0: null
+[    1.387446] PM:   Magic number: 6:327:394
+[    1.387568] netconsole: network logging started
+[    1.661074] ata1: SATA link down (SStatus 0 SControl 300)
+[    1.669963] ata6: SATA link down (SStatus 0 SControl 300)
+[    1.670791] ata5: SATA link down (SStatus 0 SControl 300)
+[    1.671758] ata4: SATA link down (SStatus 0 SControl 300)
+[    1.672668] ata2: SATA link down (SStatus 0 SControl 300)
+[    1.673607] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    1.673937] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    1.673940] ata3.00: applying bridge limits
+[    1.674292] ata3.00: configured for UDMA/100
+[    1.675896] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    1.691350] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    1.705165] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    1.714821] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    1.720785] Freeing unused kernel image (initmem) memory: 3392K
+[    1.720799] Write protecting the kernel read-only data: 28672k
+[    1.721067] Freeing unused kernel image (text/rodata gap) memory: 128K
+[    1.721748] Freeing unused kernel image (rodata/data gap) memory: 1816K
+[    1.733322] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    1.733329] Run /init as init process
+[    1.735693] busybox (114) used greatest stack depth: 13624 bytes left
+CPU_MAX: 250000 100000[    1.747838] cat (125) used greatest stack depth: 12984 bytes left
+
+=== GUEST_BOOT_ALIVE ===
+UNAME: Linux (none) 7.4.0-rc5-rt-prod-v74rc5mark-dirty #1 SMP PREEMPT_RT Sun Dec  6 18:43:29 UTC 2026 x86_64 GNU/Linux
+CMDLINE: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr rdinit=/init panic=-1 repro_mode=perf-offcpu repro_iters=10000 repro_dur=120
+PREEMPT_RT: missing
+LOCKDEP: absent
+BTF_VMLINUX_SIZE: 5117235
+ONLINE_CPUS: 0-3
+PERF_VERSION: perf version 7.4.rc5.gfe6ff8d5d675[    1.785871] perf (137) used greatest stack depth: 12896 bytes left
+
+=== RUNNING_REPRO mode=perf-offcpu dur=120 perf_dur=110 ===
+REPRO_START mode=perf-tools nr_cpus=4 waker_cpu=0 wakee_cpu=1 duration=120 fork_sleepers=2
+REPRO_WORKERS started=19[    1.806368] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+
+DEADLINE_SETATTR_FAILED errno=1
+HEARTBEAT sec=1 completed=3801 fork_sleep_children=172
+HEARTBEAT sec=2 completed=9801 fork_sleep_children=396
+HEARTBEAT sec=3 completed=15801 fork_sleep_children=618
+=== PERF_START tool=offcpu cmd=perf record --off-cpu -a -F 100 -N -B -o /tmp/perf.data -- sleep 110 ===
+HEARTBEAT sec=4 completed=20001 fork_sleep_children=808
+HEARTBEAT sec=5 completed=24601 fork_sleep_children=982
+HEARTBEAT sec=6 completed=28601 fork_sleep_children=1155
+HEARTBEAT sec=7 completed=33201 fork_sleep_children=1355
+HEARTBEAT sec=8 completed=37601 fork_sleep_children=1556
+HEARTBEAT sec=9 completed=41801 fork_sleep_children=1761
+HEARTBEAT sec=10 completed=46601 fork_sleep_children=1956
+HEARTBEAT sec=11 completed=50801 fork_sleep_children=2148
+HEARTBEAT sec=12 completed=55001 fork_sleep_children=2342
+HEARTBEAT sec=13 completed=58801 fork_sleep_children=2573
+HEARTBEAT sec=14 completed=62801 fork_sleep_children=2775
+HEARTBEAT sec=15 completed=66801 fork_sleep_children=2988
+HEARTBEAT sec=16 completed=71001 fork_sleep_children=3190
+HEARTBEAT sec=17 completed=75201 fork_sleep_children=3392
+HEARTBEAT sec=18 completed=79401 fork_sleep_children=3579
+HEARTBEAT sec=19 completed=83801 fork_sleep_children=3787
+HEARTBEAT sec=20 completed=87401 fork_sleep_children=4000
+HEARTBEAT sec=21 completed=91001 fork_sleep_children=4187
+HEARTBEAT sec=22 completed=94801 fork_sleep_children=4380
+HEARTBEAT sec=23 completed=98201 fork_sleep_children=4532
+HEARTBEAT sec=24 completed=102001 fork_sleep_children=4737
+HEARTBEAT sec=25 completed=106001 fork_sleep_children=4902
+HEARTBEAT sec=26 completed=109401 fork_sleep_children=5074
+HEARTBEAT sec=27 completed=112801 fork_sleep_children=5262
+HEARTBEAT sec=28 completed=116401 fork_sleep_children=5458
+HEARTBEAT sec=29 completed=120001 fork_sleep_children=5638
+HEARTBEAT sec=30 completed=123601 fork_sleep_children=5822
+HEARTBEAT sec=31 completed=127401 fork_sleep_children=6012
+HEARTBEAT sec=32 completed=131801 fork_sleep_children=6213
+HEARTBEAT sec=33 completed=136201 fork_sleep_children=6403
+HEARTBEAT sec=34 completed=140401 fork_sleep_children=6613
+HEARTBEAT sec=35 completed=144601 fork_sleep_children=6815
+HEARTBEAT sec=36 completed=148601 fork_sleep_children=7014
+HEARTBEAT sec=37 completed=152001 fork_sleep_children=7206
+HEARTBEAT sec=38 completed=155601 fork_sleep_children=7380
+HEARTBEAT sec=39 completed=159001 fork_sleep_children=7576
+HEARTBEAT sec=40 completed=162801 fork_sleep_children=7770
+HEARTBEAT sec=41 completed=166401 fork_sleep_children=7934
+HEARTBEAT sec=42 completed=170801 fork_sleep_children=8140
+HEARTBEAT sec=43 completed=175601 fork_sleep_children=8339
+HEARTBEAT sec=44 completed=179601 fork_sleep_children=8539
+HEARTBEAT sec=45 completed=183601 fork_sleep_children=8716
+HEARTBEAT sec=46 completed=187001 fork_sleep_children=8911
+HEARTBEAT sec=47 completed=190201 fork_sleep_children=9100
+HEARTBEAT sec=48 completed=193601 fork_sleep_children=9273
+HEARTBEAT sec=49 completed=197401 fork_sleep_children=9460
+HEARTBEAT sec=50 completed=201001 fork_sleep_children=9637
+HEARTBEAT sec=51 completed=205401 fork_sleep_children=9849
+HEARTBEAT sec=52 completed=209201 fork_sleep_children=10013
+HEARTBEAT sec=53 completed=212401 fork_sleep_children=10193
+HEARTBEAT sec=54 completed=216201 fork_sleep_children=10376
+HEARTBEAT sec=55 completed=220201 fork_sleep_children=10587
+[   56.596624] clocksource: Watchdog remote CPU 1 read timed out
+HEARTBEAT sec=56 completed=224401 fork_sleep_children=10791
+HEARTBEAT sec=57 completed=228201 fork_sleep_children=10980
+HEARTBEAT sec=58 completed=232201 fork_sleep_children=11170
+HEARTBEAT sec=59 completed=236201 fork_sleep_children=11377
+HEARTBEAT sec=60 completed=240201 fork_sleep_children=11581
+HEARTBEAT sec=61 completed=243601 fork_sleep_children=11758
+HEARTBEAT sec=62 completed=247601 fork_sleep_children=11963
+HEARTBEAT sec=63 completed=252401 fork_sleep_children=12187
+HEARTBEAT sec=64 completed=257801 fork_sleep_children=12409
+HEARTBEAT sec=65 completed=263401 fork_sleep_children=12638
+HEARTBEAT sec=66 completed=268801 fork_sleep_children=12853
+HEARTBEAT sec=67 completed=274001 fork_sleep_children=13088
+HEARTBEAT sec=68 completed=279601 fork_sleep_children=13329
+HEARTBEAT sec=69 completed=283401 fork_sleep_children=13533
+HEARTBEAT sec=70 completed=288001 fork_sleep_children=13740
+HEARTBEAT sec=71 completed=292201 fork_sleep_children=13956
+HEARTBEAT sec=72 completed=296401 fork_sleep_children=14156
+HEARTBEAT sec=73 completed=300001 fork_sleep_children=14352
+HEARTBEAT sec=74 completed=303401 fork_sleep_children=14535
+HEARTBEAT sec=75 completed=307001 fork_sleep_children=14714
+HEARTBEAT sec=76 completed=311801 fork_sleep_children=14953
+HEARTBEAT sec=77 completed=316801 fork_sleep_children=15208
+HEARTBEAT sec=78 completed=322001 fork_sleep_children=15459
+HEARTBEAT sec=79 completed=327201 fork_sleep_children=15702
+HEARTBEAT sec=80 completed=333001 fork_sleep_children=15937
+HEARTBEAT sec=81 completed=338001 fork_sleep_children=16161
+HEARTBEAT sec=82 completed=342001 fork_sleep_children=16367
+HEARTBEAT sec=83 completed=345601 fork_sleep_children=16567
+HEARTBEAT sec=84 completed=349601 fork_sleep_children=16749
+HEARTBEAT sec=85 completed=353401 fork_sleep_children=16956
+HEARTBEAT sec=86 completed=357001 fork_sleep_children=17143
+HEARTBEAT sec=87 completed=360601 fork_sleep_children=17350
+HEARTBEAT sec=88 completed=364801 fork_sleep_children=17563
+HEARTBEAT sec=89 completed=369001 fork_sleep_children=17769
+HEARTBEAT sec=90 completed=373401 fork_sleep_children=17978
+HEARTBEAT sec=91 completed=377401 fork_sleep_children=18168
+HEARTBEAT sec=92 completed=381801 fork_sleep_children=18353
+HEARTBEAT sec=93 completed=386001 fork_sleep_children=18533
+HEARTBEAT sec=94 completed=390201 fork_sleep_children=18711
+HEARTBEAT sec=95 completed=394201 fork_sleep_children=18897
+HEARTBEAT sec=96 completed=398401 fork_sleep_children=19077
+HEARTBEAT sec=97 completed=402801 fork_sleep_children=19253
+HEARTBEAT sec=98 completed=407201 fork_sleep_children=19429
+HEARTBEAT sec=99 completed=411801 fork_sleep_children=19603
+HEARTBEAT sec=100 completed=415801 fork_sleep_children=19781
+HEARTBEAT sec=101 completed=420001 fork_sleep_children=19957
+HEARTBEAT sec=102 completed=424201 fork_sleep_children=20154
+HEARTBEAT sec=103 completed=428601 fork_sleep_children=20365
+HEARTBEAT sec=104 completed=432601 fork_sleep_children=20573
+HEARTBEAT sec=105 completed=436801 fork_sleep_children=20778
+HEARTBEAT sec=106 completed=440401 fork_sleep_children=20969
+HEARTBEAT sec=107 completed=444201 fork_sleep_children=21170
+HEARTBEAT sec=108 completed=448201 fork_sleep_children=21382
+HEARTBEAT sec=109 completed=451801 fork_sleep_children=21571
+HEARTBEAT sec=110 completed=456001 fork_sleep_children=21776
+HEARTBEAT sec=111 completed=460201 fork_sleep_children=21967
+HEARTBEAT sec=112 completed=464201 fork_sleep_children=22154
+HEARTBEAT sec=113 completed=468201 fork_sleep_children=22361
+HEARTBEAT sec=114 completed=471601 fork_sleep_children=22531
+[  116.074221] perf (1589) used greatest stack depth: 12464 bytes left
+=== PERF_EXIT tool=offcpu rc=0 ===
+HEARTBEAT sec=115 completed=475201 fork_sleep_children=22708
+HEARTBEAT sec=116 completed=479201 fork_sleep_children=22900
+HEARTBEAT sec=117 completed=483601 fork_sleep_children=23098
+HEARTBEAT sec=118 completed=488201 fork_sleep_children=23290
+HEARTBEAT sec=119 completed=492401 fork_sleep_children=23495
+HEARTBEAT sec=120 completed=496801 fork_sleep_children=23665
+[  121.599397] repro_runner_pe (149) used greatest stack depth: 11904 bytes left
+[  121.599450] repro_runner_pe (150) used greatest stack depth: 11832 bytes left
+RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=496801 fork_sleep_children=23667
+=== REPRO_EXIT rc=0 ===
+[ perf record: Woken up 33 times to write data ]
+[ perf record: Captured and wrote 8.460 MB /tmp/perf.data ]
+PERF_OFFCPU samples=0 distinct_pids=0 data_bytes=8886789
+=== DMESG_ALERTS_BEGIN ===
+=== DMESG_ALERTS_END ===
+=== GUEST_DONE ===
+[  122.194179] ACPI: PM: Preparing to enter system sleep state S5
+[  122.197177] reboot: Power down

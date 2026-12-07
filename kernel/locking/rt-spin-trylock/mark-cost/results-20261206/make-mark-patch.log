@@ -1,0 +1,23 @@
+pi_lock   include/linux/sched.h              calls   6 guards 0
+pi_lock   kernel/freezer.c                   calls   2 guards 0
+pi_lock   kernel/futex/core.c                calls  10 guards 2
+pi_lock   kernel/futex/pi.c                  calls  11 guards 0
+pi_lock   kernel/kthread.c                   calls   0 guards 2
+pi_lock   kernel/locking/rtmutex.c           calls  21 guards 1
+pi_lock   kernel/locking/rtmutex_api.c       calls   3 guards 0
+pi_lock   kernel/rcu/rcutorture.c            calls   4 guards 0
+pi_lock   kernel/sched/core.c                calls  18 guards 6
+pi_lock   kernel/sched/core_sched.c          calls   2 guards 0
+pi_lock   kernel/sched/deadline.c            calls   3 guards 0
+pi_lock   kernel/sched/ext/idle.c            calls   2 guards 0
+pi_lock   kernel/sched/sched.h               calls   1 guards 0
+pi_lock   kernel/sched/syscalls.c            calls   0 guards 2
+pi_lock   kernel/task_work.c                 calls   4 guards 0
+pi_lock   kernel/trace/trace_osnoise.c       calls   4 guards 0
+wait_lock kernel/futex/core.c                calls   3 guards 0
+wait_lock kernel/futex/pi.c                  calls  14 guards 0
+wait_lock kernel/locking/rtmutex.c           calls  26 guards 0
+wait_lock kernel/locking/rtmutex_api.c       calls   8 guards 0
+wait_lock kernel/locking/rwbase_rt.c         calls  13 guards 0
+wait_lock kernel/locking/ww_mutex.h          calls   2 guards 0
+=== MARK_PATCH_APPLIED ===

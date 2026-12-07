@@ -1,0 +1,58 @@
+Error: Invariant SavedWakeupPreserved is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ savedState = "NONE"
+/\ childThrottled = FALSE
+/\ groupOnParent = TRUE
+/\ taskState = "RUNNING"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+State 2: <PrepareSleepInterruptible line 76, col 5 to line 81, col 61 of module SchedulerWakeup>
+/\ savedState = "NONE"
+/\ childThrottled = FALSE
+/\ groupOnParent = TRUE
+/\ taskState = "INTERRUPTIBLE"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+State 3: <EnterRtLockWait line 84, col 5 to line 89, col 61 of module SchedulerWakeup>
+/\ savedState = "INTERRUPTIBLE"
+/\ childThrottled = FALSE
+/\ groupOnParent = TRUE
+/\ taskState = "RTLOCK_WAIT"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+State 4: <ConcurrentNormalWakeup line 92, col 5 to line 98, col 61 of module SchedulerWakeup>
+/\ savedState = "INTERRUPTIBLE"
+/\ childThrottled = FALSE
+/\ groupOnParent = TRUE
+/\ taskState = "RTLOCK_WAIT"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = TRUE
+/\ childHasTask = TRUE
+
+State 5: <AcquireRtLockAndRestoreState line 101, col 5 to line 107, col 91 of module SchedulerWakeup>
+/\ savedState = "NONE"
+/\ childThrottled = FALSE
+/\ groupOnParent = TRUE
+/\ taskState = "INTERRUPTIBLE"
+/\ wakeupLost = TRUE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+43 states generated, 17 distinct states found, 4 states left on queue.

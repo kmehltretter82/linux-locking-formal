@@ -1,0 +1,63 @@
+Error: Invariant Linearizable is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ sheafMain = [C0 |-> {"O1"}, C1 |-> {"O2"}]
+/\ sheafSpare = [C0 |-> {}, C1 |-> {}]
+/\ barnFull = {"O3"}
+/\ cpuOnline = [C0 |-> TRUE, C1 |-> TRUE]
+/\ rcuSheaf = {}
+/\ linearizedOk = TRUE
+/\ liveObjs = {}
+/\ sheafLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+
+State 2: <TryAcquire line 79, col 5 to line 83, col 74 of module SlubNolockRefined>
+/\ sheafMain = [C0 |-> {"O1"}, C1 |-> {"O2"}]
+/\ sheafSpare = [C0 |-> {}, C1 |-> {}]
+/\ barnFull = {"O3"}
+/\ cpuOnline = [C0 |-> TRUE, C1 |-> TRUE]
+/\ rcuSheaf = {}
+/\ linearizedOk = TRUE
+/\ liveObjs = {}
+/\ sheafLock = [C0 |-> "Task", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+
+State 3: <AllocFromMain line 93, col 5 to line 100, col 84 of module SlubNolockRefined>
+/\ sheafMain = [C0 |-> {}, C1 |-> {"O2"}]
+/\ sheafSpare = [C0 |-> {}, C1 |-> {}]
+/\ barnFull = {"O3"}
+/\ cpuOnline = [C0 |-> TRUE, C1 |-> TRUE]
+/\ rcuSheaf = {}
+/\ linearizedOk = TRUE
+/\ liveObjs = {"O1"}
+/\ sheafLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+
+State 4: <TryAcquire line 79, col 5 to line 83, col 74 of module SlubNolockRefined>
+/\ sheafMain = [C0 |-> {}, C1 |-> {"O2"}]
+/\ sheafSpare = [C0 |-> {}, C1 |-> {}]
+/\ barnFull = {"O3"}
+/\ cpuOnline = [C0 |-> TRUE, C1 |-> TRUE]
+/\ rcuSheaf = {}
+/\ linearizedOk = TRUE
+/\ liveObjs = {"O1"}
+/\ sheafLock = [C0 |-> "Task", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+
+State 5: <BrokenDuplicateAlloc line 189, col 5 to line 194, col 105 of module SlubNolockRefined>
+/\ sheafMain = [C0 |-> {}, C1 |-> {"O2"}]
+/\ sheafSpare = [C0 |-> {}, C1 |-> {}]
+/\ barnFull = {"O3"}
+/\ cpuOnline = [C0 |-> TRUE, C1 |-> TRUE]
+/\ rcuSheaf = {}
+/\ linearizedOk = FALSE
+/\ liveObjs = {"O1"}
+/\ sheafLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ deferredQ = {}
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+
+186 states generated, 95 distinct states found, 59 states left on queue.

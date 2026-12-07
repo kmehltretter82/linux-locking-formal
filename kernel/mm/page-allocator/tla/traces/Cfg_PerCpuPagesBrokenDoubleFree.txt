@@ -1,0 +1,63 @@
+Error: Invariant PageOwnershipConservation is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pcp = [C0 |-> {"P1"}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 2: <PcpTrylockAcquire line 90, col 5 to line 93, col 65 of module PerCpuPages>
+/\ pcp = [C0 |-> {"P1"}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "Task", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 3: <AllocPagesNolockFast line 104, col 5 to line 111, col 91 of module PerCpuPages>
+/\ pcp = [C0 |-> {}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {"P1"}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 4: <PcpTrylockAcquire line 90, col 5 to line 93, col 65 of module PerCpuPages>
+/\ pcp = [C0 |-> {}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {"P1"}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "Task", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 5: <BrokenDoubleFree line 139, col 5 to line 147, col 86 of module PerCpuPages>
+/\ pcp = [C0 |-> {"P1"}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {"P1"}
+/\ doubleFreeSeen = TRUE
+/\ linearizedOk = FALSE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+108 states generated, 48 distinct states found, 23 states left on queue.

@@ -1,0 +1,27 @@
+Error: Invariant ChargeConservation is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ cPending = 0
+/\ cReserved = 2
+/\ syncReleaseCalled = FALSE
+/\ cLive = 0
+/\ cRecorded = 2
+/\ inFlightAbort = 0
+
+State 2: <ChargeThenFailBeforePublish line 77, col 5 to line 81, col 66 of module MemcgAccounting>
+/\ cPending = 0
+/\ cReserved = 1
+/\ syncReleaseCalled = FALSE
+/\ cLive = 0
+/\ cRecorded = 2
+/\ inFlightAbort = 1
+
+State 3: <AbortSingleBrokenLeak line 93, col 5 to line 96, col 77 of module MemcgAccounting>
+/\ cPending = 0
+/\ cReserved = 1
+/\ syncReleaseCalled = FALSE
+/\ cLive = 0
+/\ cRecorded = 2
+/\ inFlightAbort = 0
+
+17 states generated, 13 distinct states found, 8 states left on queue.

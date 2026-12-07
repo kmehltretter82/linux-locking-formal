@@ -18,7 +18,13 @@ section 6 has the mapping.
 
 | Method | Directory | What it covers |
 |---|---|---|
-| TLA+ (TLC) | [`tla/`](tla/README.md) | `DeferredFree`, 2 configurations |
+| TLA+ (TLC) | [`tla/`](tla/README.md) | `DeferredFree` (P6.2a + P6.2b), 4 configurations (2 safety + 2 temporal liveness) |
+
+## Assume–Guarantee Contract ($M_{\text{deferred}} \models A_{\text{deferred}} \Rightarrow G_{\text{deferred}}$)
+
+- **Assumptions ($A_{\text{deferred}}$):** `llist_add()` is atomic; `irq_work_single()` clears `IRQ_WORK_PENDING` before invoking the callback (`ClearBeforeCallback = TRUE`); CPU hotplug teardown flushes queued work; consumer worker is weakly fairly scheduled (`WorkerAlive = TRUE` for liveness).
+- **Guarantees ($G_{\text{deferred}}$):** `OwnershipPartition` (at-most-once reclamation, zero loss), `NoStrandedWake` (safety), and `EventualReclaim` (`<>(reclaimed = Items)` under `SpecFair`).
+- **Progress class:** *Fairness-dependent* liveness for reclamation (NOT globally wait-free or lock-free).
 
 ## Findings
 
@@ -26,8 +32,9 @@ section 6 has the mapping.
 |---|---|
 | Clearing PENDING before the callback: every item is freed at most once, none is lost, and none is left on the list without work queued for it | `Cfg_DeferredFreeSafe` |
 | Clearing it after llist_del_all(): a producer sees the old PENDING bit in between and its item stays on the list with no work queued | `Cfg_DeferredFreeBrokenWake` |
+| Under weak fairness (`SpecFair`) and live worker (`WorkerAlive = TRUE`), every item is eventually reclaimed (`<>(reclaimed = Items)`) | `Cfg_DeferredFreeLivenessSafe` |
+| Dropping worker liveness (`WorkerAlive = FALSE`) violates `EventualReclaim` (TLC exit 13) | `Cfg_DeferredFreeLivenessBrokenNoWorker` |
 
 ## Not modelled
 
-That the work eventually runs: there is no fairness, no CPU hotplug and
-no memory ordering in the model, so it shows safety, not reclamation.
+Weak-memory visibility of `llist_add()` vs `irq_work_claim()` (verified separately in P7 `litmus/` and `dat3m/`).

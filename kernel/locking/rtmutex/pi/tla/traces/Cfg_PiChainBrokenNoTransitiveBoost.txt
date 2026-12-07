@@ -1,0 +1,38 @@
+Error: Invariant TransitivePiInvariant is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ blockedOn = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ owner = [L1 |-> "NONE", L2 |-> "NONE"]
+/\ effPrio = [T1 |-> 120, T2 |-> 50, T3 |-> 10]
+/\ walkTarget = "NONE"
+/\ chainPending = FALSE
+
+State 2: <AcquireFree line 78, col 5 to line 83, col 65 of module PriorityInheritance>
+/\ blockedOn = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ owner = [L1 |-> "T1", L2 |-> "NONE"]
+/\ effPrio = [T1 |-> 120, T2 |-> 50, T3 |-> 10]
+/\ walkTarget = "NONE"
+/\ chainPending = FALSE
+
+State 3: <AcquireFree line 78, col 5 to line 83, col 65 of module PriorityInheritance>
+/\ blockedOn = [T1 |-> "NONE", T2 |-> "NONE", T3 |-> "NONE"]
+/\ owner = [L1 |-> "T1", L2 |-> "T2"]
+/\ effPrio = [T1 |-> 120, T2 |-> 50, T3 |-> 10]
+/\ walkTarget = "NONE"
+/\ chainPending = FALSE
+
+State 4: <BlockOnLock line 87, col 5 to line 104, col 22 of module PriorityInheritance>
+/\ blockedOn = [T1 |-> "NONE", T2 |-> "L1", T3 |-> "NONE"]
+/\ owner = [L1 |-> "T1", L2 |-> "T2"]
+/\ effPrio = [T1 |-> 50, T2 |-> 50, T3 |-> 10]
+/\ walkTarget = "NONE"
+/\ chainPending = FALSE
+
+State 5: <BlockOnLock line 87, col 5 to line 104, col 22 of module PriorityInheritance>
+/\ blockedOn = [T1 |-> "NONE", T2 |-> "L1", T3 |-> "L2"]
+/\ owner = [L1 |-> "T1", L2 |-> "T2"]
+/\ effPrio = [T1 |-> 50, T2 |-> 10, T3 |-> 10]
+/\ walkTarget = "NONE"
+/\ chainPending = FALSE
+
+65 states generated, 25 distinct states found, 4 states left on queue.

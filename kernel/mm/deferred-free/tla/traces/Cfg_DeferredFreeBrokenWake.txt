@@ -5,71 +5,79 @@ State 1: <Initial predicate>
 /\ draining = {}
 /\ reclaimed = {}
 /\ unproduced = {"I1", "I2"}
+/\ cpuOnline = TRUE
 /\ irqPending = FALSE
 /\ consPc = "idle"
 /\ prodPc = [I1 |-> "not_started", I2 |-> "not_started"]
 
-State 2: <ProdEnqueue line 48, col 5 to line 53, col 60 of module DeferredFree>
+State 2: <ProdEnqueue line 66, col 5 to line 71, col 71 of module DeferredFree>
 /\ pending = {"I1"}
 /\ draining = {}
 /\ reclaimed = {}
 /\ unproduced = {"I2"}
+/\ cpuOnline = TRUE
 /\ irqPending = FALSE
 /\ consPc = "idle"
 /\ prodPc = [I1 |-> "need_wake", I2 |-> "not_started"]
 
-State 3: <ProdQueueWork line 57, col 5 to line 60, col 69 of module DeferredFree>
+State 3: <ProdQueueWork line 75, col 5 to line 78, col 80 of module DeferredFree>
 /\ pending = {"I1"}
 /\ draining = {}
 /\ reclaimed = {}
 /\ unproduced = {"I2"}
+/\ cpuOnline = TRUE
 /\ irqPending = TRUE
 /\ consPc = "idle"
 /\ prodPc = [I1 |-> "done", I2 |-> "not_started"]
 
-State 4: <ConsBeginBroken line 71, col 5 to line 75, col 81 of module DeferredFree>
+State 4: <ConsBeginBroken line 90, col 5 to line 95, col 92 of module DeferredFree>
 /\ pending = {"I1"}
 /\ draining = {}
 /\ reclaimed = {}
 /\ unproduced = {"I2"}
+/\ cpuOnline = TRUE
 /\ irqPending = TRUE
 /\ consPc = "callback"
 /\ prodPc = [I1 |-> "done", I2 |-> "not_started"]
 
-State 5: <ConsDelAllBroken line 87, col 5 to line 93, col 62 of module DeferredFree>
+State 5: <ConsDelAllBroken line 107, col 5 to line 113, col 73 of module DeferredFree>
 /\ pending = {}
 /\ draining = {"I1"}
 /\ reclaimed = {}
 /\ unproduced = {"I2"}
+/\ cpuOnline = TRUE
 /\ irqPending = TRUE
 /\ consPc = "clear_late"
 /\ prodPc = [I1 |-> "done", I2 |-> "not_started"]
 
-State 6: <ProdEnqueue line 48, col 5 to line 53, col 60 of module DeferredFree>
+State 6: <ProdEnqueue line 66, col 5 to line 71, col 71 of module DeferredFree>
 /\ pending = {"I2"}
 /\ draining = {"I1"}
 /\ reclaimed = {}
 /\ unproduced = {}
+/\ cpuOnline = TRUE
 /\ irqPending = TRUE
 /\ consPc = "clear_late"
 /\ prodPc = [I1 |-> "done", I2 |-> "need_wake"]
 
-State 7: <ProdQueueWork line 57, col 5 to line 60, col 69 of module DeferredFree>
+State 7: <ProdQueueWork line 75, col 5 to line 78, col 80 of module DeferredFree>
 /\ pending = {"I2"}
 /\ draining = {"I1"}
 /\ reclaimed = {}
 /\ unproduced = {}
+/\ cpuOnline = TRUE
 /\ irqPending = TRUE
 /\ consPc = "clear_late"
 /\ prodPc = [I1 |-> "done", I2 |-> "done"]
 
-State 8: <ConsClearLate line 96, col 5 to line 100, col 69 of module DeferredFree>
+State 8: <ConsClearLate line 116, col 5 to line 120, col 80 of module DeferredFree>
 /\ pending = {"I2"}
 /\ draining = {"I1"}
 /\ reclaimed = {}
 /\ unproduced = {}
+/\ cpuOnline = TRUE
 /\ irqPending = FALSE
 /\ consPc = "reclaiming"
 /\ prodPc = [I1 |-> "done", I2 |-> "done"]
 
-51 states generated, 38 distinct states found, 11 states left on queue.
+54 states generated, 41 distinct states found, 12 states left on queue.

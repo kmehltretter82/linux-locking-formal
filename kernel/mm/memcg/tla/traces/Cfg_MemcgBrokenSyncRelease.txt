@@ -1,0 +1,27 @@
+Error: Invariant NoSyncObjcgReleaseInNolock is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ cPending = 0
+/\ cReserved = 2
+/\ syncReleaseCalled = FALSE
+/\ cLive = 0
+/\ cRecorded = 2
+/\ inFlightAbort = 0
+
+State 2: <ChargeNolockFast line 69, col 5 to line 73, col 74 of module MemcgAccounting>
+/\ cPending = 0
+/\ cReserved = 1
+/\ syncReleaseCalled = FALSE
+/\ cLive = 1
+/\ cRecorded = 2
+/\ inFlightAbort = 0
+
+State 3: <BrokenSyncObjcgReleaseInNolock line 113, col 5 to line 118, col 55 of module MemcgAccounting>
+/\ cPending = 0
+/\ cReserved = 1
+/\ syncReleaseCalled = TRUE
+/\ cLive = 0
+/\ cRecorded = 1
+/\ inFlightAbort = 0
+
+15 states generated, 12 distinct states found, 8 states left on queue.

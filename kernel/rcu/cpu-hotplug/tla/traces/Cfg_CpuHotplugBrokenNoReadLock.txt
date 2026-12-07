@@ -1,0 +1,51 @@
+Error: Invariant NoAccessToOfflinePerCpu is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ callerPc = "idle"
+/\ globalHasData = FALSE
+/\ perCpuHasData = TRUE
+/\ cpusReadHeld = FALSE
+/\ offlineAccess = FALSE
+/\ cpuState = "ONLINE"
+
+State 2: <CallerCheckOnline line 47, col 5 to line 51, col 74 of module CpuHotplug>
+/\ callerPc = "checked_online"
+/\ globalHasData = FALSE
+/\ perCpuHasData = TRUE
+/\ cpusReadHeld = FALSE
+/\ offlineAccess = FALSE
+/\ cpuState = "ONLINE"
+
+State 3: <HpBeginDying line 67, col 5 to line 70, col 88 of module CpuHotplug>
+/\ callerPc = "checked_online"
+/\ globalHasData = FALSE
+/\ perCpuHasData = TRUE
+/\ cpusReadHeld = FALSE
+/\ offlineAccess = FALSE
+/\ cpuState = "DYING"
+
+State 4: <HpSyncRcu line 74, col 5 to line 77, col 88 of module CpuHotplug>
+/\ callerPc = "checked_online"
+/\ globalHasData = FALSE
+/\ perCpuHasData = TRUE
+/\ cpusReadHeld = FALSE
+/\ offlineAccess = FALSE
+/\ cpuState = "RCU_SYNC"
+
+State 5: <HpDrainAndOffline line 81, col 5 to line 86, col 58 of module CpuHotplug>
+/\ callerPc = "checked_online"
+/\ globalHasData = TRUE
+/\ perCpuHasData = FALSE
+/\ cpusReadHeld = FALSE
+/\ offlineAccess = FALSE
+/\ cpuState = "OFFLINE"
+
+State 6: <CallerAccessPerCpu line 54, col 5 to line 57, col 73 of module CpuHotplug>
+/\ callerPc = "accessing"
+/\ globalHasData = TRUE
+/\ perCpuHasData = FALSE
+/\ cpusReadHeld = FALSE
+/\ offlineAccess = TRUE
+/\ cpuState = "OFFLINE"
+
+18 states generated, 13 distinct states found, 1 states left on queue.

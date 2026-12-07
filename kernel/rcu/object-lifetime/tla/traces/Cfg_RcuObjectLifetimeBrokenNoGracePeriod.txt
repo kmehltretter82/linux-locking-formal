@@ -1,0 +1,43 @@
+Error: Invariant NoUseAfterFree is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ objState = [O1 |-> "live", O2 |-> "live"]
+/\ readerRef = [R1 |-> "NONE", R2 |-> "NONE"]
+/\ gpPending = {}
+/\ inReadCs = [R1 |-> FALSE, R2 |-> FALSE]
+/\ uafSeen = FALSE
+/\ pubPtr = "O1"
+
+State 2: <ReaderEnter line 52, col 5 to line 54, col 68 of module RcuObjectLifetime>
+/\ objState = [O1 |-> "live", O2 |-> "live"]
+/\ readerRef = [R1 |-> "NONE", R2 |-> "NONE"]
+/\ gpPending = {}
+/\ inReadCs = [R1 |-> TRUE, R2 |-> FALSE]
+/\ uafSeen = FALSE
+/\ pubPtr = "O1"
+
+State 3: <ReaderDeref line 57, col 5 to line 60, col 67 of module RcuObjectLifetime>
+/\ objState = [O1 |-> "live", O2 |-> "live"]
+/\ readerRef = [R1 |-> "O1", R2 |-> "NONE"]
+/\ gpPending = {}
+/\ inReadCs = [R1 |-> TRUE, R2 |-> FALSE]
+/\ uafSeen = FALSE
+/\ pubPtr = "O1"
+
+State 4: <WriterReplaceAndRetire line 78, col 5 to line 83, col 49 of module RcuObjectLifetime>
+/\ objState = [O1 |-> "retired", O2 |-> "live"]
+/\ readerRef = [R1 |-> "O1", R2 |-> "NONE"]
+/\ gpPending = {"R1"}
+/\ inReadCs = [R1 |-> TRUE, R2 |-> FALSE]
+/\ uafSeen = FALSE
+/\ pubPtr = "O2"
+
+State 5: <ReclaimRetired line 87, col 5 to line 90, col 68 of module RcuObjectLifetime>
+/\ objState = [O1 |-> "reclaimed", O2 |-> "live"]
+/\ readerRef = [R1 |-> "O1", R2 |-> "NONE"]
+/\ gpPending = {"R1"}
+/\ inReadCs = [R1 |-> TRUE, R2 |-> FALSE]
+/\ uafSeen = FALSE
+/\ pubPtr = "O2"
+
+65 states generated, 36 distinct states found, 19 states left on queue.

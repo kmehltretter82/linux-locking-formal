@@ -1,0 +1,47 @@
+Error: Invariant NoThrottledChildPickedBug is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ savedState = "NONE"
+/\ childThrottled = FALSE
+/\ groupOnParent = TRUE
+/\ taskState = "RUNNING"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+State 2: <ThrottleChildRtRq line 119, col 5 to line 125, col 60 of module SchedulerWakeup>
+/\ savedState = "NONE"
+/\ childThrottled = TRUE
+/\ groupOnParent = FALSE
+/\ taskState = "RUNNING"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+State 3: <DequeueSaveTask line 137, col 5 to line 143, col 47 of module SchedulerWakeup>
+/\ savedState = "NONE"
+/\ childThrottled = TRUE
+/\ groupOnParent = FALSE
+/\ taskState = "RUNNING"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = TRUE
+/\ normalWakeSent = FALSE
+/\ childHasTask = FALSE
+
+State 4: <EnqueueRestoreTask line 147, col 5 to line 154, col 47 of module SchedulerWakeup>
+/\ savedState = "NONE"
+/\ childThrottled = TRUE
+/\ groupOnParent = TRUE
+/\ taskState = "RUNNING"
+/\ wakeupLost = FALSE
+/\ pickBugHit = FALSE
+/\ inSaveRestore = FALSE
+/\ normalWakeSent = FALSE
+/\ childHasTask = TRUE
+
+42 states generated, 17 distinct states found, 5 states left on queue.

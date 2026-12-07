@@ -1,0 +1,63 @@
+Error: Invariant NoZoneLockInNolock is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pcp = [C0 |-> {"P1"}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "Task", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 2: <EnterIRQ line 75, col 5 to line 79, col 65 of module PerCpuPages>
+/\ pcp = [C0 |-> {"P1"}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "IRQ", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 3: <PcpTrylockAcquire line 90, col 5 to line 93, col 65 of module PerCpuPages>
+/\ pcp = [C0 |-> {"P1"}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "IRQ", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "IRQ", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 4: <AllocPagesNolockFast line 104, col 5 to line 111, col 91 of module PerCpuPages>
+/\ pcp = [C0 |-> {}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P3"}
+/\ livePages = {"P1"}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = FALSE
+/\ activeCtx = [C0 |-> "IRQ", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+State 5: <BrokenZoneEscapeInNolock line 152, col 5 to line 160, col 92 of module PerCpuPages>
+/\ pcp = [C0 |-> {}, C1 |-> {"P2"}]
+/\ zoneBuddy = {"P1", "P3"}
+/\ livePages = {}
+/\ doubleFreeSeen = FALSE
+/\ linearizedOk = TRUE
+/\ pcpLock = [C0 |-> "NONE", C1 |-> "NONE"]
+/\ zoneEscapeSeen = TRUE
+/\ activeCtx = [C0 |-> "IRQ", C1 |-> "Task"]
+/\ deferQ = {}
+/\ zoneLock = "NONE"
+
+73 states generated, 36 distinct states found, 19 states left on queue.

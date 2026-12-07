@@ -1,0 +1,45 @@
+In file included from /home/kmehltretter/p3/harness/sched_switch/sched_switch_repro.bpf.c:19:
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:1856:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 1856 |         struct ns_tree;
+      |         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:9924:3: warning: declaration does not declare anything [-Wmissing-declarations]
+ 9924 |                 struct slock_owned;
+      |                 ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:12477:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 12477 |         union pipe_index;
+       |         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:26643:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 26643 |         struct binfmt_misc_bpf;
+       |         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:35191:4: warning: declaration does not declare anything [-Wmissing-declarations]
+ 35191 |                         struct freelist_counters;
+       |                         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:48898:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 48898 |         struct aes_enckey;
+       |         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:83331:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 83331 |         struct __filename_head;
+       |         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:86621:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 86621 |         struct htab_elem_hashed;
+       |         ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:102478:3: warning: declaration does not declare anything [-Wmissing-declarations]
+ 102478 |                 struct pidfs_anon_attr;
+        |                 ^
+/home/kmehltretter/p3/art/p3-7/build/vmlinux.h:111073:2: warning: declaration does not declare anything [-Wmissing-declarations]
+ 111073 |         struct socket_alloc;
+        |         ^
+10 warnings generated.
+a16b6bced43f6c19ad03b1d8376916ef1c527af7b7287640dd29bd8fe88efa2a  /home/kmehltretter/p3/art/p3-7/initramfs-sched-switch.cpio.gz
+a9a38aa82d1a2f37c307f23c182c98646bcec3cc59cfb8b9c355eff4a78f709b  /home/kmehltretter/p3/art/p3-7/sched_switch_repro.bpf.o
+cbc0b7ef60ced2eecbc9142a773b03c47b3589d3a588c0f766a873f020af19c0  /home/kmehltretter/p3/art/p3-7/repro_runner_sched_switch
+	linux-vdso.so.1 (0x000077215c5da000)
+	libelf.so.1 => /lib/x86_64-linux-gnu/libelf.so.1 (0x000077215c4fe000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000077215c4e2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000077215c200000)
+	/lib64/ld-linux-x86-64.so.2 (0x000077215c5dc000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000077215c428000)
+161a7a19bc4d05fbd4f4e4d9721007070441d4546dec9a073b1bc04e5e759ba2  /home/kmehltretter/p3/art/p3-7/initramfs-p3-7.cpio.gz
+4ebbe37f1b8b1155f7654da740ce80f21ac934ea3bfa7770564277b7f49416ad  /home/kmehltretter/p3/art/p3-7/build/root/bin/scx_simple
+9c7180bd7135862fe65cc5fcbcbfefec8494c3cc0551cc3ea659c3d1fee1e71f  /home/kmehltretter/p3/art/p3-7/build/root/bin/rt_hog
+67cecc77bc7c91fd379c27005d7e6de310a2f76e9786c6f9034406751094dccc  /home/kmehltretter/p3/art/p3-7/build/root/init

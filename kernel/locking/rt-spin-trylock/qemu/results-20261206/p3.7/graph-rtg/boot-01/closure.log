@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/kmehltretter/p3/harness/lockdep_closure.py", line 405, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/kmehltretter/p3/harness/lockdep_closure.py", line 199, in main
+    nodes, order, edges, st, unparsed = parse_lockdep(a.lockdep)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kmehltretter/p3/harness/lockdep_closure.py", line 82, in parse_lockdep
+    for no, ln in enumerate(path.read_text().split("\n"), 1):
+                            ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/kmehltretter/p3/results/p3.7/graph-rtg/boot-01/proc-lockdep.raw'

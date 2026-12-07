@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
 # Build one PREEMPT_RT QEMU kernel for P3.
-# usage: vm_build.sh <name: v74rc5|slab94fa> <variant: lockdep|prod>
+# usage: vm_build.sh <name: v74rc5|slab94fa> <variant: lockdep|prod> [options file]
+# The options file (P3.7) holds more scripts/config arguments, one per line;
+# every "-e X" in it must be =y after olddefconfig.
 # The configuration is the one used for the v7.4-rc3 sched_waking campaign
 # (linux-work dmabug2/v7.4-rc3-sched-waking-retest-20261120/gcp_setup_and_build.sh).
 set -euo pipefail
 readonly W=$HOME/p3
-name=$1 variant=$2
+name=$1 variant=$2 extra=${3:-}
 KSRC=$W/src-$name
 b=$W/build/$name-$variant
 OUT=$W/art/$name
@@ -46,7 +48,15 @@ else
 		-d DEBUG_RT_MUTEXES -d DEBUG_ATOMIC_SLEEP -d DEBUG_PREEMPT \
 		-d SLUB_DEBUG_ON
 fi
+if [[ -n $extra ]]; then
+	grep -v '^#' "$extra" | xargs "$KSRC/scripts/config" --file "$b/.config"
+fi
 make -C "$KSRC" O="$b" ARCH=x86_64 olddefconfig >/dev/null
+if [[ -n $extra ]]; then
+	for o in $(grep -v '^#' "$extra" | grep -o -- '-e [A-Z0-9_]*' | cut -c4-); do
+		grep -q "^CONFIG_$o=y$" "$b/.config" || { echo "CONFIG_$o missing"; exit 1; }
+	done
+fi
 for o in PREEMPT_RT DEBUG_INFO_BTF BPF_SYSCALL BPF_JIT SMP MEMCG CFS_BANDWIDTH VIRTIO_BLK EXT4_FS; do
 	grep -q "^CONFIG_$o=y$" "$b/.config" || { echo "CONFIG_$o missing"; exit 1; }
 done

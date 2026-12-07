@@ -1,0 +1,432 @@
+key	name	chain_witness_path_keys	chain_witness_path_names
+ffff88800460eb30	(wq_completion)slub_flushwq	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88800460eb30	_T->lock -> &p->pi_lock -> rcu_read_lock -> (wq_completion)slub_flushwq
+ffff888005b82650	&q->q_usage_counter(io)#8	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b82650	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#8
+ffff888005b82fd0	&q->q_usage_counter(io)#7	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b82fd0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#7
+ffff888005b83950	&q->q_usage_counter(io)#6	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b83950	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#6
+ffff888005b842d0	&q->q_usage_counter(io)#5	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b842d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#5
+ffff888005b84c50	&q->q_usage_counter(io)#4	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b84c50	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#4
+ffff888005b855d0	&q->q_usage_counter(io)#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b855d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#3
+ffff888005b85f50	&q->q_usage_counter(io)#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b85f50	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#2
+ffff888005b868d0	&q->q_usage_counter(io)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888005b868d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)
+ffff888006a25f50	&q->q_usage_counter(io)#9	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffff888006a25f50	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &q->q_usage_counter(io)#9
+ffff88803e8182b8	tasklet_sync_callback.cb_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e8182b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> tasklet_sync_callback.cb_lock.lock.wait_lock
+ffff88803e8182f8	tasklet_sync_callback.cb_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e8182f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> tasklet_sync_callback.cb_lock
+ffff88803e818f70	rcu_tasks__percpu.cbs_pcpu_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e818f70	_T->lock -> &p->pi_lock -> rcu_read_lock -> rcu_tasks__percpu.cbs_pcpu_lock
+ffff88803e8288f8	(lock).lock.wait_lock#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e8288f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock).lock.wait_lock#2
+ffff88803e828938	(lock)#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e828938	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock)#2
+ffff88803e8294f8	krc.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffff88803e8294f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> krc.lock
+ffff88803e8296f8	(lock).lock.wait_lock#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e8296f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock).lock.wait_lock#3
+ffff88803e829738	(lock)#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e829738	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock)#3
+ffff88803e82b258	(batched_entropy_u64.lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82b258	_T->lock -> &p->pi_lock -> rcu_read_lock -> (batched_entropy_u64.lock).lock.wait_lock
+ffff88803e82b358	(batched_entropy_u32.lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82b358	_T->lock -> &p->pi_lock -> rcu_read_lock -> (batched_entropy_u32.lock).lock.wait_lock
+ffff88803e82b398	(batched_entropy_u32.lock)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82b398	_T->lock -> &p->pi_lock -> rcu_read_lock -> (batched_entropy_u32.lock)
+ffff88803e82b458	(batched_entropy_u16.lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82b458	_T->lock -> &p->pi_lock -> rcu_read_lock -> (batched_entropy_u16.lock).lock.wait_lock
+ffff88803e82b620	(crngs.lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82b620	_T->lock -> &p->pi_lock -> rcu_read_lock -> (crngs.lock).lock.wait_lock
+ffff88803e82b660	(crngs.lock)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82b660	_T->lock -> &p->pi_lock -> rcu_read_lock -> (crngs.lock)
+ffff88803e82d1d8	(bh_lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82d1d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> (bh_lock).lock.wait_lock
+ffff88803e82d218	(bh_lock)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82d218	_T->lock -> &p->pi_lock -> rcu_read_lock -> (bh_lock)
+ffff88803e82dc18	(lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e82dc18	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock).lock.wait_lock
+ffff88803e830d58	(lock).lock.wait_lock#4	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e830d58	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock).lock.wait_lock#4
+ffff88803e830d98	(lock)#4	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e830d98	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock)#4
+ffff88803e830e98	(lock).lock.wait_lock#5	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e830e98	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock).lock.wait_lock#5
+ffff88803e830ed8	(lock)#5	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e830ed8	_T->lock -> &p->pi_lock -> rcu_read_lock -> (lock)#5
+ffff88803e831080	(process_queue_bh_lock).lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e831080	_T->lock -> &p->pi_lock -> rcu_read_lock -> (process_queue_bh_lock).lock.wait_lock
+ffff88803e8310c0	(process_queue_bh_lock)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88803e8310c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> (process_queue_bh_lock)
+ffffffff826fcb44	mm/vmstat.c:2136	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff826fcb44	_T->lock -> &p->pi_lock -> rcu_read_lock -> mm/vmstat.c:2136
+ffffffff8270013b	mm/memcontrol.c:748	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8270013b	_T->lock -> &p->pi_lock -> rcu_read_lock -> mm/memcontrol.c:748
+ffffffff82700394	fs/file_table.c:544	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82700394	_T->lock -> &p->pi_lock -> rcu_read_lock -> fs/file_table.c:544
+ffffffff8271c1c0	drivers/char/random.c:245	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8271c1c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> drivers/char/random.c:245
+ffffffff8271c232	drivers/char/random.c:1021	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8271c232	_T->lock -> &p->pi_lock -> rcu_read_lock -> drivers/char/random.c:1021
+ffffffff8271e05c	drivers/base/dd.c:319	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8271e05c	_T->lock -> &p->pi_lock -> rcu_read_lock -> drivers/base/dd.c:319
+ffffffff82e060e0	tasklist_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e060e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> tasklist_lock.rtmutex.wait_lock
+ffffffff82e06218	pidmap_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e06218	_T->lock -> &p->pi_lock -> rcu_read_lock -> pidmap_lock.lock.wait_lock
+ffffffff82e06258	pidmap_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e06258	_T->lock -> &p->pi_lock -> rcu_read_lock -> pidmap_lock
+ffffffff82e06288	ns_tree_lock.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e06288	_T->lock -> &p->pi_lock -> rcu_read_lock -> ns_tree_lock.seqcount
+ffffffff82e062d0	ns_tree_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e062d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> ns_tree_lock.lock.wait_lock
+ffffffff82e06310	ns_tree_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa18 -> ffffffff82fc5fc0 -> ffffffff82e06310	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2 -> namespace_sem -> ns_tree_lock
+ffffffff82e0f3c8	jiffies_seq.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e0f3c8	_T->lock -> &p->pi_lock -> rcu_read_lock -> jiffies_seq.seqcount
+ffffffff82e189d8	cdev_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e189d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> cdev_lock.lock.wait_lock
+ffffffff82e18a48	d_set_mounted_lock.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18a48	_T->lock -> &p->pi_lock -> rcu_read_lock -> d_set_mounted_lock.seqcount
+ffffffff82e18a90	d_set_mounted_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18a90	_T->lock -> &p->pi_lock -> rcu_read_lock -> d_set_mounted_lock.lock.wait_lock
+ffffffff82e18ad0	d_set_mounted_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18ad0	_T->lock -> &p->pi_lock -> rcu_read_lock -> d_set_mounted_lock
+ffffffff82e18b08	rename_lock.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18b08	_T->lock -> &p->pi_lock -> rcu_read_lock -> rename_lock.seqcount
+ffffffff82e18b50	rename_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18b50	_T->lock -> &p->pi_lock -> rcu_read_lock -> rename_lock.lock.wait_lock
+ffffffff82e18b90	rename_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa18 -> ffffffff82e18b90	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2 -> rename_lock
+ffffffff82e18bd8	inode_hash_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18bd8	_T->lock -> &p->pi_lock -> rcu_read_lock -> inode_hash_lock.lock.wait_lock
+ffffffff82e18c48	mount_lock.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18c48	_T->lock -> &p->pi_lock -> rcu_read_lock -> mount_lock.seqcount
+ffffffff82e18c90	mount_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18c90	_T->lock -> &p->pi_lock -> rcu_read_lock -> mount_lock.lock.wait_lock
+ffffffff82e18cd0	mount_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e18cd0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> mount_lock
+ffffffff82e18e18	dq_list_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e18e18	_T->lock -> &p->pi_lock -> rcu_read_lock -> dq_list_lock.lock.wait_lock
+ffffffff82e190d8	nf_conntrack_expect_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e190d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> nf_conntrack_expect_lock.lock.wait_lock
+ffffffff82e19118	nf_conntrack_expect_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e19118	_T->lock -> &p->pi_lock -> rcu_read_lock -> nf_conntrack_expect_lock
+ffffffff82e3a9b8	sb_writers#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2
+ffffffff82e3a9e8	&sb->s_type->i_lock_key#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e3a9e8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#3
+ffffffff82e3a9f8	&sb->s_type->i_mutex_key#5	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3a9f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &sb->s_type->i_mutex_key#5
+ffffffff82e3aa18	&type->i_mutex_dir_key#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa18	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2
+ffffffff82e3aa19	&type->i_mutex_dir_key#2/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa19	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2/1
+ffffffff82e3aa28	DCACHE_PAR_LOOKUP	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa28	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> DCACHE_PAR_LOOKUP
+ffffffff82e3b5b0	init_task.alloc_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e3b5b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_task.alloc_lock.lock.wait_lock
+ffffffff82e3c538	init_sighand.siglock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e3c538	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_sighand.siglock.lock.wait_lock
+ffffffff82e3c578	init_sighand.siglock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e3c578	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_sighand.siglock
+ffffffff82e3ce78	init_signals.wait_chldexit.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e3ce78	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_signals.wait_chldexit.lock.lock.wait_lock
+ffffffff82e3ceb8	init_signals.wait_chldexit.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e3ceb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_signals.wait_chldexit.lock
+ffffffff82e70a98	i8259A_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc770 -> ffffffff82e70a98	_T->lock -> &p->pi_lock -> rcu_read_lock -> &irq_desc_lock_class -> i8259A_lock
+ffffffff82e717f8	rtc_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e717f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> rtc_lock.lock.wait_lock
+ffffffff82e73f38	vector_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc770 -> ffffffff82e73f38	_T->lock -> &p->pi_lock -> rcu_read_lock -> &irq_desc_lock_class -> vector_lock
+ffffffff82e74178	ioapic_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc770 -> ffffffff82e74178	_T->lock -> &p->pi_lock -> rcu_read_lock -> &irq_desc_lock_class -> ioapic_lock
+ffffffff82e75258	pgd_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e75258	_T->lock -> &p->pi_lock -> rcu_read_lock -> pgd_lock.lock.wait_lock
+ffffffff82e75298	pgd_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e75298	_T->lock -> &p->pi_lock -> rcu_read_lock -> pgd_lock
+ffffffff82e75638	cpa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e75638	_T->lock -> &p->pi_lock -> rcu_read_lock -> cpa_lock.lock.wait_lock
+ffffffff82e756b8	memtype_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e756b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> memtype_lock.lock.wait_lock
+ffffffff82e86778	panic_notifier_list.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e86778	_T->lock -> &p->pi_lock -> rcu_read_lock -> panic_notifier_list.lock.lock.wait_lock
+ffffffff82e86b00	cpu_hotplug_lock.rss.gp_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e86b00	_T->lock -> &p->pi_lock -> rcu_read_lock -> cpu_hotplug_lock.rss.gp_wait.lock.lock.wait_lock
+ffffffff82e86b40	cpu_hotplug_lock.rss.gp_wait.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e86b40	_T->lock -> &p->pi_lock -> rcu_read_lock -> cpu_hotplug_lock.rss.gp_wait.lock
+ffffffff82e86bb0	cpu_hotplug_lock.waiters.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e86bb0	_T->lock -> &p->pi_lock -> rcu_read_lock -> cpu_hotplug_lock.waiters.lock.lock.wait_lock
+ffffffff82e897d8	low_water_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e897d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> low_water_lock.lock.wait_lock
+ffffffff82e8a3e0	resource_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8a3e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> resource_lock.rtmutex.wait_lock
+ffffffff82e8a428	resource_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e8a428	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> resource_lock
+ffffffff82e8a6d8	uidhash_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8a6d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> uidhash_lock.lock.wait_lock
+ffffffff82e8b1f8	usermodehelper_disabled_waitq.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8b1f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> usermodehelper_disabled_waitq.lock.lock.wait_lock
+ffffffff82e8d078	kthread_create_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8d078	_T->lock -> &p->pi_lock -> rcu_read_lock -> kthread_create_lock.lock.wait_lock
+ffffffff82e8d278	die_chain.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8d278	_T->lock -> &p->pi_lock -> rcu_read_lock -> die_chain.lock.lock.wait_lock
+ffffffff82e8dd58	power_off_handler_list.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8dd58	_T->lock -> &p->pi_lock -> rcu_read_lock -> power_off_handler_list.lock.lock.wait_lock
+ffffffff82e8e098	async_done.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8e098	_T->lock -> &p->pi_lock -> rcu_read_lock -> async_done.lock.lock.wait_lock
+ffffffff82e8e138	async_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8e138	_T->lock -> &p->pi_lock -> rcu_read_lock -> async_lock.lock.wait_lock
+ffffffff82e8e338	ucounts_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e8e338	_T->lock -> &p->pi_lock -> rcu_read_lock -> ucounts_lock.lock.wait_lock
+ffffffff82e90480	sched_map-wait-type-override	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e90480	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sched_map-wait-type-override
+ffffffff82e91758	task_group_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e91758	_T->lock -> &p->pi_lock -> rcu_read_lock -> task_group_lock.lock.wait_lock
+ffffffff82e96078	scx_tasks_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e96078	_T->lock -> &p->pi_lock -> rcu_read_lock -> scx_tasks_lock
+ffffffff82e98bb8	pm_qos_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82e98bb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> pm_qos_lock.lock.wait_lock
+ffffffff82f7aab8	mask_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc770 -> ffffffff82f7aab8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &irq_desc_lock_class -> mask_lock
+ffffffff82f7abb8	irq_resend_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc770 -> ffffffff82f7abb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &irq_desc_lock_class -> irq_resend_lock
+ffffffff82f87218	freezer_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f87218	_T->lock -> &p->pi_lock -> rcu_read_lock -> freezer_lock.lock.wait_lock
+ffffffff82f8a358	watchdog_data.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f8a358	_T->lock -> &p->pi_lock -> rcu_read_lock -> watchdog_data.lock
+ffffffff82f8a3d8	watchdog_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f8a3d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> watchdog_lock.lock.wait_lock
+ffffffff82f8a418	watchdog_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f8a418	_T->lock -> &p->pi_lock -> rcu_read_lock -> watchdog_lock
+ffffffff82f8a758	rtcdev_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f8a758	_T->lock -> &p->pi_lock -> rcu_read_lock -> rtcdev_lock.lock.wait_lock
+ffffffff82f8eea8	&sb->s_type->i_lock_key#23	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f8eea8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#23
+ffffffff82f91040	cgroup_threadgroup_rwsem.rss.gp_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f91040	_T->lock -> &p->pi_lock -> rcu_read_lock -> cgroup_threadgroup_rwsem.rss.gp_wait.lock.lock.wait_lock
+ffffffff82f91080	cgroup_threadgroup_rwsem.rss.gp_wait.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f91080	_T->lock -> &p->pi_lock -> rcu_read_lock -> cgroup_threadgroup_rwsem.rss.gp_wait.lock
+ffffffff82f910f0	cgroup_threadgroup_rwsem.waiters.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f910f0	_T->lock -> &p->pi_lock -> rcu_read_lock -> cgroup_threadgroup_rwsem.waiters.lock.lock.wait_lock
+ffffffff82f911b8	cgroup_idr_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f911b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> cgroup_idr_lock.lock.wait_lock
+ffffffff82f911f8	cgroup_idr_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f911f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> cgroup_idr_lock
+ffffffff82f913f8	css_set_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f913f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> css_set_lock.lock.wait_lock
+ffffffff82f91438	css_set_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f91438	_T->lock -> &p->pi_lock -> rcu_read_lock -> css_set_lock
+ffffffff82f95398	callback_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f95398	_T->lock -> &p->pi_lock -> rcu_read_lock -> callback_lock.lock.wait_lock
+ffffffff82f97478	audit_backlog_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f97478	_T->lock -> &p->pi_lock -> rcu_read_lock -> audit_backlog_wait.lock.lock.wait_lock
+ffffffff82f97518	kauditd_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f97518	_T->lock -> &p->pi_lock -> rcu_read_lock -> kauditd_wait.lock.lock.wait_lock
+ffffffff82f996b8	trace_event_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82f996b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> trace_event_ida.xa_lock.lock.wait_lock
+ffffffff82fa1458	bpf_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa1458	_T->lock -> &p->pi_lock -> rcu_read_lock -> bpf_lock.lock.wait_lock
+ffffffff82fa1558	link_idr_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa1558	_T->lock -> &p->pi_lock -> rcu_read_lock -> link_idr_lock.lock.wait_lock
+ffffffff82fa1598	link_idr_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa1598	_T->lock -> &p->pi_lock -> rcu_read_lock -> link_idr_lock
+ffffffff82fa1678	map_idr_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa1678	_T->lock -> &p->pi_lock -> rcu_read_lock -> map_idr_lock.lock.wait_lock
+ffffffff82fa16b8	map_idr_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa16b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> map_idr_lock
+ffffffff82fa1798	prog_idr_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa1798	_T->lock -> &p->pi_lock -> rcu_read_lock -> prog_idr_lock.lock.wait_lock
+ffffffff82fa17d8	prog_idr_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa17d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> prog_idr_lock
+ffffffff82fa2198	task_cache.idx_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa2198	_T->lock -> &p->pi_lock -> rcu_read_lock -> task_cache.idx_lock.lock.wait_lock
+ffffffff82fa2538	btf_idr_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa2538	_T->lock -> &p->pi_lock -> rcu_read_lock -> btf_idr_lock.lock.wait_lock
+ffffffff82fa2578	btf_idr_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa2578	_T->lock -> &p->pi_lock -> rcu_read_lock -> btf_idr_lock
+ffffffff82fa6058	oom_reaper_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fa6058	_T->lock -> &p->pi_lock -> rcu_read_lock -> oom_reaper_wait.lock.lock.wait_lock
+ffffffff82fb1108	&sb->s_type->i_lock_key	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb1108	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key
+ffffffff82fb1438	cgwb_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb1438	_T->lock -> &p->pi_lock -> rcu_read_lock -> cgwb_lock.lock.wait_lock
+ffffffff82fb1798	bdi_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb1798	_T->lock -> &p->pi_lock -> rcu_read_lock -> bdi_lock.lock.wait_lock
+ffffffff82fb17d8	bdi_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb17d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> bdi_lock
+ffffffff82fb1818	early_pfn_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb1818	_T->lock -> &p->pi_lock -> rcu_read_lock -> early_pfn_lock.lock.wait_lock
+ffffffff82fb1938	pcpu_alloc_mutex.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82fb1938	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> pcpu_alloc_mutex.rtmutex.wait_lock
+ffffffff82fb1978	pcpu_alloc_mutex	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82fb1978	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> pcpu_alloc_mutex
+ffffffff82fb19b8	pcpu_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb19b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> pcpu_lock.lock.wait_lock
+ffffffff82fb19f8	pcpu_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fb19f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> pcpu_lock
+ffffffff82fbd928	kernel_pgtable_work.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbd928	_T->lock -> &p->pi_lock -> rcu_read_lock -> kernel_pgtable_work.lock.lock.wait_lock
+ffffffff82fbd968	kernel_pgtable_work.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbd968	_T->lock -> &p->pi_lock -> rcu_read_lock -> kernel_pgtable_work.lock
+ffffffff82fbe6b8	free_vmap_area_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbe6b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> free_vmap_area_lock.lock.wait_lock
+ffffffff82fbe6f8	free_vmap_area_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82fb1978 -> ffffffff82fbe6f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> pcpu_alloc_mutex -> free_vmap_area_lock
+ffffffff82fbedf8	lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbedf8	_T->lock -> &p->pi_lock -> rcu_read_lock -> lock.lock.wait_lock
+ffffffff82fbef68	zonelist_update_seq.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbef68	_T->lock -> &p->pi_lock -> rcu_read_lock -> zonelist_update_seq.seqcount
+ffffffff82fbefb0	zonelist_update_seq.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbefb0	_T->lock -> &p->pi_lock -> rcu_read_lock -> zonelist_update_seq.lock.wait_lock
+ffffffff82fbf020	fs_reclaim	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim
+ffffffff82fbf530	init_mm.page_table_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fbf530	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_mm.page_table_lock.lock.wait_lock
+ffffffff82fbf570	init_mm.page_table_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82fb1978 -> ffffffff82fbf570	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> pcpu_alloc_mutex -> init_mm.page_table_lock
+ffffffff82fc1000	mmu_notifier_invalidate_range_start	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fc1000	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> mmu_notifier_invalidate_range_start
+ffffffff82fc2818	mem_cgroup_private_ids.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc2818	_T->lock -> &p->pi_lock -> rcu_read_lock -> mem_cgroup_private_ids.xa_lock.lock.wait_lock
+ffffffff82fc47d8	unnamed_dev_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc47d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> unnamed_dev_ida.xa_lock.lock.wait_lock
+ffffffff82fc4818	unnamed_dev_ida.xa_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc4818	_T->lock -> &p->pi_lock -> rcu_read_lock -> unnamed_dev_ida.xa_lock
+ffffffff82fc4878	super_dev_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc4878	_T->lock -> &p->pi_lock -> rcu_read_lock -> super_dev_lock.lock.wait_lock
+ffffffff82fc48f8	sb_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc48f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> sb_lock.lock.wait_lock
+ffffffff82fc4ac0	binfmt_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc4ac0	_T->lock -> &p->pi_lock -> rcu_read_lock -> binfmt_lock.rtmutex.wait_lock
+ffffffff82fc4be8	&sb->s_type->i_lock_key#15	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc4be8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#15
+ffffffff82fc58d8	init_files.file_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc58d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_files.file_lock.lock.wait_lock
+ffffffff82fc5bb8	file_systems_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc5bb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> file_systems_lock.lock.wait_lock
+ffffffff82fc5dc8	init_mnt_ns.poll.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc5dc8	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_mnt_ns.poll.lock.lock.wait_lock
+ffffffff82fc5e08	init_mnt_ns.poll.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc5e08	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_mnt_ns.poll.lock
+ffffffff82fc5f80	namespace_sem.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa18 -> ffffffff82fc5f80	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2 -> namespace_sem.rtmutex.wait_lock
+ffffffff82fc5fc0	namespace_sem	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa18 -> ffffffff82fc5fc0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2 -> namespace_sem
+ffffffff82fc60b8	mnt_id_xa.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc60b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> mnt_id_xa.xa_lock.lock.wait_lock
+ffffffff82fc60f8	mnt_id_xa.xa_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff82e3aa18 -> ffffffff82fc5fc0 -> ffffffff82fc60f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &type->i_mutex_dir_key#2 -> namespace_sem -> mnt_id_xa.xa_lock
+ffffffff82fc6238	pin_fs_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fc6238	_T->lock -> &p->pi_lock -> rcu_read_lock -> pin_fs_lock.lock.wait_lock
+ffffffff82fca910	init_fs.seq.seqcount	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fca910	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_fs.seq.seqcount
+ffffffff82fca958	init_fs.seq.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fca958	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_fs.seq.lock.wait_lock
+ffffffff82fca998	init_fs.seq	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fca998	_T->lock -> &p->pi_lock -> rcu_read_lock -> init_fs.seq
+ffffffff82fcaee8	&sb->s_type->i_lock_key#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fcaee8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#2
+ffffffff82fcba28	&sb->s_type->i_lock_key#16	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fcba28	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#16
+ffffffff82fcbb98	eventfd_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fcbb98	_T->lock -> &p->pi_lock -> rcu_read_lock -> eventfd_ida.xa_lock.lock.wait_lock
+ffffffff82fd20e8	&sb->s_type->i_lock_key#21	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd20e8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#21
+ffffffff82fd2158	proc_inum_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2158	_T->lock -> &p->pi_lock -> rcu_read_lock -> proc_inum_ida.xa_lock.lock.wait_lock
+ffffffff82fd2200	proc_subdir_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2200	_T->lock -> &p->pi_lock -> rcu_read_lock -> proc_subdir_lock.rtmutex.wait_lock
+ffffffff82fd2298	sysctl_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2298	_T->lock -> &p->pi_lock -> rcu_read_lock -> sysctl_lock.lock.wait_lock
+ffffffff82fd2420	kclist_lock.rss.gp_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2420	_T->lock -> &p->pi_lock -> rcu_read_lock -> kclist_lock.rss.gp_wait.lock.lock.wait_lock
+ffffffff82fd2460	kclist_lock.rss.gp_wait.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2460	_T->lock -> &p->pi_lock -> rcu_read_lock -> kclist_lock.rss.gp_wait.lock
+ffffffff82fd24d0	kclist_lock.waiters.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd24d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> kclist_lock.waiters.lock.lock.wait_lock
+ffffffff82fd2b38	kernfs_notify_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2b38	_T->lock -> &p->pi_lock -> rcu_read_lock -> kernfs_notify_lock.lock.wait_lock
+ffffffff82fd2b78	kernfs_notify_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2b78	_T->lock -> &p->pi_lock -> rcu_read_lock -> kernfs_notify_lock
+ffffffff82fd2bb8	sysfs_symlink_target_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2bb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> sysfs_symlink_target_lock.lock.wait_lock
+ffffffff82fd2cc8	&sb->s_type->i_lock_key#22	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82fd2cc8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#22
+ffffffff82ff0940	nfs_version_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff82ff0940	_T->lock -> &p->pi_lock -> rcu_read_lock -> nfs_version_lock.rtmutex.wait_lock
+ffffffff83032198	pnfs_spinlock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83032198	_T->lock -> &p->pi_lock -> rcu_read_lock -> pnfs_spinlock.lock.wait_lock
+ffffffff830330d8	nls_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830330d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> nls_lock.lock.wait_lock
+ffffffff830337d8	tracefs_inode_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830337d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> tracefs_inode_lock.lock.wait_lock
+ffffffff830350f8	key_user_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830350f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> key_user_lock.lock.wait_lock
+ffffffff83035178	key_serial_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83035178	_T->lock -> &p->pi_lock -> rcu_read_lock -> key_serial_lock.lock.wait_lock
+ffffffff83035420	keyring_name_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83035420	_T->lock -> &p->pi_lock -> rcu_read_lock -> keyring_name_lock.rtmutex.wait_lock
+ffffffff83035550	root_key_user.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83035550	_T->lock -> &p->pi_lock -> rcu_read_lock -> root_key_user.lock.lock.wait_lock
+ffffffff83037b78	notif_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83037b78	_T->lock -> &p->pi_lock -> rcu_read_lock -> notif_lock.lock.wait_lock
+ffffffff83037bb8	notif_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83037bb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> notif_lock
+ffffffff830382b8	sel_netnode_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830382b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> sel_netnode_lock.lock.wait_lock
+ffffffff830382f8	sel_netnode_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830382f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> sel_netnode_lock
+ffffffff8303d6e8	&sb->s_type->i_lock_key#5	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8303d6e8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#5
+ffffffff8303d838	bio_slabs.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8303d838	_T->lock -> &p->pi_lock -> rcu_read_lock -> bio_slabs.xa_lock.lock.wait_lock
+ffffffff8303d978	elv_list_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8303d978	_T->lock -> &p->pi_lock -> rcu_read_lock -> elv_list_lock.lock.wait_lock
+ffffffff8303da58	blk_queue_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8303da58	_T->lock -> &p->pi_lock -> rcu_read_lock -> blk_queue_ida.xa_lock.lock.wait_lock
+ffffffff83040898	blk_mq_tags_srcu	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83040898	_T->lock -> &p->pi_lock -> rcu_read_lock -> blk_mq_tags_srcu
+ffffffff83041178	major_names_spinlock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83041178	_T->lock -> &p->pi_lock -> rcu_read_lock -> major_names_spinlock.lock.wait_lock
+ffffffff83041778	bsg_minor_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83041778	_T->lock -> &p->pi_lock -> rcu_read_lock -> bsg_minor_ida.xa_lock.lock.wait_lock
+ffffffff83047118	percpu_ref_switch_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83047118	_T->lock -> &p->pi_lock -> rcu_read_lock -> percpu_ref_switch_lock.lock.wait_lock
+ffffffff83047218	once_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83047218	_T->lock -> &p->pi_lock -> rcu_read_lock -> once_lock.lock.wait_lock
+ffffffff830472f8	percpu_counters_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830472f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> percpu_counters_lock.lock.wait_lock
+ffffffff83047338	percpu_counters_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83047338	_T->lock -> &p->pi_lock -> rcu_read_lock -> percpu_counters_lock
+ffffffff83047f98	resource_alignment_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83047f98	_T->lock -> &p->pi_lock -> rcu_read_lock -> resource_alignment_lock.lock.wait_lock
+ffffffff8304a178	vga_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8304a178	_T->lock -> &p->pi_lock -> rcu_read_lock -> vga_lock.lock.wait_lock
+ffffffff830533b8	redirect_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830533b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> redirect_lock.lock.wait_lock
+ffffffff83053a78	sysrq_key_table_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83053a78	_T->lock -> &p->pi_lock -> rcu_read_lock -> sysrq_key_table_lock.lock.wait_lock
+ffffffff830549b8	led_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830549b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> led_lock.lock.wait_lock
+ffffffff830549f8	led_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830549f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> led_lock
+ffffffff83054a38	kbd_event_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83054a38	_T->lock -> &p->pi_lock -> rcu_read_lock -> kbd_event_lock.lock.wait_lock
+ffffffff8305c870	input_pool.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305c870	_T->lock -> &p->pi_lock -> rcu_read_lock -> input_pool.lock.lock.wait_lock
+ffffffff8305c8b0	input_pool.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305c8b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> input_pool.lock
+ffffffff8305c920	base_crng.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305c920	_T->lock -> &p->pi_lock -> rcu_read_lock -> base_crng.lock.lock.wait_lock
+ffffffff8305c960	base_crng.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305c960	_T->lock -> &p->pi_lock -> rcu_read_lock -> base_crng.lock
+ffffffff8305ca18	random_ready_notifier.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305ca18	_T->lock -> &p->pi_lock -> rcu_read_lock -> random_ready_notifier.lock.lock.wait_lock
+ffffffff8305cab8	crng_init_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305cab8	_T->lock -> &p->pi_lock -> rcu_read_lock -> crng_init_wait.lock.lock.wait_lock
+ffffffff8305cb58	misc_minors_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305cb58	_T->lock -> &p->pi_lock -> rcu_read_lock -> misc_minors_ida.xa_lock.lock.wait_lock
+ffffffff8305de38	pdom_ids.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8305de38	_T->lock -> &p->pi_lock -> rcu_read_lock -> pdom_ids.xa_lock.lock.wait_lock
+ffffffff83061518	iommu_device_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83061518	_T->lock -> &p->pi_lock -> rcu_read_lock -> iommu_device_lock.lock.wait_lock
+ffffffff83062bb8	probe_waitqueue.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83062bb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> probe_waitqueue.lock.lock.wait_lock
+ffffffff83062d40	deferred_probe_work	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83062d40	_T->lock -> &p->pi_lock -> rcu_read_lock -> deferred_probe_work
+ffffffff83062dd8	deferred_probe_mutex.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83062d40 -> ffffffff83062dd8	_T->lock -> &p->pi_lock -> rcu_read_lock -> deferred_probe_work -> deferred_probe_mutex.rtmutex.wait_lock
+ffffffff83062e18	deferred_probe_mutex	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83062d40 -> ffffffff83062e18	_T->lock -> &p->pi_lock -> rcu_read_lock -> deferred_probe_work -> deferred_probe_mutex
+ffffffff83063578	platform_devid_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83063578	_T->lock -> &p->pi_lock -> rcu_read_lock -> platform_devid_ida.xa_lock.lock.wait_lock
+ffffffff83064828	&sb->s_type->i_lock_key#8	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83064828	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#8
+ffffffff83064898	req_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83064898	_T->lock -> &p->pi_lock -> rcu_read_lock -> req_lock.lock.wait_lock
+ffffffff83065118	wakeup_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83065118	_T->lock -> &p->pi_lock -> rcu_read_lock -> wakeup_ida.xa_lock.lock.wait_lock
+ffffffff830651d8	deleted_ws.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830651d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> deleted_ws.lock.lock.wait_lock
+ffffffff830683c0	dma_fence_map	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffffffff830683c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> dma_fence_map
+ffffffff83068b08	reservation_ww_class_acquire	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83068b08	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> reservation_ww_class_acquire
+ffffffff83068b18	reservation_ww_class_mutex	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83068b18	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> reservation_ww_class_mutex
+ffffffff8306c318	host_index_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306c318	_T->lock -> &p->pi_lock -> rcu_read_lock -> host_index_ida.xa_lock.lock.wait_lock
+ffffffff8306c5f8	async_scan_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306c5f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> async_scan_lock.lock.wait_lock
+ffffffff8306e858	sr_index_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306e858	_T->lock -> &p->pi_lock -> rcu_read_lock -> sr_index_lock.lock.wait_lock
+ffffffff8306ea80	sg_index_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306ea80	_T->lock -> &p->pi_lock -> rcu_read_lock -> sg_index_lock.rtmutex.wait_lock
+ffffffff8306eac8	sg_index_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306eac8	_T->lock -> &p->pi_lock -> rcu_read_lock -> sg_index_lock
+ffffffff8306ebd8	lock.lock.wait_lock#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306ebd8	_T->lock -> &p->pi_lock -> rcu_read_lock -> lock.lock.wait_lock#2
+ffffffff8306eeb8	ata_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8306eeb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> ata_ida.xa_lock.lock.wait_lock
+ffffffff8307a458	target_list_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8307a458	_T->lock -> &p->pi_lock -> rcu_read_lock -> target_list_lock.lock.wait_lock
+ffffffff830806f8	serio_event_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830806f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> serio_event_lock.lock.wait_lock
+ffffffff83080998	i8042_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83080998	_T->lock -> &p->pi_lock -> rcu_read_lock -> i8042_lock.lock.wait_lock
+ffffffff830809d8	i8042_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830809d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> i8042_lock
+ffffffff83081298	input_devices_poll_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83081298	_T->lock -> &p->pi_lock -> rcu_read_lock -> input_devices_poll_wait.lock.lock.wait_lock
+ffffffff830813d8	input_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830813d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> input_ida.xa_lock.lock.wait_lock
+ffffffff83082918	rtc_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83082918	_T->lock -> &p->pi_lock -> rcu_read_lock -> rtc_ida.xa_lock.lock.wait_lock
+ffffffff83085b78	ptp_clocks_map.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83085b78	_T->lock -> &p->pi_lock -> rcu_read_lock -> ptp_clocks_map.xa_lock.lock.wait_lock
+ffffffff83086eb8	thermal_cdev_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83086eb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> thermal_cdev_ida.xa_lock.lock.wait_lock
+ffffffff83089198	md_submodule.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83089198	_T->lock -> &p->pi_lock -> rcu_read_lock -> md_submodule.xa_lock.lock.wait_lock
+ffffffff8308a938	_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8308a938	_T->lock -> &p->pi_lock -> rcu_read_lock -> _lock.lock.wait_lock
+ffffffff8308e7f8	map_entries_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8308e7f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> map_entries_lock.lock.wait_lock
+ffffffff83093bf8	nvmem_ida.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83093bf8	_T->lock -> &p->pi_lock -> rcu_read_lock -> nvmem_ida.xa_lock.lock.wait_lock
+ffffffff83093ea8	&sb->s_type->i_lock_key#10	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83093ea8	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->s_type->i_lock_key#10
+ffffffff83093f18	net_family_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83093f18	_T->lock -> &p->pi_lock -> rcu_read_lock -> net_family_lock.lock.wait_lock
+ffffffff830940f8	net_generic_ids.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830940f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> net_generic_ids.xa_lock.lock.wait_lock
+ffffffff830952d8	ptype_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830952d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> ptype_lock.lock.wait_lock
+ffffffff83095578	rtnl_af_ops_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83095578	_T->lock -> &p->pi_lock -> rcu_read_lock -> rtnl_af_ops_lock.lock.wait_lock
+ffffffff830962b8	mem_id_pool.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830962b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> mem_id_pool.xa_lock.lock.wait_lock
+ffffffff83096418	offload_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83096418	_T->lock -> &p->pi_lock -> rcu_read_lock -> offload_lock.lock.wait_lock
+ffffffff83096518	netdev_work_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83096518	_T->lock -> &p->pi_lock -> rcu_read_lock -> netdev_work_lock.lock.wait_lock
+ffffffff83096558	netdev_work_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83096558	_T->lock -> &p->pi_lock -> rcu_read_lock -> netdev_work_lock
+ffffffff83097518	page_pools.xa_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83097518	_T->lock -> &p->pi_lock -> rcu_read_lock -> page_pools.xa_lock.lock.wait_lock
+ffffffff830a4c20	qdisc_mod_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a4c20	_T->lock -> &p->pi_lock -> rcu_read_lock -> qdisc_mod_lock.rtmutex.wait_lock
+ffffffff830a4d20	cls_mod_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a4d20	_T->lock -> &p->pi_lock -> rcu_read_lock -> cls_mod_lock.rtmutex.wait_lock
+ffffffff830a5360	nl_table_lock.rtmutex.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a5360	_T->lock -> &p->pi_lock -> rcu_read_lock -> nl_table_lock.rtmutex.wait_lock
+ffffffff830a53a8	nl_table_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a53a8	_T->lock -> &p->pi_lock -> rcu_read_lock -> nl_table_lock
+ffffffff830a53f8	nl_table_wait.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a53f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> nl_table_wait.lock.lock.wait_lock
+ffffffff830a5438	nl_table_wait.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a5438	_T->lock -> &p->pi_lock -> rcu_read_lock -> nl_table_wait.lock
+ffffffff830a8e38	tcp_cong_list_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830a8e38	_T->lock -> &p->pi_lock -> rcu_read_lock -> tcp_cong_list_lock.lock.wait_lock
+ffffffff830aaaf8	inetsw_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830aaaf8	_T->lock -> &p->pi_lock -> rcu_read_lock -> inetsw_lock.lock.wait_lock
+ffffffff830aab38	inetsw_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830aab38	_T->lock -> &p->pi_lock -> rcu_read_lock -> inetsw_lock
+ffffffff830acd38	xfrm_policy_afinfo_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830acd38	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_policy_afinfo_lock.lock.wait_lock
+ffffffff830ace38	xfrm_km_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ace38	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_km_lock.lock.wait_lock
+ffffffff830ace78	xfrm_km_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ace78	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_km_lock
+ffffffff830ad0d8	xfrm_state_afinfo_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ad0d8	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_state_afinfo_lock.lock.wait_lock
+ffffffff830ad118	xfrm_state_afinfo_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ad118	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_state_afinfo_lock
+ffffffff830ad1b8	xfrm_input_afinfo_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ad1b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_input_afinfo_lock.lock.wait_lock
+ffffffff830ad1f8	xfrm_input_afinfo_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ad1f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> xfrm_input_afinfo_lock
+ffffffff830ae038	inetsw6_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ae038	_T->lock -> &p->pi_lock -> rcu_read_lock -> inetsw6_lock.lock.wait_lock
+ffffffff830ae078	inetsw6_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830ae078	_T->lock -> &p->pi_lock -> rcu_read_lock -> inetsw6_lock
+ffffffff830b0a38	inet6addr_chain.lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830b0a38	_T->lock -> &p->pi_lock -> rcu_read_lock -> inet6addr_chain.lock.lock.wait_lock
+ffffffff830b10f8	xprt_list_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830b10f8	_T->lock -> &p->pi_lock -> rcu_read_lock -> xprt_list_lock.lock.wait_lock
+ffffffff830bf818	auth_domain_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830bf818	_T->lock -> &p->pi_lock -> rcu_read_lock -> auth_domain_lock.lock.wait_lock
+ffffffff830bfb58	cache_list_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830bfb58	_T->lock -> &p->pi_lock -> rcu_read_lock -> cache_list_lock.lock.wait_lock
+ffffffff830c0158	svc_xprt_class_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c0158	_T->lock -> &p->pi_lock -> rcu_read_lock -> svc_xprt_class_lock.lock.wait_lock
+ffffffff830c0498	registered_mechs_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c0498	_T->lock -> &p->pi_lock -> rcu_read_lock -> registered_mechs_lock.lock.wait_lock
+ffffffff830c3f78	netlbl_domhsh_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c3f78	_T->lock -> &p->pi_lock -> rcu_read_lock -> netlbl_domhsh_lock.lock.wait_lock
+ffffffff830c3fb8	netlbl_domhsh_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c3fb8	_T->lock -> &p->pi_lock -> rcu_read_lock -> netlbl_domhsh_lock
+ffffffff830c4018	netlbl_unlhsh_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c4018	_T->lock -> &p->pi_lock -> rcu_read_lock -> netlbl_unlhsh_lock.lock.wait_lock
+ffffffff830c4698	v9fs_trans_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c4698	_T->lock -> &p->pi_lock -> rcu_read_lock -> v9fs_trans_lock.lock.wait_lock
+ffffffff830c9778	pcibios_fwaddrmap_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c9778	_T->lock -> &p->pi_lock -> rcu_read_lock -> pcibios_fwaddrmap_lock.lock.wait_lock
+ffffffff830c99b8	pci_config_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c99b8	_T->lock -> &p->pi_lock -> rcu_read_lock -> pci_config_lock
+ffffffff830c9a78	klist_remove_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c9a78	_T->lock -> &p->pi_lock -> rcu_read_lock -> klist_remove_lock.lock.wait_lock
+ffffffff830c9ab8	klist_remove_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c9ab8	_T->lock -> &p->pi_lock -> rcu_read_lock -> klist_remove_lock
+ffffffff830c9af8	kobj_ns_type_lock.lock.wait_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff830c9af8	_T->lock -> &p->pi_lock -> rcu_read_lock -> kobj_ns_type_lock.lock.wait_lock
+ffffffff83506580	ptlock_ptr(ptdesc)#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506580	_T->lock -> &p->pi_lock -> rcu_read_lock -> ptlock_ptr(ptdesc)#2
+ffffffff83506581	ptlock_ptr(ptdesc)#2/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506581	_T->lock -> &p->pi_lock -> rcu_read_lock -> ptlock_ptr(ptdesc)#2/1
+ffffffff83506b30	&sighand->siglock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506b30	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sighand->siglock
+ffffffff83506b90	&____s->seqcount#5	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506b90	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#5
+ffffffff83506ba0	&(&sig->stats_lock)->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506ba0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&sig->stats_lock)->lock
+ffffffff83506bb0	&sig->wait_chldexit	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506bb0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sig->wait_chldexit
+ffffffff83506be0	&____s->seqcount#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506be0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#3
+ffffffff83506bf0	&p->alloc_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506bf0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &p->alloc_lock
+ffffffff83506c30	&mm->context.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83506c30	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &mm->context.lock
+ffffffff83506c60	&mm->mmap_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock
+ffffffff83506c61	&mm->mmap_lock/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83506c61	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &mm->mmap_lock/1
+ffffffff83506c70	key	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83506c70	_T->lock -> &p->pi_lock -> rcu_read_lock -> key
+ffffffff83506c90	&mm->page_table_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c90	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->page_table_lock
+ffffffff835075b0	local_bh	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff835075b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> local_bh
+ffffffff83507b90	&fpn->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83507b90	_T->lock -> &p->pi_lock -> rcu_read_lock -> &fpn->lock
+ffffffff83507bd0	(work_completion)(&barr->work)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88800460eb30 -> ffffffff83507bd0	_T->lock -> &p->pi_lock -> rcu_read_lock -> (wq_completion)slub_flushwq -> (work_completion)(&barr->work)
+ffffffff83507bf0	&x->wait#8	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffff88800460eb30 -> ffffffff83507bf0	_T->lock -> &p->pi_lock -> rcu_read_lock -> (wq_completion)slub_flushwq -> &x->wait#8
+ffffffff83507c70	&pool->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83507c70	_T->lock -> &p->pi_lock -> rcu_read_lock -> &pool->lock
+ffffffff83507fc0	&pid->wait_pidfd	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83507fc0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &pid->wait_pidfd
+ffffffff83507fd0	&pid->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83507fd0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &pid->lock
+ffffffff83508020	(worker)->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83508020	_T->lock -> &p->pi_lock -> rcu_read_lock -> (worker)->lock
+ffffffff83508040	&x->wait	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83508040	_T->lock -> &p->pi_lock -> rcu_read_lock -> &x->wait
+ffffffff83fbc770	&irq_desc_lock_class	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc770	_T->lock -> &p->pi_lock -> rcu_read_lock -> &irq_desc_lock_class
+ffffffff83fbc860	(&rtpcp->lazy_timer)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc860	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&rtpcp->lazy_timer)
+ffffffff83fbc8d0	&x->wait#6	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc8d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &x->wait#6
+ffffffff83fbc9a0	rcu_callback	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc9a0	_T->lock -> &p->pi_lock -> rcu_read_lock -> rcu_callback
+ffffffff83fbc9c0	rcu_read_lock_bh	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc9c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> rcu_read_lock_bh
+ffffffff83fbc9d0	rcu_read_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0	_T->lock -> &p->pi_lock -> rcu_read_lock
+ffffffff83fbc9f0	&x->wait#7	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbc9f0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &x->wait#7
+ffffffff83fbca10	(&sdp->delay_work)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbca10	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&sdp->delay_work)
+ffffffff83fbca40	&(&ssp->srcu_sup->work)->timer	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbca40	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&ssp->srcu_sup->work)->timer
+ffffffff83fbcae0	&rcu_state.gp_wq	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcae0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &rcu_state.gp_wq
+ffffffff83fbcb90	rcu_node_0	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcb90	_T->lock -> &p->pi_lock -> rcu_read_lock -> rcu_node_0
+ffffffff83fbcd50	&base->expiry_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcd50	_T->lock -> &p->pi_lock -> rcu_read_lock -> &base->expiry_lock
+ffffffff83fbcd60	&base->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcd60	_T->lock -> &p->pi_lock -> rcu_read_lock -> &base->lock
+ffffffff83fbcd61	&base->lock/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcd61	_T->lock -> &p->pi_lock -> rcu_read_lock -> &base->lock/1
+ffffffff83fbcd90	&base->softirq_expiry_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcd90	_T->lock -> &p->pi_lock -> rcu_read_lock -> &base->softirq_expiry_lock
+ffffffff83fbcdb0	(&timer.timer)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbcdb0	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&timer.timer)
+ffffffff83fbd220	(&watchdog_timer)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbd220	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&watchdog_timer)
+ffffffff83fbd730	&group->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbd730	_T->lock -> &p->pi_lock -> rcu_read_lock -> &group->lock
+ffffffff83fbd750	&tmc->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbd750	_T->lock -> &p->pi_lock -> rcu_read_lock -> &tmc->lock
+ffffffff83fbde80	&cfile->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fbde80	_T->lock -> &p->pi_lock -> rcu_read_lock -> &cfile->lock
+ffffffff83fc54b0	&map->freeze_mutex	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fc54b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &map->freeze_mutex
+ffffffff83fcc120	&folio_wait_table[i]	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fcc120	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &folio_wait_table[i]
+ffffffff83fcc3b0	&info->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fcc3b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &info->lock
+ffffffff83fcc3c0	key#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff83fcc3c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> key#3
+ffffffff83fcc3d0	&sbinfo->stat_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fcc3d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &sbinfo->stat_lock
+ffffffff83fcc470	&lruvec->lru_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcc470	_T->lock -> &p->pi_lock -> rcu_read_lock -> &lruvec->lru_lock
+ffffffff83fcc490	&(({ do { const void *__vpp_verify = (typeof((&vmstat_work) + 0))((void *)0); (void)__vpp_verify; } while (0); ({ unsigned long __ptr; __asm__ ("" : "=r"(__ptr) : "0"((__typeof__(*((&vmstat_work))) *)(( unsigned long)((&vmstat_work))))); (typeof((__typeof__(*((&vmstat_work))) *)(( unsigned long)((&vmstat_work))))) (__ptr + (((__per_cpu_offset[(cpu)])))); }); }))->timer	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcc490	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(({ do { const void *__vpp_verify = (typeof((&vmstat_work) + 0))((void *)0); (void)__vpp_verify; } while (0); ({ unsigned long __ptr; __asm__ ("" : "=r"(__ptr) : "0"((__typeof__(*((&vmstat_work))) *)(( unsigned long)((&vmstat_work))))); (typeof((__typeof__(*((&vmstat_work))) *)(( unsigned long)((&vmstat_work))))) (__ptr + (((__per_cpu_offset[(cpu)])))); }); }))->timer
+ffffffff83fccfe0	&wb->list_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82e3a9b8 -> ffffffff83fccfe0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> sb_writers#2 -> &wb->list_lock
+ffffffff83fcd070	&zone->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd070	_T->lock -> &p->pi_lock -> rcu_read_lock -> &zone->lock
+ffffffff83fcd170	&(&krcp->monitor_work)->timer	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd170	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&krcp->monitor_work)->timer
+ffffffff83fcd1b0	&xa->xa_lock#8	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fcd1b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &xa->xa_lock#8
+ffffffff83fcd1c0	&l->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd1c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &l->lock
+ffffffff83fcd2c0	vm_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock
+ffffffff83fcd2e0	ptlock_ptr(ptdesc)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> ptlock_ptr(ptdesc)
+ffffffff83fcd310	key#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fcd310	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> key#2
+ffffffff83fcd330	&anon_vma->rwsem	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83fcd330	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &anon_vma->rwsem
+ffffffff83fcd3b0	&vn->busy.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff82fb1978 -> ffffffff83fcd3b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> pcpu_alloc_mutex -> &vn->busy.lock
+ffffffff83fcee50	&pcp->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcee50	_T->lock -> &p->pi_lock -> rcu_read_lock -> &pcp->lock
+ffffffff83fcf100	(&pcs->lock)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcf100	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&pcs->lock)
+ffffffff83fcf120	(work_completion)(&sfw->work)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcf120	_T->lock -> &p->pi_lock -> rcu_read_lock -> (work_completion)(&sfw->work)
+ffffffff83fcf130	&n->list_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcf130	_T->lock -> &p->pi_lock -> rcu_read_lock -> &n->list_lock
+ffffffff83fcf140	&barn->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcf140	_T->lock -> &p->pi_lock -> rcu_read_lock -> &barn->lock
+ffffffff83fd4220	&s->s_inode_list_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff83506c60 -> ffffffff83fd4220	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> &mm->mmap_lock -> &s->s_inode_list_lock
+ffffffff83fd52e0	&lockref->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd52e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &lockref->lock
+ffffffff83fd52e1	&lockref->lock/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd52e1	_T->lock -> &p->pi_lock -> rcu_read_lock -> &lockref->lock/1
+ffffffff83fd52f0	&____s->seqcount#4	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd52f0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#4
+ffffffff83fd7350	&xa->xa_lock#4	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd7350	_T->lock -> &p->pi_lock -> rcu_read_lock -> &xa->xa_lock#4
+ffffffff83fd7370	&mapping->i_mmap_rwsem	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffffffff83fd7370	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> &mapping->i_mmap_rwsem
+ffffffff83fd7400	&newf->resize_wait	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd7400	_T->lock -> &p->pi_lock -> rcu_read_lock -> &newf->resize_wait
+ffffffff83fd7430	&new_ns->poll	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd7430	_T->lock -> &p->pi_lock -> rcu_read_lock -> &new_ns->poll
+ffffffff83fd74e0	&____s->seqcount#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd74e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#2
+ffffffff83fd74f0	&(&fs->seq)->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd74f0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&fs->seq)->lock
+ffffffff83fd7560	rhashtable_bucket	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd7560	_T->lock -> &p->pi_lock -> rcu_read_lock -> rhashtable_bucket
+ffffffff83fd7561	rhashtable_bucket/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fd7560 -> ffffffff83fd7561	_T->lock -> &p->pi_lock -> rcu_read_lock -> rhashtable_bucket -> rhashtable_bucket/1
+ffffffff83fda4c0	&root->kernfs_idr_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fda4c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &root->kernfs_idr_lock
+ffffffff83fde900	&undo_list->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fde900	_T->lock -> &p->pi_lock -> rcu_read_lock -> &undo_list->lock
+ffffffff83fe09e0	&selinux_avc.avc_cache.slots_lock[i]	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fe09e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &selinux_avc.avc_cache.slots_lock[i]
+ffffffff83ff1b50	&sbsec->isec_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff1b50	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sbsec->isec_lock
+ffffffff83ff1b70	&isec->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff1b70	_T->lock -> &p->pi_lock -> rcu_read_lock -> &isec->lock
+ffffffff83ff5880	&q->mq_freeze_wq	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff5880	_T->lock -> &p->pi_lock -> rcu_read_lock -> &q->mq_freeze_wq
+ffffffff83ff5890	&q->queue_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff5890	_T->lock -> &p->pi_lock -> rcu_read_lock -> &q->queue_lock
+ffffffff83ff5900	(&q->timeout)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff5900	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&q->timeout)
+ffffffff83ff59b0	&hctx->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff59b0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &hctx->lock
+ffffffff83ff5a30	&x->wait#12	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff5a30	_T->lock -> &p->pi_lock -> rcu_read_lock -> &x->wait#12
+ffffffff83ff6680	&blkcg->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff6680	_T->lock -> &p->pi_lock -> rcu_read_lock -> &blkcg->lock
+ffffffff83ff6e90	&sb->map[i].swap_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ff6e90	_T->lock -> &p->pi_lock -> rcu_read_lock -> &sb->map[i].swap_lock
+ffffffff83ffa100	&tty->write_wait	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ffa100	_T->lock -> &p->pi_lock -> rcu_read_lock -> &tty->write_wait
+ffffffff83ffa3c0	&port->lock#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ffa3c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &port->lock#2
+ffffffff83ffc330	&port_lock_key	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ffc330	_T->lock -> &p->pi_lock -> rcu_read_lock -> &port_lock_key
+ffffffff83ffc470	&i->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83ffc470	_T->lock -> &p->pi_lock -> rcu_read_lock -> &i->lock
+ffffffff84006120	&dev->queue_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84006120	_T->lock -> &p->pi_lock -> rcu_read_lock -> &dev->queue_lock
+ffffffff840061a0	&dev->power.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff840061a0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &dev->power.lock
+ffffffff840061a1	&dev->power.lock/1	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff840061a1	_T->lock -> &p->pi_lock -> rcu_read_lock -> &dev->power.lock/1
+ffffffff84006430	&dev->power.wait_queue	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84006430	_T->lock -> &p->pi_lock -> rcu_read_lock -> &dev->power.wait_queue
+ffffffff84006ce0	&fence->inline_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff83fcd2c0 -> ffffffff82fbf020 -> ffffffff830683c0 -> ffffffff84006ce0	_T->lock -> &p->pi_lock -> rcu_read_lock -> vm_lock -> fs_reclaim -> dma_fence_map -> &fence->inline_lock
+ffffffff84006e40	_T->lock#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84006e40	_T->lock -> &p->pi_lock -> rcu_read_lock -> _T->lock#2
+ffffffff84007500	&host->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84007500	_T->lock -> &p->pi_lock -> rcu_read_lock -> &host->lock
+ffffffff84007520	&ap->eh_wait_q	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84007520	_T->lock -> &p->pi_lock -> rcu_read_lock -> &ap->eh_wait_q
+ffffffff84007590	&x->wait#11	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84007590	_T->lock -> &p->pi_lock -> rcu_read_lock -> &x->wait#11
+ffffffff84007e60	&dev_addr_list_lock_key	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84007e60	_T->lock -> &p->pi_lock -> rcu_read_lock -> &dev_addr_list_lock_key
+ffffffff840085c0	&serio->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff840085c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &serio->lock
+ffffffff840085e0	&x->wait#10	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff840085e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &x->wait#10
+ffffffff840088e0	&ps2dev->wait	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff840088e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &ps2dev->wait
+ffffffff8400bff0	rlock-AF_UNIX	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400bff0	_T->lock -> &p->pi_lock -> rcu_read_lock -> rlock-AF_UNIX
+ffffffff8400c000	rlock-AF_INET	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400c000	_T->lock -> &p->pi_lock -> rcu_read_lock -> rlock-AF_INET
+ffffffff8400c2d0	clock-AF_UNIX	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400c2d0	_T->lock -> &p->pi_lock -> rcu_read_lock -> clock-AF_UNIX
+ffffffff8400c2e0	clock-AF_INET	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400c2e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> clock-AF_INET
+ffffffff8400c6a0	k-slock-AF_NETLINK	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400c6a0	_T->lock -> &p->pi_lock -> rcu_read_lock -> k-slock-AF_NETLINK
+ffffffff8400c8a0	slock-AF_INET	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400c8a0	_T->lock -> &p->pi_lock -> rcu_read_lock -> slock-AF_INET
+ffffffff8400eef0	&list->lock#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400eef0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &list->lock#2
+ffffffff8400f880	&(&tbl->gc_work)->timer	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400f880	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&tbl->gc_work)->timer
+ffffffff8400f8c0	&tbl->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400f8c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &tbl->lock
+ffffffff8400f8e0	&____s->seqcount#7	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400f8e0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#7
+ffffffff8400f900	&____s->seqcount#6	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400f900	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#6
+ffffffff8400f920	&n->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400f920	_T->lock -> &p->pi_lock -> rcu_read_lock -> &n->lock
+ffffffff8400ffe0	rhashtable_bucket#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8400ffe0	_T->lock -> &p->pi_lock -> rcu_read_lock -> rhashtable_bucket#3
+ffffffff84010540	rhashtable_bucket#2	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84010540	_T->lock -> &p->pi_lock -> rcu_read_lock -> rhashtable_bucket#2
+ffffffff84011aa0	&(&gc_work->dwork)->timer	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84011aa0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&gc_work->dwork)->timer
+ffffffff84011ad0	&____s->seqcount#8	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84011ad0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &____s->seqcount#8
+ffffffff84032040	(&tcp_orphan_timer)	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84032040	_T->lock -> &p->pi_lock -> rcu_read_lock -> (&tcp_orphan_timer)
+ffffffff84032a60	&table->hash2[i].hslot.lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84032a60	_T->lock -> &p->pi_lock -> rcu_read_lock -> &table->hash2[i].hslot.lock
+ffffffff84032a70	&table->hash[i].lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84032a70	_T->lock -> &p->pi_lock -> rcu_read_lock -> &table->hash[i].lock
+ffffffff84032ab0	&list->lock#3	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84032ab0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &list->lock#3
+ffffffff84032bf0	&in_dev->mc_tomb_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84032bf0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &in_dev->mc_tomb_lock
+ffffffff84032c40	&im->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84032c40	_T->lock -> &p->pi_lock -> rcu_read_lock -> &im->lock
+ffffffff8403e040	&net->ipv6.addrconf_hash_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8403e040	_T->lock -> &p->pi_lock -> rcu_read_lock -> &net->ipv6.addrconf_hash_lock
+ffffffff8403e060	&ndev->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8403e060	_T->lock -> &p->pi_lock -> rcu_read_lock -> &ndev->lock
+ffffffff8403e090	&ifa->lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8403e090	_T->lock -> &p->pi_lock -> rcu_read_lock -> &ifa->lock
+ffffffff8403e190	&tb->tb6_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8403e190	_T->lock -> &p->pi_lock -> rcu_read_lock -> &tb->tb6_lock
+ffffffff8403e1c0	&net->ipv6.fib6_walker_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff8403e1c0	_T->lock -> &p->pi_lock -> rcu_read_lock -> &net->ipv6.fib6_walker_lock
+ffffffff84040000	&cd->hash_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84040000	_T->lock -> &p->pi_lock -> rcu_read_lock -> &cd->hash_lock
+ffffffff84040020	&(&cache_cleaner)->timer	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84040020	_T->lock -> &p->pi_lock -> rcu_read_lock -> &(&cache_cleaner)->timer
+ffffffff84041880	&k->k_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84041880	_T->lock -> &p->pi_lock -> rcu_read_lock -> &k->k_lock
+ffffffff84041890	&k->list_lock	ffffffff83f7a5e0 -> ffffffff83506bd0 -> ffffffff83fbc9d0 -> ffffffff84041890	_T->lock -> &p->pi_lock -> rcu_read_lock -> &k->list_lock

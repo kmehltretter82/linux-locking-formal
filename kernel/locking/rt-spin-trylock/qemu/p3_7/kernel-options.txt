@@ -1,0 +1,19 @@
+# P3.7: added to the P3.2.2 lockdep configuration (vm_build.sh v74rc5p37 lockdep).
+# rt_rq->rt_runtime_lock: RT group scheduling, on without a boot parameter.
+-e RT_GROUP_SCHED
+-d RT_GROUP_SCHED_DEFAULT_DISABLED
+# dsq->lock: sched_ext.
+-e SCHED_CLASS_EXT
+# sg_policy->update_lock: schedutil on acpi-cpufreq, whose P-states the
+# guest gets from cpufreq-ssdt.dsl.  No other x86 cpufreq driver.
+-e CPU_FREQ
+-e CPU_FREQ_GOV_SCHEDUTIL
+-e CPU_FREQ_DEFAULT_GOV_SCHEDUTIL
+-e ACPI_PROCESSOR
+-e X86_ACPI_CPUFREQ
+-d X86_INTEL_PSTATE
+-d X86_AMD_PSTATE
+-d X86_PCC_CPUFREQ
+-d X86_POWERNOW_K8
+-d X86_SPEEDSTEP_CENTRINO
+-d X86_P4_CLOCKMOD

@@ -12,6 +12,25 @@ is this directory, `runtime/kunit/` is
 `evidence/phase3/<date>/` is `results-<date>/`, `tla/` is [`../tla/`](../tla/),
 and `PLAN.md` is [`docs/PLAN.md`](../../../../docs/PLAN.md).
 
+## 2026-12-06 harness (GCP VM `p37-20261206`), P3.7
+
+Widened `v7.4-rc5` `PREEMPT_RT` lockdep kernel (`v74rc5p37-lockdep`, built with
+`CONFIG_RT_GROUP_SCHED=y`, `CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y`,
+`CONFIG_X86_ACPI_CPUFREQ=y`, and `CONFIG_SCHED_CLASS_EXT=y`):
+
+- `p3_7/`: four workload groups (`base`, `rtg`, `sugov` using an ACPI P-state
+  SSDT `ssdt-pstates.dsl`, and `scx` running `tools/sched_ext/scx_simple`),
+  yielding 2 clean passing boots per group and widening the captured reflexive
+  closure of `_T->lock` from 12 to 17 classes (`&rt_b->rt_runtime_lock`,
+  `&rt_rq->rt_runtime_lock`, `&sg_policy->update_lock`, `&dsq->lock`,
+  `scx_sched_lock`).
+- Also reproduces and diagnoses an unmodified-kernel `BUG()` at
+  `kernel/sched/rt.c:1694` in `pick_task_rt()` (4 of 6 `rtg` boots) caused by
+  `migrate_disable_switch()`'s `DEQUEUE_SAVE`/`ENQUEUE_RESTORE` on a throttled
+  child `rt_rq`.
+
+Results: [`results-20261206/p3.7/README.md`](results-20261206/p3.7/README.md).
+
 ## 2026-12-05 harness (GCP VM `p35-20261205`), P3.5
 
 The kernels of P3.2.2 (`vm_setup.sh`, `vm_build.sh v74rc5 {lockdep,prod}`,

@@ -1,0 +1,32 @@
+[
+  {
+    "run": 1,
+    "elapsed_sec": 77.96,
+    "returncode": 0,
+    "hung_reason": "serial_silence_60.0s",
+    "gdb_captured": true,
+    "guest_done": false,
+    "has_circular_lockdep": false,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": false,
+    "last_heartbeat": "HEARTBEAT sec=13 completed=29401 attempted=0 succeeded=0 failed=0",
+    "repro_summary": null,
+    "log": "boot-01.log",
+    "gdb_log": "boot-01.gdb.txt"
+  },
+  {
+    "run": 2,
+    "elapsed_sec": 221.91,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": false,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": false,
+    "last_heartbeat": "HEARTBEAT sec=30 completed=70201 attempted=0 succeeded=0 failed=0",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=lockdep-graph completed=70201 seen=2297607 same_task=2297607 different_task=0 target_pair=0 target_pair_get_succeeded=0 target_pair_get_failed=0 attempted=0 get_succeeded=0 get_failed=0 delete_errors=0",
+    "log": "boot-02.log",
+    "gdb_log": null
+  }
+]

@@ -1,0 +1,99 @@
+=== STEP bash /home/kmehltretter/p3/harness/vm_setup.sh 2026-12-06T21:53:44Z ===
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+crw-rw-rw- 1 root kvm 10, 232 Dec  6 21:53 /dev/kvm
+src-v74rc5: fe6ff8d5d675c01793b9f051d16055dd4aa75244 Linux 7.4-rc5
+src-slab94fa: 94fa741f6811adb21ed611c31ba5d1fe24435eca Merge branch 'slab/for-7.5/kmalloc_nolock' into slab/for-next
+=== SETUP_DONE ===
+=== STEP bash /home/kmehltretter/p3/harness/p3_7/vm_p3_7.sh kernel 2026-12-06T21:55:31Z ===
+=== BUILT v74rc5p37-lockdep 7.4.0-rc5-rt-lockdep-v74rc5p37 ===
+config lines changed against P3.2.2: 11
+=== P3_7_DONE kernel ===
+=== STEP bash /home/kmehltretter/p3/harness/p3_7/vm_p3_7.sh tools 2026-12-06T21:59:25Z ===
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+make: Entering directory '/home/kmehltretter/p3/src-v74rc5/tools/sched_ext'
+../scripts/Makefile.include:4: *** O=/home/kmehltretter/p3/build/scx does not exist.  Stop.
+make: Leaving directory '/home/kmehltretter/p3/src-v74rc5/tools/sched_ext'
+=== P3_7_FAILED scx ===
+=== STEP bash /home/kmehltretter/p3/harness/p3_7/vm_p3_7.sh tools 2026-12-06T22:24:03Z ===
+	/lib64/ld-linux-x86-64.so.2 (0x000077215c5dc000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000077215c428000)
+161a7a19bc4d05fbd4f4e4d9721007070441d4546dec9a073b1bc04e5e759ba2  /home/kmehltretter/p3/art/p3-7/initramfs-p3-7.cpio.gz
+4ebbe37f1b8b1155f7654da740ce80f21ac934ea3bfa7770564277b7f49416ad  /home/kmehltretter/p3/art/p3-7/build/root/bin/scx_simple
+9c7180bd7135862fe65cc5fcbcbfefec8494c3cc0551cc3ea659c3d1fee1e71f  /home/kmehltretter/p3/art/p3-7/build/root/bin/rt_hog
+67cecc77bc7c91fd379c27005d7e6de310a2f76e9786c6f9034406751094dccc  /home/kmehltretter/p3/art/p3-7/build/root/init
+=== P3_7_DONE tools ===
+=== STEP bash /home/kmehltretter/p3/harness/p3_7/vm_p3_7.sh smoke 2026-12-06T22:24:15Z ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=1 pass=1 hang=0 circular_lockdep=0 ===
+P37_RTG: root 1000000 work 300000 rtg 50000/1000000
+P37_RTG_HOG pid=133 cpu=1 prio=5
+P37_RTG_HOG pid=134 cpu=2 prio=5
+P37_RTG_HOG_CGROUP pid=133 1:cpu:/rtg
+P37_RTG_HOG_CGROUP pid=134 1:cpu:/rtg
+P37: rtg
+P37_CPUFREQ: driver=none governor=none cpus=none freqs=
+DEADLINE_SETATTR_FAILED errno=1
+P37_RTG_THROTTLED: 1
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=1 pass=1 hang=0 circular_lockdep=0 ===
+CPU_MAX: 250000 100000
+P37: scx
+P37_CPUFREQ: driver=none governor=none cpus=none freqs=
+P37_SCX: pid=147 state=enabled ops=simple
+DEADLINE_SETATTR_FAILED errno=1
+P37_SCX_AFTER: state=enabled
+P37_SCX_STOPPED: state=disabled
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=1 pass=1 hang=0 circular_lockdep=0 ===
+CPU_MAX: 250000 100000
+P37: sugov
+P37_CPUFREQ: driver=acpi-cpufreq governor=schedutil cpus=0 1 2 3 freqs=2000000,1500000,1000000,
+DEADLINE_SETATTR_FAILED errno=1
+P37_CPUFREQ_CUR: 2000000
+=== P3_7_DONE smoke ===
+=== STEP bash /home/kmehltretter/p3/harness/p3_7/vm_p3_7.sh graph 2026-12-06T22:34:31Z ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=2 pass=2 hang=0 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=2 pass=1 hang=1 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=2 pass=2 hang=0 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=lockdep mode=lockdep-graph accel=kvm runs=2 pass=2 hang=0 circular_lockdep=0 ===
+=== P3_7_DONE graph ===
+=== STEP bash /home/kmehltretter/p3/harness/p3_7/vm_p3_7.sh post 2026-12-06T22:48:41Z ===
+/home/kmehltretter/p3/results/p3.7/graph-base/boot-01: reflexive closure from the seeds over printed edges: 14 classes, max depth 3
+/home/kmehltretter/p3/results/p3.7/graph-base/boot-02: reflexive closure from the seeds over printed edges: 14 classes, max depth 3
+grep: /home/kmehltretter/p3/results/p3.7/graph-rtg/boot-01/closure/summary.txt: No such file or directory
+/home/kmehltretter/p3/results/p3.7/graph-rtg/boot-01: 
+/home/kmehltretter/p3/results/p3.7/graph-rtg/boot-02: reflexive closure from the seeds over printed edges: 14 classes, max depth 3
+/home/kmehltretter/p3/results/p3.7/graph-scx/boot-01: reflexive closure from the seeds over printed edges: 16 classes, max depth 3
+/home/kmehltretter/p3/results/p3.7/graph-scx/boot-02: reflexive closure from the seeds over printed edges: 16 classes, max depth 3
+/home/kmehltretter/p3/results/p3.7/graph-sugov/boot-01: reflexive closure from the seeds over printed edges: 15 classes, max depth 3
+/home/kmehltretter/p3/results/p3.7/graph-sugov/boot-02: reflexive closure from the seeds over printed edges: 15 classes, max depth 3
+=== P3_7_DONE post ===
+=== P3_7_ALL_DONE 2026-12-06T22:48:46Z ===

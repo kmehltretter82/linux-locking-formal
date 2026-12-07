@@ -43,7 +43,9 @@ static uint32_t nondet_u32(void) { return (uint32_t)rand(); }
  * Linux v7.4-rc5 kernel/bpf/range_tree.c + include/linux/interval_tree_generic.h.
  * Under host clang ASan/UBSan, compile UNMODIFIED lib/rbtree.c verbatim too.
  */
-#ifndef __CPROVER__
+#if !defined(__CPROVER__) || defined(REAL_RBTREE)
+/* REAL_RBTREE: CBMC on the tagged-pointer lib/rbtree.c too (P2.5); build
+ * without -I cbmc/shim_cbmc so that the kernel's own rbtree headers apply. */
 #include "../kernel_v74rc5/lib/rbtree.c"
 #endif
 #include "../kernel_v74rc5/kernel/bpf/range_tree.c"

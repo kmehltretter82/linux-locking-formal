@@ -1,0 +1,117 @@
+{
+  "cases_verified": 1,
+  "clang_version": "clang version 13.0.1 (https://github.com/llvm/llvm-project.git 75e33f71c2dae584b13a7d1186ae0a038ba98838)",
+  "initial_masks": 32,
+  "inputs": {
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/include/linux/interval_tree_generic.h": "131d1e22da281cee6152d1f8f3bcf48236c7093eda212f7a3a9e1db31fb3c712",
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/include/linux/rbtree.h": "3b738627ada7f875539ea9ac0540e27763e6595e71dae3d617ba053f2b0c5255",
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/include/linux/rbtree_augmented.h": "53c66107da6e1e669c55ebda8f05ad6ca5fa50873a09cc7d39eca7c2e3170589",
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/include/linux/rbtree_types.h": "b901714942106674308e5781290a2686b2f288b681415ffa8e8ec26e80092804",
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/kernel/bpf/range_tree.c": "2ad154df36021d8d164478e5d011ce21f103b352db0a05333035d4a2339ba63b",
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/kernel/bpf/range_tree.h": "e66dac4280ab330cfdab468ccdae29508267c1a0ac32f9acb23d4f84d4057dd0",
+    "kernel/bpf/arena-range-tree/kernel_v74rc5/lib/rbtree.c": "3bc417b068cba5aff0c9b6a4400ee5b217bc366fe7b6daa66fab8948d16829c3",
+    "kernel/bpf/arena-range-tree/klee/kernel_range_tree_klee.c": "6421a0403a843a166f2f5166f2187da45f2498283cf172cf543362e1e1b6dd9d",
+    "kernel/bpf/arena-range-tree/klee/run_klee_verify.py": "b31fe392bdb2b2d28bac0082b8422bec733d314fcc4e8d352afaa359c13e791b",
+    "kernel/bpf/arena-range-tree/shim/linux/args.h": "f3ecd9693d9b5eabbcdb83ea1d742336a40e01036c3dd2b2680949a9a141221f",
+    "kernel/bpf/arena-range-tree/shim/linux/bpf.h": "812a92a2d74d81a315e2aa85126ea4851b805da47b21a206004de9e7f009b447",
+    "kernel/bpf/arena-range-tree/shim/linux/compiler.h": "d506a6961dd213a7f97e0bf94ec5d269df557ca846568b198299cf42262a383b",
+    "kernel/bpf/arena-range-tree/shim/linux/container_of.h": "e76ab5d5760855ad598cf0c515609363d97aa744e0068218e675059609eca9fa",
+    "kernel/bpf/arena-range-tree/shim/linux/export.h": "7ee0ef3d8736dd665c41298af63465358f3ab287d28a8dffcb9c5e15ce046d03",
+    "kernel/bpf/arena-range-tree/shim/linux/minmax.h": "6d7000d3fba7704407cbf689b23273e500181cfaceba294a4493044ed7ecd8b4",
+    "kernel/bpf/arena-range-tree/shim/linux/rcupdate.h": "c6103077fe78e65e3e15fd8bd0b509a6182782504a50dad665ee1fb2efd58bb6",
+    "kernel/bpf/arena-range-tree/shim/linux/slab.h": "cd7015a6e4f52750b9780191c55d846e04a4e2e86e83a4eec67e14ffa4496d19",
+    "kernel/bpf/arena-range-tree/shim/linux/stddef.h": "1bf09315d1ba5cdab7508d70f7b4a5d9195092dabecbce59a058ba4e183c4621"
+  },
+  "klee_version": "KLEE 3.1 (https://klee.github.io)\n  Build mode: RelWithDebInfo (Asserts: TRUE)\n  Build revision: fe22b90764887ab69c20b1eccd773d47a8378b95\n\nLLVM (http://llvm.org/):\n  LLVM version 13.0.1\n  Optimized build with assertions.\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: cascadelake",
+  "max_case_sec": 170.56,
+  "negative_controls": [
+    {
+      "defines": [
+        "UNIVERSE=5",
+        "TEST_OP=2",
+        "TEST_BROKEN_FIND=1"
+      ],
+      "elapsed_sec": 0.65,
+      "error_excerpt": [
+        "Error: ASSERTION FAIL: found_sz == min_fit_sz && \"kernel_best_fit_oracle\"",
+        "File: /work/kernel/bpf/arena-range-tree/klee/kernel_range_tree_klee.c",
+        "Line: 247",
+        "assembly.ll line: 4157"
+      ],
+      "error_files": [
+        "test000004.assert.err"
+      ],
+      "expected_error": "kernel_best_fit_oracle",
+      "status": "EXPECTED_VIOLATION_CAUGHT",
+      "tag": "neg_broken_find"
+    },
+    {
+      "defines": [
+        "UNIVERSE=5",
+        "TEST_U32_WRAPAROUND=1"
+      ],
+      "elapsed_sec": 0.12,
+      "error_excerpt": [
+        "Error: ASSERTION FAIL: is_range_tree_set(&rt, 0u, 1u) == 0 && \"u32_wraparound_corruption\"",
+        "File: /work/kernel/bpf/arena-range-tree/klee/kernel_range_tree_klee.c",
+        "Line: 269",
+        "assembly.ll line: 3227"
+      ],
+      "error_files": [
+        "test000001.assert.err"
+      ],
+      "expected_error": "u32_wraparound_corruption",
+      "status": "EXPECTED_VIOLATION_CAUGHT",
+      "tag": "neg_u32_wrap"
+    },
+    {
+      "defines": [
+        "UNIVERSE=5",
+        "TEST_OP=2",
+        "TEST_V3_PREALLOC_BUG=1"
+      ],
+      "elapsed_sec": 0.57,
+      "error_excerpt": [
+        "Error: ASSERTION FAIL: kmalloc_calls == 0",
+        "File: /work/kernel/bpf/arena-range-tree/klee/kernel_range_tree_klee.c",
+        "Line: 370",
+        "assembly.ll line: 3541"
+      ],
+      "error_files": [
+        "test000003.assert.err"
+      ],
+      "expected_error": "kmalloc_calls == 0",
+      "status": "EXPECTED_VIOLATION_CAUGHT",
+      "tag": "neg_v3_prealloc"
+    },
+    {
+      "defines": [
+        "UNIVERSE=5",
+        "TEST_OP=0",
+        "TEST_BROKEN_ROLLBACK=1"
+      ],
+      "elapsed_sec": 9.24,
+      "error_excerpt": [
+        "Error: ASSERTION FAIL: covered[p] == ref[p]",
+        "File: /work/kernel/bpf/arena-range-tree/klee/kernel_range_tree_klee.c",
+        "Line: 209",
+        "assembly.ll line: 3888"
+      ],
+      "error_files": [
+        "test000012.assert.err"
+      ],
+      "expected_error": "covered[p] == ref[p]",
+      "status": "EXPECTED_VIOLATION_CAUGHT",
+      "tag": "neg_broken_rollback"
+    }
+  ],
+  "partitioned_by_mask": false,
+  "scope": "unmodified v7.4-rc5 kernel/bpf/range_tree.c and unmodified tagged-pointer lib/rbtree.c + kernel rbtree headers (no tree shim)",
+  "tool": "klee",
+  "total_completed_paths": 1054,
+  "total_instructions": 2289165,
+  "total_partially_completed_paths": 0,
+  "universe": 5,
+  "wall_time_sec": 181.14,
+  "workers": 1
+}

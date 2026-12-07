@@ -8,12 +8,15 @@ obligation by initial bitmap and operation arguments.  Allocation failure stays
 nondeterministic inside each case.  Every invocation checks pointer/bounds
 safety, the reference oracles, and successful loop unwinding.
 
-This check uses shim_cbmc's semantic (unbalanced) tree implementation.  It does
-not replace the separate host differential test of the actual lib/rbtree.c.
+By default this check uses shim_cbmc's semantic (unbalanced) tree
+implementation.  --real-rbtree instead compiles the unmodified tagged-pointer
+lib/rbtree.c and the kernel's own rbtree headers.  That mode is much slower;
+--checkpoint-dir makes a Spot/preempted run resumable.
 """
 
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import hashlib
 import json
@@ -21,6 +24,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -33,17 +37,18 @@ UNIVERSE = 5
 UNWIND = 10
 MAX_WORKERS = 4
 
-INPUTS = [Path(__file__), HARNESS]
-for input_dir in (
+COMMON_INPUT_DIRS = [
     MODEL / "kernel_v74rc5/include",
     MODEL / "kernel_v74rc5/kernel/bpf",
     MODEL / "shim",
+]
+SEMANTIC_INCLUDES = [
     MODEL / "cbmc/shim_cbmc",
-):
-    INPUTS.extend(sorted(path for path in input_dir.rglob("*") if path.is_file()))
-
-INCLUDES = [
-    MODEL / "cbmc/shim_cbmc",
+    MODEL / "kernel_v74rc5/include",
+    MODEL / "shim",
+    MODEL / "kernel_v74rc5/kernel/bpf",
+]
+REAL_INCLUDES = [
     MODEL / "kernel_v74rc5/include",
     MODEL / "shim",
     MODEL / "kernel_v74rc5/kernel/bpf",
@@ -104,9 +109,25 @@ def properties(payload: list[Any]) -> list[dict[str, Any]]:
     return result
 
 
-def verify_case(cbmc: str, case: Case) -> tuple[str, int, int]:
+def verification_inputs(real_rbtree: bool) -> list[Path]:
+    inputs = [Path(__file__), HARNESS]
+    for input_dir in COMMON_INPUT_DIRS:
+        inputs.extend(sorted(path for path in input_dir.rglob("*") if path.is_file()))
+    if real_rbtree:
+        inputs.append(MODEL / "kernel_v74rc5/lib/rbtree.c")
+    else:
+        input_dir = MODEL / "cbmc/shim_cbmc"
+        inputs.extend(sorted(path for path in input_dir.rglob("*") if path.is_file()))
+    return inputs
+
+
+def verify_case(
+    cbmc: str, case: Case, real_rbtree: bool, timeout: int
+) -> tuple[str, int, int]:
     cmd = [cbmc, str(HARNESS)]
-    for include in INCLUDES:
+    if real_rbtree:
+        cmd.append("-DREAL_RBTREE")
+    for include in REAL_INCLUDES if real_rbtree else SEMANTIC_INCLUDES:
         cmd.extend(["-I", str(include)])
     cmd.extend([f"-DINIT_MASK={case.mask}", f"-DTEST_OP={case.op}"])
     if case.start is not None:
@@ -133,7 +154,7 @@ def verify_case(cbmc: str, case: Case) -> tuple[str, int, int]:
         cwd=ROOT,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=timeout,
     )
     try:
         payload = json.loads(proc.stdout)
@@ -165,11 +186,48 @@ def verify_case(cbmc: str, case: Case) -> tuple[str, int, int]:
     return case.identifier(), len(props), unwind_count
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--real-rbtree",
+        action="store_true",
+        help="compile unmodified tagged-pointer lib/rbtree.c instead of shim_cbmc",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=int(os.environ.get("CBMC_WORKERS", MAX_WORKERS)),
+        help=f"parallel CBMC processes (default: CBMC_WORKERS or {MAX_WORKERS})",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        help="seconds per case (default: 3600 real, 60 semantic)",
+    )
+    parser.add_argument(
+        "--checkpoint-dir",
+        type=Path,
+        help="save and reuse successful per-case summaries",
+    )
+    return parser.parse_args()
+
+
+def checkpoint_name(case: Case) -> str:
+    return case.identifier().replace("=", "-").replace(",", "_") + ".json"
+
+
 def main() -> int:
+    args = parse_args()
+    if args.workers < 1:
+        raise RuntimeError("--workers must be positive")
+    timeout = args.timeout or (3600 if args.real_rbtree else 60)
+    if timeout < 1:
+        raise RuntimeError("--timeout must be positive")
     cbmc = os.environ.get("CBMC") or shutil.which("cbmc")
     if not cbmc:
         raise RuntimeError("CBMC was not found in PATH and CBMC is not set")
-    for path in INPUTS:
+    inputs = verification_inputs(args.real_rbtree)
+    for path in inputs:
         if not path.is_file():
             raise RuntimeError(f"required verification input is missing: {path}")
 
@@ -177,19 +235,82 @@ def main() -> int:
     case_digest = hashlib.sha256(
         ("\n".join(case.identifier() for case in cases) + "\n").encode()
     ).hexdigest()
-    input_digests = {str(path.relative_to(ROOT)): sha256_file(path) for path in INPUTS}
+    input_digests = {str(path.relative_to(ROOT)): sha256_file(path) for path in inputs}
+    run_identity = {
+        "mode": "real-rbtree" if args.real_rbtree else "semantic-shim",
+        "cbmc_version": subprocess.check_output([cbmc, "--version"], text=True).strip(),
+        "universe": UNIVERSE,
+        "unwind_bound": UNWIND,
+        "case_set_sha256": case_digest,
+        "inputs": input_digests,
+    }
+
+    checkpoint_dir = args.checkpoint_dir
+    if checkpoint_dir:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        identity_path = checkpoint_dir / "run.json"
+        if identity_path.exists():
+            if json.loads(identity_path.read_text()) != run_identity:
+                raise RuntimeError(f"checkpoint identity mismatch: {identity_path}")
+        else:
+            identity_path.write_text(json.dumps(run_identity, sort_keys=True) + "\n")
 
     total_properties = 0
     total_unwind = 0
     completed: list[str] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {executor.submit(verify_case, cbmc, case): case for case in cases}
+    remaining: list[Case] = []
+    for case in cases:
+        saved = checkpoint_dir / checkpoint_name(case) if checkpoint_dir else None
+        if saved and saved.exists():
+            payload = json.loads(saved.read_text())
+            if payload.get("identifier") != case.identifier():
+                raise RuntimeError(f"bad checkpoint: {saved}")
+            completed.append(payload["identifier"])
+            total_properties += int(payload["properties"])
+            total_unwind += int(payload["unwinding_properties"])
+        else:
+            remaining.append(case)
+
+    started = time.monotonic()
+    print(
+        f"KERNEL_RANGE_TREE_CBMC_MATRIX_START mode={run_identity['mode']} "
+        f"cases={len(cases)} resumed={len(completed)} workers={args.workers} "
+        f"timeout={timeout}",
+        flush=True,
+    )
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as executor:
+        futures = {
+            executor.submit(verify_case, cbmc, case, args.real_rbtree, timeout): case
+            for case in remaining
+        }
         try:
             for future in concurrent.futures.as_completed(futures):
                 identifier, prop_count, unwind_count = future.result()
                 completed.append(identifier)
                 total_properties += prop_count
                 total_unwind += unwind_count
+                if checkpoint_dir:
+                    saved = checkpoint_dir / checkpoint_name(futures[future])
+                    tmp = saved.with_suffix(".tmp")
+                    tmp.write_text(
+                        json.dumps(
+                            {
+                                "identifier": identifier,
+                                "properties": prop_count,
+                                "unwinding_properties": unwind_count,
+                            },
+                            sort_keys=True,
+                        )
+                        + "\n"
+                    )
+                    os.replace(tmp, saved)
+                if len(completed) % 25 == 0 or len(completed) == len(cases):
+                    elapsed = int(time.monotonic() - started)
+                    print(
+                        f"KERNEL_RANGE_TREE_CBMC_MATRIX_PROGRESS "
+                        f"completed={len(completed)}/{len(cases)} elapsed={elapsed}s",
+                        flush=True,
+                    )
         except Exception:
             for future in futures:
                 future.cancel()
@@ -201,7 +322,7 @@ def main() -> int:
         raise RuntimeError("matrix emitted no unwinding properties")
 
     summary = {
-        "cbmc_version": subprocess.check_output([cbmc, "--version"], text=True).strip(),
+        "cbmc_version": run_identity["cbmc_version"],
         "universe": UNIVERSE,
         "initial_masks": 1 << UNIVERSE,
         "cases": len(cases),
@@ -210,7 +331,11 @@ def main() -> int:
         "unwind_bound": UNWIND,
         "case_set_sha256": case_digest,
         "inputs": input_digests,
-        "scope": "unmodified range_tree.c with shim_cbmc semantic trees; not lib/rbtree.c",
+        "scope": (
+            "unmodified range_tree.c and tagged-pointer lib/rbtree.c"
+            if args.real_rbtree
+            else "unmodified range_tree.c with shim_cbmc semantic trees; not lib/rbtree.c"
+        ),
     }
     print(json.dumps(summary, sort_keys=True))
     print(

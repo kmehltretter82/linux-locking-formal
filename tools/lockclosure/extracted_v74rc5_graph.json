@@ -1,0 +1,2521 @@
+{
+  "kernel_commit": "fe6ff8d5d675c01793b9f051d16055dd4aa75244",
+  "scanned_files": [
+    "kernel/locking/rtmutex.c",
+    "kernel/locking/rtmutex_api.c",
+    "kernel/locking/spinlock_rt.c",
+    "kernel/sched/core.c",
+    "kernel/sched/cputime.c",
+    "kernel/sched/fair.c",
+    "kernel/sched/rt.c",
+    "kernel/sched/deadline.c",
+    "kernel/sched/cpupri.c",
+    "kernel/sched/cpudeadline.c",
+    "kernel/sched/cpufreq_schedutil.c",
+    "kernel/sched/ext/ext.c",
+    "kernel/sched/sched.h",
+    "kernel/time/hrtimer.c",
+    "kernel/bpf/arena.c",
+    "include/linux/sched/mm.h",
+    "kernel/sched/syscalls.c"
+  ],
+  "functions_with_locks": 166,
+  "total_edges": 146,
+  "edges": [
+    {
+      "src": "&____s->seqcount",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/cputime.c:1001 -> kernel/sched/cpudeadline.c:182",
+      "function": "vtime_task_switch_generic",
+      "call_chain": [
+        "vtime_task_switch_generic",
+        "__vtime_account_idle",
+        "account_idle_time",
+        "cpu_has_iowait",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/cputime.c:999",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "enqueue_task_fair",
+        "schedule",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/fair.c:6086",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/cpudeadline.c:182",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&dl_b->lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/deadline.c:449",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "update_curr",
+        "dl_server_update",
+        "update_curr_dl_se",
+        "enqueue_dl_entity",
+        "task_contending"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_SCHED_PROXY_EXEC && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/ext/ext.c:1869",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "wake_up_new_task",
+        "select_task_rq",
+        "put_prev_task_scx",
+        "scx_dispatch_enqueue"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&p->pi_lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/core.c:5050",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "wake_up_new_task"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/rt.c:2247",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "enqueue_task_fair",
+        "schedule",
+        "enqueue_task",
+        "enqueue_task_rt",
+        "rto_push_irq_work_func"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&rq->__lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/core.c:5064",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "wake_up_new_task"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_SCHED_PROXY_EXEC && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/core.c:705",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "wake_up_new_task",
+        "select_task_rq",
+        "__migrate_swap_task"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/rt.c:138",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "enqueue_task_fair",
+        "enqueue_throttled_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/deadline.c:1558",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "update_curr",
+        "dl_server_update",
+        "update_curr_dl_se"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/time/hrtimer.c:1661",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "update_curr",
+        "dl_server_update",
+        "update_curr_dl_se",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_CGROUP_SCHED && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:9906 -> kernel/sched/ext/ext.c:7217",
+      "function": "tg_set_cfs_bandwidth",
+      "call_chain": [
+        "tg_set_cfs_bandwidth",
+        "timer",
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "enqueue_task_fair",
+        "schedule",
+        "__schedule",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&cfs_b->lock",
+      "dst": "wait_lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/fair.c:7414 -> kernel/locking/rtmutex.c:1430",
+      "function": "distribute_cfs_runtime",
+      "call_chain": [
+        "distribute_cfs_runtime",
+        "cfs_rq",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "sugov_limits",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:450 -> kernel/sched/cpudeadline.c:182",
+      "function": "task_contending",
+      "call_chain": [
+        "task_contending",
+        "__dl_sub",
+        "__dl_update",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "&mm->mm_cid.lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:4036 -> kernel/sched/core.c:10908",
+      "function": "dl_bw_manage",
+      "call_chain": [
+        "dl_bw_manage",
+        "set_cpus_allowed_dl",
+        "set_cpus_allowed_common",
+        "mm_update_cpus_allowed"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "&p->pi_lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:4036 -> kernel/locking/rtmutex_api.c:510",
+      "function": "dl_bw_manage",
+      "call_chain": [
+        "dl_bw_manage",
+        "set_cpus_allowed_dl",
+        "sched_setattr",
+        "__sched_setscheduler",
+        "rt_mutex_adjust_pi"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "&rq->__lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:3825 -> kernel/sched/deadline.c:2161",
+      "function": "sched_dl_overflow",
+      "call_chain": [
+        "sched_dl_overflow",
+        "dl_change_utilization",
+        "dl_rq_change_utilization",
+        "inactive_task_timer"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SCHED_PROXY_EXEC && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:4036 -> kernel/sched/core.c:705",
+      "function": "dl_bw_manage",
+      "call_chain": [
+        "dl_bw_manage",
+        "set_cpus_allowed_dl",
+        "sched_setattr",
+        "__sched_setscheduler",
+        "rt_mutex_adjust_pi",
+        "rt_mutex_adjust_prio_chain",
+        "wake_up_state",
+        "try_to_wake_up",
+        "select_task_rq",
+        "__migrate_swap_task"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:3825 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "sched_dl_overflow",
+      "call_chain": [
+        "sched_dl_overflow",
+        "dl_change_utilization",
+        "dl_rq_change_utilization",
+        "sub_running_bw",
+        "__sub_running_bw",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&dl_b->lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:3825 -> kernel/time/hrtimer.c:1661",
+      "function": "sched_dl_overflow",
+      "call_chain": [
+        "sched_dl_overflow",
+        "dl_change_utilization",
+        "dl_rq_change_utilization",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/cputime.c:999",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "scx_task_iter_start",
+        "sched_ext_dead",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/fair.c:7575",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "dl_server_detach_bw",
+        "__dl_server_detach_bw_locked",
+        "dl_server_stop",
+        "dequeue_dl_entity",
+        "timer"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1959 -> kernel/sched/fair.c:5820",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "dsq_inc_nr",
+        "scx_do_enqueue_task",
+        "scx_dispatch_dequeue",
+        "unlink_dsq_and_switch_rq_lock",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/cpudeadline.c:182",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_dump_state",
+        "scx_dump_cpu",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&dl_b->lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/deadline.c:2182",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "dl_server_detach_bw",
+        "__dl_server_detach_bw_locked",
+        "dl_rq_change_utilization",
+        "inactive_task_timer"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&mm->mm_cid.lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/core.c:10908",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "exit",
+        "__set_cpus_allowed_ptr_locked",
+        "set_cpus_allowed_common",
+        "mm_update_cpus_allowed"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&p->pi_lock",
+      "guard": "CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/locking/rtmutex.c:1331",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock",
+        "mark_wakeup_next_waiter"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_HOTPLUG_CPU && CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1959 -> kernel/sched/rt.c:2247",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "dsq_inc_nr",
+        "scx_do_enqueue_task",
+        "scx_rq_online",
+        "cpu_active",
+        "schedule",
+        "enqueue_task",
+        "enqueue_task_rt",
+        "rto_push_irq_work_func"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&rq->__lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/ext/ext.c:8033",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_dump_state",
+        "scx_dump_cpu"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/rt.c:2316",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "scx_task_iter_start",
+        "sched_ext_dead",
+        "__schedule",
+        "balance_rt",
+        "pull_rt_task"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1959 -> kernel/sched/rt.c:138",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "dsq_inc_nr",
+        "scx_do_enqueue_task",
+        "scx_dispatch_dequeue",
+        "unlink_dsq_and_switch_rq_lock",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/deadline.c:1558",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "dl_server_attach_bw",
+        "dl_server_start",
+        "update_curr",
+        "dl_server_update",
+        "update_curr_dl_se"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_HOTPLUG_CPU && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1959 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "dsq_inc_nr",
+        "scx_do_enqueue_task",
+        "scx_rq_online",
+        "cpu_active",
+        "schedule",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/time/hrtimer.c:1661",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "dl_server_detach_bw",
+        "__dl_server_detach_bw_locked",
+        "dl_server_stop",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/sched/ext/ext.c:7217",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "scx_task_iter_start",
+        "cond_resched",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&dsq->lock",
+      "dst": "wait_lock",
+      "guard": "CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/ext/ext.c:1873 -> kernel/locking/rtmutex.c:1430",
+      "function": "scx_dispatch_enqueue",
+      "call_chain": [
+        "scx_dispatch_enqueue",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_HOTPLUG_CPU && CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/cputime.c:999",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "cpu_active",
+        "schedule",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/fair.c:7575",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "dequeue_block_task",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dequeue_dl_entity",
+        "timer"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/fair.c:5820",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "dequeue_block_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/cpudeadline.c:182",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&dl_b->lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/deadline.c:703",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "dequeue_block_task",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/ext/ext.c:1869",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "put_prev_task_scx",
+        "scx_dispatch_enqueue"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&p->pi_lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/core.c:2712",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "migration_cpu_stop"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_HOTPLUG_CPU && CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/rt.c:2247",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "cpu_active",
+        "schedule",
+        "enqueue_task",
+        "enqueue_task_rt",
+        "rto_push_irq_work_func"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&rq->__lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_UCLAMP_TASK",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/core.c:2122",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "fork",
+        "uclamp_fork"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/core.c:705",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "__migrate_swap_task"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/rt.c:138",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "dequeue_block_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/deadline.c:1558",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "put_prev_task_scx",
+        "update_curr_scx",
+        "dl_server_update",
+        "update_curr_dl_se"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_HOTPLUG_CPU && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "cpu_active",
+        "schedule",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_HOTPLUG_CPU",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/time/hrtimer.c:1661",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "cpu_active",
+        "schedule",
+        "enqueue_task",
+        "enqueue_task_dl",
+        "enqueue_dl_entity",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&mm->mm_cid.lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:11088 -> kernel/sched/ext/ext.c:7217",
+      "function": "sched_mm_cid_fork",
+      "call_chain": [
+        "sched_mm_cid_fork",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "__block_task",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/cputime.c:999",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "schedule",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/fair.c:7575",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dequeue_dl_entity",
+        "timer"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/fair.c:5820",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/cpudeadline.c:182",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&dl_b->lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/deadline.c:703",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/ext/ext.c:2054",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_scx",
+        "scx_dispatch_dequeue"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&mm->mm_cid.lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:2754 -> kernel/sched/core.c:10908",
+      "function": "migration_cpu_stop",
+      "call_chain": [
+        "migration_cpu_stop",
+        "migrate_enable",
+        "set_cpus_allowed_ptr",
+        "__set_cpus_allowed_ptr",
+        "task_can_migrate_to_preferred",
+        "task_cpu_possible_mask",
+        "restrict_cpus_allowed_ptr",
+        "__set_cpus_allowed_ptr_locked",
+        "set_cpus_allowed_common",
+        "mm_update_cpus_allowed"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/rt.c:2247",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_rt",
+        "rto_push_irq_work_func"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&rq->__lock",
+      "guard": "true",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/core.c:800",
+      "function": "_task_rq_lock"
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/deadline.c:677",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/rt.c:138",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/rt.c:997",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/time/hrtimer.c:1661",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_dl",
+        "enqueue_dl_entity",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1010 -> kernel/sched/ext/ext.c:7217",
+      "function": "rt_mutex_adjust_prio_chain",
+      "call_chain": [
+        "rt_mutex_adjust_prio_chain",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "__block_task",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&p->pi_lock",
+      "dst": "wait_lock",
+      "guard": "CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:8329 -> kernel/locking/rtmutex.c:1430",
+      "function": "init_idle",
+      "call_chain": [
+        "init_idle",
+        "sched_fork",
+        "scx_root_enable_workfn",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/fair.c:7575",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dequeue_dl_entity",
+        "timer"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/fair.c:5820",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/cpudeadline.c:182",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&dl_b->lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/deadline.c:703",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/ext/ext.c:2054",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_scx",
+        "scx_dispatch_dequeue"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&rq->__lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/rt.c:2365",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/rt.c:2316",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/rt.c:138",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/rt.c:997",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/time/hrtimer.c:1661",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "enqueue_task",
+        "enqueue_task_dl",
+        "enqueue_dl_entity",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&rd->rto_lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2213 -> kernel/sched/ext/ext.c:7217",
+      "function": "tell_cpu_to_push",
+      "call_chain": [
+        "tell_cpu_to_push",
+        "rto_next_cpu",
+        "rt_set_overload",
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "__block_task",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_SMP && CONFIG_LOCKDEP && CONFIG_CGROUP_SCHED && CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4016 -> kernel/sched/cputime.c:999",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "set_task_cpu",
+        "sched_move_task",
+        "__balance_callbacks",
+        "__splice_balance_callbacks",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4018 -> kernel/sched/fair.c:7157",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "ttwu_do_activate",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "dl_server_start",
+        "update_curr",
+        "account_cfs_rq_runtime",
+        "__account_cfs_rq_runtime",
+        "throttle_cfs_rq"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4018 -> kernel/sched/fair.c:5820",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "ttwu_do_activate",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "requeue_delayed_entity",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP && CONFIG_LOCKDEP && CONFIG_CGROUP_SCHED && CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4016 -> kernel/sched/cpudeadline.c:182",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "set_task_cpu",
+        "sched_move_task",
+        "__balance_callbacks",
+        "__splice_balance_callbacks",
+        "__schedule",
+        "mm_cid_fixup_cpus_to_tasks",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&dl_b->lock",
+      "guard": "true",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/deadline.c:2182",
+      "function": "inactive_task_timer"
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/ext/ext.c:5386",
+      "function": "reenq_user"
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&mm->mm_cid.lock",
+      "guard": "CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:2754 -> kernel/sched/core.c:10908",
+      "function": "migration_cpu_stop",
+      "call_chain": [
+        "migration_cpu_stop",
+        "migrate_enable",
+        "set_cpus_allowed_ptr",
+        "__set_cpus_allowed_ptr",
+        "task_can_migrate_to_preferred",
+        "task_cpu_possible_mask",
+        "restrict_cpus_allowed_ptr",
+        "__set_cpus_allowed_ptr_locked",
+        "set_cpus_allowed_common",
+        "mm_update_cpus_allowed"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&p->pi_lock",
+      "guard": "CONFIG_SMP && CONFIG_LOCKDEP && CONFIG_CGROUP_SCHED && CONFIG_SCHED_MM_CID && CONFIG_SCHED_MM_CID && CONFIG_SCHED_PROXY_EXEC",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4016 -> kernel/sched/core.c:2712",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "set_task_cpu",
+        "sched_move_task",
+        "__balance_callbacks",
+        "__splice_balance_callbacks",
+        "__schedule",
+        "mm_cid_fixup_cpus_to_tasks",
+        "execve",
+        "select_task_rq",
+        "migration_cpu_stop"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_SMP && CONFIG_LOCKDEP && CONFIG_CGROUP_SCHED && CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4016 -> kernel/sched/rt.c:2204",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "set_task_cpu",
+        "sched_move_task",
+        "__balance_callbacks",
+        "__splice_balance_callbacks",
+        "__schedule",
+        "balance_rt",
+        "pull_rt_task",
+        "tell_cpu_to_push"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SMP && CONFIG_LOCKDEP && CONFIG_CGROUP_SCHED && CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4016 -> kernel/sched/rt.c:2316",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "set_task_cpu",
+        "sched_move_task",
+        "__balance_callbacks",
+        "__splice_balance_callbacks",
+        "__schedule",
+        "balance_rt",
+        "pull_rt_task"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4018 -> kernel/sched/rt.c:138",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "ttwu_do_activate",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "enqueue_throttled_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/rt.c:822",
+      "function": "do_sched_rt_period_timer"
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4018 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "ttwu_do_activate",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:4018 -> kernel/time/hrtimer.c:1661",
+      "function": "sched_ttwu_pending",
+      "call_chain": [
+        "sched_ttwu_pending",
+        "ttwu_do_activate",
+        "enqueue_task",
+        "enqueue_task_dl",
+        "enqueue_dl_entity",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/ext/ext.c:7251",
+      "function": "pick_next_task"
+    },
+    {
+      "src": "&rq->__lock",
+      "dst": "wait_lock",
+      "guard": "CONFIG_SCHED_PROXY_EXEC && CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/core.c:7172 -> kernel/locking/rtmutex.c:1430",
+      "function": "context",
+      "call_chain": [
+        "context",
+        "lock",
+        "scx_cpu_valid",
+        "scx_error",
+        "scx_finish_exit",
+        "scx_disable_workfn",
+        "scx_root_disable",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/cputime.c:999",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "schedule",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/fair.c:7575",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dequeue_dl_entity",
+        "timer"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/fair.c:5820",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/cpudeadline.c:182",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&dl_b->lock",
+      "guard": "true",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/deadline.c:703",
+      "function": "dl_task_offline_migration"
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/ext/ext.c:2054",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_scx",
+        "scx_dispatch_dequeue"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&p->pi_lock",
+      "guard": "CONFIG_SCHED_PROXY_EXEC",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/core.c:2712",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "__block_task",
+        "select_task_rq",
+        "migration_cpu_stop"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/rt.c:2247",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "enqueue_task",
+        "enqueue_task_rt",
+        "rto_push_irq_work_func"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&rq->__lock",
+      "guard": "true",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/rt.c:2365",
+      "function": "pull_rt_task"
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/rt.c:138",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/rt.c:997",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/time/hrtimer.c:1661",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "enqueue_task",
+        "enqueue_task_dl",
+        "enqueue_dl_entity",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:2346 -> kernel/sched/ext/ext.c:7217",
+      "function": "pull_rt_task",
+      "call_chain": [
+        "pull_rt_task",
+        "move_queued_task_locked",
+        "deactivate_task",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "__block_task",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&rq->__lock/1",
+      "dst": "wait_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/deadline.c:687 -> kernel/locking/rtmutex.c:1430",
+      "function": "dl_task_offline_migration",
+      "call_chain": [
+        "dl_task_offline_migration",
+        "sub_running_bw",
+        "__sub_running_bw",
+        "cpufreq_update_util",
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "sugov_limits",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "&rt_b->rt_runtime_lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:620 -> kernel/sched/cpudeadline.c:182",
+      "function": "do_balance_runtime",
+      "call_chain": [
+        "do_balance_runtime",
+        "sched_rt_period_rt_rq",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&rt_b->rt_runtime_lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:629 -> kernel/sched/ext/ext.c:2054",
+      "function": "do_balance_runtime",
+      "call_chain": [
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "add_nr_running",
+        "sched_update_tick_dependency",
+        "sched_can_stop_tick",
+        "scx_can_stop_tick",
+        "set_next_task_scx",
+        "scx_dispatch_dequeue"
+      ]
+    },
+    {
+      "src": "&rt_b->rt_runtime_lock",
+      "dst": "&rq->__lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:629 -> kernel/sched/ext/ext.c:7250",
+      "function": "do_balance_runtime",
+      "call_chain": [
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "add_nr_running",
+        "sched_update_tick_dependency",
+        "sched_can_stop_tick",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&rt_b->rt_runtime_lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "intra_procedural",
+      "location": "kernel/sched/rt.c:675",
+      "function": "__disable_runtime"
+    },
+    {
+      "src": "&rt_b->rt_runtime_lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:629 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "do_balance_runtime",
+      "call_chain": [
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&rt_b->rt_runtime_lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:629 -> kernel/sched/ext/ext.c:7217",
+      "function": "do_balance_runtime",
+      "call_chain": [
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "add_nr_running",
+        "sched_update_tick_dependency",
+        "sched_can_stop_tick",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:824 -> kernel/sched/cpudeadline.c:182",
+      "function": "do_sched_rt_period_timer",
+      "call_chain": [
+        "do_sched_rt_period_timer",
+        "balance_runtime",
+        "do_balance_runtime",
+        "sched_rt_period_rt_rq",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:999 -> kernel/sched/ext/ext.c:2054",
+      "function": "update_curr_rt",
+      "call_chain": [
+        "update_curr_rt",
+        "sched_rt_runtime_exceeded",
+        "sched_rt_rq_dequeue",
+        "dequeue_top_rt_rq",
+        "sub_nr_running",
+        "sched_update_tick_dependency",
+        "sched_can_stop_tick",
+        "scx_can_stop_tick",
+        "set_next_task_scx",
+        "scx_dispatch_dequeue"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "&rq->__lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:824 -> kernel/sched/ext/ext.c:7250",
+      "function": "do_sched_rt_period_timer",
+      "call_chain": [
+        "do_sched_rt_period_timer",
+        "balance_runtime",
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "add_nr_running",
+        "sched_update_tick_dependency",
+        "sched_can_stop_tick",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:824 -> kernel/sched/rt.c:617",
+      "function": "do_sched_rt_period_timer",
+      "call_chain": [
+        "do_sched_rt_period_timer",
+        "balance_runtime",
+        "do_balance_runtime"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:824 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "do_sched_rt_period_timer",
+      "call_chain": [
+        "do_sched_rt_period_timer",
+        "balance_runtime",
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_NO_HZ_FULL && CONFIG_NO_HZ_FULL && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:824 -> kernel/sched/ext/ext.c:7217",
+      "function": "do_sched_rt_period_timer",
+      "call_chain": [
+        "do_sched_rt_period_timer",
+        "balance_runtime",
+        "do_balance_runtime",
+        "__disable_runtime",
+        "sched_rt_rq_enqueue",
+        "enqueue_top_rt_rq",
+        "add_nr_running",
+        "sched_update_tick_dependency",
+        "sched_can_stop_tick",
+        "pick_next_task"
+      ]
+    },
+    {
+      "src": "&rt_rq->rt_runtime_lock",
+      "dst": "wait_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/rt.c:999 -> kernel/locking/rtmutex.c:1430",
+      "function": "update_curr_rt",
+      "call_chain": [
+        "update_curr_rt",
+        "sched_rt_runtime_exceeded",
+        "sched_rt_rq_dequeue",
+        "cpufreq_update_util",
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "sugov_limits",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "&sg_policy->update_lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/cpufreq_schedutil.c:554 -> kernel/sched/cpudeadline.c:182",
+      "function": "sugov_update_shared",
+      "call_chain": [
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "&sg_policy->update_lock",
+      "dst": "&p->pi_lock",
+      "guard": "CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/cpufreq_schedutil.c:554 -> kernel/locking/rtmutex.c:1331",
+      "function": "sugov_update_shared",
+      "call_chain": [
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "sugov_limits",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock",
+        "mark_wakeup_next_waiter"
+      ]
+    },
+    {
+      "src": "&sg_policy->update_lock",
+      "dst": "&rq->__lock",
+      "guard": "CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/cpufreq_schedutil.c:554 -> kernel/sched/deadline.c:1224",
+      "function": "sugov_update_shared",
+      "call_chain": [
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "sugov_limits",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock",
+        "mark_wakeup_next_waiter",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl"
+      ]
+    },
+    {
+      "src": "&sg_policy->update_lock",
+      "dst": "wait_lock",
+      "guard": "CONFIG_PREEMPT_RT",
+      "kind": "inter_procedural",
+      "location": "kernel/sched/cpufreq_schedutil.c:554 -> kernel/locking/rtmutex.c:1430",
+      "function": "sugov_update_shared",
+      "call_chain": [
+        "sugov_update_shared",
+        "sugov_should_update_freq",
+        "sugov_limits",
+        "mutex_unlock",
+        "__rt_mutex_unlock",
+        "rt_mutex_slowunlock"
+      ]
+    },
+    {
+      "src": "hrtimer_bases.lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP && CONFIG_SMP && CONFIG_SMP && CONFIG_SMP && CONFIG_NO_HZ_COMMON && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/time/hrtimer.c:299 -> kernel/sched/cpudeadline.c:182",
+      "function": "switch_hrtimer_base",
+      "call_chain": [
+        "switch_hrtimer_base",
+        "hrtimer_suitable_target",
+        "get_target_base",
+        "get_nohz_timer_target",
+        "idle_cpu",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&____s->seqcount",
+      "guard": "CONFIG_SCHED_PROXY_EXEC && CONFIG_VIRT_CPU_ACCOUNTING_GEN && CONFIG_VIRT_CPU_ACCOUNTING_GEN",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/cputime.c:999",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio_chain",
+        "wake_up_state",
+        "try_to_wake_up",
+        "select_task_rq",
+        "__block_task",
+        "__schedule",
+        "vtime_task_switch_generic"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&cfs_b->lock",
+      "guard": "CONFIG_CFS_BANDWIDTH && CONFIG_CFS_BANDWIDTH",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/fair.c:7575",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dequeue_dl_entity",
+        "timer"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&cfs_rq->removed.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/fair.c:5820",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_fair",
+        "update_load_avg",
+        "update_tg_load_avg"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&cp->lock",
+      "guard": "CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/cpudeadline.c:182",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "fixup_rt_mutex_waiters",
+        "lock",
+        "cpu_rq"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&dl_b->lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/deadline.c:703",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_dl",
+        "dl_task_offline_migration"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&dsq->lock",
+      "guard": "CONFIG_SCHED_CLASS_EXT && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/ext/ext.c:2054",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_scx",
+        "scx_dispatch_dequeue"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&p->pi_lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/locking/rtmutex.c:1581",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&rd->rto_lock",
+      "guard": "CONFIG_SMP && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/rt.c:2247",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_rt",
+        "rto_push_irq_work_func"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&rq->__lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/core.c:4182",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio_chain",
+        "wake_up_state",
+        "try_to_wake_up",
+        "ttwu_queue"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&rq->__lock/1",
+      "guard": "CONFIG_SCHED_PROXY_EXEC && CONFIG_SMP",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/core.c:705",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio_chain",
+        "wake_up_state",
+        "try_to_wake_up",
+        "select_task_rq",
+        "__migrate_swap_task"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&rt_b->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/rt.c:138",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt",
+        "do_start_rt_bandwidth"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&rt_rq->rt_runtime_lock",
+      "guard": "CONFIG_RT_GROUP_SCHED && CONFIG_RT_GROUP_SCHED",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/rt.c:997",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "dequeue_task",
+        "dequeue_task_rt",
+        "update_curr_rt"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "&sg_policy->update_lock",
+      "guard": "CONFIG_CPU_FREQ_GOV_SCHEDUTIL && CONFIG_CPU_FREQ_GOV_SCHEDUTIL",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/cpufreq_schedutil.c:479",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_fair",
+        "cpufreq_update_util",
+        "sugov_update_single_freq"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "hrtimer_bases.lock",
+      "guard": "true",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/time/hrtimer.c:1661",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio",
+        "rt_mutex_setprio",
+        "enqueue_task",
+        "enqueue_task_dl",
+        "enqueue_dl_entity",
+        "hrtimer_try_to_cancel"
+      ]
+    },
+    {
+      "src": "wait_lock",
+      "dst": "scx_sched_lock",
+      "guard": "CONFIG_SCHED_PROXY_EXEC && CONFIG_SCHED_CLASS_EXT",
+      "kind": "inter_procedural",
+      "location": "kernel/locking/rtmutex.c:1406 -> kernel/sched/ext/ext.c:7217",
+      "function": "rt_mutex_slowtrylock",
+      "call_chain": [
+        "rt_mutex_slowtrylock",
+        "__rt_mutex_slowtrylock",
+        "try_to_take_rt_mutex",
+        "rt_mutex_adjust_prio_chain",
+        "wake_up_state",
+        "try_to_wake_up",
+        "select_task_rq",
+        "__block_task",
+        "pick_next_task"
+      ]
+    }
+  ],
+  "wait_lock_closure": [
+    "&____s->seqcount",
+    "&cfs_b->lock",
+    "&cfs_rq->removed.lock",
+    "&cp->lock",
+    "&dl_b->lock",
+    "&dsq->lock",
+    "&mm->mm_cid.lock",
+    "&p->pi_lock",
+    "&rd->rto_lock",
+    "&rq->__lock",
+    "&rq->__lock/1",
+    "&rt_b->rt_runtime_lock",
+    "&rt_rq->rt_runtime_lock",
+    "&sg_policy->update_lock",
+    "hrtimer_bases.lock",
+    "scx_sched_lock",
+    "wait_lock"
+  ]
+}

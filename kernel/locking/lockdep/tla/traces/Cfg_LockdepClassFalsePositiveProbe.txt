@@ -1,0 +1,33 @@
+Error: Invariant NoClassCycle is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ owner = [pi_T2 |-> "NONE", pi_T1 |-> "NONE", wait_lock |-> "NONE"]
+/\ waiting = [T1 |-> "NONE", T2 |-> "NONE"]
+/\ pc = [T1 |-> "start", T2 |-> "start"]
+/\ classEdges = {}
+
+State 2: <T1_Acq1 line 55, col 5 to line 63, col 27 of module LockdepSemantics>
+/\ owner = [pi_T2 |-> "NONE", pi_T1 |-> "T1", wait_lock |-> "NONE"]
+/\ waiting = [T1 |-> "NONE", T2 |-> "NONE"]
+/\ pc = [T1 |-> "hold1", T2 |-> "start"]
+/\ classEdges = {}
+
+State 3: <T2_Acq1 line 84, col 5 to line 92, col 27 of module LockdepSemantics>
+/\ owner = [pi_T2 |-> "NONE", pi_T1 |-> "T1", wait_lock |-> "T2"]
+/\ waiting = [T1 |-> "NONE", T2 |-> "NONE"]
+/\ pc = [T1 |-> "hold1", T2 |-> "hold1"]
+/\ classEdges = {}
+
+State 4: <T1_Acq2 line 66, col 5 to line 74, col 35 of module LockdepSemantics>
+/\ owner = [pi_T2 |-> "NONE", pi_T1 |-> "T1", wait_lock |-> "T2"]
+/\ waiting = [T1 |-> "wait_lock", T2 |-> "NONE"]
+/\ pc = [T1 |-> "hold1", T2 |-> "hold1"]
+/\ classEdges = {<<"pi_lock", "wait_lock">>}
+
+State 5: <T2_Acq2 line 95, col 5 to line 103, col 35 of module LockdepSemantics>
+/\ owner = [pi_T2 |-> "T2", pi_T1 |-> "T1", wait_lock |-> "T2"]
+/\ waiting = [T1 |-> "wait_lock", T2 |-> "NONE"]
+/\ pc = [T1 |-> "hold1", T2 |-> "hold2"]
+/\ classEdges = {<<"wait_lock", "pi_lock">>, <<"pi_lock", "wait_lock">>}
+
+18 states generated, 14 distinct states found, 4 states left on queue.

@@ -1,0 +1,153 @@
+{
+  "total_pairs": 9,
+  "pre_fix_recall": "9/9",
+  "post_fix_clean": "9/9",
+  "benchmarks": [
+    {
+      "id": "B01",
+      "commit": "3941710a504a",
+      "bug": "range_tree_clear() rollback / missing node split",
+      "live_check": {
+        "tool": "TLC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 1.658
+      },
+      "cross_tools": {
+        "KLEE_archived": true,
+        "KUnit_host": true
+      }
+    },
+    {
+      "id": "B02",
+      "commit": "b51b058999e0",
+      "bug": "range_tree_find() best-fit tree search corruption",
+      "live_check": {
+        "tool": "CBMC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 62.44
+      },
+      "cross_tools": {
+        "KLEE_archived": true,
+        "KUnit_host": true
+      }
+    },
+    {
+      "id": "B03",
+      "commit": "5541d897584",
+      "bug": "kmalloc_nolock / kfree_rcu_sheaf rt_mutex lock under pi_lock / rq->lock on PREEMPT_RT",
+      "live_check": {
+        "tool": "TLC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 2.14
+      },
+      "cross_tools": {
+        "Apalache_0.63": true,
+        "RV_monitor": true,
+        "QEMU_P3.1_P3.2.2": true
+      }
+    },
+    {
+      "id": "B04",
+      "commit": "94fa741f681",
+      "bug": "memcg_alloc_abort_single leak & sync obj_cgroup_release in nolock",
+      "live_check": {
+        "tool": "TLC+CBMC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 2.424
+      },
+      "cross_tools": {
+        "TLC": {
+          "tool": "TLC",
+          "pre_fix_caught": true,
+          "post_fix_clean": true,
+          "runtime_s": 1.539
+        },
+        "CBMC": {
+          "tool": "CBMC",
+          "pre_fix_caught": true,
+          "post_fix_clean": true,
+          "runtime_s": 0.885
+        }
+      }
+    },
+    {
+      "id": "B05",
+      "commit": "FPI_NOLOCK/mems_allowed_seq",
+      "bug": "Nolock page allocator escaping to contended zone->lock / mems_allowed_seq",
+      "live_check": {
+        "tool": "TLC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 1.636
+      },
+      "cross_tools": {
+        "Lean4_Parameterized": true
+      }
+    },
+    {
+      "id": "B06",
+      "commit": "v3-patch1-regression",
+      "bug": "v3 Patch 1 !RT prealloc spare-node exhaustion under range_tree_clear()",
+      "live_check": {
+        "tool": "CBMC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 61.334
+      },
+      "cross_tools": {
+        "KLEE_archived": true
+      }
+    },
+    {
+      "id": "B07",
+      "commit": "sched_npc_push_aba",
+      "bug": "sched_non_preferred_cpu_push_stop() lockless migrate_disable ABA stranding",
+      "live_check": {
+        "tool": "TLC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 5.893
+      },
+      "cross_tools": {
+        "Lean4_FieldStabilization": true,
+        "RV_sched_push_rqlock": true,
+        "QEMU_5of5": true
+      }
+    },
+    {
+      "id": "B08",
+      "commit": "v7.4-rc5-rt.c:1694",
+      "bug": "pick_task_rt() BUG() via DEQUEUE_SAVE/ENQUEUE_RESTORE on throttled rt_rq (P3.7)",
+      "live_check": {
+        "tool": "TLC",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 1.537
+      },
+      "cross_tools": {
+        "QEMU_P3.7_4of6": true
+      }
+    },
+    {
+      "id": "B09",
+      "commit": "P7-weak-memory-mutants",
+      "bug": "Missing acquire/release/Dekker barriers on raw_local_trylock, deferred_free, rtmutex_owner",
+      "live_check": {
+        "tool": "herd7+GenMC+Dat3M+ARM64_klitmus7",
+        "pre_fix_caught": true,
+        "post_fix_clean": true,
+        "runtime_s": 0.07
+      },
+      "cross_tools": {
+        "herd7_LKMM": true,
+        "GenMC_RC11_IMM": true,
+        "Dat3M_6models": true,
+        "ARM64_NeoverseN1": true
+      }
+    }
+  ]
+}

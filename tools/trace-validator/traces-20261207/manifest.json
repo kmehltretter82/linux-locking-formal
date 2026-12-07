@@ -1,0 +1,28 @@
+{
+  "traces": [
+    {
+      "name": "qemu_v74rc5_clean_boot",
+      "file": "qemu_v74rc5_clean_boot.json",
+      "sha256": "62b6906f5376fa2ca03acc281b8d143d23b5bbcda41bbbda3f6c52ecf89e84d5",
+      "event_count": 120,
+      "expected_verdict": "VALID",
+      "expected_code": "CONFORMANT"
+    },
+    {
+      "name": "qemu_v74rc5_p36_marked_sched_switch",
+      "file": "qemu_v74rc5_p36_marked_sched_switch.json",
+      "sha256": "f4a1db4a97fec417e49df96afb008bcea72439d2302fc082bfc6304b885fa6a4",
+      "event_count": 120,
+      "expected_verdict": "VALID",
+      "expected_code": "CONFORMANT"
+    },
+    {
+      "name": "qemu_v74rc5_p322_unmarked_trigger",
+      "file": "qemu_v74rc5_p322_unmarked_trigger.json",
+      "sha256": "0549d4178011028e02aa369f6ad792334f6fa4b61c12176aaa1ba68f011e083d",
+      "event_count": 61,
+      "expected_verdict": "REJECTED_VIOLATION",
+      "expected_code": "RT_ALLOC_UNDER_UNSAFE_RAW"
+    }
+  ]
+}

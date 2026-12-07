@@ -1,0 +1,1173 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+7EFCAD00+7EF0AD00 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2JNo EFI environment detected.
+early console in extract_kernel
+input_data: 0x00000000034e72c4
+input_len: 0x0000000000d8264e
+output: 0x0000000001000000
+output_len: 0x00000000029b3d34
+kernel_total_size: 0x00000000032bd000
+needed_size: 0x0000000003400000
+trampoline_32bit: 0x0000000000000000
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+Decompressing Linux... Parsing ELF... No relocation needed... done.
+Booting the kernel (entry_offset: 0x0000000002165590).
+Poking KASLR using RDRAND RDTSC...
+[    0.000000] Linux version 7.4.0-rc5-rt-rv-p10-dirty (kmehltretter@p510-x86-20261207) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_RT Mon Dec  7 05:05:02 UTC 2026
+[    0.000000] Command line: console=ttyS0 earlyprintk=serial nokaslr panic=-1 nolock_mark_refuse=0 p10_mode=unmarked-p322-trigger
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffe0000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000feffbfff]
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000ff000000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] printk: legacy bootconsole [earlyser0] enabled
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 3.0.0 present.
+[    0.000000] DMI: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] last_pfn = 0x7ffe0 max_arch_pfn = 0x400000000
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000004] kvm-clock: using sched offset of 507658787 cycles
+[    0.000005] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000027] tsc: Detected 2799.998 MHz processor
+[    0.001231] last_pfn = 0x7ffe0 max_arch_pfn = 0x400000000
+[    0.001626] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.001641] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.007006] found SMP MP-table at [mem 0x000f5480-0x000f548f]
+[    0.007021] Using GB pages for direct mapping
+[    0.008132] RAMDISK: [mem 0x7fda7000-0x7ffdffff]
+[    0.008167] ACPI: Early table checksum verification disabled
+[    0.008171] ACPI: RSDP 0x00000000000F5290 000014 (v00 BOCHS )
+[    0.008198] ACPI: RSDT 0x000000007FFE1D69 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008203] ACPI: FACP 0x000000007FFE1C05 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008208] ACPI: DSDT 0x000000007FFE0040 001BC5 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008210] ACPI: FACS 0x000000007FFE0000 000040
+[    0.008213] ACPI: APIC 0x000000007FFE1C79 000090 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008215] ACPI: HPET 0x000000007FFE1D09 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008217] ACPI: WAET 0x000000007FFE1D41 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008219] ACPI: Reserving FACP table memory at [mem 0x7ffe1c05-0x7ffe1c78]
+[    0.008220] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe1c04]
+[    0.008221] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.008221] ACPI: Reserving APIC table memory at [mem 0x7ffe1c79-0x7ffe1d08]
+[    0.008222] ACPI: Reserving HPET table memory at [mem 0x7ffe1d09-0x7ffe1d40]
+[    0.008222] ACPI: Reserving WAET table memory at [mem 0x7ffe1d41-0x7ffe1d68]
+[    0.010281] No NUMA configuration found
+[    0.010282] Faking a node at [mem 0x0000000000000000-0x000000007ffdffff]
+[    0.010285] NODE_DATA(0) allocated [mem 0x7fda30c0-0x7fda6fff]
+[    0.013127] ACPI: PM-Timer IO Port: 0x608
+[    0.013175] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.013357] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.013360] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.013362] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.013363] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.013364] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.013364] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.013369] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.013370] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.013372] TSC deadline timer available
+[    0.013375] CPU topo: Max. logical packages:   1
+[    0.013375] CPU topo: Max. logical nodes:      1
+[    0.013376] CPU topo: Num. nodes per package:  1
+[    0.013397] CPU topo: Max. logical dies:       1
+[    0.013398] CPU topo: Max. dies per package:   1
+[    0.013402] CPU topo: Max. threads per core:   1
+[    0.013403] CPU topo: Num. cores per package:     4
+[    0.013403] CPU topo: Num. threads per package:   4
+[    0.013404] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.013481] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.013543] kvm-guest: KVM setup pv remote TLB flush
+[    0.013580] kvm-guest: setup PV sched yield
+[    0.013614] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.013616] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.013631] [gap 0x80000000-0xfeffbfff] available for PCI devices
+[    0.013632] Booting paravirtualized kernel on KVM
+[    0.013634] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.013644] Zone ranges:
+[    0.013645]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.013646]   DMA32    [mem 0x0000000001000000-0x000000007ffdffff]
+[    0.013647]   Normal   empty
+[    0.013648] Movable zone start for each node
+[    0.013649] Early memory node ranges
+[    0.013649]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.013650]   node   0: [mem 0x0000000000100000-0x000000007ffdffff]
+[    0.013651] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdffff]
+[    0.013993] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.014022] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.020889] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.020905] setup_percpu: NR_CPUS:8 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.023501] percpu: Embedded 505 pages/cpu s2037536 r0 d30944 u2097152
+[    0.023634] Kernel command line: console=ttyS0 earlyprintk=serial nokaslr panic=-1 nolock_mark_refuse=0 p10_mode=unmarked-p322-trigger
+[    0.023686] Unknown kernel command line parameters "nokaslr p10_mode=unmarked-p322-trigger", will be passed to user space.
+[    0.023708] random: crng init done
+[    0.023709] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.024176] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.024286] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.024505] Fallback order for Node 0: 0 
+[    0.024511] Built 1 zonelists, mobility grouping on.  Total pages: 524158
+[    0.024512] Policy zone: DMA32
+[    0.024516] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.029872] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.039798] ftrace: allocating 46892 entries in 184 pages
+[    0.039801] ftrace: allocated 184 pages with 4 groups
+[    0.040743] Running RCU self tests
+[    0.040744] Running RCU synchronous self tests
+[    0.040745] rcu: Preemptible hierarchical RCU implementation.
+[    0.040746] rcu: 	RCU event tracing is enabled.
+[    0.040746] rcu: 	RCU lockdep checking is enabled.
+[    0.040747] rcu: 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=4.
+[    0.040747] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+[    0.040748] rcu: 	RCU_SOFTIRQ processing moved to rcuc kthreads.
+[    0.040749] 	No expedited grace period (rcu_normal_after_boot).
+[    0.040749] 	Trampoline variant of Tasks RCU enabled.
+[    0.040750] 	Rude variant of Tasks RCU enabled.
+[    0.040750] 	Tracing variant of Tasks RCU enabled.
+[    0.040751] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.040752] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.040817] Running RCU synchronous self tests
+[    0.040820] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.040822] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.055947] NR_IRQS: 4352, nr_irqs: 456, preallocated irqs: 16
+[    0.056773] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.056798] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.084846] Console: colour VGA+ 80x25
+[    0.541715] printk: console [ttyS0] enabled
+[    0.541717] printk: legacy bootconsole [earlyser0] disabled
+[    0.541738] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.552252] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.554754] ... MAX_LOCK_DEPTH:          48
+[    0.557284] ... MAX_LOCKDEP_KEYS:        8192
+[    0.559948] ... CLASSHASH_SIZE:          4096
+[    0.562616] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.565325] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.568035] ... CHAINHASH_SIZE:          32768
+[    0.570715]  memory used by lock dependency info: 6941 kB
+[    0.573954]  memory used for stack traces: 4224 kB
+[    0.576869]  per task-struct memory footprint: 2688 bytes
+[    0.580217] ACPI: Core revision 20260408
+[    0.583370] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.589363] APIC: Switch to symmetric I/O mode setup
+[    0.594115] x2apic enabled
+[    0.597713] APIC: Switched APIC routing to: physical x2apic
+[    0.601186] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.605648] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.611155] kvm-guest: setup PV IPIs
+[    0.620337] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.624090] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x285c3ee517e, max_idle_ns: 440795257231 ns
+[    0.630492] Calibrating delay loop (skipped) preset value.. 5599.99 BogoMIPS (lpj=2799998)
+[    0.633144] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.634859] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    0.635482] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    0.636537] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.637482] Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl
+[    0.638483] Spectre V2 : Mitigation: Enhanced / Automatic IBRS
+[    0.639482] RETBleed: Mitigation: Enhanced IBRS
+[    0.640482] ITS: Mitigation: Aligned branch/return thunks
+[    0.641482] TAA: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.642481] MMIO Stale Data: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.643482] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.644495] Spectre V2 : Spectre v2 / PBRSB-eIBRS: Retire a single CALL on VMEXIT
+[    0.645500] Spectre V2 : Enabling IBPB for BPF
+[    0.646488] Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier
+[    0.647496] active return thunk: its_return_thunk
+[    0.648481] Spectre V2 : Spectre BHI mitigation: SW BHB clearing on syscall and VM exit
+[    0.649677] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.650482] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.651482] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.652482] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.653482] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.654482] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.655483] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.656482] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+[    0.657482] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+[    0.658482] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+[    0.659481] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.
+[    0.661132] CPA detected W^X violation: 8000000000000123 -> 0000000000000123 range: 0xffffffffc0000000 - 0xffffffffc0000fff PFN 4c00
+[    0.687881] pid_max: default: 32768 minimum: 301
+[    0.688889] SELinux:  Initializing.
+[    0.691760] VFS: Disk quotas dquot_6.6.0
+[    0.692491] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.693560] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.694487] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.697120] VFS: Finished mounting rootfs on nullfs
+[    0.699957] Running RCU synchronous self tests
+[    0.700484] Running RCU synchronous self tests
+[    0.702763] smpboot: CPU0: Intel(R) Xeon(R) CPU @ 2.80GHz (family: 0x6, model: 0x55, stepping: 0x7)
+[    0.704857] Performance Events: unsupported CPU family 6 model 85 no PMU driver, software events only.
+[    0.705702] signal: max sigframe size: 3632
+[    0.706798] rcu: Hierarchical SRCU implementation.
+[    0.707495] rcu: 	Max phase no-delay instances is 400.
+[    0.709062] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.718652] smp: Bringing up secondary CPUs ...
+[    0.720539] smpboot: x86: Booting SMP configuration:
+[    0.721514] .... node  #0, CPUs:      #1 #2 #3
+[    0.733624] smp: Brought up 1 node, 4 CPUs
+[    0.735531] smpboot: Total of 4 processors activated (22399.98 BogoMIPS)
+[    0.737967] Memory: 1989632K/2096632K available (17940K kernel code, 3183K rwdata, 10760K rodata, 5480K init, 12144K bss, 98740K reserved, 0K cma-reserved)
+[    0.739981] devtmpfs: initialized
+[    0.746163] Running RCU synchronous self tests
+[    0.746570] Running RCU synchronous self tests
+[    0.747874] Running RCU Tasks wait API self tests
+[    0.748793] Running RCU Tasks Rude wait API self tests
+[    0.749497] Running RCU Tasks Trace wait API self tests
+[    0.750668] posixtimers hash table entries: 2048 (order: 7, 311296 bytes, linear)
+[    0.751974] futex hash table entries: 1024 (196608 bytes on 1 NUMA nodes, total 192 KiB, linear).
+[    0.753759] PM: RTC time: 05:12:46, date: 2026-12-07
+[    0.756149] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.757534] Callback from call_rcu_tasks_trace() invoked.
+[    0.759721] audit: initializing netlink subsys (disabled)
+[    0.760762] audit: type=2000 audit(1796620366.060:1): state=initialized audit_enabled=0 res=1
+[    0.769576] thermal_sys: Registered thermal governor 'step_wise'
+[    0.769700] cpuidle: using governor menu
+[    0.773201] PCI: Using configuration type 1 for base access
+[    0.773773] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.779797] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.779797] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.789557] ACPI: Added _OSI(Module Device)
+[    0.789560] ACPI: Added _OSI(Processor Device)
+[    0.789562] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.801344] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.806545] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    0.807815] ACPI: Interpreter enabled
+[    0.808841] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.808853] ACPI: Using IOAPIC for interrupt routing
+[    0.808951] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.808952] PCI: Using E820 reservations for host bridge windows
+[    0.809943] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.842344] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.842425] acpi PNP0A03:00: fail to add MMCONFIG information, can't access extended configuration space under this bridge
+[    0.845408] PCI host bridge to bus 0000:00
+[    0.845443] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.845448] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.845451] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.845454] pci_bus 0000:00: root bus resource [mem 0x80000000-0xfebfffff window]
+[    0.845457] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.845462] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.845476] acpi PNP0A03:00: OS native features: SHPCHotplug- PCIeHotplug- PME- AER- DPC- LTR-
+[    0.845883] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.850014] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.854515] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.856365] pci 0000:00:01.1: BAR 4 [io  0xc040-0xc04f]
+[    0.857585] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.857587] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.857588] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.857589] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.859686] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.861891] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    0.861943] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    0.864201] pci 0000:00:02.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.867361] pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    0.867455] pci 0000:00:02.0: BAR 2 [mem 0xfebb0000-0xfebb0fff]
+[    0.867639] pci 0000:00:02.0: ROM [mem 0xfeba0000-0xfebaffff pref]
+[    0.867965] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.869973] pci 0000:00:03.0: [8086:100e] type 00 class 0x020000 conventional PCI endpoint
+[    0.872211] pci 0000:00:03.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    0.872260] pci 0000:00:03.0: BAR 1 [io  0xc000-0xc03f]
+[    0.872584] pci 0000:00:03.0: ROM [mem 0xfeb00000-0xfeb7ffff pref]
+[    0.891438] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.892264] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.893053] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.893867] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.894207] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.897918] iommu: Default domain type: Translated
+[    0.897920] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.902171] SCSI subsystem initialized
+[    0.903108] pps_core: LinuxPPS API ver. 1 registered
+[    0.903110] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.903139] PTP clock support registered
+[    0.909902] NetLabel: Initializing
+[    0.909903] NetLabel:  domain hash size = 128
+[    0.909904] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.910017] NetLabel:  unlabeled traffic allowed by default
+[    0.910670] PCI: Using ACPI for IRQ routing
+[    0.911282] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    0.911294] e820: register RAM buffer resource [mem 0x7ffe0000-0x7fffffff]
+[    0.911755] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    0.911757] pci 0000:00:02.0: vgaarb: bridge control possible
+[    0.911758] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    0.911766] vgaarb: loaded
+[    0.912103] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.912107] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.916817] clocksource: Switched to clocksource kvm-clock
+[    0.943018] pnp: PnP ACPI init
+[    0.946984] pnp: PnP ACPI: found 5 devices
+[    0.952375] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.952602] NET: Registered PF_INET protocol family
+[    0.952817] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.954014] tcp_listen_portaddr_hash hash table entries: 1024 (order: 6, 155648 bytes, linear)
+[    0.954054] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.954062] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.954120] TCP bind hash table entries: 16384 (order: 11, 4980736 bytes, vmalloc hugepage)
+[    0.955937] TCP: Hash tables configured (established 16384 bind 16384)
+[    0.956359] UDP hash table entries: 1024 (order: 7, 507904 bytes, linear)
+[    0.956810] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.957949] RPC: Registered named UNIX socket transport module.
+[    0.957952] RPC: Registered udp transport module.
+[    0.957954] RPC: Registered tcp transport module.
+[    0.957956] RPC: Registered tcp-with-tls transport module.
+[    0.957958] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.957969] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.957972] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.957973] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.957974] pci_bus 0000:00: resource 7 [mem 0x80000000-0xfebfffff window]
+[    0.957975] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.958288] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    0.958346] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    0.958656] PCI: CLS 0 bytes, default 64
+[    0.959114] NET: Registered PF_INET6 protocol family
+[    0.960630] Segment Routing with IPv6
+[    0.960670] In-situ OAM (IOAM) with IPv6
+[    0.960962] RAPL PMU: API unit is 2^-32 Joules, 0 fixed counters, 10737418240 ms ovfl timer
+[    0.961020] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x285c3ee517e, max_idle_ns: 440795257231 ns
+[    0.961428] Unpacking initramfs...
+[    1.007601] Freeing initrd memory: 2276K
+[    1.018534] Initialise system trusted keyrings
+[    1.019134] workingset: timestamp_bits=40 (anon: 35) max_order=19 bucket_order=0 (anon: 0)
+[    1.020367] Key type nfs_keyring registered
+[    1.020979] NFS: Registering the id_resolver key type
+[    1.021001] Key type id_resolver registered
+[    1.021004] Key type id_legacy registered
+[    1.021016] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    1.021034] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    1.021508] 9p: Installing v9fs 9p2000 file system support
+[    1.024084] Key type asymmetric registered
+[    1.024101] Asymmetric key parser 'x509' registered
+[    1.024201] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    1.024473] io scheduler mq-deadline registered
+[    1.024477] io scheduler kyber registered
+[    1.028456] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.029159] ACPI: button: Power Button [PWRF]
+[    1.033315] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.049364] 00:04: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.058603] Non-volatile memory driver v1.3
+[    1.089553] loop: module loaded
+[    1.098377] scsi host0: ata_piix
+[    1.099923] scsi host1: ata_piix
+[    1.100573] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc040 irq 14 lpm-pol 0
+[    1.100575] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc048 irq 15 lpm-pol 0
+[    1.103911] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.107006] irq/12-i8042 (90) used greatest stack depth: 14760 bytes left
+[    1.108937] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.109010] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.111501] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.115466] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    1.118768] rtc_cmos PNP0B00:00: registered as rtc0
+[    1.119297] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    1.121741] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.121859] intel_pstate: CPU model not supported
+[    1.122030] hid: raw HID events driver (C) Jiri Kosina
+[    1.123967] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    1.123967] Please contact the netfilter-devel mailing list if you still need this.
+[    1.124391] Initializing XFRM netlink socket
+[    1.124505] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.127815] NET: Registered PF_PACKET protocol family
+[    1.128173] 9pnet: Installing 9P2000 support
+[    1.128553] Key type dns_resolver registered
+[    1.148559] IPI shorthand broadcast: enabled
+[    1.169484] Callback from call_rcu_tasks() invoked.
+[    1.206633] sched_clock: Marking stable (641018929, 564680963)->(1394797251, -189097359)
+[    1.208357] registered taskstats version 1
+[    1.209305] Loading compiled-in X.509 certificates
+[    1.261537] ata2: found unknown device (class 0)
+[    1.264736] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    1.270571] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    1.290451] Demotion targets for Node 0: null
+[    1.291324] PM:   Magic number: 6:259:213
+[    1.291455] netconsole: network logging started
+[    1.310778] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    1.331224] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    1.346877] sr 1:0:0:0: Attached scsi generic sg0 type 5
+-n "/=== P10_RV_DMESG_BEGIN ===/,/=== P10_GUEST_DONE ===/p" "$OUT/rv/qemu_unmarked_p322_trigger.log"
+[    1.368087] Freeing unused kernel image (initmem) memory: 5480K
+[    1.368111] Write protecting the kernel read-only data: 30720k
+[    1.370790] Freeing unused kernel image (text/rodata gap) memory: 488K
+[    1.372780] Freeing unused kernel image (rodata/data gap) memory: 1528K
+[    1.383008] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    1.383020] Run /init as init process
+[    1.400922] busybox (99) used greatest stack depth: 12560 bytes left
+[    1.417903] mount (106) used greatest stack depth: 12440 bytes left
+=== P10_GUEST_ALIVE mode=unmarked-p322-trigger ===
+UNAME: Linux (none) 7.4.0-rc5-rt-rv-p10-dirty #1 SMP PREEMPT_RT Mon Dec  7 05:05:02 UTC 2026 x86_64 GNU/Linux
+RV_AVAILABLE: nolock_context
+RV_ENABLED: nolock_context
+RV_REACTOR_ACTIVE: [printk]
+REPRO_START mode=sched-switch nr_cpus=4 waker_cpu=0 wakee_cpu=1 iterations=50 duration=1
+[    1.556224] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+REPRO_ATTACHED m[    1.573379] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.573389] 
+[    1.573726] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.573797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.573830] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574769] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574820] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574882] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574917] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.575703] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.575724] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.575760] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.575767] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.575806] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.577137] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.577184] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.577743] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.577779] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.578722] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.578722] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.578775] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.578777] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.578809] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.578843] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.580728] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.580745] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.580771] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.580781] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.580804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.581751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.581787] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.582746] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.582780] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.583714] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.583749] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.583786] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.583793] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.583836] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.583877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.584748] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.584785] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.585749] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.585786] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.586796] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.586835] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.587723] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.587732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.587775] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.587783] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.587790] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.587854] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.588734] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.588771] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.589751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.589785] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.590760] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.590795] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.592717] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.592747] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.592785] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.592792] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.592832] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.592873] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.593766] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.593799] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.594791] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.594827] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.595723] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.595758] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.596725] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.596796] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.596830] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.596831] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.596866] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.597747] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.597782] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.598748] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.598784] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.599749] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.599791] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.600752] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.600822] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.600864] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.600899] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.601749] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.601787] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.602751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.602788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.603753] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.603792] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604753] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604792] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604802] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604814] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.604853] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.605752] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.605792] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.606754] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.606794] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.607797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.607835] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.608755] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.608795] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.609722] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.609753] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.609804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.609865] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.609901] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.609937] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.610751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.610792] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.611748] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.611788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.612741] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.612748] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.612785] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.612788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.613748] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.613788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.614748] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.614815] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.614822] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.614859] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.614890] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.615750] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.615789] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.616751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.616788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.617751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.617790] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.618739] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.618788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.619719] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.619752] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.619795] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.619798] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.619840] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.619887] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.620739] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.620759] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.620777] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.620804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.621736] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.621774] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.622746] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.622783] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.623725] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.623747] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.623797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.623857] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.623892] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.623927] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.624747] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.624784] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.625202] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.625209] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.625284] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.625289] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.625751] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.625797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.626721] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.626795] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627062] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627069] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627112] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627744] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627763] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627784] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627841] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627864] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627873] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627886] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627900] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627944] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.627994] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628005] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628047] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628750] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628793] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628826] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628937] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.628971] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.631731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.631796] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.631833] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.631869] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.635733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.635807] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.635844] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.635885] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.639732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.639800] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.639837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.639874] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.643734] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.643805] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.643843] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.643882] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.647733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.647801] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.647807] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.647895] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.652731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.652803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.652839] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.652878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.656709] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.656788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.656795] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.656881] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.659026] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.659064] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.660732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.660802] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.660813] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.660878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.664732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.664800] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.664806] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.664891] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.668730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.668800] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.668807] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.668897] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.672707] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.672783] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.672793] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.672878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.677730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.677802] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.677837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.677877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.681730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.681754] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.681816] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.681878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.681913] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.682732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.682772] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.684707] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.684757] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.686729] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.686799] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.686836] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.686877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.690734] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.690799] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.690806] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.690891] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.695730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.695801] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.695837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.695877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.699731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.699797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.699803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.699888] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.703733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.703804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.703812] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.703877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.707733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.707799] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.707836] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.707872] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.712733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.712803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.712838] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.712878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.716707] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.716784] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.716822] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.716858] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.720733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.720804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.720841] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.720880] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.722762] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.722809] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.724730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.724759] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.724811] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.724873] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.724953] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.729711] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.729800] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.729837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.729878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.733736] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.733809] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.733815] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.733904] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.738743] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.738822] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.738815] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.738857] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.738921] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.742739] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.742813] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.742820] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.742908] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.746735] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.746811] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.746846] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.746887] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.747757] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.747800] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.750732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.750803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.750796] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.750897] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.754745] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.754818] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.754825] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.754915] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.758729] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.758797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.758805] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.758891] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.762731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.762801] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.762836] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.762876] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.766730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.766797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.766832] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.766868] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.771730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.771804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.771840] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.771880] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.775730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.775796] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.775802] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.775888] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.780731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.780803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.780839] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.780878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.784733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.784798] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.784835] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.784871] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788770] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788818] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788882] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788908] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788916] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.788957] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.789731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.789771] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.792707] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.792782] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.792833] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.792869] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.796729] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.796801] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.796807] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.796894] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.800732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.800797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.800834] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.800871] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.804733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.804804] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.804839] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.804879] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.808711] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.808791] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.808842] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.808879] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.812732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.812764] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.812816] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.812885] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.812921] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.813765] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.813803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.816732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.816801] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.816808] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.816893] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.820734] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.820759] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.820810] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.820875] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.820911] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.821737] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.821774] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.824708] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.824786] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.824795] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.824856] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.829728] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.829799] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.829813] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.829878] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.833737] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.833807] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.833841] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.833877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.837734] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.837805] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.837813] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.837900] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.841736] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.841806] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.841839] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.841877] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.845732] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.845807] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.845814] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.845900] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.849737] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.849801] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.849808] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.849901] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.853731] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.853803] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.853844] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.853881] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.857185] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.857227] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.857739] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.857799] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.857806] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.857944] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.858203] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.859411] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.859462] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.892717] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.892779] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.996712] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.996770] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.003718] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.003760] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.100714] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.100787] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.204711] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.204775] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.304719] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.304779] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.308705] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.308757] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.412711] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.412774] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.516710] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.516771] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.604837] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.604886] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.620708] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.620763] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.724712] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.724771] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.828708] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.828765] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.905725] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.905776] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.932707] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.932761] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    2.988098] ======================================================
+[    2.990146] WARNING: possible circular locking dependency detected
+[    2.992201] 7.4.0-rc5-rt-rv-p10-dirty #1 Not tainted
+[    2.993892] ------------------------------------------------------
+[    2.995942] swapper/3/0 is trying to acquire lock:
+[    2.997575] ffff88807dbf3220 (_T->lock){....}-{2:2}, at: rt_mutex_slowtrylock+0x31/0xd0
+[    3.000199] 
+[    3.000199] but task is already holding lock:
+[    3.002159] ffff88807dbef860 (&rq->__lock){-...}-{2:2}, at: __schedule+0xfb/0x1410
+[    3.004665] 
+[    3.004665] which lock already depends on the new lock.
+[    3.004665] 
+[    3.007331] 
+[    3.007331] the existing dependency chain (in reverse order) is:
+[    3.009794] 
+[    3.009794] -> #2 (&rq->__lock){-...}-{2:2}:
+[    3.011713]        lock_acquire+0xdf/0x300
+[    3.013097]        _raw_spin_lock_nested+0x41/0x80
+[    3.014726]        ___task_rq_lock+0x59/0x170
+[    3.016221]        wake_up_new_task+0x24d/0x540
+[    3.017774]        kernel_clone+0x139/0x3f0
+[    3.019189]        rest_init+0x52/0x1b0
+[    3.020515]        start_kernel+0x870/0x9b0
+[    3.021926]        x86_64_start_reservations+0x1c/0x30
+[    3.023720]        x86_64_start_kernel+0x111/0x120
+[    3.025367]        common_startup_64+0x13e/0x158
+[    3.026937] 
+[    3.026937] -> #1 (&p->pi_lock){-...}-{2:2}:
+[    3.028946]        lock_acquire+0xdf/0x300
+[    3.030359]        _raw_spin_lock+0x3b/0x80
+[    3.031771]        rtlock_slowlock_locked+0x115/0x2070
+[    3.033500]        rt_spin_lock+0xc7/0x270
+[    3.034909]        __slab_free+0x96/0x360
+[    3.036294]        __kmem_cache_free_bulk.part.0+0x17e/0x260
+[    3.036710] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.036770] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.044093]        __sheaf_flush_main_batch+0x109/0x210
+[    3.045869]        flush_cpu_sheaves+0x163/0x280
+[    3.047463]        process_one_work+0x28b/0x830
+[    3.049004]        worker_thread+0x1b9/0x380
+[    3.050487]        kthread+0x115/0x150
+[    3.051771]        ret_from_fork+0x22c/0x330
+[    3.053221]        ret_from_fork_asm+0x1a/0x30
+[    3.054780] 
+[    3.054780] -> #0 (_T->lock){....}-{2:2}:
+[    3.056614]        check_prev_add+0xf3/0xe70
+[    3.058068]        __lock_acquire+0x14b9/0x1b50
+[    3.059611]        lock_acquire+0xdf/0x300
+[    3.061010]        _raw_spin_lock_irqsave+0x4a/0xa0
+[    3.062662]        rt_mutex_slowtrylock+0x31/0xd0
+[    3.064262]        rt_spin_trylock+0x18/0x160
+[    3.065740]        __kmalloc_nolock_noprof+0x14e/0x670
+[    3.067464]        _kmalloc_nolock_noprof+0x4a/0x70
+[    3.069097]        bpf_map_kmalloc_nolock+0x4c/0x90
+[    3.070734]        bpf_selem_alloc+0x68/0x1f0
+[    3.072215]        bpf_local_storage_update+0x3ee/0x8b0
+[    3.073971]        bpf_task_storage_get+0xb9/0xd0
+[    3.075583]        bpf_prog_4d7b2c1e99946007_on_sched_switch+0x8a/0xd7
+[    3.077743]        bpf_trace_run4+0x117/0x4d0
+[    3.079360]        __bpf_trace_sched_switch+0x14/0x20
+[    3.081275]        __traceiter_sched_switch+0x4b/0x70
+[    3.083003]        __schedule+0x846/0x1410
+[    3.084416]        schedule_idle+0x27/0x40
+[    3.085820]        do_idle+0x208/0x300
+[    3.087116]        cpu_startup_entry+0x2d/0x30
+[    3.088639]        start_secondary+0xfb/0x100
+[    3.090132]        common_startup_64+0x13e/0x158
+[    3.091722] 
+[    3.091722] other info that might help us debug this:
+[    3.091722] 
+[    3.094373] Chain exists of:
+[    3.094373]   _T->lock --> &p->pi_lock --> &rq->__lock
+[    3.094373] 
+[    3.097491]  Possible unsafe locking scenario:
+[    3.097491] 
+[    3.099484]        CPU0                    CPU1
+[    3.101046]        ----                    ----
+[    3.102604]   lock(&rq->__lock);
+[    3.103777]                                lock(&p->pi_lock);
+[    3.105722]                                lock(&rq->__lock);
+[    3.107671]   lock(_T->lock);
+[    3.108761] 
+[    3.108761]  *** DEADLOCK ***
+[    3.108761] 
+[    3.110753] locks held by swapper/3/0: 2, on CPU#3:
+[    3.112416]  #0: ffff88807dbef860 (&rq->__lock){-...}-{2:2}, at: __schedule+0xfb/0x1410
+[    3.115059]  #1: ffffffff82f80fa0 (rcu_read_lock){....}-{1:3}, at: bpf_trace_run4+0x21d/0x4d0
+[    3.117897] 
+[    3.117897] stack backtrace:
+[    3.119409] CPU: 3 UID: 0 PID: 0 Comm: swapper/3 Not tainted 7.4.0-rc5-rt-rv-p10-dirty #1 PREEMPT_{RT,LAZY} 
+[    3.122631] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    3.126358] Call Trace:
+[    3.127229]  <TASK>
+[    3.128008]  dump_stack_lvl+0x73/0xb0
+[    3.129274]  dump_stack+0x14/0x20
+[    3.130436]  print_circular_bug+0x2e3/0x410
+[    3.131855]  check_noncircular+0x148/0x160
+[    3.133244]  check_prev_add+0xf3/0xe70
+[    3.134549]  ? sched_clock_noinstr+0xd/0x30
+[    3.135978]  __lock_acquire+0x14b9/0x1b50
+[    3.137359]  lock_acquire+0xdf/0x300
+[    3.138594]  ? rt_mutex_slowtrylock+0x31/0xd0
+[    3.140096]  _raw_spin_lock_irqsave+0x4a/0xa0
+[    3.140708] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.140766] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.147511]  ? rt_mutex_slowtrylock+0x31/0xd0
+[    3.148999]  rt_mutex_slowtrylock+0x31/0xd0
+[    3.150436]  rt_spin_trylock+0x18/0x160
+[    3.151763]  __kmalloc_nolock_noprof+0x14e/0x670
+[    3.153334]  _kmalloc_nolock_noprof+0x4a/0x70
+[    3.154831]  ? bpf_map_kmalloc_nolock+0x4c/0x90
+[    3.156370]  bpf_map_kmalloc_nolock+0x4c/0x90
+[    3.157865]  bpf_selem_alloc+0x68/0x1f0
+[    3.159174]  bpf_local_storage_update+0x3ee/0x8b0
+[    3.160769]  bpf_task_storage_get+0xb9/0xd0
+[    3.162183]  bpf_prog_4d7b2c1e99946007_on_sched_switch+0x8a/0xd7
+[    3.164190]  bpf_trace_run4+0x117/0x4d0
+[    3.165514]  __bpf_trace_sched_switch+0x14/0x20
+[    3.167069]  __traceiter_sched_switch+0x4b/0x70
+[    3.168621]  __schedule+0x846/0x1410
+[    3.169874]  schedule_idle+0x27/0x40
+[    3.171131]  do_idle+0x208/0x300
+[    3.172285]  cpu_startup_entry+0x2d/0x30
+[    3.173648]  start_secondary+0xfb/0x100
+[    3.175000]  common_startup_64+0x13e/0x158
+[    3.176418]  </TASK>
+ode=sched-switch
+[    3.177329] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177336] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177373] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177379] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177383] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177398] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177415] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177424] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177452] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177462] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177466] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177488] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177510] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177515] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177524] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177557] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177588] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177629] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177729] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177746] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177761] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177765] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177781] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177805] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177894] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177906] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177980] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.177999] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178015] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178057] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178092] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178184] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178297] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178336] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178382] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178430] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178438] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178466] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178474] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178523] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178544] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178551] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178592] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178614] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178633] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178724] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178765] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178817] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178835] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178838] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178858] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178872] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178904] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178906] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178906] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178909] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.178942] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179001] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179091] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179161] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179197] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179299] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179713] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179734] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179750] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179771] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179788] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179809] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179846] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179915] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179923] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.179964] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    3.180918] repro_runner_sc (116) used greatest stack depth: 11944 bytes left
+=== P10_RV_DMESG_BEGIN ===
+RV_DMESG_COUNT: 542
+[    1.573379] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.573726] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.573797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.573830] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574769] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574820] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574882] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+[    1.574917] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx
+--- LOCKDEP ---
+[    2.990146] WARNING: possible circular locking dependency detected
+[    2.997575] ffff88807dbf3220 (_T->lock){....}-{2:2}, at: rt_mutex_slowtrylock+0x31/0xd0
+[    3.054780] -> #0 (_T->lock){....}-{2:2}:
+[    3.094373] Chain exists of:
+[    3.094373]   _T->lock --> &p->pi_lock --> &rq->__lock
+[    3.107671]   lock(_T->lock);
+[    3.108761]  *** DEADLOCK ***
+=== P10_RV_DMESG_END ===
+=== P10_FTRACE_COUNTS ===
+ftrace_event_nolock_context=65320
+ftrace_error_nolock_context=154
+ftrace_nolock_raw_enter=32736
+ftrace_nolock_raw_exit=32738
+ftrace_nolock_rt_alloc=308
+=== P10_FTRACE_RV_EVENTS_BEGIN ===
+ repro_runner_sc-116     [000] d..11     1.762337: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..1.     1.762337: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..11     1.762337: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..1.     1.762337: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..11     1.762339: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..1.     1.762339: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..11     1.762339: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..1.     1.762340: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..11     1.762343: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..1.     1.762343: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..11     1.762343: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..1.     1.762343: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..11     1.762345: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..1.     1.762345: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..11     1.762345: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..1.     1.762345: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762348: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762348: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762348: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762348: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762350: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762350: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762350: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762350: nolock_raw_exit: depth=0
+          <idle>-0       [003] d.h31     1.762418: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+          <idle>-0       [003] d.h3.     1.762419: nolock_raw_enter: depth=1
+          <idle>-0       [003] dNh31     1.762422: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+          <idle>-0       [003] dNh3.     1.762422: nolock_raw_exit: depth=0
+          <idle>-0       [003] dN.31     1.762436: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+          <idle>-0       [003] dN.3.     1.762437: nolock_raw_enter: depth=1
+          <idle>-0       [003] d..22     1.762482: error_nolock_context: event nolock_rt_alloc not expected in the state unsafe_raw_ctx
+          <idle>-0       [003] d..21     1.762482: nolock_rt_alloc: mark_depth=1
+ repro_runner_sc-116     [000] d.h22     1.762809: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d.h21     1.762809: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d.h12     1.762810: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d.h11     1.762811: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762942: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762943: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762943: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762943: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762944: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762944: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762944: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762944: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762945: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762945: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762945: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762945: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762946: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762946: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762946: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762946: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762947: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762947: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762947: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762948: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..12     1.762948: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+ repro_runner_sc-116     [000] d..11     1.762948: nolock_raw_enter: depth=1
+ repro_runner_sc-116     [000] d..12     1.762949: event_nolock_context: unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)
+ repro_runner_sc-116     [000] d..11     1.762949: nolock_raw_exit: depth=0
+ repro_runner_sc-116     [000] d..11     1.762949: event_nolock_context: safe_ctx x nolock_raw_enter -> unsafe_raw_ctx
+=== P10_FTRACE_RV_EVENTS_END ===
+=== P10_GUEST_DONE ===
+[    7.716913] clocksource: Watchdog remote CPU 2 read timed out
+[    8.616101] ACPI: PM: Preparing to enter system sleep state S5
+[    8.618457] reboot: Power down

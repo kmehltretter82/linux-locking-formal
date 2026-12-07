@@ -1,0 +1,577 @@
+{
+  "source_log": "qemu_unmarked_p322_trigger.log",
+  "kernel": "v7.4-rc5 (fe6ff8d5d675c01793b9f051d16055dd4aa75244) PREEMPT_RT + RV nolock_context",
+  "event_count": 61,
+  "dmesg_rv_lines": [
+    "RV_DMESG_COUNT: 542",
+    "[    1.573379] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.573726] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.573797] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.573830] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.574730] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.574733] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.574769] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.574820] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.574882] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "[    1.574917] rv: monitor nolock_context does not allow event nolock_rt_alloc on state unsafe_raw_ctx",
+    "--- LOCKDEP ---",
+    "[    2.990146] WARNING: possible circular locking dependency detected",
+    "[    2.997575] ffff88807dbf3220 (_T->lock){....}-{2:2}, at: rt_mutex_slowtrylock+0x31/0xd0",
+    "[    3.054780] -> #0 (_T->lock){....}-{2:2}:",
+    "[    3.094373] Chain exists of:",
+    "[    3.094373]   _T->lock --> &p->pi_lock --> &rq->__lock",
+    "[    3.107671]   lock(_T->lock);",
+    "[    3.108761]  *** DEADLOCK ***"
+  ],
+  "events": [
+    {
+      "cpu": 0,
+      "ts_ns": 1762337000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762337000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762337000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762337000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762339000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762339000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762339000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762340000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762343000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762343000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762343000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762343000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762345000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762345000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762345000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762345000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..1.",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762348000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762348000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762348000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762348000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762350000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762350000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762350000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762350000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762418000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "d.h31",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762419000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "d.h3.",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762422000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "dNh31",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762422000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "dNh3.",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762436000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "dN.31",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762437000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "dN.3.",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762482000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "d..22",
+      "op": "rv_error",
+      "detail": "event nolock_rt_alloc not expected in the state unsafe_raw_ctx"
+    },
+    {
+      "cpu": 3,
+      "ts_ns": 1762482000,
+      "task": "<idle>-0",
+      "irq_disabled": true,
+      "preempt_flags": "d..21",
+      "op": "nolock_rt_alloc",
+      "mark_depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762809000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d.h22",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762809000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d.h21",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762810000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d.h12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762811000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d.h11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762942000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762943000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762943000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762943000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762944000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762944000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762944000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762944000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762945000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762945000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762945000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762945000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762946000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762946000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762946000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762946000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762947000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762947000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762947000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762948000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762948000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762948000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_enter",
+      "depth": 1
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762949000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..12",
+      "op": "rv_event",
+      "detail": "unsafe_raw_ctx x nolock_raw_exit -> safe_ctx (final)"
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762949000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "nolock_raw_exit",
+      "depth": 0
+    },
+    {
+      "cpu": 0,
+      "ts_ns": 1762949000,
+      "task": "repro_runner_sc-116",
+      "irq_disabled": true,
+      "preempt_flags": "d..11",
+      "op": "rv_event",
+      "detail": "safe_ctx x nolock_raw_enter -> unsafe_raw_ctx"
+    }
+  ]
+}

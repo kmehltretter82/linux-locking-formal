@@ -1,0 +1,34 @@
+C deferred_free_llist_irq_work
+(*
+ * Result: Never
+ *
+ * LKMM litmus test (P7.2) for llist_add() + irq_work_claim() vs
+ * irq_work_single() clearing IRQ_WORK_PENDING BEFORE llist_del_all():
+ *
+ * P0 (producer): pushes item (llist_head = 1) with full ordering (`xchg`)
+ * and then reads/claims irq_pending (`atomic_cmpxchg`, full barrier).
+ * P1 (consumer / irq_work_single): clears irq_pending = 0 via `xchg`
+ * (full memory barrier) BEFORE draining `llist_head` via `xchg`.
+ *
+ * Lost-wakeup condition: P0 sees irq_pending == 1 (skips queuing a new
+ * irq_work) AND P1 drains an empty list (llist_head == 0).  Under LKMM,
+ * Dekker full ordering makes this outcome IMPOSSIBLE (Result: Never).
+ *)
+{
+	irq_pending = 1;
+	llist_head = 0;
+}
+
+P0(int *llist_head, int *irq_pending)
+{
+	int prev_head = xchg(llist_head, 1);
+	int r0 = READ_ONCE( *irq_pending);
+}
+
+P1(int *llist_head, int *irq_pending)
+{
+	int prev_pend = xchg(irq_pending, 0);
+	int r1 = xchg(llist_head, 0);
+}
+
+exists (0:r0=1 /\ 1:r1=0)

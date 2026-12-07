@@ -1,0 +1,13 @@
+Test rtmutex_owner_broken_relaxed Allowed
+States 3
+1:r0=0; 1:r1=0; [data]=1; [owner]=1;
+1:r0=0; 1:r1=1; [data]=1; [owner]=1;
+1:r0=1; 1:r1=-1; [data]=1; [owner]=0;
+Ok
+Witnesses
+Positive: 1 Negative: 2
+Condition exists (1:r0=0 /\ 1:r1=0)
+Observation rtmutex_owner_broken_relaxed Sometimes 1 2
+Time rtmutex_owner_broken_relaxed 0.00
+Hash=ca9590fa528b9ea288e768099dc5e9eb
+

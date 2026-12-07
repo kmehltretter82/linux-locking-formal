@@ -1,0 +1,93 @@
+Mon Dec  7 04:46:28 UTC 2026
+Compilation command: klitmus7 -o /home/kmehltretter/p7/out/klitmus/src /home/kmehltretter/p7/litmus/deferred_free_broken_late_clear.litmus /home/kmehltretter/p7/litmus/deferred_free_llist_irq_work.litmus /home/kmehltretter/p7/litmus/raw_local_trylock_broken_relaxed_unlock.litmus /home/kmehltretter/p7/litmus/raw_local_trylock_nmi_reentrancy.litmus /home/kmehltretter/p7/litmus/rtmutex_owner_broken_relaxed.litmus /home/kmehltretter/p7/litmus/rtmutex_owner_handoff.litmus
+OPT=size=100000 nruns=50
+uname -r=7.0.0-1021-gcp
+
+Test deferred_free_broken_late_clear Allowed
+Histogram (4 states)
+820736  :>0:r0=0; 1:r1=0;
+6794603 *>0:r0=1; 1:r1=0;
+15750   :>0:r0=0; 1:r1=1;
+2368911 :>0:r0=1; 1:r1=1;
+Ok
+
+Witnesses
+Positive: 6794603, Negative: 3205397
+Condition exists (0:r0=1 /\ 1:r1=0) is validated
+Hash=5c20f8521e47182947e319c96193e877
+Observation deferred_free_broken_late_clear Sometimes 6794603 3205397
+Time deferred_free_broken_late_clear 1.14
+
+Test deferred_free_llist_irq_work Allowed
+Histogram (3 states)
+1341817 :>0:r0=0; 1:r1=0;
+1155878 :>0:r0=0; 1:r1=1;
+7502305 :>0:r0=1; 1:r1=1;
+No
+
+Witnesses
+Positive: 0, Negative: 10000000
+Condition exists (0:r0=1 /\ 1:r1=0) is NOT validated
+Hash=cc2659f82402680dfeb141b6b24e150a
+Observation deferred_free_llist_irq_work Never 0 10000000
+Time deferred_free_llist_irq_work 1.25
+
+Test raw_local_trylock_broken_relaxed_unlock Allowed
+Histogram (5 states)
+836297  *>0:r0=0; 0:r3=0; 1:r1=0; 1:r2=0;
+3537337 :>0:r0=0; 0:r3=2; 1:r1=0; 1:r2=0;
+1043214 :>0:r0=1; 0:r3=-1; 1:r1=0; 1:r2=0;
+3294271 :>0:r0=0; 0:r3=0; 1:r1=0; 1:r2=1;
+1288881 :>0:r0=0; 0:r3=0; 1:r1=1; 1:r2=-1;
+Ok
+
+Witnesses
+Positive: 836297, Negative: 9163703
+Condition exists (0:r0=0 /\ 1:r1=0 /\ 0:r3=0 /\ 1:r2=0) is validated
+Hash=82f4af00143f3f6bb870a698000d9eac
+Observation raw_local_trylock_broken_relaxed_unlock Sometimes 836297 9163703
+Time raw_local_trylock_broken_relaxed_unlock 1.38
+
+Test raw_local_trylock_nmi_reentrancy Allowed
+Histogram (4 states)
+1778751 :>0:r0=0; 0:r3=2; 1:r1=0; 1:r2=0;
+3266519 :>0:r0=1; 0:r3=-1; 1:r1=0; 1:r2=0;
+1751527 :>0:r0=0; 0:r3=0; 1:r1=0; 1:r2=1;
+3203203 :>0:r0=0; 0:r3=0; 1:r1=1; 1:r2=-1;
+No
+
+Witnesses
+Positive: 0, Negative: 10000000
+Condition exists (0:r0=0 /\ 1:r1=0 /\ 0:r3=0 /\ 1:r2=0) is NOT validated
+Hash=7e84519c98d2a6cb4287df73d1e7755b
+Observation raw_local_trylock_nmi_reentrancy Never 0 10000000
+Time raw_local_trylock_nmi_reentrancy 1.36
+
+Test rtmutex_owner_broken_relaxed Allowed
+Histogram (3 states)
+5121350 :>1:r0=1; 1:r1=-1; [data]=1; [owner]=0;
+1747597 *>1:r0=0; 1:r1=0; [data]=1; [owner]=1;
+3131053 :>1:r0=0; 1:r1=1; [data]=1; [owner]=1;
+Ok
+
+Witnesses
+Positive: 1747597, Negative: 8252403
+Condition exists (1:r0=0 /\ 1:r1=0) is validated
+Hash=ca9590fa528b9ea288e768099dc5e9eb
+Observation rtmutex_owner_broken_relaxed Sometimes 1747597 8252403
+Time rtmutex_owner_broken_relaxed 1.07
+
+Test rtmutex_owner_handoff Allowed
+Histogram (2 states)
+3384134 :>1:r0=1; 1:r1=-1; [data]=1; [owner]=0;
+6615866 :>1:r0=0; 1:r1=1; [data]=1; [owner]=1;
+No
+
+Witnesses
+Positive: 0, Negative: 10000000
+Condition exists (1:r0=0 /\ 1:r1=0) is NOT validated
+Hash=13536a3c1e6452902cc5e4bc344c87ba
+Observation rtmutex_owner_handoff Never 0 10000000
+Time rtmutex_owner_handoff 1.07
+
+Mon Dec  7 04:46:36 UTC 2026

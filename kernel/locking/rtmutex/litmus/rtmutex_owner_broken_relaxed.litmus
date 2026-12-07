@@ -1,0 +1,30 @@
+C rtmutex_owner_broken_relaxed
+(*
+ * Result: Sometimes
+ *
+ * LKMM negative control (P7.2) for rt_mutex owner handoff:
+ * Drops release semantics on unlock (uses atomic_set instead of
+ * atomic_set_release) and acquire semantics on lock (atomic_cmpxchg_relaxed).
+ * Under weak-memory LKMM, P1 can acquire ownership while observing stale *data == 0.
+ *)
+{
+	owner = 1;
+	data = 0;
+}
+
+P0(int *owner, int *data)
+{
+	WRITE_ONCE( *data, 1);
+	WRITE_ONCE( *owner, 0);
+}
+
+P1(int *owner, int *data)
+{
+	int r0 = cmpxchg_relaxed(owner, 0, 1);
+	int r1 = -1;
+	if (r0 == 0)
+		r1 = READ_ONCE( *data);
+}
+
+locations [owner; data]
+exists (1:r0=0 /\ 1:r1=0)

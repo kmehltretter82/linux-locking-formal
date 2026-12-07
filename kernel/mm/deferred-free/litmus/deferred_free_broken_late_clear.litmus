@@ -1,0 +1,27 @@
+C deferred_free_broken_late_clear
+(*
+ * Result: Sometimes
+ *
+ * LKMM negative control (P7.2) for llist_add() + irq_work_single():
+ * Models relaxed non-barrier stores/loads (dropping full-barrier xchg ordering)
+ * OR draining before clearing IRQ_WORK_PENDING.  Under LKMM, P0 can observe
+ * irq_pending == 1 while P1 drains llist_head == 0 -> LOST WAKEUP!
+ *)
+{
+	irq_pending = 1;
+	llist_head = 0;
+}
+
+P0(int *llist_head, int *irq_pending)
+{
+	WRITE_ONCE( *llist_head, 1);
+	int r0 = READ_ONCE( *irq_pending);
+}
+
+P1(int *llist_head, int *irq_pending)
+{
+	WRITE_ONCE( *irq_pending, 0);
+	int r1 = READ_ONCE( *llist_head);
+}
+
+exists (0:r0=1 /\ 1:r1=0)

@@ -1,0 +1,67 @@
+WARNING: In-place revisiting and symmetry reduction have no effect under IMM
+GenMC v0.10.3 (LLVM 18.1.3)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Warning: Unordered writes!
+Event (2, 4) conflicts with event (0, 0) in graph:
+<-1, 0> main:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:143
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:143
+	(0, 3): THREAD_JOIN [thread 1] pthread.h:160
+	(0, 4): BLOCK[join]
+<0, 1> thread_p0:
+	(1, 1): CRrlx (acquired, 0) [INIT] L.31
+	(1, 2): CWrlx (acquired, 1) L.31
+	(1, 3): Rrlx (sheaf_data, 0) [INIT] L.52
+	(1, 4): Wrlx (sheaf_data, 1) L.53
+	(1, 5): Wrlx (p0_seen, 0) L.54
+	(1, 6): Wrlx (p0_won, 1) L.55
+	(1, 7): Wrlx (acquired, 0) L.42
+	(1, 8): THREAD_END
+<0, 2> thread_p1:
+	(2, 1): CRrlx (acquired, 0) [(1, 7)] L.31
+	(2, 2): CWrlx (acquired, 1) L.31
+	(2, 3): Rrlx (sheaf_data, 0) [INIT] L.65
+	(2, 4): Wrlx (sheaf_data, 2) L.66
+Coherence:
+acquired: [ (1, 2): CWrlx (G#(0, 0), 1) (1, 7): Wrlx (G#(0, 0), 0) (2, 2): CWrlx (G#(0, 0), 1) ]
+
+Error: Safety violation!
+Event (0, 8) in graph:
+<-1, 0> main:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:143
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:143
+	(0, 3): THREAD_JOIN [thread 1] pthread.h:160
+	(0, 4): THREAD_JOIN [thread 2] pthread.h:160
+	(0, 5): Rrlx (p0_won, 1) [(1, 6)] L.82
+	(0, 6): Rrlx (p1_won, 1) [(2, 6)] L.83
+	(0, 7): Rrlx (p0_seen, 0) [(1, 5)] L.84
+	(0, 8): Rrlx (p1_seen, 0) [(2, 5)] L.85
+<0, 1> thread_p0:
+	(1, 1): CRrlx (acquired, 0) [INIT] L.31
+	(1, 2): CWrlx (acquired, 1) L.31
+	(1, 3): Rrlx (sheaf_data, 0) [INIT] L.52
+	(1, 4): Wrlx (sheaf_data, 1) L.53
+	(1, 5): Wrlx (p0_seen, 0) L.54
+	(1, 6): Wrlx (p0_won, 1) L.55
+	(1, 7): Wrlx (acquired, 0) L.42
+	(1, 8): THREAD_END
+<0, 2> thread_p1:
+	(2, 1): CRrlx (acquired, 0) [(1, 7)] L.31
+	(2, 2): CWrlx (acquired, 1) L.31
+	(2, 3): Rrlx (sheaf_data, 0) [INIT] L.65
+	(2, 4): Wrlx (sheaf_data, 2) L.66
+	(2, 5): Wrlx (p1_seen, 0) L.67
+	(2, 6): Wrlx (p1_won, 1) L.68
+	(2, 7): Wrlx (acquired, 0) L.42
+	(2, 8): THREAD_END
+Coherence:
+sheaf_data: [ (1, 4): Wrlx (G#(0, 4), 1) (2, 4): Wrlx (G#(0, 4), 2) ]
+acquired: [ (1, 2): CWrlx (G#(0, 0), 1) (1, 7): Wrlx (G#(0, 0), 0) (2, 2): CWrlx (G#(0, 0), 1) (2, 7): Wrlx (G#(0, 0), 0) ]
+
+Assertion violation: !(s0 == 0 && s1 == 0)
+*** Verification unsuccessful.
+Number of complete executions explored: 3
+Total wall-clock time: 0.03s

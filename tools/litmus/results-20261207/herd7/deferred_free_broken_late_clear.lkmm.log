@@ -1,0 +1,14 @@
+Test deferred_free_broken_late_clear Allowed
+States 4
+0:r0=0; 1:r1=0;
+0:r0=0; 1:r1=1;
+0:r0=1; 1:r1=0;
+0:r0=1; 1:r1=1;
+Ok
+Witnesses
+Positive: 1 Negative: 3
+Condition exists (0:r0=1 /\ 1:r1=0)
+Observation deferred_free_broken_late_clear Sometimes 1 3
+Time deferred_free_broken_late_clear 0.00
+Hash=5c20f8521e47182947e319c96193e877
+

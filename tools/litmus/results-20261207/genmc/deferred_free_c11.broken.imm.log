@@ -1,0 +1,30 @@
+WARNING: In-place revisiting and symmetry reduction have no effect under IMM
+GenMC v0.10.3 (LLVM 18.1.3)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Safety violation!
+Event (0, 6) in graph:
+<-1, 0> main:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:143
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:143
+	(0, 3): THREAD_JOIN [thread 1] pthread.h:160
+	(0, 4): THREAD_JOIN [thread 2] pthread.h:160
+	(0, 5): Rrlx (prod_saw_pending, 1) [(1, 3)] L.58
+	(0, 6): Rrlx (cons_drained, 0) [(2, 3)] L.59
+<0, 1> producer:
+	(1, 1): Wrlx (llist_head, 1) L.24
+	(1, 2): Rrlx (irq_pending, 1) [INIT] L.25
+	(1, 3): Wrlx (prod_saw_pending, 1) L.30
+	(1, 4): THREAD_END
+<0, 2> consumer:
+	(2, 1): Wrlx (irq_pending, 0) L.39
+	(2, 2): Rrlx (llist_head, 0) [INIT] L.40
+	(2, 3): Wrlx (cons_drained, 0) L.46
+	(2, 4): THREAD_END
+
+Assertion violation: !(saw_p == 1 && drained == 0)
+*** Verification unsuccessful.
+Number of complete executions explored: 4
+Total wall-clock time: 0.03s

@@ -3,7 +3,7 @@ C raw_local_trylock_broken_relaxed_unlock
  * Result: Sometimes
  *
  * Negative-control LKMM litmus test (P4.4):
- * Uses relaxed WRITE_ONCE(*acquired, 0) instead of atomic_set_release() on
+ * Uses relaxed WRITE_ONCE( *acquired, 0) instead of atomic_set_release() on
  * unlock, allowing weak architectures (ARM64/RISC-V/POWER) to reorder the
  * sheaf_data write past the lock release so a subsequent acquirer observes
  * stale data or loses an update!
@@ -18,21 +18,24 @@ C raw_local_trylock_broken_relaxed_unlock
 
 P0(int *acquired, int *sheaf_data)
 {
-	int r0 = atomic_cmpxchg_acquire(acquired, 0, 1);
+	int r0 = cmpxchg_acquire(acquired, 0, 1);
+	int r3 = -1;
 	if (r0 == 0) {
-		WRITE_ONCE(*sheaf_data, 1);
-		WRITE_ONCE(*acquired, 0); /* BUG: missing release semantics */
+		r3 = READ_ONCE( *sheaf_data);
+		WRITE_ONCE( *sheaf_data, 1);
+		WRITE_ONCE( *acquired, 0);
 	}
 }
 
 P1(int *acquired, int *sheaf_data)
 {
-	int r1 = atomic_cmpxchg_acquire(acquired, 0, 1);
+	int r1 = cmpxchg_acquire(acquired, 0, 1);
 	int r2 = -1;
 	if (r1 == 0) {
-		r2 = READ_ONCE(*sheaf_data);
-		atomic_set_release(acquired, 0);
+		r2 = READ_ONCE( *sheaf_data);
+		WRITE_ONCE( *sheaf_data, 2);
+		WRITE_ONCE( *acquired, 0);
 	}
 }
 
-exists (0:r0=0 /\ 1:r1=0 /\ 1:r2=0)
+exists (0:r0=0 /\ 1:r1=0 /\ 0:r3=0 /\ 1:r2=0)

@@ -1,0 +1,15 @@
+Test raw_local_trylock_broken_relaxed_unlock Allowed
+States 5
+0:r0=0; 0:r3=0; 1:r1=0; 1:r2=0;
+0:r0=0; 0:r3=0; 1:r1=0; 1:r2=1;
+0:r0=0; 0:r3=0; 1:r1=1; 1:r2=-1;
+0:r0=0; 0:r3=2; 1:r1=0; 1:r2=0;
+0:r0=1; 0:r3=-1; 1:r1=0; 1:r2=0;
+Ok
+Witnesses
+Positive: 4 Negative: 6
+Condition exists (0:r0=0 /\ 1:r1=0 /\ 0:r3=0 /\ 1:r2=0)
+Observation raw_local_trylock_broken_relaxed_unlock Sometimes 4 6
+Time raw_local_trylock_broken_relaxed_unlock 0.04
+Hash=82f4af00143f3f6bb870a698000d9eac
+

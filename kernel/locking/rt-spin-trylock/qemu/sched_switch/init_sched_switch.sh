@@ -75,6 +75,12 @@ if [ "$MODE" = lockdep-graph ] && [ -e /proc/lockdep ]; then
     dmesg -n 7
 fi
 
+# E1 counting kernel only (raw-local-trylock/e1/): the fast-path counts.
+if [ -e /proc/e1_nolock ]; then
+    echo "=== E1_BEGIN ==="
+    cat /proc/e1_nolock
+    echo "=== E1_END ==="
+fi
 echo "=== DMESG_ALERTS_BEGIN ==="
 dmesg | grep -E "(BUG:|WARNING:|circular locking|inconsistent lock state|Invalid wait context|Call trace:|lockdep)" || true
 echo "=== DMESG_ALERTS_END ==="

@@ -1,0 +1,10 @@
+original: flag_window exit 0
+hoist: moved 'mov (%rdx),%rax' (mm/slub.c:4172) across 'movb $0x1,(%rax)' at .text+0x63b (mm/slub.c:4171)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    flush_rcu_sheaf 0x63b mov (%rdx),%rax @mm/slub.c:4172
+sink: moved 'movq $0x0,0x18(%rax)' (mm/slub.c:4175) across 'movb $0x0,(%rax)' at .text+0x660 (mm/slub.c:4177)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    flush_rcu_sheaf 0x64d movq $0x0,0x18(%rax) @mm/slub.c:4175
+line0-lock: 'movb $0x1,(%rax)' at .text+0x63b (mm/slub.c:4171) put on line 0: flag_window exit 2, listed for review 1
+line0-unlock: 'movb $0x0,(%rax)' at .text+0x660 (mm/slub.c:4177) put on line 0: flag_window exit 2, listed for review 1
+negative controls: PASS

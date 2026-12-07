@@ -184,13 +184,14 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=90.0)
     ap.add_argument("--stall-timeout", type=float, default=12.0)
     ap.add_argument("--artifacts", type=Path, required=True)
+    ap.add_argument("--initrd", type=Path, default=None)
     ap.add_argument("--outdir", type=Path, required=True)
     args = ap.parse_args()
 
     args.outdir.mkdir(parents=True, exist_ok=True)
     bzimage = args.artifacts / f"bzImage-{args.variant}"
     vmlinux = args.artifacts / f"vmlinux-{args.variant}"
-    initrd = args.artifacts / "initramfs.cpio.gz"
+    initrd = args.initrd if args.initrd is not None else args.artifacts / "initramfs.cpio.gz"
 
     results = []
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:

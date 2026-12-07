@@ -1,0 +1,30 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+trylock_stock	.text	0x1c37	lock	mm/memcontrol.c:3305	clean	3	1		
+drain_local_memcg_stock	.text	0x56a3	lock	mm/memcontrol.c:2237	clean	2	1		
+drain_local_memcg_stock	.text	0x5855	unlock	mm/memcontrol.c:2243	clean	0	0		
+refill_stock	.text	0x622d	lock	mm/memcontrol.c:2282	clean	3	1		
+refill_stock	.text	0x6374	unlock	mm/memcontrol.c:2322	clean	0	0		
+drain_local_obj_stock	.text	0xd6b7	lock	mm/memcontrol.c:2253	clean	2	1		
+drain_local_obj_stock	.text	0xd726	unlock	mm/memcontrol.c:2259	clean	0	0		
+try_charge_memcg	.text	0x1339c	lock	mm/memcontrol.c:2167	clean	3	1		
+try_charge_memcg	.text	0x13427	unlock	mm/memcontrol.c:2189	clean	0	0		
+try_charge_memcg	.text	0x1387d	unlock	mm/memcontrol.c:2189	clean	0	0		
+obj_cgroup_charge	.text	0x15963	unlock	mm/memcontrol.c:3314	clean	0	0		
+obj_cgroup_charge	.text	0x15a84	unlock	mm/memcontrol.c:3314	clean	0	0		
+obj_cgroup_uncharge	.text	0x15baf	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text	0x15fe4	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text	0x160f8	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_free_hook	.text	0x17099	unlock	mm/memcontrol.c:3314	clean	0	0		
+# windows: 16 (lock 5, unlock 11); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 0
+# call lines in mm/memcontrol.c: lock [2167, 2237, 2253, 2282, 3305], unlock [2189, 2243, 2259, 2322, 3314]
+# call lines without a flag store of their own: lock [], unlock []
+# other byte stores of 0 or 1 through a register: 1
+#   memory_stat_show 0x93c7 movb $0x0,(%rbx) @include/linux/seq_buf.h:42
+# per-CPU byte stores, found by address: 22 (value 1: 5, value 0: 13, other or unknown value: 4); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 6
+# jump-label sites: 79
+#   REVIEW drain_local_memcg_stock 0x57b4 movb $0x0,0x1(%rdx,%r15,1) @mm/memcontrol.c:2215 value=0
+#   REVIEW refill_stock 0x6339 mov %r15b,0x1(%r14,%rbx,1) @mm/memcontrol.c:2319 value=?
+#   REVIEW refill_stock 0x646a mov %al,0x1(%r14,%r12,1) @mm/memcontrol.c:2303 value=?
+#   REVIEW refill_stock 0x64b2 mov %al,0x68(%r14) @mm/memcontrol.c:2206 value=?
+#   REVIEW refill_stock 0x6609 movb $0x0,0x1(%r14,%rbx,1) @mm/memcontrol.c:2215 value=0
+#   REVIEW try_charge_memcg 0x1383a mov %al,0x1(%r13,%r14,1) @mm/memcontrol.c:2179 value=?

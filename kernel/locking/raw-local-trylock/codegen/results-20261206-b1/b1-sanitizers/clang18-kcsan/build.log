@@ -1,0 +1,143 @@
+make: Entering directory '/home/kmehltretter/p3/src-v74rc5'
+make[1]: Entering directory '/home/kmehltretter/p3/build/b1-san-clang18-kcsan'
+  SYNC    include/config/auto.conf.cmd
+  SYSHDR  arch/x86/include/generated/uapi/asm/unistd_32.h
+  SYSHDR  arch/x86/include/generated/uapi/asm/unistd_64.h
+  GEN     arch/x86/include/generated/asm/orc_hash.h
+  SYSHDR  arch/x86/include/generated/uapi/asm/unistd_x32.h
+  SYSTBL  arch/x86/include/generated/asm/syscalls_32.h
+  SYSHDR  arch/x86/include/generated/asm/unistd_32_ia32.h
+  UPD     arch/x86/include/generated/uapi/asm/bpf_perf_event.h
+  UPD     arch/x86/include/generated/uapi/asm/errno.h
+  UPD     arch/x86/include/generated/uapi/asm/fcntl.h
+  SYSHDR  arch/x86/include/generated/asm/unistd_64_x32.h
+  UPD     arch/x86/include/generated/uapi/asm/ioctl.h
+  UPD     arch/x86/include/generated/uapi/asm/ioctls.h
+  UPD     arch/x86/include/generated/uapi/asm/ipcbuf.h
+  SYSTBL  arch/x86/include/generated/asm/syscalls_64.h
+  UPD     arch/x86/include/generated/uapi/asm/param.h
+  UPD     arch/x86/include/generated/uapi/asm/poll.h
+  UPD     arch/x86/include/generated/uapi/asm/resource.h
+  UPD     arch/x86/include/generated/uapi/asm/socket.h
+  UPD     arch/x86/include/generated/uapi/asm/sockios.h
+  UPD     arch/x86/include/generated/uapi/asm/termbits.h
+  HOSTCC  arch/x86/tools/relocs_32.o
+  UPD     arch/x86/include/generated/uapi/asm/termios.h
+  UPD     arch/x86/include/generated/uapi/asm/types.h
+  HOSTCC  arch/x86/tools/relocs_64.o
+  HOSTCC  arch/x86/tools/relocs_common.o
+  HOSTCC  arch/x86/tools/vdso2c
+  UPD     arch/x86/include/generated/asm/cpufeaturemasks.h
+  UPD     include/generated/uapi/linux/version.h
+  HOSTCC  scripts/gen_init_cpio
+  HOSTCC  scripts/kallsyms.o
+  HOSTCC  scripts/kallsyms-sysmap.o
+  UPD     arch/x86/include/generated/asm/early_ioremap.h
+  UPD     arch/x86/include/generated/asm/fprobe.h
+  UPD     arch/x86/include/generated/asm/mcs_spinlock.h
+  UPD     arch/x86/include/generated/asm/mmzone.h
+  UPD     arch/x86/include/generated/asm/ring_buffer.h
+  HOSTCC  scripts/elf-parse.o
+  UPD     arch/x86/include/generated/asm/kexec_handover.h
+  HOSTCC  scripts/sorttable.o
+  UPD     arch/x86/include/generated/asm/device.h
+  HOSTCC  scripts/selinux/mdp/mdp
+  UPD     arch/x86/include/generated/asm/kmap_size.h
+  UPD     arch/x86/include/generated/asm/irq_regs.h
+  UPD     include/generated/compile.h
+  UPD     arch/x86/include/generated/asm/local64.h
+  HOSTCC  scripts/asn1_compiler
+  UPD     arch/x86/include/generated/asm/mmiowb.h
+  UPD     arch/x86/include/generated/asm/module.lds.h
+  UPD     arch/x86/include/generated/asm/rwonce.h
+  HOSTCC  scripts/tracepoint-update.o
+  UPD     arch/x86/include/generated/asm/vdso/vsyscall.h
+  DESCEND objtool
+  UPD     include/config/kernel.release
+  UPD     include/generated/utsrelease.h
+  HOSTLD  scripts/tracepoint-update
+  HOSTLD  scripts/sorttable
+  HOSTLD  arch/x86/tools/relocs
+  HOSTLD  scripts/kallsyms
+  CC      scripts/mod/empty.o
+  HOSTCC  scripts/mod/mk_elfconfig
+  CC      scripts/mod/devicetable-offsets.s
+  UPD     scripts/mod/devicetable-offsets.h
+  MKELF   scripts/mod/elfconfig.h
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/mod/symsearch.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/exec-cmd.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/help.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/pager.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/parse-options.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/run-command.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/sigchain.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/subcmd-config.o
+  HOSTLD  scripts/mod/modpost
+  CC      kernel/bounds.s
+  CHKSHA1 /home/kmehltretter/p3/src-v74rc5/include/linux/atomic/atomic-arch-fallback.h
+  CHKSHA1 /home/kmehltretter/p3/src-v74rc5/include/linux/atomic/atomic-instrumented.h
+  CHKSHA1 /home/kmehltretter/p3/src-v74rc5/include/linux/atomic/atomic-long.h
+  UPD     include/generated/timeconst.h
+  UPD     include/generated/bounds.h
+  CC      arch/x86/kernel/asm-offsets.s
+  LD      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/libsubcmd-in.o
+  AR      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libsubcmd/libsubcmd.a
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/weak.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/check.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/special.o
+  MKDIR   /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/lib/
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/builtin-check.o
+  MKDIR   /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/lib/
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/elf.o
+  MKDIR   /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/klp-symid.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/objtool.o
+  GEN     /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/lib/inat-tables.c
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/orc_gen.o
+  GEN     /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/lib/cpu-feature-names.c
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/orc_dump.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libstring.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/orc.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/str_error_r.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/libctype.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/librbtree.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/signal.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/special.o
+  CC      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/decode.o
+  LD      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/arch/x86/objtool-in.o
+  UPD     include/generated/asm-offsets.h
+  CC      kernel/sched/rq-offsets.s
+  UPD     include/generated/rq-offsets.h
+  CALL    /home/kmehltretter/p3/src-v74rc5/scripts/checksyscalls.sh 
+  LD      /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/objtool-in.o
+  LINK    /home/kmehltretter/p3/build/b1-san-clang18-kcsan/tools/objtool/objtool
+  CC      mm/slub.o
+  CC      mm/memcontrol.o
+make[1]: Leaving directory '/home/kmehltretter/p3/build/b1-san-clang18-kcsan'
+make: Leaving directory '/home/kmehltretter/p3/src-v74rc5'
+	Command being timed: "make -C /home/kmehltretter/p3/src-v74rc5 O=/home/kmehltretter/p3/build/b1-san-clang18-kcsan KBUILD_BUILD_USER=build KBUILD_BUILD_HOST=vm LLVM=1 -j16 mm/slub.o mm/memcontrol.o"
+	User time (seconds): 17.54
+	System time (seconds): 3.75
+	Percent of CPU this job got: 225%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 185488
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 237
+	Minor (reclaiming a frame) page faults: 1133990
+	Voluntary context switches: 9650
+	Involuntary context switches: 587
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 18424
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

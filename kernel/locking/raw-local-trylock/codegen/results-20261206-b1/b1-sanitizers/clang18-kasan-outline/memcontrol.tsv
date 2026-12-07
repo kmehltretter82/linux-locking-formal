@@ -1,0 +1,32 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+drain_local_memcg_stock	.text	0x4fa6	lock	mm/memcontrol.c:2237	clean	1	1		
+drain_local_memcg_stock	.text	0x5042	unlock	mm/memcontrol.c:2243	clean	0	0		
+drain_local_obj_stock	.text	0x50c6	lock	mm/memcontrol.c:2253	clean	1	1		
+drain_local_obj_stock	.text	0x5148	unlock	mm/memcontrol.c:2259	clean	0	0		
+obj_cgroup_charge	.text	0x6230	lock	mm/memcontrol.c:3305	clean	2	2		
+obj_cgroup_charge	.text	0x6318	unlock	mm/memcontrol.c:3314	clean	0	0		
+refill_obj_stock	.text	0x63d8	lock	mm/memcontrol.c:3305	clean	2	2		
+refill_obj_stock	.text	0x641b	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text	0x69b4	lock	mm/memcontrol.c:3305	clean	3	2		
+__memcg_slab_post_alloc_hook	.text	0x6a53	lock	mm/memcontrol.c:3305	clean	2	2		
+__memcg_slab_post_alloc_hook	.text	0x6b0f	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text	0x6c7a	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_free_hook	.text	0x7538	lock	mm/memcontrol.c:3305	clean	2	2		
+__memcg_slab_free_hook	.text	0x75d6	unlock	mm/memcontrol.c:3314	clean	0	0		
+try_charge_memcg	.text	0xb054	lock	mm/memcontrol.c:2167	clean	2	2		
+try_charge_memcg	.text	0xb1db	unlock	mm/memcontrol.c:2189	clean	0	0		
+refill_stock	.text	0xbac6	lock	mm/memcontrol.c:2282	clean	2	2		
+refill_stock	.text	0xbdb0	unlock	mm/memcontrol.c:2322	clean	0	0		
+# windows: 18 (lock 9, unlock 9); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 0
+# call lines in mm/memcontrol.c: lock [2167, 2237, 2253, 2282, 3305], unlock [2189, 2243, 2259, 2322, 3314]
+# call lines without a flag store of their own: lock [], unlock []
+# other byte stores of 0 or 1 through a register: 3
+#   memory_stat_show 0x86ca movb $0x0,(%r15) @include/linux/seq_buf.h:42
+#   drain_stock 0xcbac movb $0x0,(%r14) @mm/memcontrol.c:2215
+#   setup_swap_account 0x37a movb $0x0,(%rsi) @mm/memcontrol.c:6146
+# per-CPU byte stores, found by address: 22 (value 1: 9, value 0: 9, other or unknown value: 4); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 4
+# jump-label sites: 84
+#   REVIEW try_charge_memcg 0xb161 mov %r12b,(%rbx) @mm/memcontrol.c:2179 value=?
+#   REVIEW refill_stock 0xbcb8 mov %r13b,0x68(%r14) @mm/memcontrol.c:2313 value=?
+#   REVIEW refill_stock 0xbd1d mov %bpl,0x1(%r14,%r15,1) @mm/memcontrol.c:2319 value=?
+#   REVIEW refill_stock 0xbd99 mov %r14b,(%r15) @mm/memcontrol.c:2303 value=?

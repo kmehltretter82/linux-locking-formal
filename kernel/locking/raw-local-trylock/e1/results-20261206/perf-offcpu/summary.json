@@ -1,0 +1,62 @@
+[
+  {
+    "run": 1,
+    "elapsed_sec": 122.99,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": false,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": false,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=456401 fork_sleep_children=25057",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=456401 fork_sleep_children=25061",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=0 distinct_pids=0 data_bytes=9308245"
+    ],
+    "log": "boot-01.log",
+    "gdb_log": null
+  },
+  {
+    "run": 2,
+    "elapsed_sec": 123.0,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": false,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": false,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=488001 fork_sleep_children=24940",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=488001 fork_sleep_children=24942",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===[  116.138859] perf (1772) used greatest stack depth: 12544 bytes left",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=0 distinct_pids=0 data_bytes=9276357"
+    ],
+    "log": "boot-02.log",
+    "gdb_log": null
+  },
+  {
+    "run": 3,
+    "elapsed_sec": 122.95,
+    "returncode": 0,
+    "hung_reason": null,
+    "gdb_captured": false,
+    "guest_done": true,
+    "has_circular_lockdep": false,
+    "has_invalid_wait": false,
+    "has_bug_or_warning": false,
+    "last_heartbeat": "HEARTBEAT sec=120 completed=508201 fork_sleep_children=25329",
+    "repro_summary": "RV_ALLOCATOR_REPRO_RTALLOC mode=perf-tools completed=508201 fork_sleep_children=25333",
+    "perf_lines": [
+      "=== PERF_EXIT tool=offcpu rc=0 ===[  115.711840] perf (1589) used greatest stack depth: 12544 bytes left",
+      "=== REPRO_EXIT rc=0 ===",
+      "PERF_OFFCPU samples=0 distinct_pids=0 data_bytes=9206285"
+    ],
+    "log": "boot-03.log",
+    "gdb_log": null
+  }
+]

@@ -1,0 +1,10 @@
+original: flag_window exit 0
+hoist: moved 'mov 0x18(%r12),%rax' (mm/memcontrol.c:3397) across 'movb $0x1,(%r15)' at .text+0x6230 (mm/memcontrol.c:3305)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    obj_cgroup_charge 0x6230 mov 0x18(%r12),%rax @mm/memcontrol.c:3397
+sink: moved 'lock andb $0xfe,0x0(%r14)' (arch/x86/include/asm/bitops.h:75) across 'movb $0x0,0x0(%rbx)' at .text+0x5042 (mm/memcontrol.c:2243)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    drain_local_memcg_stock 0x5025 lock andb $0xfe,0x0(%r14) @arch/x86/include/asm/bitops.h:75
+line0-lock: 'movb $0x1,0x0(%rbx)' at .text+0x4fa6 (mm/memcontrol.c:2237) put on line 0: flag_window exit 2, listed for review 1
+line0-unlock: 'movb $0x0,0x0(%rbx)' at .text+0x5042 (mm/memcontrol.c:2243) put on line 0: flag_window exit 2, listed for review 1
+negative controls: PASS

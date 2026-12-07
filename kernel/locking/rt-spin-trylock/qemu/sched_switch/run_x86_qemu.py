@@ -2,7 +2,7 @@
 """Run x86_64 PREEMPT_RT QEMU boots (KVM or TCG) and dump full DWARF GDB stacks on hang.
 
 P3.2.2 copy of hrtimer/run_x86_qemu.py: adds the sched-switch and
-lockdep-graph modes and --append-extra.
+lockdep-graph modes and --append-extra.  P3.7 adds --qemu-extra.
 """
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ def run_one_boot(
     stall_timeout: float,
     outdir: Path,
     append_extra: str,
+    qemu_extra: str = "",
 ) -> dict:
     log_path = outdir / f"boot-{run_idx:02d}.log"
     gdb_txt_path = outdir / f"boot-{run_idx:02d}.gdb.txt"
@@ -83,6 +84,7 @@ def run_one_boot(
         "-no-reboot",
         "-chardev", f"socket,path={gdb_sock},server=on,wait=off,id=gdb0",
         "-gdb", "chardev:gdb0",
+        *shlex.split(qemu_extra),
     ]
 
     started = time.monotonic()
@@ -197,6 +199,7 @@ def main() -> int:
     ap.add_argument("--artifacts", type=Path, required=True)
     ap.add_argument("--outdir", type=Path, required=True)
     ap.add_argument("--append-extra", default="", help="appended to the kernel command line")
+    ap.add_argument("--qemu-extra", default="", help="more QEMU arguments (shell words)")
     args = ap.parse_args()
 
     args.outdir.mkdir(parents=True, exist_ok=True)
@@ -221,6 +224,7 @@ def main() -> int:
                 args.stall_timeout,
                 args.outdir,
                 args.append_extra,
+                args.qemu_extra,
             ): r
             for r in range(1, args.runs + 1)
         }

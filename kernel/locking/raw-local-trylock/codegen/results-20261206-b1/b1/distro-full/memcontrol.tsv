@@ -1,0 +1,90 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+drain_local_memcg_stock	.text.drain_local_memcg_stock	0x43	lock	mm/memcontrol.c:2237	clean	1	0		
+drain_local_memcg_stock	.text.drain_local_memcg_stock	0x3ea	unlock	mm/memcontrol.c:2243	clean	0	0		
+drain_local_obj_stock	.text.drain_local_obj_stock	0x3f	lock	mm/memcontrol.c:2253	clean	1	0		
+drain_local_obj_stock	.text.drain_local_obj_stock	0xa4	unlock	mm/memcontrol.c:2259	clean	0	0		
+try_charge_memcg	.text.try_charge_memcg	0x132	lock	mm/memcontrol.c:2167	clean	2	0		
+try_charge_memcg	.text.try_charge_memcg	0x227	unlock	mm/memcontrol.c:2189	clean	0	0		
+refill_stock	.text.refill_stock	0xa2	lock	mm/memcontrol.c:2282	clean	2	0		
+refill_stock	.text.refill_stock	0x2ba	unlock	mm/memcontrol.c:2322	clean	0	0		
+obj_cgroup_charge	.text.obj_cgroup_charge	0x99	lock	mm/memcontrol.c:3305	clean	2	0		
+obj_cgroup_charge	.text.obj_cgroup_charge	0x11c	unlock	mm/memcontrol.c:3314	clean	0	0		
+refill_obj_stock	.text.refill_obj_stock	0x57	lock	mm/memcontrol.c:3305	clean	2	0		
+refill_obj_stock	.text.refill_obj_stock	0x89	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x387	lock	mm/memcontrol.c:3305	clean	2	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x407	lock	mm/memcontrol.c:3305	clean	2	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x484	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x5a0	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_free_hook	.text.__memcg_slab_free_hook	0x167	lock	mm/memcontrol.c:3305	clean	2	0		
+__memcg_slab_free_hook	.text.__memcg_slab_free_hook	0x1d6	unlock	mm/memcontrol.c:3314	clean	0	0		
+# windows: 18 (lock 9, unlock 9); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 0
+# call lines in mm/memcontrol.c: lock [2167, 2237, 2253, 2282, 3305], unlock [2189, 2243, 2259, 2322, 3314]
+# call lines without a flag store of their own: lock [], unlock []
+# other byte stores of 0 or 1 through a register: 25
+#   setup_swap_account 0x84f6e movb $0x0,(%rsi) @mm/memcontrol.c:6146
+#   setup_swap_account 0x84fb5 movb $0x1,(%rip) @mm/memcontrol.c:6149
+#   cgroup_memory 0x85042 movb $0x1,(%rip) @mm/memcontrol.c:5845
+#   cgroup_memory 0x8505c movb $0x1,(%rip) @mm/memcontrol.c:5847
+#   cgroup_memory 0x85076 movb $0x1,(%rip) @mm/memcontrol.c:5849
+#   pcpu_alloc_noprof 0xae5 movb $0x1,(%rip) @mm/percpu.c:1935
+#   zswap_store 0x35c movb $0x0,(%rip) @mm/zswap.c:555
+#   zswap_store 0x458 movb $0x1,(%rip) @mm/zswap.c:553
+#   __migrate_device_pages 0xafc movb $0x1,(%rip) @mm/migrate_device.c:1073
+#   memory_stat_show 0xbc movb $0x0,(%rax) @include/linux/seq_buf.h:42
+#   drain_local_memcg_stock 0x97 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   drain_local_memcg_stock 0x117 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   drain_local_memcg_stock 0x197 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   drain_local_memcg_stock 0x217 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   drain_local_memcg_stock 0x297 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   drain_local_memcg_stock 0x317 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   drain_local_memcg_stock 0x397 movb $0x0,(%r12) @mm/memcontrol.c:2215
+#   mem_cgroup_print_oom_meminfo 0x13e movb $0x0,(%rip) @include/linux/seq_buf.h:42
+#   memcg_hotplug_cpu_dead 0xb8 movb $0x0,(%r13) @mm/memcontrol.c:2215
+#   memcg_hotplug_cpu_dead 0x138 movb $0x0,(%r13) @mm/memcontrol.c:2215
+#   memcg_hotplug_cpu_dead 0x1b8 movb $0x0,(%r13) @mm/memcontrol.c:2215
+#   memcg_hotplug_cpu_dead 0x238 movb $0x0,(%r13) @mm/memcontrol.c:2215
+#   memcg_hotplug_cpu_dead 0x2b8 movb $0x0,(%r13) @mm/memcontrol.c:2215
+#   memcg_hotplug_cpu_dead 0x338 movb $0x0,(%r13) @mm/memcontrol.c:2215
+#   memcg_hotplug_cpu_dead 0x3b8 movb $0x0,(%r13) @mm/memcontrol.c:2215
+# per-CPU byte stores, found by address: 58 (value 1: 9, value 0: 16, other or unknown value: 33); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 40
+# jump-label sites: 534
+#   REVIEW __page_cache_release 0x276 movb %dil,%gs:(%r15,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_add 0x1d4 movb %dil,%gs:(%r14,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_move_tail 0x20f movb %dil,%gs:(%r12,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_move_tail 0x320 movb %dil,%gs:(%r12,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_deactivate_file 0x25b movb %dil,%gs:(%r13,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_deactivate_file 0x406 movb %dil,%gs:(%rbx,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_deactivate_file 0x509 movb %dil,%gs:(%r13,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_deactivate 0x22d movb %dil,%gs:(%r13,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_deactivate 0x354 movb %dil,%gs:(%r14,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_lazyfree 0x237 movb %dil,%gs:(%r13,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_lazyfree 0x35a movb %dil,%gs:(%r15,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_activate 0x230 movb %dil,%gs:(%r14,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_activate 0x34a movb %dil,%gs:(%rbx,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW shrink_node 0xd0a movb %cl,%gs:0x1(%r8,%r12) @mm/vmstat.c:407 value=?
+#   REVIEW isolate_lru_folios 0x4b3 movb %dil,%gs:(%r12,%rsi) @mm/vmstat.c:371 value=?
+#   REVIEW move_folios_to_lru 0x456 movb %dil,%gs:(%r15,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW move_folios_to_lru 0x67b movb %dil,%gs:(%r13,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW check_move_unevictable_folios 0x46c movb %dil,%gs:(%r11,%rax) @mm/vmstat.c:371 value=?
+#   REVIEW check_move_unevictable_folios 0x599 movb %dil,%gs:(%rax,%rcx) @mm/vmstat.c:371 value=?
+#   REVIEW enabled_store.26417 0x625 movb %cl,%gs:0x2(%rax,%r15) @mm/vmstat.c:371 value=?
+#   REVIEW enabled_store.26417 0x931 movb %cl,%gs:0x2(%rax,%r13) @mm/vmstat.c:371 value=?
+#   REVIEW folio_isolate_lru 0x2e7 movb %dil,%gs:(%rbx,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW lru_gen_reparent_memcg 0x1bb movb %r15b,%gs:0x2(%rax,%r12) @mm/vmstat.c:371 value=?
+#   REVIEW lru_gen_reparent_memcg 0x37b movb %cl,%gs:0x2(%rax,%r12) @mm/vmstat.c:371 value=?
+#   REVIEW mlock_folio_batch 0x8bf movb %dil,%gs:(%rbx,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW mlock_folio_batch 0x9ea movb %dil,%gs:(%r14,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW mlock_folio_batch 0xc38 movb %dil,%gs:(%r12,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW mlock_folio_batch 0xfd2 movb %dil,%gs:(%rbx,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW mlock_folio_batch 0x10e6 movb %dil,%gs:(%r12,%rdx) @mm/vmstat.c:371 value=?
+#   REVIEW drain_local_memcg_stock 0x97 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW drain_local_memcg_stock 0x117 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW drain_local_memcg_stock 0x197 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW drain_local_memcg_stock 0x217 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW drain_local_memcg_stock 0x297 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW drain_local_memcg_stock 0x317 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW drain_local_memcg_stock 0x397 movb $0x0,(%r12) @mm/memcontrol.c:2215 value=0
+#   REVIEW try_charge_memcg 0x1d7 movb %dl,0x1(%rax,%rcx) @mm/memcontrol.c:2179 value=?
+#   REVIEW refill_stock 0x1da movb %al,0x68(%r14) @mm/memcontrol.c:2313 value=?
+#   REVIEW refill_stock 0x22d movb %sil,0x1(%r14,%r12) @mm/memcontrol.c:2319 value=?
+#   REVIEW refill_stock 0x2ad movb %r15b,0x1(%r14,%r12) @mm/memcontrol.c:2303 value=?

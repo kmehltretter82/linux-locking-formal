@@ -199,16 +199,25 @@ Findings:
   be found that way. The `local_lock()` macros compute
   `this_cpu_ptr()` where they are used, and every flag store found by
   line was found by address as well.
-- **Builds not checked:** LTO (`CONFIG_LTO_CLANG`, where code is
-  generated at the vmlinux link), KASAN, KCSAN and other sanitizers,
-  compilers older than GCC 13 and Clang 18 or newer than GCC 14 and
-  Clang 20, other architectures, and configs other than the ones above.
-- **Language guarantee:** this is evidence about these builds, not a
-  guarantee. C still lets a compiler move these accesses, and a later
-  compiler or a change to the surrounding code may do so. A
-  `barrier()` between the flag stores and the section in
-  `include/linux/local_lock_internal.h` would make the order independent
-  of the compiler. It has not been proposed or measured here.
+- **Builds not checked:** compilers older than GCC 13 and Clang 18 or
+  newer than GCC 14 and Clang 20, arm64 LTO/sanitizer builds, other
+  architectures, and configs other than the ones above.
+- **LTO and sanitizer builds (B1, 2026-12-06):** checked in
+  [`results-20261206-b1/`](results-20261206-b1/README.md) on x86-64:
+  Clang 18 ThinLTO and FullLTO on both `defconfig` and Ubuntu `distro`
+  (4 full-kernel `vmlinux`/`vmlinux.o` links via `merge_lto_disasm.py`,
+  up to 689 cross-TU SLUB and 288 memcontrol functions, 100% instruction
+  offset match), plus KASAN inline/outline (GCC 13, Clang 18) and KCSAN
+  (Clang 18). All 8 builds exited `0` (`unexpected: 0`, `NO_WINDOW: 0`,
+  `STRUCT_MISS: 0`), including `mm/slub.c:6302` once live under KASAN.
+  Every `REVIEW` store was audited (`memcg_stock`, `mm/vmstat.c`,
+  `folio_batch.h`, `mmap_lock.h` tracepoints).
+- **Language guarantee & B1 verdict:** across all 20 checked builds, no
+  section access lies outside the flag stores, so there is no observed
+  `v7.4-rc5` miscompilation. C still permits the move under
+  `CONFIG_DEBUG_LOCK_ALLOC=n`; adding `barrier()` in
+  `include/linux/local_lock_internal.h` would be defensive hardening
+  only and is not proposed here (per `docs/PLAN.md` §0 rule 5).
 - **Not part of `scripts/run_checks.py`:** the check needs the cross
   compilers and the kernel tree. The results are recorded evidence, like
   the QEMU runs.

@@ -1,0 +1,213 @@
+diff --git a/mm/memcontrol.c b/mm/memcontrol.c
+index afbb638e7..c690b728f 100644
+--- a/mm/memcontrol.c
++++ b/mm/memcontrol.c
+@@ -3302,7 +3302,7 @@ void __memcg_kmem_uncharge_page(struct page *page, int order)
+ 
+ static struct obj_stock_pcp *trylock_stock(void)
+ {
+-	if (local_trylock(&obj_stock.lock))
++	if (!nolock_marked() && local_trylock(&obj_stock.lock))
+ 		return this_cpu_ptr(&obj_stock);
+ 
+ 	return NULL;
+@@ -3667,6 +3667,38 @@ static inline size_t obj_full_size(struct kmem_cache *s)
+ 	return s->size + sizeof(struct obj_cgroup *);
+ }
+ 
++/*
++ * E1 (measurement only, linux-locking-formal): would the per-CPU stocks
++ * cover the charge of one object of s?  1: the obj stock holds the objcg
++ * with enough bytes; 2: only the page stock holds its memcg with a page;
++ * 3: neither; 0: there is no objcg to charge.
++ */
++int e1_memcg_peek(struct kmem_cache *s, gfp_t gfp)
++{
++	struct obj_cgroup *objcg = current_obj_cgroup();
++	size_t size = obj_full_size(s);
++	struct obj_stock_pcp *os;
++	struct memcg_stock_pcp *ms;
++	struct mem_cgroup *memcg;
++	int i, ret = 3;
++
++	if (!objcg)
++		return 0;
++	os = this_cpu_ptr(&obj_stock);
++	for (i = 0; i < NR_OBJ_STOCK; i++)
++		if (READ_ONCE(os->cached[i]) == objcg &&
++		    READ_ONCE(os->nr_bytes[i]) >= size)
++			return 1;
++	rcu_read_lock();
++	memcg = obj_cgroup_memcg(objcg);
++	ms = this_cpu_ptr(&memcg_stock);
++	for (i = 0; i < NR_MEMCG_STOCK; i++)
++		if (READ_ONCE(ms->cached[i]) == memcg && READ_ONCE(ms->nr_pages[i]))
++			ret = 2;
++	rcu_read_unlock();
++	return ret;
++}
++
+ bool __memcg_slab_post_alloc_hook(struct kmem_cache *s, struct list_lru *lru,
+ 				  gfp_t flags, unsigned int slab_alloc_flags,
+ 				  size_t size, void **p)
+diff --git a/mm/slab.h b/mm/slab.h
+index e94ac63d1..f4ed0c2ad 100644
+--- a/mm/slab.h
++++ b/mm/slab.h
+@@ -945,4 +945,6 @@ static inline bool slub_debug_orig_size(struct kmem_cache *s)
+ void skip_orig_size_check(struct kmem_cache *s, const void *object);
+ #endif
+ 
++int e1_memcg_peek(struct kmem_cache *s, gfp_t gfp);
++
+ #endif /* MM_SLAB_H */
+diff --git a/mm/slub.c b/mm/slub.c
+index 5c33d1247..5d956cd05 100644
+--- a/mm/slub.c
++++ b/mm/slub.c
+@@ -5558,6 +5558,89 @@ void *__kmalloc_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t flags)
+ }
+ EXPORT_SYMBOL(__kmalloc_noprof);
+ 
++
++/*
++ * E1 (measurement only, linux-locking-formal): what the per-CPU fast path
++ * holds at each kmalloc_nolock() and kfree_nolock(), split by nolock_mark.
++ */
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++
++enum e1_item {
++	E1_ALLOC,		/* calls with 0 < size <= KMALLOC_MAX_CACHE_SIZE */
++	E1_ALLOC_NO_SHEAVES,	/* the cache has no per-CPU sheaves */
++	E1_ALLOC_MAIN_HAS,	/* the main sheaf has an object */
++	E1_ALLOC_MAIN_EMPTY,	/* the main sheaf is empty */
++	E1_ALLOC_NOT_CHARGED,	/* no memcg charge */
++	E1_ALLOC_OBJ_STOCK,	/* the obj stock covers the charge */
++	E1_ALLOC_PAGE_STOCK,	/* only the page stock covers it */
++	E1_ALLOC_NO_STOCK,	/* neither stock covers it */
++	E1_ALLOC_PCS_SERVED,	/* alloc_from_pcs() returned an object */
++	E1_ALLOC_PCS_MISSED,	/* alloc_from_pcs() returned NULL */
++	E1_FREE,		/* kfree_nolock() calls that reach the sheaf test */
++	E1_FREE_NOT_PCS,	/* can_free_to_pcs() is false */
++	E1_FREE_NO_SHEAVES,
++	E1_FREE_MAIN_ROOM,	/* the main sheaf has room */
++	E1_FREE_MAIN_FULL,	/* the main sheaf is full */
++	E1_NR,
++};
++
++static const char *const e1_name[E1_NR] = {
++	"alloc", "alloc_no_sheaves", "alloc_main_has", "alloc_main_empty",
++	"alloc_not_charged", "alloc_obj_stock", "alloc_page_stock",
++	"alloc_no_stock", "alloc_pcs_served", "alloc_pcs_missed",
++	"free", "free_not_pcs", "free_no_sheaves", "free_main_room",
++	"free_main_full",
++};
++
++static DEFINE_PER_CPU(unsigned long [2][E1_NR], e1_count);
++
++#define e1_inc(m, i)	this_cpu_inc(e1_count[m][i])
++
++static void e1_peek_alloc(struct kmem_cache *s, gfp_t gfp)
++{
++	int m = nolock_marked() ? 1 : 0;
++	struct slab_sheaf *main;
++
++	guard(preempt)();
++	e1_inc(m, E1_ALLOC);
++	if (!s->cpu_sheaves) {
++		e1_inc(m, E1_ALLOC_NO_SHEAVES);
++	} else {
++		main = READ_ONCE(this_cpu_ptr(s->cpu_sheaves)->main);
++		e1_inc(m, main && READ_ONCE(main->size) ?
++			  E1_ALLOC_MAIN_HAS : E1_ALLOC_MAIN_EMPTY);
++	}
++	if (!memcg_kmem_online() ||
++	    (!(gfp & __GFP_ACCOUNT) && !(s->flags & SLAB_ACCOUNT)))
++		e1_inc(m, E1_ALLOC_NOT_CHARGED);
++	else
++		e1_inc(m, E1_ALLOC_NOT_CHARGED + e1_memcg_peek(s, gfp));
++}
++
++static int e1_show(struct seq_file *sf, void *v)
++{
++	int m, i, cpu;
++
++	for (m = 0; m < 2; m++)
++		for (i = 0; i < E1_NR; i++) {
++			unsigned long sum = 0;
++
++			for_each_possible_cpu(cpu)
++				sum += per_cpu(e1_count, cpu)[m][i];
++			seq_printf(sf, "E1_COUNT %s %s %lu\n",
++				   m ? "marked" : "unmarked", e1_name[i], sum);
++		}
++	return 0;
++}
++
++static int __init e1_init(void)
++{
++	proc_create_single("e1_nolock", 0444, NULL, e1_show);
++	return 0;
++}
++late_initcall(e1_init);
++
+ static void *__kmalloc_nolock_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t gfp_flags,
+ 				     int node, const struct slab_alloc_context *ac)
+ {
+@@ -5574,6 +5657,10 @@ static void *__kmalloc_nolock_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t gfp_f
+ 	if (unlikely(!size))
+ 		return ZERO_SIZE_PTR;
+ 
++	if (size <= KMALLOC_MAX_CACHE_SIZE)
++		e1_peek_alloc(kmalloc_slab(size, NULL, gfp_flags, PASS_TOKEN_PARAM(token),
++					   ac->alloc_flags), gfp_flags);
++
+ 	if (!can_spin_trylock())
+ 		return NULL;
+ 
+@@ -5599,6 +5686,7 @@ static void *__kmalloc_nolock_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t gfp_f
+ 		return NULL;
+ 
+ 	ret = alloc_from_pcs(s, gfp_flags, ac->alloc_flags, node);
++	e1_inc(nolock_marked() ? 1 : 0, ret ? E1_ALLOC_PCS_SERVED : E1_ALLOC_PCS_MISSED);
+ 	if (ret)
+ 		goto success;
+ 
+@@ -6940,6 +7028,25 @@ EXPORT_SYMBOL(kfree);
+  * will miss kmemleak/kfence book keeping and will cause false positives.
+  * large_kmalloc is not supported either.
+  */
++/* E1 (measurement only): the sheaf test of kfree_nolock(). */
++static void e1_peek_free(struct kmem_cache *s, struct slab *slab)
++{
++	int m = nolock_marked() ? 1 : 0;
++	struct slab_sheaf *main;
++
++	guard(preempt)();
++	e1_inc(m, E1_FREE);
++	if (!can_free_to_pcs(slab)) {
++		e1_inc(m, E1_FREE_NOT_PCS);
++	} else if (!s->cpu_sheaves) {
++		e1_inc(m, E1_FREE_NO_SHEAVES);
++	} else {
++		main = READ_ONCE(this_cpu_ptr(s->cpu_sheaves)->main);
++		e1_inc(m, main && READ_ONCE(main->size) < s->sheaf_capacity ?
++			  E1_FREE_MAIN_ROOM : E1_FREE_MAIN_FULL);
++	}
++}
++
+ void kfree_nolock(const void *object)
+ {
+ 	struct slab *slab;
+@@ -6987,7 +7094,9 @@ void kfree_nolock(const void *object)
+ 	 */
+ 	kasan_slab_free(s, x, false, false, /* skip quarantine */true);
+ 
+-	if (likely(can_free_to_pcs(slab)) && likely(free_to_pcs(s, x, false)))
++	e1_peek_free(s, slab);
++	if (likely(!nolock_marked()) && likely(can_free_to_pcs(slab)) &&
++	    likely(free_to_pcs(s, x, false)))
+ 		return;
+ 
+ 	/*

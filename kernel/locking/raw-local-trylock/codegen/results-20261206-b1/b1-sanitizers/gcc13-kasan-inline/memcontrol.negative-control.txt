@@ -1,0 +1,8 @@
+original: flag_window exit 0
+hoist: moved 'cmpb $0x0,(%rax,%r13,1)' (mm/memcontrol.c:2218) across 'movb $0x1,0x0(%rbx)' at .text+0x56a3 (mm/memcontrol.c:2237)
+  mutated: flag_window exit 1, UNEXPECTED windows 1, naming the moved access 1
+    drain_local_memcg_stock 0x56a3 cmpb $0x0,(%rax,%r13,1) @mm/memcontrol.c:2218
+sink: no candidate found
+line0-lock: 'movb $0x1,0x0(%rbp)' at .text+0x1c37 (mm/memcontrol.c:3305) put on line 0: flag_window exit 2, listed for review 1
+line0-unlock: 'movb $0x0,0x0(%rbx)' at .text+0x5855 (mm/memcontrol.c:2243) put on line 0: flag_window exit 2, listed for review 1
+negative controls: FAIL

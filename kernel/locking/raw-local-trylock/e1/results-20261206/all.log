@@ -1,0 +1,142 @@
+=== STEP bash /home/kmehltretter/p3/harness/perf_tools/build_perf.sh /home/kmehltretter/p3/art/perf-tools 2026-12-06T22:48:47Z ===
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+perf version 7.4.rc5.gfe6ff8d5d675
+                   aio: [ on  ]  # HAVE_AIO_SUPPORT
+                   bpf: [ on  ]  # HAVE_LIBBPF_SUPPORT
+         bpf_skeletons: [ on  ]  # HAVE_BPF_SKEL
+            debuginfod: [ OFF ]  # HAVE_DEBUGINFOD_SUPPORT
+                 dwarf: [ on  ]  # HAVE_LIBDW_SUPPORT
+    dwarf_getlocations: [ on  ]  # HAVE_LIBDW_SUPPORT
+          dwarf-unwind: [ on  ]  # HAVE_DWARF_UNWIND_SUPPORT
+                libbfd: [ OFF ]  # HAVE_LIBBFD_SUPPORT ( tip: Deprecated, license incompatibility, use BUILD_NONDISTRO=1 and install binutils-dev[el] )
+babeltrace2-ctf-writer: [ OFF ]  # HAVE_BABELTRACE2_CTF_WRITER_SUPPORT
+        libbpf-strings: [ on  ]  # HAVE_LIBBPF_STRINGS_SUPPORT
+           libcapstone: [ OFF ]  # HAVE_LIBCAPSTONE_SUPPORT
+    libdw-dwarf-unwind: [ on  ]  # HAVE_LIBDW_SUPPORT
+                libelf: [ on  ]  # HAVE_LIBELF_SUPPORT
+               libLLVM: [ OFF ]  # HAVE_LIBLLVM_SUPPORT
+               libnuma: [ on  ]  # HAVE_LIBNUMA_SUPPORT
+            libopencsd: [ OFF ]  # HAVE_CSTRACE_SUPPORT
+         python-module: [ OFF ]  # HAVE_PYTHON_MODULE_SUPPORT
+               libpfm4: [ OFF ]  # HAVE_LIBPFM
+              libslang: [ OFF ]  # HAVE_SLANG_SUPPORT
+         libtraceevent: [ on  ]  # HAVE_LIBTRACEEVENT
+             libunwind: [ OFF ]  # HAVE_LIBUNWIND_SUPPORT ( tip: Deprecated, use LIBUNWIND=1 and install libunwind-dev[el] to build with it )
+                  lzma: [ on  ]  # HAVE_LZMA_SUPPORT
+numa_num_possible_cpus: [ on  ]  # HAVE_LIBNUMA_SUPPORT
+                  zlib: [ on  ]  # HAVE_ZLIB_SUPPORT
+                  zstd: [ on  ]  # HAVE_ZSTD_SUPPORT
+                  rust: [ OFF ]  # HAVE_RUST_SUPPORT
+== off_cpu.bpf.c: can_record() and the task-storage create in off_cpu_stat()
+9:#define PF_KTHREAD   0x00200000  /* I am a kernel thread */
+12:#define TASK_INTERRUPTIBLE	0x0001
+13:#define TASK_UNINTERRUPTIBLE	0x0002
+173:	if (t->flags & PF_KTHREAD)
+176:	if (state != TASK_INTERRUPTIBLE &&
+177:	    state != TASK_UNINTERRUPTIBLE)
+272:				     BPF_LOCAL_STORAGE_GET_F_CREATE);
+325:SEC("tp_btf/task_newtask")
+352:SEC("tp_btf/sched_switch")
+== kwork_top.bpf.c: the task-storage create in on_sched_in()
+52:	__uint(map_flags, BPF_F_NO_PREALLOC);
+165:				     BPF_LOCAL_STORAGE_GET_F_CREATE);
+170:SEC("tp_btf/sched_switch")
+194:SEC("tp_btf/irq_handler_entry")
+228:SEC("tp_btf/irq_handler_exit")
+266:SEC("tp_btf/softirq_entry")
+300:SEC("tp_btf/softirq_exit")
+=== PERF_BUILT perf version 7.4.rc5.gfe6ff8d5d675 ===
+=== STEP bash /home/kmehltretter/p3/harness/e1/vm_e1.sh kernel 2026-12-06T22:49:08Z ===
+edited mm/slub.c
+edited mm/memcontrol.c
+  CC      /home/kmehltretter/p3/build/v74rc5e1-prod/tools/objtool/str_error_r.o
+  HOSTCC  /home/kmehltretter/p3/build/v74rc5e1-prod/tools/bpf/resolve_btfids/str_error_r.o
+  CC      lib/zstd/common/error_private.o
+  CC      drivers/acpi/acpica/uterror.o
+  CC      drivers/acpi/acpica/utxferror.o
+  CC      kernel/trace/error_report-traces.o
+/home/kmehltretter/p3/src-v74rc5e1/mm/memcontrol.c:3676:5: error: no previous prototype for ‘e1_memcg_peek’ [-Werror=missing-prototypes]
+cc1: all warnings being treated as errors
+  CC      net/9p/error.o
+  CC      drivers/scsi/scsi_error.o
+  CC      fs/fserror.o
+=== E1_FAILED kernel ===
+=== STEP bash /home/kmehltretter/p3/harness/e1/vm_e1.sh kernel 2026-12-06T23:04:46Z ===
+edited mm/slub.c
+edited mm/slab.h
+edited mm/memcontrol.c
+=== BUILT v74rc5e1-prod 7.4.0-rc5-rt-prod-v74rc5e1-dirty ===
+=== E1_DONE kernel ===
+=== STEP bash /home/kmehltretter/p3/harness/e1/vm_e1.sh initramfs 2026-12-06T23:08:16Z ===
+20baca173b43ec6f6ed09395d5ab9e348810597f0ac7681daf0bfe3f1995f648  /home/kmehltretter/p3/art/e1/hrtimer/initramfs-hrtimer.cpio.gz
+4e5ff7d4e49da02a1eda9c4a2a9fda0f3164790682eb923f03f181464231be5d  /home/kmehltretter/p3/art/e1/perf-tools/initramfs-perf-tools.cpio.gz
+51f217cdd7ed688bd214b217de5e25eca7d1aeb3ec67a3eac0dd36d09f356997  /home/kmehltretter/p3/art/e1/sched-switch/initramfs-sched-switch.cpio.gz
+9b9e75664f7860f712863f31868ab9b403042792a4ba55174f0d5346c0cd5335  /home/kmehltretter/p3/art/e1/sched-waking/initramfs-sched-waking.cpio.gz
+=== E1_DONE initramfs ===
+=== STEP bash /home/kmehltretter/p3/harness/e1/vm_e1.sh runs 2026-12-06T23:08:24Z ===
+=== CAMPAIGN_SUMMARY variant=prod mode=hrtimer accel=kvm runs=3 pass=3 hang=0 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=prod mode=sched-switch accel=kvm runs=3 pass=3 hang=0 circular_lockdep=0 ===
+=== CAMPAIGN_SUMMARY variant=prod mode=perf-offcpu accel=kvm runs=3 pass=3 hang=0 circular_lockdep=0 ===
+=== E1_DONE runs ===
+=== STEP bash /home/kmehltretter/p3/harness/e1/vm_e1.sh post 2026-12-06T23:12:32Z ===
+== hrtimer: 3 boots
+   boot-01.log: 30 counts, done
+   boot-02.log: 30 counts, done
+   boot-03.log: 30 counts, done
+   marked   alloc  10627438: main sheaf has an object  10627310 (100.0% of 10627438 with sheaves); no sheaves 0
+            charged 10627438: obj stock 10382003 ( 97.7%), page stock only 244055 (  2.3%), neither 1380 (  0.0%); not charged 0
+            alloc_from_pcs() for calls that went on: served 0, missed 0
+   marked   free          0: main sheaf has room         0 (    - of 0 to sheaves); not to sheaves 0, no sheaves 0
+   unmarked alloc         0: main sheaf has an object         0 (    - of 0 with sheaves); no sheaves 0
+            charged       0: obj stock 0 (    -), page stock only 0 (    -), neither 0 (    -); not charged 0
+            alloc_from_pcs() for calls that went on: served 0, missed 0
+   unmarked free          0: main sheaf has room         0 (    - of 0 to sheaves); not to sheaves 0, no sheaves 0
+== perf-offcpu: 3 boots
+   boot-01.log: 30 counts, done
+   boot-02.log: 30 counts, done
+   boot-03.log: 30 counts, done
+   marked   alloc   9356998: main sheaf has an object   9132547 ( 97.6% of 9356998 with sheaves); no sheaves 0
+            charged 9356998: obj stock 8245497 ( 88.1%), page stock only 1106653 ( 11.8%), neither 4848 (  0.1%); not charged 0
+            alloc_from_pcs() for calls that went on: served 0, missed 0
+   marked   free          0: main sheaf has room         0 (    - of 0 to sheaves); not to sheaves 0, no sheaves 0
+   unmarked alloc         0: main sheaf has an object         0 (    - of 0 with sheaves); no sheaves 0
+            charged       0: obj stock 0 (    -), page stock only 0 (    -), neither 0 (    -); not charged 0
+            alloc_from_pcs() for calls that went on: served 0, missed 0
+   unmarked free          0: main sheaf has room         0 (    - of 0 to sheaves); not to sheaves 0, no sheaves 0
+== sched-switch: 3 boots
+   boot-01.log: 30 counts, done
+   boot-02.log: 30 counts, done
+   boot-03.log: 30 counts, done
+   marked   alloc  14952853: main sheaf has an object  14951999 (100.0% of 14952853 with sheaves); no sheaves 0
+            charged 14952853: obj stock 14605465 ( 97.7%), page stock only 345264 (  2.3%), neither 2124 (  0.0%); not charged 0
+            alloc_from_pcs() for calls that went on: served 0, missed 0
+   marked   free          0: main sheaf has room         0 (    - of 0 to sheaves); not to sheaves 0, no sheaves 0
+   unmarked alloc         0: main sheaf has an object         0 (    - of 0 with sheaves); no sheaves 0
+            charged       0: obj stock 0 (    -), page stock only 0 (    -), neither 0 (    -); not charged 0
+            alloc_from_pcs() for calls that went on: served 0, missed 0
+   unmarked free          0: main sheaf has room         0 (    - of 0 to sheaves); not to sheaves 0, no sheaves 0
+=== E1_DONE post ===
+=== E1_ALL_DONE 2026-12-06T23:12:32Z ===
+=== E1_WRAPPER_EXIT rc=0 2026-12-06T23:12:32Z ===

@@ -1,0 +1,38 @@
+function	section	flag_store	kind	call_lines	verdict	mem_accesses	calls	unexpected	stack_other_line
+drain_local_memcg_stock	.text.drain_local_memcg_stock	0x34	lock	mm/memcontrol.c:2237	clean	1	0		
+drain_local_memcg_stock	.text.drain_local_memcg_stock	0x5f	unlock	mm/memcontrol.c:2243	clean	0	0		
+drain_local_obj_stock	.text.drain_local_obj_stock	0x3a	lock	mm/memcontrol.c:2253	clean	1	0		
+drain_local_obj_stock	.text.drain_local_obj_stock	0x9f	unlock	mm/memcontrol.c:2259	clean	0	0		
+obj_cgroup_charge	.text.obj_cgroup_charge	0x94	lock	mm/memcontrol.c:3305	clean	2	0		
+obj_cgroup_charge	.text.obj_cgroup_charge	0x117	unlock	mm/memcontrol.c:3314	clean	0	0		
+refill_obj_stock.llvm.15564264451437616364	.text.refill_obj_stock.llvm.15564264451437616364	0x4e	lock	mm/memcontrol.c:3305	clean	2	0		
+refill_obj_stock.llvm.15564264451437616364	.text.refill_obj_stock.llvm.15564264451437616364	0x80	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x387	lock	mm/memcontrol.c:3305	clean	2	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x407	lock	mm/memcontrol.c:3305	clean	2	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x49d	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_post_alloc_hook	.text.__memcg_slab_post_alloc_hook	0x57f	unlock	mm/memcontrol.c:3314	clean	0	0		
+__memcg_slab_free_hook	.text.__memcg_slab_free_hook	0x127	lock	mm/memcontrol.c:3305	clean	2	0		
+__memcg_slab_free_hook	.text.__memcg_slab_free_hook	0x195	unlock	mm/memcontrol.c:3314	clean	0	0		
+try_charge_memcg	.text.try_charge_memcg	0x102	lock	mm/memcontrol.c:2167	clean	2	0		
+try_charge_memcg	.text.try_charge_memcg	0x1e5	unlock	mm/memcontrol.c:2189	clean	0	0		
+refill_stock	.text.refill_stock	0x61	lock	mm/memcontrol.c:2282	clean	2	0		
+refill_stock	.text.refill_stock	0x224	unlock	mm/memcontrol.c:2322	clean	0	0		
+# windows: 18 (lock 9, unlock 9); unexpected: 0; flag stores in no window: 0; windows with stack accesses of other lines: 0
+# call lines in mm/memcontrol.c: lock [2167, 2237, 2253, 2282, 3305], unlock [2189, 2243, 2259, 2322, 3314]
+# call lines without a flag store of their own: lock [], unlock []
+# other byte stores of 0 or 1 through a register: 8
+#   cgroup_memory 0x50661 movb $0x1,(%rip) @mm/memcontrol.c:5845
+#   cgroup_memory 0x5067b movb $0x1,(%rip) @mm/memcontrol.c:5847
+#   cgroup_memory 0x50695 movb $0x1,(%rip) @mm/memcontrol.c:5849
+#   setup_swap_account 0x508da movb $0x0,(%rsi) @mm/memcontrol.c:6146
+#   setup_swap_account 0x50914 movb $0x1,(%rip) @mm/memcontrol.c:6149
+#   pcpu_alloc_noprof 0x818 movb $0x1,(%rip) @mm/percpu.c:1935
+#   mem_cgroup_print_oom_meminfo 0xdb movb $0x0,(%rip) @include/linux/seq_buf.h:42
+#   memory_stat_show 0x68 movb $0x0,(%rax) @include/linux/seq_buf.h:42
+# per-CPU byte stores, found by address: 23 (value 1: 9, value 0: 10, other or unknown value: 4); flag stores found by line but not by address: 0; per-CPU byte stores not found by line: 5
+# jump-label sites: 97
+#   REVIEW try_charge_memcg 0x1a5 movb %dl,0x1(%rax,%rcx) @mm/memcontrol.c:2179 value=?
+#   REVIEW refill_stock 0x1c0 movb %sil,0x1(%r14,%rax) @mm/memcontrol.c:2319 value=?
+#   REVIEW refill_stock 0x217 movb %al,0x1(%r14,%rbx) @mm/memcontrol.c:2303 value=?
+#   REVIEW refill_stock 0x25a movb %al,0x68(%r14) @mm/memcontrol.c:2313 value=?
+#   REVIEW refill_stock 0x293 movb $0x0,0x1(%r14,%r15) @mm/memcontrol.c:2215 value=0

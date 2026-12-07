@@ -38,10 +38,14 @@ directory of its own:
 
 Next to `kernel/`:
 
-    proofs/lean/   Lean 4 proofs: lock graph closure, the interval algebra of range_tree,
-                   which inputs of is_cpu_allowed() a lock keeps stable
-    tools/         Z3 lock graph analysis and policy synthesis, a trace validator,
-                   runtime monitors; and where the TLC jar goes
+    proofs/lean/   Lean 4 proofs (8 modules, 0 sorry, axiom-audited): lock closure,
+                   interval algebra, field stabilization, execution-context calculus,
+                   parameterized allocator conservation, lockdep soundness,
+                   Ramadge-Wonham supervisory control, and rvgen monitor equivalence
+    tools/         Z3 lock-graph extractor/closure and CEGIS policy synthesis,
+                   partial-observation trace validator, RV monitors, P7 weak-memory
+                   archive verifier (`herd7`/`GenMC`/`Dat3M`/ARM64 `klitmus7`), and TLC jar
+    benchmarks/    P10.3 curated 9-pair historical kernel bug & mutation benchmark corpus
     scripts/       run_checks.py, which runs every check of the repository
     evidence/      manifest.json of the last full run: tool versions, results, log hashes
     docs/          PLAN.md, the file:line map of every model to v7.4-rc5
@@ -73,16 +77,26 @@ Locking, [`kernel/locking/`](kernel/locking/):
 
 | Model | What it models | Methods | Status |
 |---|---|---|---|
-| [`rt-spin-trylock/`](kernel/locking/rt-spin-trylock/) | rt_spin_trylock() and rt_spin_unlock() reached from kmalloc_nolock() under the scheduler's and the hrtimer's raw locks | TLA+ (TLC, Apalache), QEMU, Z3, Lean | mainline at v7.4-rc5 |
-| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, generated code (LTO/sanitizers), E1 counting, litmus | proposed |
-| [`execution-context/`](kernel/locking/execution-context/) | which operations each context of a PREEMPT_RT CPU may perform | TLA+ | proposed |
+| [`rt-spin-trylock/`](kernel/locking/rt-spin-trylock/) | rt_spin_trylock() and rt_spin_unlock() reached from kmalloc_nolock() under the scheduler's and the hrtimer's raw locks, timed latency budgets, bare-VM rtla profiling, and in-kernel `rvgen` monitor | TLA+ (TLC, Apalache), QEMU, Z3, Lean, UPPAAL/TChecker, `rtla`, `rvgen` | mainline at v7.4-rc5 |
+| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, generated code (LTO/sanitizers), E1 counting, `herd7`/GenMC/Dat3M/ARM64 `klitmus7` | proposed |
+| [`execution-context/`](kernel/locking/execution-context/) | type-and-effect calculus of kernel execution contexts (`!RT` vs `PREEMPT_RT`) | TLA+, Lean 4 (`ContextCalculus`), Z3 | proposed |
+| [`rtmutex/`](kernel/locking/rtmutex/) | multi-lock transitive PI chain walk, `TASK_RTLOCK_WAIT` saved-state wakeup, P3.7 `rt.c:1694` `pick_task_rt()` bug, and weak-memory owner handoff | TLA+, `herd7`/GenMC/Dat3M/ARM64 `klitmus7` | mainline at v7.4-rc5 |
+| [`lockdep/`](kernel/locking/lockdep/) | lockdep class-level closure vs per-instance soundness gap | TLA+, Lean 4 (`LockdepSoundness`) | mainline at v7.4-rc5 |
 
 Memory management, [`kernel/mm/`](kernel/mm/):
 
 | Model | What it models | Methods | Status |
 |---|---|---|---|
-| [`slub-nolock/`](kernel/mm/slub-nolock/) | who owns each object between SLUB's per-CPU sheaves, the barn and the deferred list | TLA+ | mainline at v7.4-rc5, abstracted |
-| [`deferred-free/`](kernel/mm/deferred-free/) | llist_add() and irq_work_queue() producers against an irq_work callback | TLA+ | mainline at v7.4-rc5 |
+| [`slub-nolock/`](kernel/mm/slub-nolock/) | SLUB per-CPU sheaves (main/spare/RCU), barn, capacity bounds, hotplug drain, and linearization histories | TLA+ (abstract + refined), Lean 4 (`ParameterizedAllocator`) | mainline at v7.4-rc5 |
+| [`deferred-free/`](kernel/mm/deferred-free/) | llist_add() and irq_work_queue() ordering, fairness/hotplug liveness, and weak-memory Dekker barrier | TLA+ (safety + liveness), `herd7`/GenMC/Dat3M/ARM64 `klitmus7` | mainline at v7.4-rc5 |
+| [`page-allocator/`](kernel/mm/page-allocator/) | per-CPU pages (PCP), `FPI_NOLOCK` try/defer fallback, draining, and migration | TLA+, Lean 4 (`ParameterizedAllocator`) | mainline at v7.4-rc5 |
+| [`memcg/`](kernel/mm/memcg/) | nolock stock batching, charge conservation, aborts, and deferred `obj_cgroup` release (`94fa741f681`) | TLA+, CBMC | `slab/for-7.5` `94fa741f681` |
+
+RCU & Hotplug, [`kernel/rcu/`](kernel/rcu/):
+
+| Model | What it models | Methods | Status |
+|---|---|---|---|
+| [`object-lifetime/`](kernel/rcu/object-lifetime/) & [`cpu-hotplug/`](kernel/rcu/cpu-hotplug/) | grace-period reclamation (`call_rcu`/`synchronize_rcu`) and `cpus_read_lock` per-CPU teardown | TLA+ | mainline at v7.4-rc5 |
 
 BPF, [`kernel/bpf/`](kernel/bpf/):
 

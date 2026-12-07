@@ -501,6 +501,7 @@ def check_cfg_header(cfg: Path, expect: str, prop: str | None) -> None:
     want = {
         "pass": "\\* expected: pass",
         "invariant_violation": f"\\* expected: violation {prop}",
+        "temporal_violation": f"\\* expected: violation {prop}",
     }.get(expect)
     if want is None or first.strip() != want:
         raise RuntimeError(
@@ -584,7 +585,7 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         tlc_suite.append({"id": cid, "tla": rlt_tla, "cfg": req(rlt_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
-    # 1e. Bounded SLUB sheaf/barn ownership protocol (P6.1).
+    # 1e. Bounded SLUB sheaf/barn ownership protocol (P6.1a + P6.1b/P6.8 refinement).
     slub_dir = KERNEL_DIR / "mm/slub-nolock/tla"
     slub_tla = req(slub_dir / "SlubNolock.tla")
     for cid, cfg_name, expect, prop in [
@@ -594,15 +595,99 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         tlc_suite.append({"id": cid, "tla": slub_tla, "cfg": req(slub_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
-    # 1f. llist + irq_work deferred-free ordering (P6.2).
+    slub_ref_dir = KERNEL_DIR / "mm/slub-nolock/refinement/tla"
+    slub_ref_tla = req(slub_ref_dir / "SlubNolockRefined.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_slub_refined_safe", "Cfg_SlubRefinedSafe.cfg", "pass", None),
+        ("tlc_slub_refined_broken_overflow", "Cfg_SlubRefinedBrokenOverflow.cfg", "invariant_violation", "SheafCapacityBound"),
+        ("tlc_slub_refined_broken_linearization", "Cfg_SlubRefinedBrokenLinearization.cfg", "invariant_violation", "Linearizable"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": slub_ref_tla, "cfg": req(slub_ref_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f. llist + irq_work deferred-free ordering & liveness (P6.2a + P6.2b).
     deferred_dir = KERNEL_DIR / "mm/deferred-free/tla"
     deferred_tla = req(deferred_dir / "DeferredFree.tla")
     for cid, cfg_name, expect, prop in [
         ("tlc_deferred_free_safe", "Cfg_DeferredFreeSafe.cfg", "pass", None),
         ("tlc_deferred_free_broken_wake", "Cfg_DeferredFreeBrokenWake.cfg", "invariant_violation", "NoStrandedWake"),
+        ("tlc_deferred_free_liveness_safe", "Cfg_DeferredFreeLivenessSafe.cfg", "pass", None),
+        ("tlc_deferred_free_liveness_no_worker", "Cfg_DeferredFreeLivenessBrokenNoWorker.cfg", "temporal_violation", "EventualReclaim"),
     ]:
         tlc_suite.append({"id": cid, "tla": deferred_tla,
                           "cfg": req(deferred_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f2. Per-CPU page allocator & FPI_NOLOCK (P6.3 + P6.8).
+    pcp_dir = KERNEL_DIR / "mm/page-allocator/tla"
+    pcp_tla = req(pcp_dir / "PerCpuPages.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_pcp_safe", "Cfg_PerCpuPagesSafe.cfg", "pass", None),
+        ("tlc_pcp_broken_double_free", "Cfg_PerCpuPagesBrokenDoubleFree.cfg", "invariant_violation", "PageOwnershipConservation"),
+        ("tlc_pcp_broken_zone_escape", "Cfg_PerCpuPagesBrokenZoneEscape.cfg", "invariant_violation", "NoZoneLockInNolock"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": pcp_tla, "cfg": req(pcp_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f3. Memcg nolock stock batching & charge conservation (P6.4).
+    memcg_dir = KERNEL_DIR / "mm/memcg/tla"
+    memcg_tla = req(memcg_dir / "MemcgAccounting.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_memcg_safe", "Cfg_MemcgAccountingSafe.cfg", "pass", None),
+        ("tlc_memcg_broken_abort_leak", "Cfg_MemcgBrokenAbortLeak.cfg", "invariant_violation", "ChargeConservation"),
+        ("tlc_memcg_broken_sync_release", "Cfg_MemcgBrokenSyncRelease.cfg", "invariant_violation", "NoSyncObjcgReleaseInNolock"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": memcg_tla, "cfg": req(memcg_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f4. Transitive PI chain walk & RT scheduler wakeup / P3.7 rt.c:1694 bug (P6.6b).
+    pi_dir = KERNEL_DIR / "locking/rtmutex/pi/tla"
+    pi_tla = req(pi_dir / "PriorityInheritance.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_pi_chain_safe", "Cfg_PiChainSafe.cfg", "pass", None),
+        ("tlc_pi_chain_broken_no_transitive", "Cfg_PiChainBrokenNoTransitiveBoost.cfg", "invariant_violation", "TransitivePiInvariant"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": pi_tla, "cfg": req(pi_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    wakeup_dir = KERNEL_DIR / "locking/rtmutex/wakeup/tla"
+    wakeup_tla = req(wakeup_dir / "SchedulerWakeup.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_sched_wakeup_safe", "Cfg_SchedWakeupSafe.cfg", "pass", None),
+        ("tlc_sched_wakeup_v74rc5_rt_group_bug", "Cfg_SchedWakeup_V74rc5_RtGroupBug.cfg", "invariant_violation", "NoThrottledChildPickedBug"),
+        ("tlc_sched_wakeup_broken_saved_state", "Cfg_SchedWakeup_BrokenSavedState.cfg", "invariant_violation", "SavedWakeupPreserved"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": wakeup_tla, "cfg": req(wakeup_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f5. RCU object lifetime & CPU hotplug teardown (P6.7).
+    rcu_obj_dir = KERNEL_DIR / "rcu/object-lifetime/tla"
+    rcu_obj_tla = req(rcu_obj_dir / "RcuObjectLifetime.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_rcu_lifetime_safe", "Cfg_RcuObjectLifetimeSafe.cfg", "pass", None),
+        ("tlc_rcu_lifetime_broken_no_gp", "Cfg_RcuObjectLifetimeBrokenNoGracePeriod.cfg", "invariant_violation", "NoUseAfterFree"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": rcu_obj_tla, "cfg": req(rcu_obj_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    rcu_hp_dir = KERNEL_DIR / "rcu/cpu-hotplug/tla"
+    rcu_hp_tla = req(rcu_hp_dir / "CpuHotplug.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_cpu_hotplug_safe", "Cfg_CpuHotplugSafe.cfg", "pass", None),
+        ("tlc_cpu_hotplug_broken_no_read_lock", "Cfg_CpuHotplugBrokenNoReadLock.cfg", "invariant_violation", "NoAccessToOfflinePerCpu"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": rcu_hp_tla, "cfg": req(rcu_hp_dir / cfg_name),
+                          "expect": expect, "prop": prop})
+
+    # 1f6. Lockdep class vs per-instance soundness gap (P8.2).
+    lockdep_dir = KERNEL_DIR / "locking/lockdep/tla"
+    lockdep_tla = req(lockdep_dir / "LockdepSemantics.tla")
+    for cid, cfg_name, expect, prop in [
+        ("tlc_lockdep_instance_safe", "Cfg_LockdepInstanceSafe.cfg", "pass", None),
+        ("tlc_lockdep_class_fp_probe", "Cfg_LockdepClassFalsePositiveProbe.cfg", "invariant_violation", "NoClassCycle"),
+        ("tlc_lockdep_true_instance_deadlock", "Cfg_LockdepTrueInstanceDeadlock.cfg", "invariant_violation", "NoInstanceDeadlock"),
+    ]:
+        tlc_suite.append({"id": cid, "tla": lockdep_tla, "cfg": req(lockdep_dir / cfg_name),
                           "expect": expect, "prop": prop})
 
     # 1g. Execution-context type-and-effect state machine (P5).
@@ -658,6 +743,32 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         },
     ])
 
+    # 2b. CBMC memcg nolock charge-conservation harness (P6.4, benchmarked against 94fa741f681).
+    memcg_cbmc = req(KERNEL_DIR / "mm/memcg/cbmc/memcg_accounting_cbmc.c")
+    cbmc_suite.extend([
+        {
+            "id": "cbmc_memcg_conservation_safe",
+            "sources": [memcg_cbmc],
+            "args": ["--bounds-check", "--pointer-check", "--unwind", "8", "--unwinding-assertions"],
+            "expect": "pass",
+            "desc": None,
+        },
+        {
+            "id": "cbmc_memcg_neg_pre94fa_abort_leak",
+            "sources": [memcg_cbmc],
+            "args": ["-DTEST_PRE_94FA741F_ABORT_LEAK", "--bounds-check", "--pointer-check", "--unwind", "8", "--unwinding-assertions", "--stop-on-fail"],
+            "expect": "assertion_violation",
+            "desc": "memcg_charge_conservation",
+        },
+        {
+            "id": "cbmc_memcg_neg_pre94fa_sync_release",
+            "sources": [memcg_cbmc],
+            "args": ["-DTEST_PRE_94FA741F_SYNC_RELEASE", "--bounds-check", "--pointer-check", "--unwind", "8", "--unwinding-assertions", "--stop-on-fail"],
+            "expect": "assertion_violation",
+            "desc": "no_sync_objcg_release_in_nolock",
+        },
+    ])
+
     diff_test = req(arena_dir / "differential/run_differential_test.sh")
     cmd_suite.append({
         "id": "c_kernel_range_tree_differential_asan",
@@ -700,6 +811,16 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
             "forbid": ["sorryAx"],
         })
 
+    ctx_z3_py = req(KERNEL_DIR / "locking/execution-context/check_context_z3.py")
+    cmd_suite.append({
+        "id": "z3_execution_context_calculus",
+        "tool": "z3-python",
+        "cmd": [sys.executable, str(ctx_z3_py)],
+        "cwd": ROOT,
+        "req": ["CONTEXT_CALCULUS_Z3_OK"],
+        "forbid": ["Traceback", "AssertionError"],
+    })
+
     lockclosure_py = req(ROOT / "tools/lockclosure/analyze_lockclosure.py")
     cmd_suite.append({
         "id": "z3_guarded_lockclosure",
@@ -708,6 +829,47 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         "cwd": ROOT,
         "req": ["LOCKCLOSURE_ANALYSIS_OK"],
         "forbid": ["Traceback"],
+    })
+
+    extract_py = req(ROOT / "tools/lockclosure/extract_lockgraph.py")
+    extracted_json = req(ROOT / "tools/lockclosure/extracted_v74rc5_graph.json")
+    cmd_suite.append({
+        "id": "z3_v74rc5_extracted_lockgraph",
+        "tool": "lockgraph-extractor",
+        "cmd": [sys.executable, str(extract_py), "--verify", str(extracted_json)],
+        "cwd": ROOT,
+        "req": ["LOCKGRAPH_EXTRACTOR_OK"],
+        "forbid": ["Traceback", "AssertionError"],
+    })
+
+    p7_py = req(ROOT / "tools/litmus/verify_p7_results.py")
+    cmd_suite.append({
+        "id": "p7_weak_memory_herd7_genmc_dat3m_arm64",
+        "tool": "p7-weak-memory",
+        "cmd": [sys.executable, str(p7_py)],
+        "cwd": ROOT,
+        "req": ["P7_WEAK_MEMORY_SUITE_OK"],
+        "forbid": ["Traceback", "AssertionError"],
+    })
+
+    p9_py = req(KERNEL_DIR / "locking/rt-spin-trylock/uppaal/verify_timed_automata.py")
+    cmd_suite.append({
+        "id": "p9_timed_automata_uppaal_tchecker_z3",
+        "tool": "timed-automata",
+        "cmd": [sys.executable, str(p9_py)],
+        "cwd": ROOT,
+        "req": ["TIMED_AUTOMATA_P9_OK"],
+        "forbid": ["Traceback", "AssertionError"],
+    })
+
+    p92_py = req(KERNEL_DIR / "locking/rt-spin-trylock/rtla/verify_rtla_results.py")
+    cmd_suite.append({
+        "id": "p9_rtla_bare_vm_profiling_archive",
+        "tool": "rtla-archive",
+        "cmd": [sys.executable, str(p92_py)],
+        "cwd": ROOT,
+        "req": ["RTLA_P92_ARCHIVE_OK"],
+        "forbid": ["Traceback", "AssertionError"],
     })
 
     kunit_sh = req(arena_dir / "kunit/run_kunit_host.sh")
@@ -748,6 +910,26 @@ def build_suite() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict
         "cwd": ROOT,
         "req": ["RV_MONITORS_OK"],
         "forbid": ["Traceback", "FAIL:"],
+    })
+
+    rv_qemu_py = req(KERNEL_DIR / "locking/rt-spin-trylock/rv/verify_rv_qemu_results.py")
+    cmd_suite.append({
+        "id": "p10_rv_qemu_preempt_rt_archive",
+        "tool": "rv-qemu-archive",
+        "cmd": [sys.executable, str(rv_qemu_py)],
+        "cwd": ROOT,
+        "req": ["RV_QEMU_P10_ARCHIVE_OK"],
+        "forbid": ["Traceback", "AssertionError"],
+    })
+
+    bench_py = req(ROOT / "benchmarks/run_benchmarks.py")
+    cmd_suite.append({
+        "id": "p10_historical_bug_corpus_benchmarks",
+        "tool": "benchmark-corpus",
+        "cmd": [sys.executable, str(bench_py)],
+        "cwd": ROOT,
+        "req": ["BENCHMARK_CORPUS_OK"],
+        "forbid": ["Traceback", "AssertionError"],
     })
 
     for item in tlc_suite:

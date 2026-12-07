@@ -194,3 +194,37 @@ progress bound.
   argument and call `page_reporting_notify_free()` without an `FPI_NOLOCK`
   guard. This is a point-in-time reachability check, not a statement about
   maintainer intent or future merge state.
+
+---
+
+## 8. Second-Generation Models (`P5`–`P10`, `v7.4-rc5` `fe6ff8d5d67`)
+
+### 8.1 Execution-Context Calculus (`proofs/lean/ContextCalculus/`, `kernel/locking/execution-context/`)
+
+| Kernel primitive / context predicate | `v7.4-rc5` location | Formalization |
+|---|---|---|
+| `in_nmi()`, `in_hardirq()`, `in_serving_softirq()`, `preempt_count()` | `include/linux/preempt.h` | `ExecLevel` (`Task`, `SoftIrq`, `HardIrq`, `NMI`), `ContextState.preemptCount` |
+| `raw_spin_lock()` / `raw_spin_unlock()` | `include/linux/spinlock.h` | `KernelOp.rawSpinLock` / `rawSpinUnlock`, `rawLockDepth`, `heldLocks` |
+| `spin_trylock()` / `rt_spin_trylock()` (`!RT` vs `PREEMPT_RT`) | `include/linux/spinlock_rt.c:112-125`, `mm/internal.h:1669-1694` | Relational `KernelConfig` (`NonRT` vs `PreemptRT`), `rtLockOp_diverges_on_raw_held` |
+| `local_trylock()` / `raw_local_trylock()` | `include/linux/local_lock_internal.h:145-310` | `KernelOp.localTrylock` vs `KernelOp.rawLocalTrylock` (Option (e)) |
+| `migrate_disable()` / `is_migration_disabled()` | `include/linux/sched.h:2444-2497`, `kernel/sched/core.c:2574-2575` | `KernelOp.readMigrationDisabled` (requires `rqLock` held) |
+
+### 8.2 Modular Allocator, Memcg, PI, Wakeup & RCU Models (`P6.1b`–`P6.8`)
+
+| Model | `v7.4-rc5` (or `slab/for-7.5` `94fa741f681`) location | Anchored behavior & negative controls |
+|---|---|---|
+| `SlubNolockRefined.tla` (`kernel/mm/slub-nolock/refinement/tla/`) | `mm/slub.c:3261-3326` (`barn_replace_*`), `:4881-4909` (`alloc_from_pcs`), `:6140-6154` (`free_to_pcs`), `:6333-6339` (`kfree_rcu_sheaf`) | Main + spare + RCU sheaves, `SHEAF_CAP`, hotplug drain, invocation/response linearization history (`Cfg_SlubRefinedBrokenOverflow`, `Cfg_SlubRefinedBrokenLinearization`). Unbounded $N$-CPU / $M$-object conservation proved in `proofs/lean/ParameterizedAllocator.lean`. |
+| `DeferredFree.tla` liveness (`kernel/mm/deferred-free/tla/`) | `mm/slub.c:6549-6618`, `kernel/irq_work.c:57-222` | Adds `WorkerAlive`, `CpuHotplugOffline`, weak fairness (`SpecFair`), and temporal `EventualReclaim` (`<>` reclaimed) plus `Cfg_DeferredFreeLivenessBrokenNoWorker` (TLC exit 13). |
+| `PerCpuPages.tla` (`kernel/mm/page-allocator/tla/`) | `mm/page_alloc.c:2958-3003` (`__free_frozen_pages` `FPI_NOLOCK` try/defer), `:5645-5652` (`free_pages_nolock`), `:1011-1022` | PCP ownership conservation, `FPI_NOLOCK` try/defer avoiding `zone->lock`, CPU drain & cross-CPU migration (`Cfg_PerCpuPagesBrokenDoubleFree`, `Cfg_PerCpuPagesBrokenZoneEscape`). |
+| `MemcgAccounting.tla` + `memcg_accounting_cbmc.c` (`kernel/mm/memcg/`) | `mm/memcontrol.c` (`__memcg_slab_post_alloc_hook`, `memcg_alloc_abort_single`, `obj_cgroup_release`), benchmarked against `slab/for-7.5/kmalloc_nolock` `94fa741f681` | Exact charge conservation $C_{\mathrm{recorded}} = C_{\mathrm{live}} + C_{\mathrm{reserved}} + C_{\mathrm{pending}}$ and deferred `obj_cgroup_release` in nolock context; pre-`94fa741f681` abort-leak and sync-release mutants caught by both TLC and CBMC. |
+| `PriorityInheritance.tla` (`kernel/locking/rtmutex/pi/tla/`) | `kernel/locking/rtmutex.c:710-1080` (`rt_mutex_adjust_prio_chain`) | Multi-lock transitive PI chain walk ($T_{\mathrm{hi}} \to L_2 \to T_{\mathrm{mid}} \to L_1 \to T_{\mathrm{lo}}$) and priority deboost upon release (`Cfg_PiChainBrokenNoTransitiveBoost`). |
+| `SchedulerWakeup.tla` (`kernel/locking/rtmutex/wakeup/tla/`) | `kernel/locking/rtmutex.c:1856-1914` (`TASK_RTLOCK_WAIT` / `saved_state`); `kernel/sched/rt.c:1344-1362` (`enqueue_task_rt` `ENQUEUE_RESTORE` on throttled `rt_rq`) and `kernel/sched/rt.c:1694` (`pick_task_rt()` `BUG()`) | Models both `TASK_RTLOCK_WAIT` saved-state wakeup preservation and the real `v7.4-rc5` `pick_task_rt()` `BUG()` reproduced in P3.7 (`Cfg_SchedWakeup_V74rc5_RtGroupBug`, `Cfg_SchedWakeup_BrokenSavedState`). |
+| `RcuObjectLifetime.tla` & `CpuHotplug.tla` (`kernel/rcu/`) | `kernel/rcu/tree.c` (`call_rcu`/`synchronize_rcu`), `kernel/cpu.c` (`cpus_read_lock`/`_cpu_down`) | Grace-period UAF prevention (`Cfg_RcuObjectLifetimeBrokenNoGracePeriod`) and per-CPU teardown synchronization (`Cfg_CpuHotplugBrokenNoReadLock`). |
+
+### 8.3 Source-Extracted Lock Graph, Lockdep Soundness & Kernel RV Monitor (`P8`–`P10`)
+
+| Artifact | `v7.4-rc5` location | Correspondence notes |
+|---|---|---|
+| `tools/lockclosure/extract_lockgraph.py` & `extracted_v74rc5_graph.json` | 17 `v7.4-rc5` kernel files (`kernel/sched/{core,fair,rt,deadline,psi,swait,completion}.c`, `kernel/time/{hrtimer,timer,posix-cpu-timers}.c`, `kernel/locking/{rtmutex,spinlock_rt}.c`, `kernel/workqueue.c`, `kernel/rcu/tree.c`, `kernel/bpf/{arena,local_storage}.c`, `mm/slub.c`) | Automated C extractor recognizing `raw_spin_lock*`, `guard(raw_spinlock)`, `scoped_guard`, `CLASS`, and `rq_lock*`; reproduces all 17 P3.7 `/proc/lockdep` closure classes (including `&mm->mm_cid.lock` via `guard(raw_spinlock)(&mc->lock)` at `kernel/sched/core.c:10908`) and all 8 recorded P3.2–P3.7 lockdep chains while cleanly excluding `&arena->spinlock`. |
+| `LockdepSemantics.tla` + `proofs/lean/LockdepSoundness.lean` | `kernel/locking/lockdep.c` (`check_prev_add`, `check_noncircular`) | Proves lock-class over-approximation (`instance_cycle_implies_class_cycle`) and exhibits class-level false positives (`P3.2b` style) vs true per-instance deadlocks. |
+| `nolock_context` RV monitor (`kernel/locking/rt-spin-trylock/rv/`) | `tools/verification/rvgen`, `kernel/trace/rv/monitors/nolock_context/`, `mm/slub.c` (`can_spin_trylock()`), `include/linux/nolock_mark.h` | `rvgen`-generated per-CPU deterministic automaton verified equivalent to `ContextCalculus` in `proofs/lean/RvMonitorEquiv.lean`, compiled into `v7.4-rc5` `PREEMPT_RT` + `CONFIG_RV=y` and boot-tested in QEMU KVM (`results-20261207/`). |

@@ -1,6 +1,11 @@
 import LockClosure
 import IntervalAlgebra
 import FieldStabilization
+import ContextCalculus
+import ParameterizedAllocator
+import LockdepSoundness
+import SupervisoryControl
+import RvMonitorEquiv
 
 #print axioms LockClosure.acyclic_union_product_iff
 #print axioms LockClosure.acyclic_union_guarded_sufficient
@@ -24,5 +29,44 @@ import FieldStabilization
 #print axioms FieldStabilization.pi_lock_and_rqlock_stabilizes_mig_disabled
 #print axioms FieldStabilization.exists_pre_rqlock_aba_violation
 #print axioms FieldStabilization.exists_unbound_kthread_aba_violation
+
+#print axioms ContextCalculus.initState_valid
+#print axioms ContextCalculus.hasEffect_preserves_valid
+#print axioms ContextCalculus.wellTypedSeq_preserves_valid
+#print axioms ContextCalculus.rt_valid_implies_nonrt_valid
+#print axioms ContextCalculus.nonrt_vs_rt_spin_trylock_divergence
+#print axioms ContextCalculus.optionE_total_context_safety
+#print axioms ContextCalculus.optionC_leaf_allowed_and_sched_rejected
+#print axioms ContextCalculus.gfp_kernel_rejected_in_atomic
+#print axioms ContextCalculus.rt_mutex_rejected_under_raw
+#print axioms ContextCalculus.mig_disabled_read_rejected_outside_rqlock
+#print axioms ContextCalculus.arena_leaf_nolock_seq_valid
+
+#print axioms ParameterizedAllocator.unique_pool_conservation
+#print axioms ParameterizedAllocator.step_preserves_wellFormed
+#print axioms ParameterizedAllocator.steps_preserve_wellFormed
+#print axioms ParameterizedAllocator.wellFormed_implies_mutex
+#print axioms ParameterizedAllocator.alloc_linearizes_fresh
+#print axioms ParameterizedAllocator.free_defer_linearizes_live
+
+#print axioms LockdepSoundness.instPath_maps_to_classPath
+#print axioms LockdepSoundness.runtime_cycle_implies_class_cycle
+#print axioms LockdepSoundness.class_acyclic_implies_runtime_acyclic
+#print axioms LockdepSoundness.exists_class_cycle_without_runtime_deadlock
+#print axioms LockdepSoundness.pure_trylock_waitfor_acyclic
+
+#print axioms SupervisoryControl.supOptionC_admissible
+#print axioms SupervisoryControl.supOptionE_admissible
+#print axioms SupervisoryControl.supOptionC_safe
+#print axioms SupervisoryControl.supOptionE_safe
+#print axioms SupervisoryControl.supOptionC_nonblocking
+#print axioms SupervisoryControl.supOptionE_nonblocking
+#print axioms SupervisoryControl.any_admissible_safe_supervisor_blocks_rt_in_p37
+#print axioms SupervisoryControl.supOptionE_maximally_permissive
+
+#print axioms RvMonitorEquiv.rvgenTable_cell_equiv
+#print axioms RvMonitorEquiv.rvgen_run_equiv
+#print axioms RvMonitorEquiv.p322_sched_switch_triggers_at_idx_1
+#print axioms RvMonitorEquiv.p36_marked_clean_trace_accepted
 
 #eval IO.println "AXIOM_AUDIT_OK"

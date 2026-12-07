@@ -33,19 +33,33 @@
  *)
 EXTENDS Naturals, FiniteSets
 
+\* The @type comments are for Apalache (P4.2); TLC ignores them.
 CONSTANTS
+    \* @type: Str;
     OuterLock,           \* Raw lock held by BPF caller T1: "pi_T2" | "rq1" | "hrtimer_lock" | "arena_lock"
+    \* @type: Bool;
     OuterHoldsRq,        \* TRUE if T1 also holds its own CPU's rq lock outside OuterLock (P3.2.1)
+    \* @type: Str;
     GuardMode,           \* "v74rc5_hardirq_nmi" | "option_c_pi_rq" | "no_rtmutex_under_raw"
+    \* @type: Bool;
     EnableHrtimerWake,   \* TRUE if try_to_wake_up() may call hrtimer_start() (core.c:601)
+    \* @type: Bool;
     EnableT3,            \* TRUE to enable CPU3 scheduler path (pi_T2 -> T2's rq lock -> hrtimer_lock)
+    \* @type: Bool;
     EnableSlowTrylock,   \* TRUE to model rt_mutex_slowtrylock() when rtOwner=NONE /\ hasWaitersBit
+    \* @type: Str;
     T1Class,             \* "NORMAL" | "FIFO" | "RR" | "DL"
+    \* @type: Str;
     T2Class,             \* "NORMAL" | "FIFO" | "RR" | "DL"
+    \* @type: Int;
     T1BasePrio,          \* Linux numeric priority (lower = higher prio; 120=NORMAL, 1..99=RT, 0=DL)
+    \* @type: Int;
     T2BasePrio,          \* Linux numeric priority for T2
+    \* @type: Int;
     T1Deadline,          \* DL deadline for T1 (smaller = earlier)
+    \* @type: Int;
     T2Deadline,          \* DL deadline for T2
+    \* @type: Bool;
     RequireContendedT1   \* FALSE for general Cfg1-Cfg5; TRUE in Cfg6-Cfg7 to isolate rt_mutex_steal()
 
 Threads  == {"T0", "T1", "T2", "T3"}
@@ -92,19 +106,33 @@ IsRtOrDl(c) == c \in {"FIFO", "RR", "DL"}
 Min(a, b) == IF a <= b THEN a ELSE b
 
 VARIABLES
+    \* @type: Str -> Str;
     rawOwner,        \* [RawLocks -> Threads \cup {NONE}]
+    \* @type: Str -> Str;
     waitRaw,         \* [Threads -> RawLocks \cup {NONE}]
+    \* @type: Str;
     rtOwner,         \* Threads \cup {NONE}
+    \* @type: Bool;
     hasWaitersBit,   \* BOOLEAN (RT_MUTEX_HAS_WAITERS bit in lock->owner)
+    \* @type: Set(Str);
     rtWaiters,       \* SUBSET Threads (tasks queued in lock->waiters rbtree)
+    \* @type: Str;
     wokenWaiter,     \* Threads \cup {NONE} (waiter marked for wakeup, still in rtWaiters)
+    \* @type: Str -> Str;
     wakeTarget,      \* [Threads -> Threads \cup {NONE}] (pending rt_mutex_wake_up_q target)
+    \* @type: Str -> Int;
     effPrio,         \* [Threads -> Nat] (effective priority under PI boosting)
+    \* @type: Str -> Str;
     taskState,       \* [Threads -> {"RUNNING", "RTLOCK_WAIT"}]
+    \* @type: Str -> Bool;
     irqDisabled,     \* [Threads -> BOOLEAN]
+    \* @type: Str -> Bool;
     preemptDisabled, \* [Threads -> BOOLEAN]
+    \* @type: Str;
     t2BoostOwner,    \* Threads \cup {NONE} (owner captured by T2 in task_blocks_on_rt_mutex)
+    \* @type: Str -> Str;
     piTop,           \* [Threads -> Threads \cup {NONE}] (p->pi_top_task, set by rt_mutex_setprio())
+    \* @type: Str -> Str;
     pc               \* [Threads -> program counter string]
 
 vars == <<rawOwner, waitRaw, rtOwner, hasWaitersBit, rtWaiters, wokenWaiter,

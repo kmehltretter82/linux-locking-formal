@@ -10,9 +10,10 @@ section 1 has the file:line mapping.
 |---|---|
 | `RtSpinTrylockDeadlock.tla` | the model |
 | `Cfg<N>_<what>.cfg` | TLC configurations, the first line says what to expect |
-| `check.sh`, `check-all.sh` | run one or all configurations, logs land in `logs/` |
-| `RESULTS.txt` | the summary of the last run of every configuration |
-| `traces/` | the counterexample of every configuration that expects one |
+| `check.sh`, `check-all.sh` | run one or all configurations with TLC, logs land in `logs/` |
+| `apalache.sh`, `apalache_inductive.sh` | run Apalache 0.63 bounded checking and unbounded inductive invariant proofs (`apalache/RtSpinTrylockIndInv.tla`) |
+| `RESULTS.txt`, `apalache/RESULTS.txt`, `apalache/INDUCTIVE_RESULTS.txt` | TLC and Apalache 0.63 summaries across all 11 configurations |
+| `traces/`, `apalache/traces/` | TLC and Apalache counterexamples for every configuration that expects one |
 
 ## Switches
 
@@ -57,3 +58,14 @@ TLC 2.19 on an 8-core laptop, two workers for a pass and one for a violation.
 | [`Cfg9_OptionC_RqHrtimerRefused`](Cfg9_OptionC_RqHrtimerRefused.cfg) | `OuterLock = "hrtimer_lock"`, `OuterHoldsRq = TRUE`, `GuardMode = "option_c_pi_rq"`, `EnableHrtimerWake = TRUE`, `EnableT3 = TRUE`, `EnableSlowTrylock = TRUE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120`; `SpecFair` with `T1Progress`, `T2Unblocks` | pass | 1,512 |
 | [`Cfg10_V74rc5_RqLockPiBoost`](Cfg10_V74rc5_RqLockPiBoost.cfg) | `OuterLock = "rq1"`, `OuterHoldsRq = FALSE`, `GuardMode = "v74rc5_hardirq_nmi"`, `EnableHrtimerWake = FALSE`, `EnableT3 = FALSE`, `EnableSlowTrylock = FALSE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120` | violation of `NoRawLockDeadlock` ([trace](traces/Cfg10_V74rc5_RqLockPiBoost.txt)) | 89 |
 | [`Cfg11_Probe_ArenaLockAllocates`](Cfg11_Probe_ArenaLockAllocates.cfg) | `OuterLock = "arena_lock"`, `OuterHoldsRq = FALSE`, `GuardMode = "option_c_pi_rq"`, `EnableHrtimerWake = TRUE`, `EnableT3 = TRUE`, `EnableSlowTrylock = TRUE`, `T1Class = "NORMAL"`, `T1BasePrio = 120`, `T2BasePrio = 120` | violation of `ProbeT1NeverAllocates` ([trace](traces/Cfg11_Probe_ArenaLockAllocates.txt)) | 25 |
+
+## Apalache 0.63 Symbolic Results (P4.2)
+
+Recorded in [`apalache/RESULTS.txt`](apalache/RESULTS.txt) and
+[`apalache/INDUCTIVE_RESULTS.txt`](apalache/INDUCTIVE_RESULTS.txt), cross-checking
+every configuration of `RtSpinTrylockDeadlock.tla` with Apalache 0.63.0 (Z3 backend,
+`--no-deadlock`, `search.invariant.mode=after`):
+
+- **Exhaustive bounded symbolic checks (`apalache.sh`)** reproduce the exact TLC counterexamples on `Cfg1` (`@6`, 69 s), `Cfg3` (`@9`, 1,926 s), `Cfg8` (`@10`, 1,539 s), `Cfg10` (`@9`, 734 s), and `Cfg11` (`@3`, 20 s).
+- **Constructive symbolic simulation (`apalache-mc simulate`)** produces valid `Init ->* ~NoSelfDeadlock` counterexamples on the two deeper self-deadlock configurations where full BFS/BMC hit 20-step / 28-step SMT scaling limits: `Cfg2` (`@25`, 29 s) and `Cfg7` (`@46`, 181 s). All 7 Apalache counterexample traces are archived in [`apalache/traces/`](apalache/traces/).
+- **Unbounded inductive invariant proofs (`apalache_inductive.sh`, [`apalache/RtSpinTrylockIndInv.tla`](apalache/RtSpinTrylockIndInv.tla))** prove `Init => IndInv`, `IndInv /\ Next => IndInv'`, and `IndInv => Safety` for **all unbounded execution lengths** ($k \in \mathbb{N}$) on all four passing configurations (`Cfg4` 17 s, `Cfg5` 20 s, `Cfg6` 16 s, `Cfg9` 17 s) using a strict raw-lock rank order (`LockRank`), and reject all 6 unsafe deadlock configurations (`Cfg1`, `Cfg2`, `Cfg3`, `Cfg7`, `Cfg8`, `Cfg10`) on consecution as negative controls (18/18 obligations `ok`). Fairness/liveness (`T1Progress`, `T2Unblocks`) stays with TLC.

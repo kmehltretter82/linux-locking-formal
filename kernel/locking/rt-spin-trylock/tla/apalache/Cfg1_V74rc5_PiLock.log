@@ -1,0 +1,558 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /home/kmehltretter/p42/tla/apalache/run-Cfg1_V74rc5_PiLock/RtSpinTrylockDeadlock.tla/2026-12-06T23-44-59_7605956662640793545
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@23:44:59.787
+  > Cfg1_V74rc5_PiLock.cfg: Loading TLC configuration             I@23:44:59.795
+  > Using init predicate(s) Init from the TLC config              I@23:44:59.959
+  > Using next predicate(s) Next from the TLC config              I@23:44:59.959
+  > Using inv predicate(s) NoRawLockDeadlock from the TLC config  I@23:44:59.960
+Tuning: search.invariant.mode=after                               I@23:44:59.965
+PASS #0: SanyParser                                               I@23:45:00.309
+PASS #1: TypeCheckerSnowcat                                       I@23:45:02.600
+ > Running Snowcat .::.                                           I@23:45:02.601
+ > Your types are purrfect!                                       I@23:45:04.788
+ > All expressions are typed                                      I@23:45:04.788
+PASS #2: ConfigurationPass                                        I@23:45:04.790
+  > Cfg1_V74rc5_PiLock.cfg: found INVARIANTS: NoRawLockDeadlock   I@23:45:05.253
+  > Set the initialization predicate to Init                      I@23:45:05.268
+  > Set the transition predicate to Next                          I@23:45:05.269
+  > Set the constant initialization predicate to CInit            I@23:45:05.270
+  > Set an invariant to NoRawLockDeadlock                         I@23:45:05.272
+PASS #3: DesugarerPass                                            I@23:45:05.318
+  > Desugaring...                                                 I@23:45:05.318
+PASS #4: InlinePass                                               I@23:45:05.471
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, NoRawLockDeadlock I@23:45:05.473
+PASS #5: TemporalPass                                             I@23:45:06.152
+  > Rewriting temporal operators...                               I@23:45:06.153
+  > No temporal property specified, nothing to encode             I@23:45:06.153
+PASS #6: InlinePass                                               I@23:45:06.154
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, NoRawLockDeadlock I@23:45:06.154
+PASS #7: PrimingPass                                              I@23:45:06.274
+  > Introducing CInitPrimed for CInit'                            I@23:45:06.282
+  > Introducing InitPrimed for Init'                              I@23:45:06.287
+PASS #8: VCGen                                                    I@23:45:06.294
+  > Producing verification conditions from the invariant NoRawLockDeadlock I@23:45:06.295
+  > VCGen produced 4 verification condition(s)                    I@23:45:06.322
+PASS #9: PreprocessingPass                                        I@23:45:06.333
+  > Before preprocessing: unique renaming                         I@23:45:06.333
+ > Applying standard transformations:                             I@23:45:06.361
+  > PrimePropagation                                              I@23:45:06.362
+  > Desugarer                                                     I@23:45:06.387
+  > UniqueRenamer                                                 I@23:45:06.435
+  > Normalizer                                                    I@23:45:06.517
+  > SetMembershipSimplifier                                       I@23:45:06.583
+  > Keramelizer                                                   I@23:45:06.607
+  > After preprocessing: UniqueRenamer                            I@23:45:06.740
+PASS #10: TransitionFinderPass                                    I@23:45:06.829
+  > Found 1 initializing transitions                              I@23:45:06.960
+  > Found 94 transitions                                          I@23:45:07.266
+  > Found constant initializer CInit                              I@23:45:07.268
+  > Applying unique renaming                                      I@23:45:07.276
+PASS #11: OptimizationPass                                        I@23:45:07.403
+ > Applying optimizations:                                        I@23:45:07.420
+  > ConstSimplifier                                               I@23:45:07.422
+  > ExprOptimizer                                                 I@23:45:07.607
+  > SetMembershipSimplifier                                       I@23:45:07.658
+  > ConstSimplifier                                               I@23:45:07.675
+PASS #12: AnalysisPass                                            I@23:45:07.771
+ > Marking skolemizable existentials and sets to be expanded...   I@23:45:07.776
+  > Skolemization                                                 I@23:45:07.777
+  > Expansion                                                     I@23:45:07.786
+  > Remove unused let-in defs                                     I@23:45:07.813
+ > Running analyzers...                                           I@23:45:07.831
+  > Introduced expression grades                                  I@23:45:07.846
+PASS #13: BoundedChecker                                          I@23:45:07.846
+Step 0: picking a transition out of 1 transition(s)               I@23:45:08.992
+State 0: Checking 4 state invariants                              I@23:45:09.004
+State 0: state invariant 0 holds.                                 I@23:45:09.181
+State 0: state invariant 1 holds.                                 I@23:45:09.339
+State 0: state invariant 2 holds.                                 I@23:45:09.510
+State 0: state invariant 3 holds.                                 I@23:45:09.756
+Step 1: Transition #1 is disabled                                 I@23:45:09.872
+Step 1: Transition #2 is disabled                                 I@23:45:10.025
+Step 1: Transition #3 is disabled                                 I@23:45:10.111
+Step 1: Transition #4 is disabled                                 I@23:45:10.153
+Step 1: Transition #5 is disabled                                 I@23:45:10.231
+Step 1: Transition #6 is disabled                                 I@23:45:10.327
+Step 1: Transition #7 is disabled                                 I@23:45:10.419
+Step 1: Transition #8 is disabled                                 I@23:45:10.441
+Step 1: Transition #10 is disabled                                I@23:45:10.459
+Step 1: Transition #11 is disabled                                I@23:45:10.503
+Step 1: Transition #12 is disabled                                I@23:45:10.576
+Step 1: Transition #13 is disabled                                I@23:45:10.635
+Step 1: Transition #14 is disabled                                I@23:45:10.698
+Step 1: Transition #15 is disabled                                I@23:45:10.720
+Step 1: Transition #16 is disabled                                I@23:45:10.781
+Step 1: Transition #17 is disabled                                I@23:45:10.833
+Step 1: Transition #18 is disabled                                I@23:45:10.853
+Step 1: Transition #19 is disabled                                I@23:45:10.894
+Step 1: Transition #20 is disabled                                I@23:45:10.923
+Step 1: Transition #21 is disabled                                I@23:45:10.963
+Step 1: Transition #22 is disabled                                I@23:45:11.019
+Step 1: Transition #23 is disabled                                I@23:45:11.077
+Step 1: Transition #24 is disabled                                I@23:45:11.172
+Step 1: Transition #25 is disabled                                I@23:45:11.215
+Step 1: Transition #27 is disabled                                I@23:45:11.266
+Step 1: Transition #28 is disabled                                I@23:45:11.318
+Step 1: Transition #29 is disabled                                I@23:45:11.381
+Step 1: Transition #30 is disabled                                I@23:45:11.437
+Step 1: Transition #31 is disabled                                I@23:45:11.486
+Step 1: Transition #32 is disabled                                I@23:45:11.520
+Step 1: Transition #33 is disabled                                I@23:45:11.554
+Step 1: Transition #34 is disabled                                I@23:45:11.602
+Step 1: Transition #35 is disabled                                I@23:45:11.613
+Step 1: Transition #36 is disabled                                I@23:45:11.649
+Step 1: Transition #37 is disabled                                I@23:45:11.673
+Step 1: Transition #38 is disabled                                I@23:45:11.693
+Step 1: Transition #39 is disabled                                I@23:45:11.724
+Step 1: Transition #40 is disabled                                I@23:45:11.763
+Step 1: Transition #41 is disabled                                I@23:45:11.787
+Step 1: Transition #42 is disabled                                I@23:45:11.820
+Step 1: Transition #43 is disabled                                I@23:45:11.837
+Step 1: Transition #44 is disabled                                I@23:45:11.874
+Step 1: Transition #45 is disabled                                I@23:45:11.912
+Step 1: Transition #46 is disabled                                I@23:45:11.960
+Step 1: Transition #47 is disabled                                I@23:45:11.987
+Step 1: Transition #48 is disabled                                I@23:45:12.028
+Step 1: Transition #49 is disabled                                I@23:45:12.058
+Step 1: Transition #52 is disabled                                I@23:45:12.090
+Step 1: Transition #53 is disabled                                I@23:45:12.107
+Step 1: Transition #55 is disabled                                I@23:45:12.182
+Step 1: Transition #56 is disabled                                I@23:45:12.195
+Step 1: Transition #58 is disabled                                I@23:45:12.220
+Step 1: Transition #59 is disabled                                I@23:45:12.234
+Step 1: Transition #60 is disabled                                I@23:45:12.268
+Step 1: Transition #61 is disabled                                I@23:45:12.287
+Step 1: Transition #62 is disabled                                I@23:45:12.324
+Step 1: Transition #63 is disabled                                I@23:45:12.341
+Step 1: Transition #64 is disabled                                I@23:45:12.373
+Step 1: Transition #65 is disabled                                I@23:45:12.387
+Step 1: Transition #66 is disabled                                I@23:45:12.421
+Step 1: Transition #67 is disabled                                I@23:45:12.441
+Step 1: Transition #68 is disabled                                I@23:45:12.479
+Step 1: Transition #69 is disabled                                I@23:45:12.502
+Step 1: Transition #70 is disabled                                I@23:45:12.546
+Step 1: Transition #71 is disabled                                I@23:45:12.573
+Step 1: Transition #74 is disabled                                I@23:45:12.614
+Step 1: Transition #75 is disabled                                I@23:45:12.639
+Step 1: Transition #76 is disabled                                I@23:45:12.680
+Step 1: Transition #77 is disabled                                I@23:45:12.704
+Step 1: Transition #78 is disabled                                I@23:45:12.740
+Step 1: Transition #79 is disabled                                I@23:45:12.760
+Step 1: Transition #80 is disabled                                I@23:45:12.796
+Step 1: Transition #81 is disabled                                I@23:45:12.811
+Step 1: Transition #82 is disabled                                I@23:45:12.870
+Step 1: Transition #83 is disabled                                I@23:45:12.889
+Step 1: Transition #84 is disabled                                I@23:45:12.911
+Step 1: Transition #85 is disabled                                I@23:45:12.922
+Step 1: Transition #86 is disabled                                I@23:45:12.948
+Step 1: Transition #87 is disabled                                I@23:45:12.971
+Step 1: Transition #90 is disabled                                I@23:45:12.991
+Step 1: Transition #91 is disabled                                I@23:45:13.000
+Step 1: Transition #92 is disabled                                I@23:45:13.021
+Step 1: Transition #93 is disabled                                I@23:45:13.032
+Step 1: picking a transition out of 3 transition(s)               I@23:45:13.032
+State 1: Checking 4 state invariants                              I@23:45:13.072
+State 1: state invariant 0 holds.                                 I@23:45:13.083
+State 1: state invariant 1 holds.                                 I@23:45:13.102
+State 1: state invariant 2 holds.                                 I@23:45:13.129
+State 1: state invariant 3 holds.                                 I@23:45:13.167
+Step 2: Transition #2 is disabled                                 I@23:45:13.210
+Step 2: Transition #3 is disabled                                 I@23:45:13.235
+Step 2: Transition #4 is disabled                                 I@23:45:13.244
+Step 2: Transition #5 is disabled                                 I@23:45:13.278
+Step 2: Transition #6 is disabled                                 I@23:45:13.303
+Step 2: Transition #7 is disabled                                 I@23:45:13.332
+Step 2: Transition #8 is disabled                                 I@23:45:13.345
+Step 2: Transition #10 is disabled                                I@23:45:13.357
+Step 2: Transition #11 is disabled                                I@23:45:13.389
+Step 2: Transition #12 is disabled                                I@23:45:13.420
+Step 2: Transition #13 is disabled                                I@23:45:13.448
+Step 2: Transition #14 is disabled                                I@23:45:13.473
+Step 2: Transition #15 is disabled                                I@23:45:13.482
+Step 2: Transition #16 is disabled                                I@23:45:13.535
+Step 2: Transition #17 is disabled                                I@23:45:13.563
+Step 2: Transition #18 is disabled                                I@23:45:13.571
+Step 2: Transition #19 is disabled                                I@23:45:13.596
+Step 2: Transition #20 is disabled                                I@23:45:13.605
+Step 2: Transition #21 is disabled                                I@23:45:13.628
+Step 2: Transition #22 is disabled                                I@23:45:13.657
+Step 2: Transition #23 is disabled                                I@23:45:13.688
+Step 2: Transition #24 is disabled                                I@23:45:13.715
+Step 2: Transition #25 is disabled                                I@23:45:13.743
+Step 2: Transition #27 is disabled                                I@23:45:13.780
+Step 2: Transition #28 is disabled                                I@23:45:13.805
+Step 2: Transition #29 is disabled                                I@23:45:13.841
+Step 2: Transition #30 is disabled                                I@23:45:13.874
+Step 2: Transition #31 is disabled                                I@23:45:13.905
+Step 2: Transition #32 is disabled                                I@23:45:13.928
+Step 2: Transition #33 is disabled                                I@23:45:13.958
+Step 2: Transition #34 is disabled                                I@23:45:13.991
+Step 2: Transition #36 is disabled                                I@23:45:14.032
+Step 2: Transition #37 is disabled                                I@23:45:14.060
+Step 2: Transition #38 is disabled                                I@23:45:14.088
+Step 2: Transition #39 is disabled                                I@23:45:14.117
+Step 2: Transition #40 is disabled                                I@23:45:14.154
+Step 2: Transition #41 is disabled                                I@23:45:14.173
+Step 2: Transition #42 is disabled                                I@23:45:14.197
+Step 2: Transition #43 is disabled                                I@23:45:14.210
+Step 2: Transition #44 is disabled                                I@23:45:14.235
+Step 2: Transition #45 is disabled                                I@23:45:14.250
+Step 2: Transition #46 is disabled                                I@23:45:14.278
+Step 2: Transition #47 is disabled                                I@23:45:14.294
+Step 2: Transition #48 is disabled                                I@23:45:14.325
+Step 2: Transition #49 is disabled                                I@23:45:14.345
+Step 2: Transition #52 is disabled                                I@23:45:14.369
+Step 2: Transition #53 is disabled                                I@23:45:14.382
+Step 2: Transition #55 is disabled                                I@23:45:14.429
+Step 2: Transition #58 is disabled                                I@23:45:14.464
+Step 2: Transition #59 is disabled                                I@23:45:14.477
+Step 2: Transition #60 is disabled                                I@23:45:14.501
+Step 2: Transition #61 is disabled                                I@23:45:14.514
+Step 2: Transition #62 is disabled                                I@23:45:14.539
+Step 2: Transition #63 is disabled                                I@23:45:14.551
+Step 2: Transition #64 is disabled                                I@23:45:14.575
+Step 2: Transition #65 is disabled                                I@23:45:14.588
+Step 2: Transition #66 is disabled                                I@23:45:14.616
+Step 2: Transition #67 is disabled                                I@23:45:14.634
+Step 2: Transition #68 is disabled                                I@23:45:14.677
+Step 2: Transition #69 is disabled                                I@23:45:14.695
+Step 2: Transition #70 is disabled                                I@23:45:14.730
+Step 2: Transition #71 is disabled                                I@23:45:14.752
+Step 2: Transition #75 is disabled                                I@23:45:14.824
+Step 2: Transition #76 is disabled                                I@23:45:14.851
+Step 2: Transition #77 is disabled                                I@23:45:14.870
+Step 2: Transition #78 is disabled                                I@23:45:14.897
+Step 2: Transition #79 is disabled                                I@23:45:14.912
+Step 2: Transition #80 is disabled                                I@23:45:14.945
+Step 2: Transition #81 is disabled                                I@23:45:14.962
+Step 2: Transition #82 is disabled                                I@23:45:15.006
+Step 2: Transition #83 is disabled                                I@23:45:15.044
+Step 2: Transition #84 is disabled                                I@23:45:15.088
+Step 2: Transition #85 is disabled                                I@23:45:15.105
+Step 2: Transition #86 is disabled                                I@23:45:15.144
+Step 2: Transition #87 is disabled                                I@23:45:15.171
+Step 2: Transition #90 is disabled                                I@23:45:15.198
+Step 2: Transition #91 is disabled                                I@23:45:15.214
+Step 2: Transition #92 is disabled                                I@23:45:15.246
+Step 2: Transition #93 is disabled                                I@23:45:15.260
+Step 2: picking a transition out of 7 transition(s)               I@23:45:15.261
+State 2: Checking 4 state invariants                              I@23:45:15.310
+State 2: state invariant 0 holds.                                 I@23:45:15.323
+State 2: state invariant 1 holds.                                 I@23:45:15.343
+State 2: state invariant 2 holds.                                 I@23:45:15.372
+State 2: state invariant 3 holds.                                 I@23:45:15.418
+Step 3: Transition #2 is disabled                                 I@23:45:15.476
+Step 3: Transition #3 is disabled                                 I@23:45:15.515
+Step 3: Transition #4 is disabled                                 I@23:45:15.523
+Step 3: Transition #5 is disabled                                 I@23:45:15.552
+Step 3: Transition #6 is disabled                                 I@23:45:15.581
+Step 3: Transition #7 is disabled                                 I@23:45:15.623
+Step 3: Transition #10 is disabled                                I@23:45:15.648
+Step 3: Transition #11 is disabled                                I@23:45:15.675
+Step 3: Transition #12 is disabled                                I@23:45:15.712
+Step 3: Transition #13 is disabled                                I@23:45:15.755
+Step 3: Transition #14 is disabled                                I@23:45:15.792
+Step 3: Transition #15 is disabled                                I@23:45:15.806
+Step 3: Transition #16 is disabled                                I@23:45:15.837
+Step 3: Transition #17 is disabled                                I@23:45:15.868
+Step 3: Transition #18 is disabled                                I@23:45:15.876
+Step 3: Transition #19 is disabled                                I@23:45:15.904
+Step 3: Transition #20 is disabled                                I@23:45:15.919
+Step 3: Transition #21 is disabled                                I@23:45:15.950
+Step 3: Transition #22 is disabled                                I@23:45:15.984
+Step 3: Transition #23 is disabled                                I@23:45:16.021
+Step 3: Transition #24 is disabled                                I@23:45:16.055
+Step 3: Transition #25 is disabled                                I@23:45:16.106
+Step 3: Transition #27 is disabled                                I@23:45:16.156
+Step 3: Transition #28 is disabled                                I@23:45:16.193
+Step 3: Transition #29 is disabled                                I@23:45:16.231
+Step 3: Transition #30 is disabled                                I@23:45:16.267
+Step 3: Transition #31 is disabled                                I@23:45:16.312
+Step 3: Transition #32 is disabled                                I@23:45:16.354
+Step 3: Transition #33 is disabled                                I@23:45:16.396
+Step 3: Transition #34 is disabled                                I@23:45:16.428
+Step 3: Transition #36 is disabled                                I@23:45:16.477
+Step 3: Transition #37 is disabled                                I@23:45:16.505
+Step 3: Transition #38 is disabled                                I@23:45:16.531
+Step 3: Transition #39 is disabled                                I@23:45:16.569
+Step 3: Transition #40 is disabled                                I@23:45:16.603
+Step 3: Transition #41 is disabled                                I@23:45:16.625
+Step 3: Transition #42 is disabled                                I@23:45:16.652
+Step 3: Transition #43 is disabled                                I@23:45:16.667
+Step 3: Transition #44 is disabled                                I@23:45:16.696
+Step 3: Transition #45 is disabled                                I@23:45:16.711
+Step 3: Transition #46 is disabled                                I@23:45:16.737
+Step 3: Transition #47 is disabled                                I@23:45:16.754
+Step 3: Transition #48 is disabled                                I@23:45:16.787
+Step 3: Transition #49 is disabled                                I@23:45:16.810
+Step 3: Transition #52 is disabled                                I@23:45:16.837
+Step 3: Transition #53 is disabled                                I@23:45:16.856
+Step 3: Transition #55 is disabled                                I@23:45:16.939
+Step 3: Transition #58 is disabled                                I@23:45:16.980
+Step 3: Transition #59 is disabled                                I@23:45:16.992
+Step 3: Transition #60 is disabled                                I@23:45:17.017
+Step 3: Transition #61 is disabled                                I@23:45:17.036
+Step 3: Transition #62 is disabled                                I@23:45:17.062
+Step 3: Transition #63 is disabled                                I@23:45:17.076
+Step 3: Transition #64 is disabled                                I@23:45:17.108
+Step 3: Transition #65 is disabled                                I@23:45:17.120
+Step 3: Transition #66 is disabled                                I@23:45:17.145
+Step 3: Transition #67 is disabled                                I@23:45:17.165
+Step 3: Transition #68 is disabled                                I@23:45:17.193
+Step 3: Transition #69 is disabled                                I@23:45:17.218
+Step 3: Transition #70 is disabled                                I@23:45:17.259
+Step 3: Transition #71 is disabled                                I@23:45:17.290
+Step 3: Transition #75 is disabled                                I@23:45:17.359
+Step 3: Transition #77 is disabled                                I@23:45:17.417
+Step 3: Transition #78 is disabled                                I@23:45:17.450
+Step 3: Transition #79 is disabled                                I@23:45:17.466
+Step 3: Transition #80 is disabled                                I@23:45:17.500
+Step 3: Transition #81 is disabled                                I@23:45:17.528
+Step 3: Transition #82 is disabled                                I@23:45:17.588
+Step 3: Transition #83 is disabled                                I@23:45:17.625
+Step 3: Transition #84 is disabled                                I@23:45:17.655
+Step 3: Transition #85 is disabled                                I@23:45:17.672
+Step 3: Transition #86 is disabled                                I@23:45:17.701
+Step 3: Transition #87 is disabled                                I@23:45:17.718
+Step 3: Transition #90 is disabled                                I@23:45:17.748
+Step 3: Transition #91 is disabled                                I@23:45:17.767
+Step 3: Transition #92 is disabled                                I@23:45:17.798
+Step 3: Transition #93 is disabled                                I@23:45:17.815
+Step 3: picking a transition out of 9 transition(s)               I@23:45:17.816
+State 3: Checking 4 state invariants                              I@23:45:17.865
+State 3: state invariant 0 holds.                                 I@23:45:17.878
+State 3: state invariant 1 holds.                                 I@23:45:17.896
+State 3: state invariant 2 holds.                                 I@23:45:17.922
+State 3: state invariant 3 holds.                                 I@23:45:17.958
+Step 4: Transition #2 is disabled                                 I@23:45:18.031
+Step 4: Transition #3 is disabled                                 I@23:45:18.083
+Step 4: Transition #4 is disabled                                 I@23:45:18.091
+Step 4: Transition #5 is disabled                                 I@23:45:18.138
+Step 4: Transition #6 is disabled                                 I@23:45:18.181
+Step 4: Transition #7 is disabled                                 I@23:45:18.247
+Step 4: Transition #8 is disabled                                 I@23:45:18.268
+Step 4: Transition #11 is disabled                                I@23:45:18.333
+Step 4: Transition #12 is disabled                                I@23:45:18.400
+Step 4: Transition #13 is disabled                                I@23:45:18.474
+Step 4: Transition #14 is disabled                                I@23:45:18.514
+Step 4: Transition #16 is disabled                                I@23:45:18.583
+Step 4: Transition #17 is disabled                                I@23:45:18.626
+Step 4: Transition #18 is disabled                                I@23:45:18.635
+Step 4: Transition #19 is disabled                                I@23:45:18.691
+Step 4: Transition #20 is disabled                                I@23:45:18.733
+Step 4: Transition #21 is disabled                                I@23:45:18.783
+Step 4: Transition #22 is disabled                                I@23:45:18.846
+Step 4: Transition #23 is disabled                                I@23:45:18.904
+Step 4: Transition #24 is disabled                                I@23:45:18.953
+Step 4: Transition #25 is disabled                                I@23:45:19.014
+Step 4: Transition #29 is disabled                                I@23:45:19.161
+Step 4: Transition #30 is disabled                                I@23:45:19.220
+Step 4: Transition #31 is disabled                                I@23:45:19.290
+Step 4: Transition #32 is disabled                                I@23:45:19.344
+Step 4: Transition #33 is disabled                                I@23:45:19.397
+Step 4: Transition #34 is disabled                                I@23:45:19.448
+Step 4: Transition #36 is disabled                                I@23:45:19.517
+Step 4: Transition #37 is disabled                                I@23:45:19.555
+Step 4: Transition #38 is disabled                                I@23:45:19.603
+Step 4: Transition #39 is disabled                                I@23:45:19.647
+Step 4: Transition #40 is disabled                                I@23:45:19.684
+Step 4: Transition #42 is disabled                                I@23:45:19.732
+Step 4: Transition #43 is disabled                                I@23:45:19.745
+Step 4: Transition #44 is disabled                                I@23:45:19.773
+Step 4: Transition #45 is disabled                                I@23:45:19.793
+Step 4: Transition #46 is disabled                                I@23:45:19.829
+Step 4: Transition #47 is disabled                                I@23:45:19.856
+Step 4: Transition #48 is disabled                                I@23:45:19.920
+Step 4: Transition #49 is disabled                                I@23:45:19.971
+Step 4: Transition #52 is disabled                                I@23:45:20.033
+Step 4: Transition #53 is disabled                                I@23:45:20.080
+Step 4: Transition #58 is disabled                                I@23:45:20.184
+Step 4: Transition #59 is disabled                                I@23:45:20.197
+Step 4: Transition #60 is disabled                                I@23:45:20.224
+Step 4: Transition #61 is disabled                                I@23:45:20.238
+Step 4: Transition #62 is disabled                                I@23:45:20.264
+Step 4: Transition #63 is disabled                                I@23:45:20.279
+Step 4: Transition #64 is disabled                                I@23:45:20.307
+Step 4: Transition #65 is disabled                                I@23:45:20.322
+Step 4: Transition #66 is disabled                                I@23:45:20.347
+Step 4: Transition #67 is disabled                                I@23:45:20.363
+Step 4: Transition #68 is disabled                                I@23:45:20.390
+Step 4: Transition #69 is disabled                                I@23:45:20.406
+Step 4: Transition #70 is disabled                                I@23:45:20.485
+Step 4: Transition #71 is disabled                                I@23:45:20.540
+Step 4: Transition #75 is disabled                                I@23:45:20.640
+Step 4: Transition #76 is disabled                                I@23:45:20.695
+Step 4: Transition #78 is disabled                                I@23:45:20.750
+Step 4: Transition #79 is disabled                                I@23:45:20.765
+Step 4: Transition #80 is disabled                                I@23:45:20.831
+Step 4: Transition #81 is disabled                                I@23:45:20.894
+Step 4: Transition #82 is disabled                                I@23:45:20.997
+Step 4: Transition #83 is disabled                                I@23:45:21.056
+Step 4: Transition #84 is disabled                                I@23:45:21.099
+Step 4: Transition #85 is disabled                                I@23:45:21.133
+Step 4: Transition #86 is disabled                                I@23:45:21.171
+Step 4: Transition #87 is disabled                                I@23:45:21.197
+Step 4: Transition #90 is disabled                                I@23:45:21.529
+Step 4: Transition #91 is disabled                                I@23:45:21.596
+Step 4: Transition #92 is disabled                                I@23:45:21.660
+Step 4: Transition #93 is disabled                                I@23:45:21.717
+Step 4: picking a transition out of 14 transition(s)              I@23:45:21.718
+State 4: Checking 4 state invariants                              I@23:45:21.786
+State 4: state invariant 0 holds.                                 I@23:45:21.912
+State 4: state invariant 1 holds.                                 I@23:45:22.116
+State 4: state invariant 2 holds.                                 I@23:45:22.285
+State 4: state invariant 3 holds.                                 I@23:45:22.490
+Step 5: Transition #2 is disabled                                 I@23:45:22.692
+Step 5: Transition #3 is disabled                                 I@23:45:22.852
+Step 5: Transition #4 is disabled                                 I@23:45:22.911
+Step 5: Transition #5 is disabled                                 I@23:45:23.101
+Step 5: Transition #6 is disabled                                 I@23:45:23.256
+Step 5: Transition #7 is disabled                                 I@23:45:23.447
+Step 5: Transition #11 is disabled                                I@23:45:23.586
+Step 5: Transition #12 is disabled                                I@23:45:23.752
+Step 5: Transition #13 is disabled                                I@23:45:23.867
+Step 5: Transition #14 is disabled                                I@23:45:24.155
+Step 5: Transition #16 is disabled                                I@23:45:24.335
+Step 5: Transition #17 is disabled                                I@23:45:24.530
+Step 5: Transition #18 is disabled                                I@23:45:24.613
+Step 5: Transition #19 is disabled                                I@23:45:24.735
+Step 5: Transition #20 is disabled                                I@23:45:24.890
+Step 5: Transition #21 is disabled                                I@23:45:25.056
+Step 5: Transition #22 is disabled                                I@23:45:25.279
+Step 5: Transition #23 is disabled                                I@23:45:25.453
+Step 5: Transition #25 is disabled                                I@23:45:25.731
+Step 5: Transition #29 is disabled                                I@23:45:26.031
+Step 5: Transition #30 is disabled                                I@23:45:26.223
+Step 5: Transition #31 is disabled                                I@23:45:26.397
+Step 5: Transition #32 is disabled                                I@23:45:26.574
+Step 5: Transition #33 is disabled                                I@23:45:26.763
+Step 5: Transition #34 is disabled                                I@23:45:26.971
+Step 5: Transition #36 is disabled                                I@23:45:27.171
+Step 5: Transition #37 is disabled                                I@23:45:27.338
+Step 5: Transition #38 is disabled                                I@23:45:27.511
+Step 5: Transition #39 is disabled                                I@23:45:27.665
+Step 5: Transition #40 is disabled                                I@23:45:27.745
+Step 5: Transition #42 is disabled                                I@23:45:27.828
+Step 5: Transition #43 is disabled                                I@23:45:27.878
+Step 5: Transition #44 is disabled                                I@23:45:27.906
+Step 5: Transition #45 is disabled                                I@23:45:27.920
+Step 5: Transition #46 is disabled                                I@23:45:27.947
+Step 5: Transition #47 is disabled                                I@23:45:27.962
+Step 5: Transition #48 is disabled                                I@23:45:28.097
+Step 5: Transition #49 is disabled                                I@23:45:28.325
+Step 5: Transition #52 is disabled                                I@23:45:28.597
+Step 5: Transition #53 is disabled                                I@23:45:28.748
+Step 5: Transition #58 is disabled                                I@23:45:28.999
+Step 5: Transition #59 is disabled                                I@23:45:29.014
+Step 5: Transition #60 is disabled                                I@23:45:29.074
+Step 5: Transition #61 is disabled                                I@23:45:29.123
+Step 5: Transition #62 is disabled                                I@23:45:29.176
+Step 5: Transition #63 is disabled                                I@23:45:29.203
+Step 5: Transition #64 is disabled                                I@23:45:29.269
+Step 5: Transition #65 is disabled                                I@23:45:29.305
+Step 5: Transition #66 is disabled                                I@23:45:29.332
+Step 5: Transition #67 is disabled                                I@23:45:29.350
+Step 5: Transition #68 is disabled                                I@23:45:29.376
+Step 5: Transition #69 is disabled                                I@23:45:29.392
+Step 5: Transition #70 is disabled                                I@23:45:29.579
+Step 5: Transition #71 is disabled                                I@23:45:29.705
+Step 5: Transition #75 is disabled                                I@23:45:29.865
+Step 5: Transition #79 is disabled                                I@23:45:30.048
+Step 5: Transition #80 is disabled                                I@23:45:30.256
+Step 5: Transition #81 is disabled                                I@23:45:30.453
+Step 5: Transition #82 is disabled                                I@23:45:30.758
+Step 5: Transition #83 is disabled                                I@23:45:30.894
+Step 5: Transition #84 is disabled                                I@23:45:31.039
+Step 5: Transition #85 is disabled                                I@23:45:31.152
+Step 5: Transition #86 is disabled                                I@23:45:31.223
+Step 5: Transition #87 is disabled                                I@23:45:31.257
+Step 5: Transition #90 is disabled                                I@23:45:31.448
+Step 5: Transition #91 is disabled                                I@23:45:31.570
+Step 5: Transition #92 is disabled                                I@23:45:31.778
+Step 5: Transition #93 is disabled                                I@23:45:31.894
+Step 5: picking a transition out of 18 transition(s)              I@23:45:31.897
+State 5: Checking 4 state invariants                              I@23:45:31.991
+State 5: state invariant 0 holds.                                 I@23:45:32.478
+State 5: state invariant 1 holds.                                 I@23:45:32.890
+State 5: state invariant 2 holds.                                 I@23:45:33.573
+State 5: state invariant 3 holds.                                 I@23:45:34.176
+Step 6: Transition #2 is disabled                                 I@23:45:34.682
+Step 6: Transition #3 is disabled                                 I@23:45:35.247
+Step 6: Transition #4 is disabled                                 I@23:45:35.547
+Step 6: Transition #5 is disabled                                 I@23:45:36.313
+Step 6: Transition #6 is disabled                                 I@23:45:36.882
+Step 6: Transition #7 is disabled                                 I@23:45:37.357
+Step 6: Transition #11 is disabled                                I@23:45:37.988
+Step 6: Transition #12 is disabled                                I@23:45:38.388
+Step 6: Transition #13 is disabled                                I@23:45:38.928
+Step 6: Transition #14 is disabled                                I@23:45:39.440
+Step 6: Transition #16 is disabled                                I@23:45:39.869
+Step 6: Transition #17 is disabled                                I@23:45:40.180
+Step 6: Transition #18 is disabled                                I@23:45:40.405
+Step 6: Transition #19 is disabled                                I@23:45:40.958
+Step 6: Transition #20 is disabled                                I@23:45:41.544
+Step 6: Transition #21 is disabled                                I@23:45:42.081
+Step 6: Transition #22 is disabled                                I@23:45:42.518
+Step 6: Transition #23 is disabled                                I@23:45:43.012
+Step 6: Transition #25 is disabled                                I@23:45:43.644
+Step 6: Transition #29 is disabled                                I@23:45:44.609
+Step 6: Transition #30 is disabled                                I@23:45:45.396
+Step 6: Transition #31 is disabled                                I@23:45:45.953
+Step 6: Transition #32 is disabled                                I@23:45:46.515
+Step 6: Transition #33 is disabled                                I@23:45:47.194
+Step 6: Transition #34 is disabled                                I@23:45:47.623
+Step 6: Transition #36 is disabled                                I@23:45:48.053
+Step 6: Transition #37 is disabled                                I@23:45:48.633
+Step 6: Transition #38 is disabled                                I@23:45:49.052
+Step 6: Transition #39 is disabled                                I@23:45:49.641
+Step 6: Transition #40 is disabled                                I@23:45:49.893
+Step 6: Transition #42 is disabled                                I@23:45:50.180
+Step 6: Transition #43 is disabled                                I@23:45:50.500
+Step 6: Transition #44 is disabled                                I@23:45:50.527
+Step 6: Transition #45 is disabled                                I@23:45:50.542
+Step 6: Transition #46 is disabled                                I@23:45:50.569
+Step 6: Transition #47 is disabled                                I@23:45:50.585
+Step 6: Transition #48 is disabled                                I@23:45:51.187
+Step 6: Transition #49 is disabled                                I@23:45:51.779
+Step 6: Transition #52 is disabled                                I@23:45:52.505
+Step 6: Transition #53 is disabled                                I@23:45:52.926
+Step 6: Transition #58 is disabled                                I@23:45:53.338
+Step 6: Transition #59 is disabled                                I@23:45:53.355
+Step 6: Transition #60 is disabled                                I@23:45:53.524
+Step 6: Transition #61 is disabled                                I@23:45:53.669
+Step 6: Transition #62 is disabled                                I@23:45:53.715
+Step 6: Transition #64 is disabled                                I@23:45:53.950
+Step 6: Transition #65 is disabled                                I@23:45:54.176
+Step 6: Transition #66 is disabled                                I@23:45:54.202
+Step 6: Transition #67 is disabled                                I@23:45:54.218
+Step 6: Transition #68 is disabled                                I@23:45:54.246
+Step 6: Transition #69 is disabled                                I@23:45:54.262
+Step 6: Transition #70 is disabled                                I@23:45:54.836
+Step 6: Transition #71 is disabled                                I@23:45:55.507
+Step 6: Transition #75 is disabled                                I@23:45:56.033
+Step 6: Transition #76 is disabled                                I@23:45:56.574
+Step 6: Transition #79 is disabled                                I@23:45:56.998
+Step 6: Transition #81 is disabled                                I@23:45:58.242
+Step 6: Transition #82 is disabled                                I@23:45:58.974
+Step 6: Transition #83 is disabled                                I@23:45:59.461
+Step 6: Transition #84 is disabled                                I@23:46:00.045
+Step 6: Transition #85 is disabled                                I@23:46:00.469
+Step 6: Transition #86 is disabled                                I@23:46:00.685
+Step 6: Transition #87 is disabled                                I@23:46:00.858
+Step 6: Transition #90 is disabled                                I@23:46:01.674
+Step 6: Transition #91 is disabled                                I@23:46:02.277
+Step 6: Transition #92 is disabled                                I@23:46:02.954
+Step 6: Transition #93 is disabled                                I@23:46:03.470
+Step 6: picking a transition out of 19 transition(s)              I@23:46:03.476
+State 6: Checking 4 state invariants                              I@23:46:03.573
+State 6: state invariant 0 holds.                                 I@23:46:05.737
+Check the trace in: /home/kmehltretter/p42/tla/apalache/run-Cfg1_V74rc5_PiLock/RtSpinTrylockDeadlock.tla/2026-12-06T23-44-59_7605956662640793545/violation1.tla, /home/kmehltretter/p42/tla/apalache/run-Cfg1_V74rc5_PiLock/RtSpinTrylockDeadlock.tla/2026-12-06T23-44-59_7605956662640793545/MCviolation1.out, /home/kmehltretter/p42/tla/apalache/run-Cfg1_V74rc5_PiLock/RtSpinTrylockDeadlock.tla/2026-12-06T23-44-59_7605956662640793545/violation1.json, /home/kmehltretter/p42/tla/apalache/run-Cfg1_V74rc5_PiLock/RtSpinTrylockDeadlock.tla/2026-12-06T23-44-59_7605956662640793545/violation1.itf.json I@23:46:07.701
+State 6: state invariant 1 violated.                              I@23:46:07.702
+Found 1 error(s)                                                  I@23:46:07.708
+The outcome is: Error                                             I@23:46:07.783
+Checker has found an error                                        I@23:46:07.825
+It took me 0 days  0 hours  1 min  8 sec                          I@23:46:07.825
+Total time: 68.32 sec                                             I@23:46:07.825
+EXITCODE: ERROR (12)

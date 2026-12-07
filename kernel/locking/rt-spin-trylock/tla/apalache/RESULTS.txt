@@ -1,0 +1,20 @@
+# Apalache 0.63.0 symbolic verification of RtSpinTrylockDeadlock.tla (P4.2, 2026-12-07)
+# Tool: Apalache 0.63.0 (Z3 backend, --no-deadlock, search.invariant.mode=after)
+# Methods:
+#   check-bmc : exhaustive symbolic BMC (apalache.sh) up to TLC depth - 1
+#   simulate  : constructive symbolic trace search (apalache-mc simulate) when BMC depth >= 20
+#   inductive : unbounded inductive invariant proof (apalache_inductive.sh, RtSpinTrylockIndInv.tla:
+#               Init => IndInv, IndInv /\ Next => IndInv', IndInv => Safety; all 6 unsafe configs
+#               also rejected by IndInv consecution in INDUCTIVE_RESULTS.txt)
+config                                   method     expected                        bound  result                         time  check
+Cfg1_V74rc5_PiLock                       check-bmc  violation:NoRawLockDeadlock     6      violation:NoRawLockDeadlock@6    69s  ok
+Cfg2_OptionC_HrtimerSelfDeadlock         simulate   violation:NoRawLockDeadlock     60     violation:NoRawLockDeadlock@25   29s  ok
+Cfg3_OptionC_SlowTrylock3CPU             check-bmc  violation:NoRawLockDeadlock     9      violation:NoRawLockDeadlock@9  1926s  ok
+Cfg4_NoRtMutexUnderRaw                   inductive  pass                            unb    pass (Init+Consec+Safety)        17s  ok
+Cfg5_OptionC_ArenaLockSafe               inductive  pass                            unb    pass (Init+Consec+Safety)        20s  ok
+Cfg6_RT_EqualPrioNoLateralSteal          inductive  pass                            unb    pass (Init+Consec+Safety)        16s  ok
+Cfg7_RT_HigherPrioStealDeadlock          simulate   violation:NoRawLockDeadlock     80     violation:NoRawLockDeadlock@46  181s  ok
+Cfg8_V74rc5_RqHrtimerPiBoost             check-bmc  violation:NoRawLockDeadlock     10     violation:NoRawLockDeadlock@10 1539s  ok
+Cfg9_OptionC_RqHrtimerRefused            inductive  pass                            unb    pass (Init+Consec+Safety)        17s  ok
+Cfg10_V74rc5_RqLockPiBoost               check-bmc  violation:NoRawLockDeadlock     9      violation:NoRawLockDeadlock@9   734s  ok
+Cfg11_Probe_ArenaLockAllocates           check-bmc  violation:ProbeT1NeverAllocates 3      violation:ProbeT1NeverAllocates@3 20s ok

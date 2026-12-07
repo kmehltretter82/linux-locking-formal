@@ -28,8 +28,10 @@ point 94fa741f6811 (slab/for-7.5/kmalloc_nolock).
 
 | Method | Directory | What it covers |
 |---|---|---|
-| TLA+ (TLC) | [`tla/`](tla/README.md) | `RtSpinTrylockDeadlock`, 11 configurations |
-| QEMU/KVM | [`qemu/`](qemu/README.md) | PREEMPT_RT kernels of both trees with BPF reproducers on sched_waking and hrtimer_start, and the arena_memcg selftest. On v7.4-rc5 only, a reproducer on sched_switch, the unmodified `perf record --off-cpu` and `perf kwork top`, and the closure of the rt_mutex wait_lock class in /proc/lockdep (phase 3 of [`docs/PLAN.md`](../../../docs/PLAN.md)) |
+| TLA+ (TLC & Apalache) | [`tla/`](tla/README.md) | `RtSpinTrylockDeadlock`, 11 configurations (TLC exhaustive + Apalache 0.63 symbolic & unbounded inductive safety proofs) |
+| QEMU/KVM | [`qemu/`](qemu/README.md) | PREEMPT_RT kernels of both trees with BPF reproducers on sched_waking and hrtimer_start, and the arena_memcg selftest. On v7.4-rc5 only: sched_switch reproducer, unmodified `perf record --off-cpu` and `perf kwork top` (P3.5), initial `/proc/lockdep` closure (P3.2.2), and P3.7 widened closure (`CONFIG_RT_GROUP_SCHED`, `schedutil` + ACPI P-states, `sched_ext` `scx_simple`) |
+| Bare-VM mark cost | [`mark-cost/`](mark-cost/README.md) | P3.6 overhead measurement of the per-CPU unsafe-lock mark on bare GCP VM boots (`!RT` and `PREEMPT_RT`, 360 counted runs) |
+| Attach-target call graph | [`attach-targets/`](attach-targets/README.md) | P3.8 lock-count dataflow on Clang+kCFI `v7.4-rc5` `PREEMPT_RT` `vmlinux` listing traceable functions reachable under unsafe locks |
 | Z3 | [`tools/lockclosure/`](../../../tools/lockclosure/analyze_lockclosure.py) | the raw lock dependency graph with guarded edges, and its cycles under each guard |
 | Lean 4 | [`LockClosure.lean`](../../../proofs/lean/LockClosure.lean) | adding the edges H × A to an acyclic lock graph keeps it acyclic exactly when no held lock is reachable from an acquired one |
 
@@ -44,6 +46,9 @@ point 94fa741f6811 (slab/for-7.5/kmalloc_nolock).
 | A guard that only refuses pi_lock and rq locks (Option (c)) still deadlocks under hrtimer_cpu_base->lock, through a wake-time hrtimer_start() or in a three-CPU cycle | Cfg2, Cfg3; not seen on a running kernel with sleeper timers only (0 of 48 production runs) | model only |
 | Between SCHED_FIFO tasks of equal priority rt_mutex_steal() refuses the lateral steal and there is no cycle; a higher-priority T1 may steal and deadlocks | Cfg6, Cfg7 | — |
 | No rt_mutex operation under any raw lock, or a leaf lock such as arena->spinlock as the outer lock: no cycle, and T1 and T2 make progress. Under arena->spinlock T1 does allocate. | Cfg4, Cfg5, Cfg11; arena_memcg selftest 12 of 12 runs | — |
+| Captured reflexive lockdep closure of `_T->lock` widens from 12 (P3.2.2) to 17 classes under `CONFIG_RT_GROUP_SCHED`, `schedutil` (`acpi-cpufreq`), and `sched_ext` (`scx_simple`); 4 of 6 `rtg` boots also hit an unmodified-kernel `BUG()` at `kernel/sched/rt.c:1694` | [`qemu/results-20261206/p3.7/`](qemu/results-20261206/p3.7/README.md) | open |
+| Runtime cost of the per-CPU mark is below bare-VM measurement noise (`-0.06%` to `+0.46%` vs `0.55%`–`9.65%` boot spread); static attach-point allowlisting is impractical (`34,719`/`42,939` = 81% of traceable functions reachable under unsafe locks with kCFI resolution) | [`mark-cost/`](mark-cost/README.md), [`attach-targets/`](attach-targets/README.md) | — |
+| Even as a refusal-mode ambient-availability upper bound across 50.0M marked calls, main-sheaf availability drops to 85.1% on `sched-waking` and `perf-offcpu` requires both `obj_stock` (88.1%) and `memcg_stock` (11.8%), deferring Option (e) / E2 | [`../raw-local-trylock/e1/results-20261206/`](../raw-local-trylock/e1/results-20261206/README.md) | deferred |
 
 [`DETECTION.md`](DETECTION.md) works out from these results what a check
 has to detect, and what a mark checked in mm/ and classes of attach points

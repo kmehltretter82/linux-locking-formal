@@ -1,0 +1,787 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /tmp/apa-sim2-Cfg2_OptionC_HrtimerSelfDeadlock-s4/RtSpinTrylockDeadlock.tla/2026-12-07T00-19-39_11316690895894835924
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@00:19:39.611
+  > Cfg2_OptionC_HrtimerSelfDeadlock.cfg: Loading TLC configuration I@00:19:39.618
+  > Using init predicate(s) Init from the TLC config              I@00:19:39.798
+  > Using next predicate(s) Next from the TLC config              I@00:19:39.799
+  > Using inv predicate(s) NoRawLockDeadlock from the TLC config  I@00:19:39.799
+Tuning: smt.randomSeed=4:search.simulation=true:search.simulation.maxRun=100 I@00:19:39.805
+PASS #0: SanyParser                                               I@00:19:40.150
+PASS #1: TypeCheckerSnowcat                                       I@00:19:42.364
+ > Running Snowcat .::.                                           I@00:19:42.364
+ > Your types are purrfect!                                       I@00:19:44.562
+ > All expressions are typed                                      I@00:19:44.563
+PASS #2: ConfigurationPass                                        I@00:19:44.565
+  > Cfg2_OptionC_HrtimerSelfDeadlock.cfg: found INVARIANTS: NoRawLockDeadlock I@00:19:44.870
+  > Set the initialization predicate to Init                      I@00:19:44.876
+  > Set the transition predicate to Next                          I@00:19:44.877
+  > Set the constant initialization predicate to CInit            I@00:19:44.878
+  > Set an invariant to NoRawLockDeadlock                         I@00:19:44.879
+PASS #3: DesugarerPass                                            I@00:19:44.895
+  > Desugaring...                                                 I@00:19:44.895
+PASS #4: InlinePass                                               I@00:19:45.000
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, NoRawLockDeadlock I@00:19:45.002
+PASS #5: TemporalPass                                             I@00:19:45.461
+  > Rewriting temporal operators...                               I@00:19:45.461
+  > No temporal property specified, nothing to encode             I@00:19:45.462
+PASS #6: InlinePass                                               I@00:19:45.464
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, NoRawLockDeadlock I@00:19:45.465
+PASS #7: PrimingPass                                              I@00:19:45.523
+  > Introducing CInitPrimed for CInit'                            I@00:19:45.534
+  > Introducing InitPrimed for Init'                              I@00:19:45.544
+PASS #8: VCGen                                                    I@00:19:45.552
+  > Producing verification conditions from the invariant NoRawLockDeadlock I@00:19:45.553
+  > VCGen produced 4 verification condition(s)                    I@00:19:45.581
+PASS #9: PreprocessingPass                                        I@00:19:45.596
+  > Before preprocessing: unique renaming                         I@00:19:45.597
+ > Applying standard transformations:                             I@00:19:45.612
+  > PrimePropagation                                              I@00:19:45.613
+  > Desugarer                                                     I@00:19:45.633
+  > UniqueRenamer                                                 I@00:19:45.673
+  > Normalizer                                                    I@00:19:45.729
+  > SetMembershipSimplifier                                       I@00:19:45.805
+  > Keramelizer                                                   I@00:19:45.868
+  > After preprocessing: UniqueRenamer                            I@00:19:46.065
+PASS #10: TransitionFinderPass                                    I@00:19:46.177
+  > Found 1 initializing transitions                              I@00:19:46.308
+  > Found 94 transitions                                          I@00:19:46.721
+  > Found constant initializer CInit                              I@00:19:46.731
+  > Applying unique renaming                                      I@00:19:46.744
+PASS #11: OptimizationPass                                        I@00:19:46.838
+ > Applying optimizations:                                        I@00:19:46.847
+  > ConstSimplifier                                               I@00:19:46.850
+  > ExprOptimizer                                                 I@00:19:47.044
+  > SetMembershipSimplifier                                       I@00:19:47.112
+  > ConstSimplifier                                               I@00:19:47.124
+PASS #12: AnalysisPass                                            I@00:19:47.259
+ > Marking skolemizable existentials and sets to be expanded...   I@00:19:47.264
+  > Skolemization                                                 I@00:19:47.265
+  > Expansion                                                     I@00:19:47.277
+  > Remove unused let-in defs                                     I@00:19:47.333
+ > Running analyzers...                                           I@00:19:47.367
+  > Introduced expression grades                                  I@00:19:47.387
+PASS #13: BoundedChecker                                          I@00:19:47.389
+State 0: Checking 4 state invariants                              I@00:19:48.248
+State 0: state invariant 0 holds.                                 I@00:19:48.386
+State 0: state invariant 1 holds.                                 I@00:19:48.543
+State 0: state invariant 2 holds.                                 I@00:19:48.779
+State 0: state invariant 3 holds.                                 I@00:19:49.000
+Step 0: randomly picked transition #0                             I@00:19:49.004
+Step 0: picking a transition out of 1 transition(s)               I@00:19:49.005
+Step 1: Transition #38 is disabled                                I@00:19:49.120
+Step 1: Transition #80 is disabled                                I@00:19:49.251
+Step 1: Transition #11 is disabled                                I@00:19:49.316
+Step 1: Transition #3 is disabled                                 I@00:19:49.428
+Step 1: Transition #73 is disabled                                I@00:19:49.486
+Step 1: Transition #85 is disabled                                I@00:19:49.534
+Step 1: Transition #49 is disabled                                I@00:19:49.623
+Step 1: Transition #14 is disabled                                I@00:19:49.731
+Step 1: Transition #33 is disabled                                I@00:19:49.837
+Step 1: Transition #93 is disabled                                I@00:19:49.900
+Step 1: Transition #37 is disabled                                I@00:19:49.959
+Step 1: Transition #24 is disabled                                I@00:19:50.020
+Step 1: Transition #92 is disabled                                I@00:19:50.078
+Step 1: Transition #66 is disabled                                I@00:19:50.176
+Step 1: Transition #12 is disabled                                I@00:19:50.221
+Step 1: Transition #4 is disabled                                 I@00:19:50.241
+Step 1: Transition #18 is disabled                                I@00:19:50.260
+Step 1: Transition #6 is disabled                                 I@00:19:50.318
+Step 1: randomly picked transition #26                            I@00:19:50.344
+Step 1: picking a transition out of 1 transition(s)               I@00:19:50.344
+Step 2: Transition #28 is disabled                                I@00:19:50.441
+Step 2: Transition #74 is disabled                                I@00:19:50.510
+Step 2: Transition #87 is disabled                                I@00:19:50.551
+Step 2: Transition #56 is disabled                                I@00:19:50.576
+Step 2: Transition #41 is disabled                                I@00:19:50.622
+Step 2: Transition #37 is disabled                                I@00:19:50.669
+Step 2: Transition #7 is disabled                                 I@00:19:50.728
+Step 2: Transition #3 is disabled                                 I@00:19:50.788
+Step 2: Transition #52 is disabled                                I@00:19:50.844
+Step 2: Transition #77 is disabled                                I@00:19:50.876
+Step 2: Transition #39 is disabled                                I@00:19:50.916
+Step 2: Transition #86 is disabled                                I@00:19:50.981
+Step 2: Transition #65 is disabled                                I@00:19:51.006
+Step 2: Transition #0 is disabled                                 I@00:19:51.023
+Step 2: Transition #19 is disabled                                I@00:19:51.064
+Step 2: Transition #6 is disabled                                 I@00:19:51.126
+Step 2: Transition #13 is disabled                                I@00:19:51.155
+Step 2: Transition #44 is disabled                                I@00:19:51.206
+Step 2: Transition #70 is disabled                                I@00:19:51.274
+Step 2: Transition #46 is disabled                                I@00:19:51.355
+Step 2: Transition #16 is disabled                                I@00:19:51.387
+Step 2: Transition #27 is disabled                                I@00:19:51.424
+Step 2: Transition #4 is disabled                                 I@00:19:51.434
+Step 2: Transition #1 is disabled                                 I@00:19:51.448
+Step 2: Transition #48 is disabled                                I@00:19:51.496
+State 2: Checking 4 state invariants                              I@00:19:51.535
+State 2: state invariant 0 holds.                                 I@00:19:51.546
+State 2: state invariant 1 holds.                                 I@00:19:51.572
+State 2: state invariant 2 holds.                                 I@00:19:51.622
+State 2: state invariant 3 holds.                                 I@00:19:51.679
+Step 2: randomly picked transition #54                            I@00:19:51.680
+Step 2: picking a transition out of 1 transition(s)               I@00:19:51.683
+Step 3: Transition #72 is disabled                                I@00:19:51.720
+Step 3: Transition #78 is disabled                                I@00:19:51.759
+Step 3: Transition #52 is disabled                                I@00:19:51.793
+Step 3: Transition #87 is disabled                                I@00:19:51.823
+Step 3: Transition #67 is disabled                                I@00:19:51.842
+Step 3: Transition #1 is disabled                                 I@00:19:51.854
+Step 3: Transition #25 is disabled                                I@00:19:51.893
+Step 3: Transition #33 is disabled                                I@00:19:51.933
+Step 3: Transition #64 is disabled                                I@00:19:51.973
+Step 3: Transition #13 is disabled                                I@00:19:52.006
+Step 3: Transition #26 is disabled                                I@00:19:52.015
+Step 3: Transition #77 is disabled                                I@00:19:52.033
+Step 3: Transition #7 is disabled                                 I@00:19:52.086
+Step 3: Transition #76 is disabled                                I@00:19:52.143
+Step 3: Transition #44 is disabled                                I@00:19:52.174
+Step 3: Transition #65 is disabled                                I@00:19:52.187
+Step 3: Transition #14 is disabled                                I@00:19:52.211
+Step 3: Transition #18 is disabled                                I@00:19:52.219
+Step 3: Transition #27 is disabled                                I@00:19:52.253
+Step 3: Transition #3 is disabled                                 I@00:19:52.298
+Step 3: randomly picked transition #35                            I@00:19:52.313
+Step 3: picking a transition out of 1 transition(s)               I@00:19:52.314
+Step 4: Transition #79 is disabled                                I@00:19:52.337
+Step 4: Transition #93 is disabled                                I@00:19:52.362
+Step 4: Transition #40 is disabled                                I@00:19:52.408
+Step 4: Transition #47 is disabled                                I@00:19:52.424
+Step 4: randomly picked transition #26                            I@00:19:52.436
+Step 4: picking a transition out of 1 transition(s)               I@00:19:52.436
+Step 5: Transition #36 is disabled                                I@00:19:52.481
+Step 5: Transition #68 is disabled                                I@00:19:52.520
+Step 5: Transition #70 is disabled                                I@00:19:52.563
+Step 5: Transition #57 is disabled                                I@00:19:52.576
+Step 5: Transition #17 is disabled                                I@00:19:52.608
+Step 5: Transition #15 is disabled                                I@00:19:52.621
+Step 5: Transition #8 is disabled                                 I@00:19:52.640
+Step 5: Transition #44 is disabled                                I@00:19:52.668
+Step 5: Transition #77 is disabled                                I@00:19:52.684
+Step 5: Transition #22 is disabled                                I@00:19:52.717
+Step 5: Transition #4 is disabled                                 I@00:19:52.728
+Step 5: Transition #62 is disabled                                I@00:19:52.763
+Step 5: Transition #20 is disabled                                I@00:19:52.776
+Step 5: Transition #92 is disabled                                I@00:19:52.835
+Step 5: Transition #80 is disabled                                I@00:19:52.894
+Step 5: Transition #60 is disabled                                I@00:19:52.934
+Step 5: randomly picked transition #35                            I@00:19:52.945
+Step 5: picking a transition out of 1 transition(s)               I@00:19:52.945
+Step 6: Transition #35 is disabled                                I@00:19:52.956
+Step 6: Transition #34 is disabled                                I@00:19:52.991
+Step 6: Transition #70 is disabled                                I@00:19:53.025
+Step 6: Transition #85 is disabled                                I@00:19:53.042
+Step 6: Transition #77 is disabled                                I@00:19:53.068
+Step 6: Transition #75 is disabled                                I@00:19:53.098
+Step 6: Transition #12 is disabled                                I@00:19:53.134
+Step 6: Transition #61 is disabled                                I@00:19:53.155
+Step 6: Transition #47 is disabled                                I@00:19:53.180
+Step 6: Transition #65 is disabled                                I@00:19:53.194
+Step 6: Transition #10 is disabled                                I@00:19:53.206
+Step 6: Transition #49 is disabled                                I@00:19:53.231
+Step 6: Transition #28 is disabled                                I@00:19:53.263
+Step 6: Transition #7 is disabled                                 I@00:19:53.298
+Step 6: Transition #74 is disabled                                I@00:19:53.334
+Step 6: Transition #67 is disabled                                I@00:19:53.353
+Step 6: Transition #90 is disabled                                I@00:19:53.383
+Step 6: Transition #11 is disabled                                I@00:19:53.410
+Step 6: Transition #38 is disabled                                I@00:19:53.436
+Step 6: Transition #81 is disabled                                I@00:19:53.456
+Step 6: Transition #2 is disabled                                 I@00:19:53.486
+Step 6: Transition #63 is disabled                                I@00:19:53.498
+Step 6: Transition #43 is disabled                                I@00:19:53.512
+Step 6: Transition #73 is disabled                                I@00:19:53.524
+Step 6: Transition #48 is disabled                                I@00:19:53.556
+Step 6: Transition #17 is disabled                                I@00:19:53.586
+Step 6: Transition #54 is disabled                                I@00:19:53.620
+Step 6: Transition #1 is disabled                                 I@00:19:53.629
+Step 6: Transition #4 is disabled                                 I@00:19:53.637
+Step 6: Transition #5 is disabled                                 I@00:19:53.665
+Step 6: Transition #64 is disabled                                I@00:19:53.703
+Step 6: Transition #53 is disabled                                I@00:19:53.724
+Step 6: Transition #37 is disabled                                I@00:19:53.758
+Step 6: Transition #31 is disabled                                I@00:19:53.796
+Step 6: randomly picked transition #56                            I@00:19:53.806
+Step 6: picking a transition out of 1 transition(s)               I@00:19:53.806
+Step 7: Transition #30 is disabled                                I@00:19:53.833
+Step 7: Transition #42 is disabled                                I@00:19:53.859
+Step 7: Transition #40 is disabled                                I@00:19:53.902
+Step 7: Transition #81 is disabled                                I@00:19:53.918
+Step 7: Transition #80 is disabled                                I@00:19:53.947
+Step 7: Transition #56 is disabled                                I@00:19:53.957
+Step 7: Transition #57 is disabled                                I@00:19:53.964
+Step 7: Transition #86 is disabled                                I@00:19:53.998
+Step 7: Transition #82 is disabled                                I@00:19:54.035
+Step 7: Transition #5 is disabled                                 I@00:19:54.067
+Step 7: Transition #17 is disabled                                I@00:19:54.108
+Step 7: Transition #67 is disabled                                I@00:19:54.127
+Step 7: Transition #27 is disabled                                I@00:19:54.155
+Step 7: Transition #83 is disabled                                I@00:19:54.178
+Step 7: Transition #2 is disabled                                 I@00:19:54.210
+Step 7: Transition #7 is disabled                                 I@00:19:54.241
+Step 7: Transition #64 is disabled                                I@00:19:54.266
+Step 7: randomly picked transition #8                             I@00:19:54.275
+Step 7: picking a transition out of 1 transition(s)               I@00:19:54.276
+Step 8: Transition #71 is disabled                                I@00:19:54.298
+Step 8: Transition #90 is disabled                                I@00:19:54.330
+Step 8: Transition #87 is disabled                                I@00:19:54.360
+Step 8: Transition #61 is disabled                                I@00:19:54.379
+Step 8: Transition #27 is disabled                                I@00:19:54.417
+Step 8: Transition #60 is disabled                                I@00:19:54.454
+Step 8: Transition #82 is disabled                                I@00:19:54.506
+State 8: Checking 4 state invariants                              I@00:19:54.554
+State 8: state invariant 0 holds.                                 I@00:19:54.565
+State 8: state invariant 1 holds.                                 I@00:19:54.584
+State 8: state invariant 2 holds.                                 I@00:19:54.612
+State 8: state invariant 3 holds.                                 I@00:19:54.651
+Step 8: randomly picked transition #74                            I@00:19:54.652
+Step 8: picking a transition out of 1 transition(s)               I@00:19:54.652
+Step 9: Transition #18 is disabled                                I@00:19:54.660
+Step 9: Transition #17 is disabled                                I@00:19:54.690
+Step 9: Transition #83 is disabled                                I@00:19:54.713
+Step 9: Transition #85 is disabled                                I@00:19:54.726
+Step 9: Transition #23 is disabled                                I@00:19:54.754
+Step 9: Transition #79 is disabled                                I@00:19:54.769
+Step 9: Transition #78 is disabled                                I@00:19:54.795
+Step 9: Transition #60 is disabled                                I@00:19:54.824
+Step 9: Transition #6 is disabled                                 I@00:19:54.863
+Step 9: Transition #42 is disabled                                I@00:19:54.900
+Step 9: Transition #72 is disabled                                I@00:19:54.936
+Step 9: Transition #67 is disabled                                I@00:19:54.959
+Step 9: Transition #91 is disabled                                I@00:19:54.978
+Step 9: Transition #75 is disabled                                I@00:19:55.005
+Step 9: Transition #39 is disabled                                I@00:19:55.045
+Step 9: Transition #92 is disabled                                I@00:19:55.080
+Step 9: Transition #46 is disabled                                I@00:19:55.120
+Step 9: Transition #30 is disabled                                I@00:19:55.145
+Step 9: Transition #74 is disabled                                I@00:19:55.174
+Step 9: Transition #56 is disabled                                I@00:19:55.182
+Step 9: Transition #57 is disabled                                I@00:19:55.190
+Step 9: Transition #26 is disabled                                I@00:19:55.198
+Step 9: Transition #64 is disabled                                I@00:19:55.223
+Step 9: Transition #21 is disabled                                I@00:19:55.245
+Step 9: Transition #52 is disabled                                I@00:19:55.268
+Step 9: Transition #16 is disabled                                I@00:19:55.291
+Step 9: Transition #22 is disabled                                I@00:19:55.315
+Step 9: Transition #11 is disabled                                I@00:19:55.337
+Step 9: Transition #81 is disabled                                I@00:19:55.353
+Step 9: Transition #34 is disabled                                I@00:19:55.383
+Step 9: Transition #66 is disabled                                I@00:19:55.411
+Step 9: Transition #19 is disabled                                I@00:19:55.432
+Step 9: Transition #40 is disabled                                I@00:19:55.463
+Step 9: Transition #54 is disabled                                I@00:19:55.492
+Step 9: Transition #10 is disabled                                I@00:19:55.500
+Step 9: Transition #49 is disabled                                I@00:19:55.518
+Step 9: Transition #47 is disabled                                I@00:19:55.538
+Step 9: Transition #32 is disabled                                I@00:19:55.580
+Step 9: Transition #77 is disabled                                I@00:19:55.595
+Step 9: Transition #24 is disabled                                I@00:19:55.622
+Step 9: Transition #41 is disabled                                I@00:19:55.646
+Step 9: Transition #87 is disabled                                I@00:19:55.664
+Step 9: Transition #53 is disabled                                I@00:19:55.676
+Step 9: Transition #63 is disabled                                I@00:19:55.688
+Step 9: Transition #93 is disabled                                I@00:19:55.702
+Step 9: Transition #28 is disabled                                I@00:19:55.724
+Step 9: Transition #7 is disabled                                 I@00:19:55.758
+Step 9: Transition #5 is disabled                                 I@00:19:55.785
+Step 9: Transition #13 is disabled                                I@00:19:55.806
+Step 9: Transition #62 is disabled                                I@00:19:55.830
+Step 9: Transition #80 is disabled                                I@00:19:55.858
+Step 9: Transition #71 is disabled                                I@00:19:55.876
+Step 9: Transition #86 is disabled                                I@00:19:55.906
+Step 9: Transition #68 is disabled                                I@00:19:55.935
+Step 9: Transition #90 is disabled                                I@00:19:55.958
+Step 9: Transition #2 is disabled                                 I@00:19:55.986
+Step 9: Transition #55 is disabled                                I@00:19:56.004
+Step 9: Transition #61 is disabled                                I@00:19:56.017
+Step 9: Transition #35 is disabled                                I@00:19:56.024
+Step 9: Transition #29 is disabled                                I@00:19:56.064
+Step 9: Transition #70 is disabled                                I@00:19:56.102
+State 9: Checking 4 state invariants                              I@00:19:56.135
+State 9: state invariant 0 holds.                                 I@00:19:56.148
+State 9: state invariant 1 holds.                                 I@00:19:56.170
+State 9: state invariant 2 holds.                                 I@00:19:56.201
+State 9: state invariant 3 holds.                                 I@00:19:56.239
+Step 9: randomly picked transition #76                            I@00:19:56.240
+Step 9: picking a transition out of 1 transition(s)               I@00:19:56.240
+Step 10: Transition #3 is disabled                                I@00:19:56.268
+Step 10: Transition #44 is disabled                               I@00:19:56.299
+Step 10: Transition #52 is disabled                               I@00:19:56.327
+Step 10: Transition #18 is disabled                               I@00:19:56.335
+Step 10: Transition #17 is disabled                               I@00:19:56.363
+Step 10: Transition #0 is disabled                                I@00:19:56.371
+Step 10: Transition #91 is disabled                               I@00:19:56.388
+Step 10: Transition #75 is disabled                               I@00:19:56.409
+Step 10: Transition #4 is disabled                                I@00:19:56.416
+Step 10: Transition #1 is disabled                                I@00:19:56.425
+Step 10: Transition #42 is disabled                               I@00:19:56.451
+Step 10: Transition #69 is disabled                               I@00:19:56.469
+Step 10: Transition #20 is disabled                               I@00:19:56.477
+Step 10: Transition #40 is disabled                               I@00:19:56.509
+Step 10: Transition #72 is disabled                               I@00:19:56.535
+Step 10: Transition #74 is disabled                               I@00:19:56.566
+Step 10: Transition #60 is disabled                               I@00:19:56.595
+Step 10: Transition #48 is disabled                               I@00:19:56.627
+Step 10: Transition #43 is disabled                               I@00:19:56.640
+Step 10: Transition #81 is disabled                               I@00:19:56.657
+Step 10: Transition #19 is disabled                               I@00:19:56.682
+Step 10: Transition #57 is disabled                               I@00:19:56.691
+Step 10: Transition #13 is disabled                               I@00:19:56.725
+Step 10: Transition #76 is disabled                               I@00:19:56.754
+Step 10: Transition #93 is disabled                               I@00:19:56.767
+Step 10: Transition #77 is disabled                               I@00:19:56.785
+Step 10: Transition #61 is disabled                               I@00:19:56.805
+Step 10: Transition #79 is disabled                               I@00:19:56.822
+Step 10: Transition #27 is disabled                               I@00:19:56.850
+Step 10: Transition #35 is disabled                               I@00:19:56.858
+Step 10: Transition #41 is disabled                               I@00:19:56.877
+Step 10: Transition #68 is disabled                               I@00:19:56.905
+State 10: Checking 4 state invariants                             I@00:19:56.928
+State 10: state invariant 0 holds.                                I@00:19:56.937
+State 10: state invariant 1 holds.                                I@00:19:56.955
+State 10: state invariant 2 holds.                                I@00:19:56.982
+State 10: state invariant 3 holds.                                I@00:19:57.015
+Step 10: randomly picked transition #28                           I@00:19:57.016
+Step 10: picking a transition out of 1 transition(s)              I@00:19:57.016
+Step 11: Transition #45 is disabled                               I@00:19:57.029
+Step 11: Transition #86 is disabled                               I@00:19:57.059
+Step 11: Transition #44 is disabled                               I@00:19:57.097
+Step 11: Transition #53 is disabled                               I@00:19:57.112
+Step 11: Transition #77 is disabled                               I@00:19:57.128
+Step 11: Transition #80 is disabled                               I@00:19:57.157
+Step 11: Transition #2 is disabled                                I@00:19:57.190
+Step 11: Transition #92 is disabled                               I@00:19:57.228
+Step 11: Transition #38 is disabled                               I@00:19:57.256
+Step 11: Transition #22 is disabled                               I@00:19:57.303
+Step 11: Transition #21 is disabled                               I@00:19:57.329
+Step 11: Transition #70 is disabled                               I@00:19:57.363
+Step 11: Transition #48 is disabled                               I@00:19:57.400
+Step 11: Transition #40 is disabled                               I@00:19:57.439
+Step 11: Transition #15 is disabled                               I@00:19:57.449
+Step 11: Transition #68 is disabled                               I@00:19:57.477
+Step 11: Transition #43 is disabled                               I@00:19:57.492
+Step 11: Transition #32 is disabled                               I@00:19:57.521
+Step 11: Transition #54 is disabled                               I@00:19:57.560
+Step 11: Transition #66 is disabled                               I@00:19:57.587
+Step 11: Transition #26 is disabled                               I@00:19:57.596
+Step 11: Transition #46 is disabled                               I@00:19:57.623
+Step 11: Transition #24 is disabled                               I@00:19:57.656
+Step 11: Transition #28 is disabled                               I@00:19:57.683
+Step 11: Transition #31 is disabled                               I@00:19:57.712
+Step 11: Transition #72 is disabled                               I@00:19:57.738
+Step 11: Transition #71 is disabled                               I@00:19:57.762
+Step 11: Transition #6 is disabled                                I@00:19:57.797
+Step 11: Transition #74 is disabled                               I@00:19:57.828
+Step 11: Transition #93 is disabled                               I@00:19:57.849
+Step 11: Transition #5 is disabled                                I@00:19:57.886
+Step 11: Transition #67 is disabled                               I@00:19:57.910
+Step 11: Transition #90 is disabled                               I@00:19:57.945
+Step 11: Transition #85 is disabled                               I@00:19:57.967
+Step 11: Transition #25 is disabled                               I@00:19:58.008
+Step 11: Transition #14 is disabled                               I@00:19:58.045
+Step 11: Transition #17 is disabled                               I@00:19:58.074
+Step 11: Transition #61 is disabled                               I@00:19:58.097
+Step 11: Transition #76 is disabled                               I@00:19:58.124
+Step 11: Transition #84 is disabled                               I@00:19:58.151
+Step 11: Transition #65 is disabled                               I@00:19:58.167
+Step 11: Transition #56 is disabled                               I@00:19:58.175
+Step 11: Transition #37 is disabled                               I@00:19:58.198
+Step 11: Transition #87 is disabled                               I@00:19:58.220
+Step 11: Transition #57 is disabled                               I@00:19:58.229
+Step 11: Transition #52 is disabled                               I@00:19:58.257
+Step 11: Transition #42 is disabled                               I@00:19:58.286
+Step 11: Transition #47 is disabled                               I@00:19:58.303
+Step 11: Transition #19 is disabled                               I@00:19:58.324
+Step 11: Transition #8 is disabled                                I@00:19:58.333
+Step 11: Transition #33 is disabled                               I@00:19:58.365
+Step 11: Transition #39 is disabled                               I@00:19:58.396
+Step 11: Transition #82 is disabled                               I@00:19:58.433
+Step 11: Transition #69 is disabled                               I@00:19:58.452
+Step 11: Transition #41 is disabled                               I@00:19:58.475
+Step 11: Transition #0 is disabled                                I@00:19:58.484
+Step 11: Transition #18 is disabled                               I@00:19:58.531
+Step 11: Transition #3 is disabled                                I@00:19:58.574
+Step 11: Transition #1 is disabled                                I@00:19:58.586
+Step 11: Transition #75 is disabled                               I@00:19:58.617
+Step 11: Transition #12 is disabled                               I@00:19:58.653
+Step 11: Transition #49 is disabled                               I@00:19:58.688
+Step 11: Transition #60 is disabled                               I@00:19:58.741
+Step 11: Transition #16 is disabled                               I@00:19:58.768
+Step 11: Transition #55 is disabled                               I@00:19:58.796
+Step 11: Transition #13 is disabled                               I@00:19:58.823
+Step 11: Transition #91 is disabled                               I@00:19:58.839
+Step 11: Transition #73 is disabled                               I@00:19:58.854
+Step 11: Transition #4 is disabled                                I@00:19:58.889
+Step 11: Transition #23 is disabled                               I@00:19:58.919
+Step 11: Transition #83 is disabled                               I@00:19:58.945
+State 11: Checking 4 state invariants                             I@00:19:58.977
+State 11: state invariant 0 holds.                                I@00:19:58.991
+State 11: state invariant 1 holds.                                I@00:19:59.018
+State 11: state invariant 2 holds.                                I@00:19:59.057
+State 11: state invariant 3 holds.                                I@00:19:59.110
+Step 11: randomly picked transition #78                           I@00:19:59.111
+Step 11: picking a transition out of 1 transition(s)              I@00:19:59.112
+Step 12: Transition #61 is disabled                               I@00:19:59.139
+Step 12: Transition #66 is disabled                               I@00:19:59.175
+Step 12: Transition #6 is disabled                                I@00:19:59.393
+Step 12: Transition #22 is disabled                               I@00:19:59.415
+Step 12: Transition #77 is disabled                               I@00:19:59.428
+Step 12: Transition #75 is disabled                               I@00:19:59.444
+Step 12: Transition #25 is disabled                               I@00:19:59.469
+Step 12: Transition #71 is disabled                               I@00:19:59.492
+Step 12: Transition #56 is disabled                               I@00:19:59.502
+Step 12: Transition #27 is disabled                               I@00:19:59.540
+State 12: Checking 4 state invariants                             I@00:19:59.578
+State 12: state invariant 0 holds.                                I@00:19:59.591
+State 12: state invariant 1 holds.                                I@00:19:59.615
+State 12: state invariant 2 holds.                                I@00:19:59.651
+State 12: state invariant 3 holds.                                I@00:19:59.697
+Step 12: randomly picked transition #80                           I@00:19:59.698
+Step 12: picking a transition out of 1 transition(s)              I@00:19:59.698
+Step 13: Transition #46 is disabled                               I@00:19:59.737
+Step 13: Transition #21 is disabled                               I@00:19:59.760
+Step 13: Transition #28 is disabled                               I@00:19:59.784
+Step 13: Transition #87 is disabled                               I@00:19:59.803
+Step 13: Transition #5 is disabled                                I@00:19:59.828
+Step 13: Transition #48 is disabled                               I@00:19:59.866
+Step 13: Transition #93 is disabled                               I@00:19:59.879
+Step 13: Transition #43 is disabled                               I@00:19:59.892
+Step 13: Transition #35 is disabled                               I@00:19:59.900
+Step 13: Transition #67 is disabled                               I@00:19:59.913
+Step 13: Transition #68 is disabled                               I@00:19:59.935
+Step 13: Transition #78 is disabled                               I@00:19:59.957
+Step 13: Transition #54 is disabled                               I@00:19:59.982
+Step 13: Transition #22 is disabled                               I@00:20:00.004
+Step 13: Transition #90 is disabled                               I@00:20:00.030
+Step 13: Transition #20 is disabled                               I@00:20:00.037
+Step 13: Transition #13 is disabled                               I@00:20:00.057
+Step 13: Transition #40 is disabled                               I@00:20:00.084
+Step 13: Transition #92 is disabled                               I@00:20:00.107
+Step 13: Transition #73 is disabled                               I@00:20:00.118
+Step 13: Transition #82 is disabled                               I@00:20:00.148
+Step 13: Transition #16 is disabled                               I@00:20:00.168
+Step 13: Transition #84 is disabled                               I@00:20:00.191
+Step 13: Transition #79 is disabled                               I@00:20:00.206
+Step 13: Transition #83 is disabled                               I@00:20:00.227
+Step 13: Transition #76 is disabled                               I@00:20:00.252
+State 13: Checking 4 state invariants                             I@00:20:00.281
+State 13: state invariant 0 holds.                                I@00:20:00.290
+State 13: state invariant 1 holds.                                I@00:20:00.307
+State 13: state invariant 2 holds.                                I@00:20:00.333
+State 13: state invariant 3 holds.                                I@00:20:00.366
+Step 13: randomly picked transition #29                           I@00:20:00.367
+Step 13: picking a transition out of 1 transition(s)              I@00:20:00.367
+Step 14: Transition #1 is disabled                                I@00:20:00.374
+Step 14: Transition #83 is disabled                               I@00:20:00.393
+Step 14: Transition #71 is disabled                               I@00:20:00.410
+Step 14: Transition #45 is disabled                               I@00:20:00.424
+Step 14: Transition #84 is disabled                               I@00:20:00.445
+State 14: Checking 4 state invariants                             I@00:20:00.468
+State 14: state invariant 0 holds.                                I@00:20:00.477
+State 14: state invariant 1 holds.                                I@00:20:00.494
+State 14: state invariant 2 holds.                                I@00:20:00.519
+State 14: state invariant 3 holds.                                I@00:20:00.552
+Step 14: randomly picked transition #30                           I@00:20:00.553
+Step 14: picking a transition out of 1 transition(s)              I@00:20:00.553
+Step 15: Transition #4 is disabled                                I@00:20:00.587
+Step 15: Transition #48 is disabled                               I@00:20:00.629
+Step 15: Transition #76 is disabled                               I@00:20:00.665
+Step 15: Transition #14 is disabled                               I@00:20:00.707
+Step 15: Transition #35 is disabled                               I@00:20:00.718
+Step 15: Transition #38 is disabled                               I@00:20:00.749
+Step 15: Transition #46 is disabled                               I@00:20:00.786
+Step 15: Transition #7 is disabled                                I@00:20:00.826
+Step 15: Transition #44 is disabled                               I@00:20:00.863
+Step 15: Transition #70 is disabled                               I@00:20:00.905
+Step 15: Transition #75 is disabled                               I@00:20:00.929
+Step 15: Transition #39 is disabled                               I@00:20:00.963
+Step 15: Transition #42 is disabled                               I@00:20:00.989
+Step 15: Transition #6 is disabled                                I@00:20:01.011
+Step 15: Transition #16 is disabled                               I@00:20:01.031
+Step 15: Transition #26 is disabled                               I@00:20:01.038
+State 15: Checking 4 state invariants                             I@00:20:01.066
+State 15: state invariant 0 holds.                                I@00:20:01.074
+State 15: state invariant 1 holds.                                I@00:20:01.091
+State 15: state invariant 2 holds.                                I@00:20:01.120
+State 15: state invariant 3 holds.                                I@00:20:01.166
+Step 15: randomly picked transition #31                           I@00:20:01.167
+Step 15: picking a transition out of 1 transition(s)              I@00:20:01.167
+Step 16: Transition #37 is disabled                               I@00:20:01.199
+Step 16: Transition #15 is disabled                               I@00:20:01.211
+Step 16: Transition #67 is disabled                               I@00:20:01.232
+Step 16: Transition #64 is disabled                               I@00:20:01.267
+Step 16: Transition #32 is disabled                               I@00:20:01.292
+Step 16: Transition #31 is disabled                               I@00:20:01.321
+Step 16: Transition #19 is disabled                               I@00:20:01.340
+Step 16: Transition #23 is disabled                               I@00:20:01.366
+State 16: Checking 4 state invariants                             I@00:20:01.399
+State 16: state invariant 0 holds.                                I@00:20:01.407
+State 16: state invariant 1 holds.                                I@00:20:01.423
+State 16: state invariant 2 holds.                                I@00:20:01.447
+State 16: state invariant 3 holds.                                I@00:20:01.479
+Step 16: randomly picked transition #62                           I@00:20:01.480
+Step 16: picking a transition out of 1 transition(s)              I@00:20:01.480
+Step 17: Transition #37 is disabled                               I@00:20:01.498
+Step 17: Transition #70 is disabled                               I@00:20:01.526
+Step 17: Transition #53 is disabled                               I@00:20:01.538
+Step 17: Transition #92 is disabled                               I@00:20:01.559
+Step 17: Transition #33 is disabled                               I@00:20:01.584
+Step 17: Transition #43 is disabled                               I@00:20:01.599
+Step 17: Transition #73 is disabled                               I@00:20:01.610
+Step 17: Transition #52 is disabled                               I@00:20:01.629
+Step 17: Transition #19 is disabled                               I@00:20:01.647
+Step 17: Transition #38 is disabled                               I@00:20:01.665
+Step 17: Transition #81 is disabled                               I@00:20:01.679
+Step 17: Transition #31 is disabled                               I@00:20:01.725
+Step 17: Transition #35 is disabled                               I@00:20:01.735
+Step 17: Transition #90 is disabled                               I@00:20:01.757
+Step 17: Transition #6 is disabled                                I@00:20:01.778
+Step 17: Transition #86 is disabled                               I@00:20:01.805
+Step 17: Transition #62 is disabled                               I@00:20:01.827
+Step 17: Transition #39 is disabled                               I@00:20:01.851
+Step 17: Transition #30 is disabled                               I@00:20:01.874
+Step 17: Transition #77 is disabled                               I@00:20:01.887
+Step 17: Transition #17 is disabled                               I@00:20:01.911
+Step 17: Transition #14 is disabled                               I@00:20:01.957
+Step 17: Transition #55 is disabled                               I@00:20:01.988
+Step 17: Transition #67 is disabled                               I@00:20:02.011
+Step 17: Transition #23 is disabled                               I@00:20:02.052
+Step 17: Transition #61 is disabled                               I@00:20:02.087
+Step 17: Transition #75 is disabled                               I@00:20:02.115
+Step 17: Transition #74 is disabled                               I@00:20:02.159
+Step 17: Transition #84 is disabled                               I@00:20:02.194
+Step 17: Transition #80 is disabled                               I@00:20:02.233
+Step 17: Transition #22 is disabled                               I@00:20:02.268
+Step 17: Transition #45 is disabled                               I@00:20:02.289
+Step 17: Transition #91 is disabled                               I@00:20:02.307
+Step 17: Transition #25 is disabled                               I@00:20:02.348
+Step 17: Transition #54 is disabled                               I@00:20:02.394
+Step 17: Transition #93 is disabled                               I@00:20:02.413
+Step 17: Transition #7 is disabled                                I@00:20:02.467
+Step 17: Transition #71 is disabled                               I@00:20:02.496
+Step 17: Transition #2 is disabled                                I@00:20:02.539
+Step 17: Transition #83 is disabled                               I@00:20:02.569
+Step 17: Transition #0 is disabled                                I@00:20:02.581
+Step 17: Transition #66 is disabled                               I@00:20:02.621
+Step 17: Transition #76 is disabled                               I@00:20:02.661
+Step 17: Transition #48 is disabled                               I@00:20:02.688
+Step 17: Transition #27 is disabled                               I@00:20:02.713
+Step 17: Transition #21 is disabled                               I@00:20:02.734
+Step 17: Transition #15 is disabled                               I@00:20:02.740
+Step 17: Transition #24 is disabled                               I@00:20:02.764
+Step 17: Transition #34 is disabled                               I@00:20:02.793
+Step 17: Transition #13 is disabled                               I@00:20:02.812
+Step 17: Transition #78 is disabled                               I@00:20:02.836
+Step 17: Transition #87 is disabled                               I@00:20:02.853
+Step 17: Transition #16 is disabled                               I@00:20:02.872
+Step 17: Transition #3 is disabled                                I@00:20:02.896
+Step 17: Transition #60 is disabled                               I@00:20:02.925
+Step 17: Transition #40 is disabled                               I@00:20:02.955
+Step 17: Transition #5 is disabled                                I@00:20:02.982
+Step 17: Transition #4 is disabled                                I@00:20:03.008
+Step 17: Transition #8 is disabled                                I@00:20:03.016
+Step 17: Transition #26 is disabled                               I@00:20:03.025
+Step 17: Transition #10 is disabled                               I@00:20:03.031
+Step 17: Transition #11 is disabled                               I@00:20:03.050
+Step 17: Transition #1 is disabled                                I@00:20:03.058
+State 17: Checking 4 state invariants                             I@00:20:03.079
+State 17: state invariant 0 holds.                                I@00:20:03.087
+State 17: state invariant 1 holds.                                I@00:20:03.104
+State 17: state invariant 2 holds.                                I@00:20:03.128
+State 17: state invariant 3 holds.                                I@00:20:03.165
+Step 17: randomly picked transition #64                           I@00:20:03.167
+Step 17: picking a transition out of 1 transition(s)              I@00:20:03.167
+Step 18: Transition #0 is disabled                                I@00:20:03.175
+Step 18: Transition #77 is disabled                               I@00:20:03.189
+Step 18: Transition #52 is disabled                               I@00:20:03.212
+State 18: Checking 4 state invariants                             I@00:20:03.236
+State 18: state invariant 0 holds.                                I@00:20:03.244
+State 18: state invariant 1 holds.                                I@00:20:03.261
+State 18: state invariant 2 holds.                                I@00:20:03.285
+State 18: state invariant 3 holds.                                I@00:20:03.317
+Step 18: randomly picked transition #66                           I@00:20:03.318
+Step 18: picking a transition out of 1 transition(s)              I@00:20:03.319
+Step 19: Transition #83 is disabled                               I@00:20:03.337
+Step 19: Transition #81 is disabled                               I@00:20:03.351
+Step 19: Transition #49 is disabled                               I@00:20:03.369
+Step 19: Transition #1 is disabled                                I@00:20:03.376
+Step 19: Transition #23 is disabled                               I@00:20:03.399
+Step 19: Transition #33 is disabled                               I@00:20:03.423
+Step 19: Transition #47 is disabled                               I@00:20:03.438
+Step 19: Transition #27 is disabled                               I@00:20:03.462
+Step 19: Transition #38 is disabled                               I@00:20:03.480
+Step 19: Transition #85 is disabled                               I@00:20:03.492
+Step 19: Transition #10 is disabled                               I@00:20:03.500
+Step 19: Transition #66 is disabled                               I@00:20:03.522
+Step 19: Transition #36 is disabled                               I@00:20:03.547
+Step 19: Transition #91 is disabled                               I@00:20:03.559
+Step 19: Transition #90 is disabled                               I@00:20:03.580
+Step 19: Transition #84 is disabled                               I@00:20:03.601
+Step 19: Transition #48 is disabled                               I@00:20:03.628
+Step 19: Transition #64 is disabled                               I@00:20:03.648
+Step 19: Transition #11 is disabled                               I@00:20:03.667
+Step 19: Transition #80 is disabled                               I@00:20:03.691
+Step 19: Transition #46 is disabled                               I@00:20:03.716
+Step 19: Transition #56 is disabled                               I@00:20:03.723
+Step 19: Transition #40 is disabled                               I@00:20:03.751
+Step 19: Transition #52 is disabled                               I@00:20:03.771
+Step 19: Transition #29 is disabled                               I@00:20:03.800
+Step 19: Transition #65 is disabled                               I@00:20:03.812
+Step 19: Transition #2 is disabled                                I@00:20:03.836
+Step 19: Transition #73 is disabled                               I@00:20:03.848
+Step 19: Transition #86 is disabled                               I@00:20:03.876
+Step 19: Transition #3 is disabled                                I@00:20:03.902
+Step 19: Transition #26 is disabled                               I@00:20:03.908
+Step 19: Transition #74 is disabled                               I@00:20:03.934
+Step 19: Transition #92 is disabled                               I@00:20:03.955
+Step 19: Transition #55 is disabled                               I@00:20:03.972
+Step 19: Transition #28 is disabled                               I@00:20:03.991
+Step 19: Transition #31 is disabled                               I@00:20:04.015
+Step 19: Transition #53 is disabled                               I@00:20:04.028
+Step 19: Transition #77 is disabled                               I@00:20:04.041
+Step 19: Transition #62 is disabled                               I@00:20:04.068
+State 19: Checking 4 state invariants                             I@00:20:04.099
+State 19: state invariant 0 holds.                                I@00:20:04.110
+State 19: state invariant 1 holds.                                I@00:20:04.133
+State 19: state invariant 2 holds.                                I@00:20:04.170
+State 19: state invariant 3 holds.                                I@00:20:04.202
+Step 19: randomly picked transition #17                           I@00:20:04.204
+Step 19: picking a transition out of 1 transition(s)              I@00:20:04.204
+Step 20: Transition #67 is disabled                               I@00:20:04.216
+Step 20: Transition #41 is disabled                               I@00:20:04.232
+Step 20: Transition #19 is disabled                               I@00:20:04.255
+Step 20: Transition #13 is disabled                               I@00:20:04.279
+Step 20: Transition #7 is disabled                                I@00:20:04.311
+Step 20: Transition #32 is disabled                               I@00:20:04.335
+Step 20: Transition #52 is disabled                               I@00:20:04.356
+Step 20: Transition #16 is disabled                               I@00:20:04.374
+Step 20: Transition #42 is disabled                               I@00:20:04.395
+Step 20: Transition #49 is disabled                               I@00:20:04.412
+Step 20: Transition #26 is disabled                               I@00:20:04.418
+Step 20: Transition #60 is disabled                               I@00:20:04.447
+Step 20: Transition #35 is disabled                               I@00:20:04.454
+Step 20: Transition #37 is disabled                               I@00:20:04.472
+Step 20: Transition #1 is disabled                                I@00:20:04.479
+Step 20: Transition #73 is disabled                               I@00:20:04.490
+Step 20: Transition #84 is disabled                               I@00:20:04.510
+Step 20: Transition #54 is disabled                               I@00:20:04.538
+Step 20: Transition #25 is disabled                               I@00:20:04.566
+Step 20: Transition #28 is disabled                               I@00:20:04.589
+Step 20: Transition #71 is disabled                               I@00:20:04.609
+Step 20: Transition #61 is disabled                               I@00:20:04.632
+Step 20: Transition #10 is disabled                               I@00:20:04.642
+Step 20: Transition #44 is disabled                               I@00:20:04.670
+Step 20: Transition #24 is disabled                               I@00:20:04.916
+Step 20: Transition #3 is disabled                                I@00:20:04.943
+Step 20: Transition #91 is disabled                               I@00:20:04.959
+Step 20: Transition #36 is disabled                               I@00:20:04.982
+Step 20: Transition #87 is disabled                               I@00:20:04.997
+Step 20: Transition #8 is disabled                                I@00:20:05.003
+Step 20: Transition #46 is disabled                               I@00:20:05.025
+Step 20: Transition #12 is disabled                               I@00:20:05.043
+Step 20: Transition #76 is disabled                               I@00:20:05.064
+Step 20: Transition #43 is disabled                               I@00:20:05.074
+Step 20: Transition #74 is disabled                               I@00:20:05.099
+Step 20: Transition #68 is disabled                               I@00:20:05.132
+State 20: Checking 4 state invariants                             I@00:20:05.172
+State 20: state invariant 0 holds.                                I@00:20:05.185
+State 20: state invariant 1 holds.                                I@00:20:05.207
+State 20: state invariant 2 holds.                                I@00:20:05.237
+State 20: state invariant 3 holds.                                I@00:20:05.275
+Step 20: randomly picked transition #18                           I@00:20:05.276
+Step 20: picking a transition out of 1 transition(s)              I@00:20:05.276
+Step 21: Transition #21 is disabled                               I@00:20:05.297
+Step 21: Transition #24 is disabled                               I@00:20:05.323
+Step 21: Transition #53 is disabled                               I@00:20:05.334
+Step 21: Transition #87 is disabled                               I@00:20:05.349
+Step 21: Transition #67 is disabled                               I@00:20:05.361
+Step 21: Transition #56 is disabled                               I@00:20:05.367
+Step 21: Transition #69 is disabled                               I@00:20:05.381
+Step 21: Transition #77 is disabled                               I@00:20:05.393
+Step 21: Transition #91 is disabled                               I@00:20:05.403
+Step 21: Transition #33 is disabled                               I@00:20:05.426
+Step 21: Transition #90 is disabled                               I@00:20:05.447
+Step 21: Transition #11 is disabled                               I@00:20:05.465
+Step 21: Transition #70 is disabled                               I@00:20:05.492
+Step 21: Transition #61 is disabled                               I@00:20:05.516
+Step 21: Transition #20 is disabled                               I@00:20:05.526
+Step 21: Transition #64 is disabled                               I@00:20:05.552
+Step 21: Transition #57 is disabled                               I@00:20:05.561
+Step 21: Transition #79 is disabled                               I@00:20:05.575
+Step 21: Transition #23 is disabled                               I@00:20:05.602
+State 21: Checking 4 state invariants                             I@00:20:05.620
+State 21: state invariant 0 holds.                                I@00:20:05.629
+State 21: state invariant 1 holds.                                I@00:20:05.644
+State 21: state invariant 2 holds.                                I@00:20:05.668
+State 21: state invariant 3 holds.                                I@00:20:05.699
+Step 21: randomly picked transition #19                           I@00:20:05.700
+Step 21: picking a transition out of 1 transition(s)              I@00:20:05.700
+Step 22: Transition #0 is disabled                                I@00:20:05.706
+Step 22: Transition #52 is disabled                               I@00:20:05.725
+Step 22: Transition #12 is disabled                               I@00:20:05.744
+State 22: Checking 4 state invariants                             I@00:20:05.768
+State 22: state invariant 0 holds.                                I@00:20:05.776
+State 22: state invariant 1 holds.                                I@00:20:05.792
+State 22: state invariant 2 holds.                                I@00:20:05.815
+State 22: state invariant 3 holds.                                I@00:20:05.846
+Step 22: randomly picked transition #68                           I@00:20:05.847
+Step 22: picking a transition out of 1 transition(s)              I@00:20:05.847
+Step 23: Transition #65 is disabled                               I@00:20:05.858
+Step 23: Transition #75 is disabled                               I@00:20:05.874
+Step 23: Transition #7 is disabled                                I@00:20:05.902
+Step 23: Transition #62 is disabled                               I@00:20:05.923
+Step 23: Transition #68 is disabled                               I@00:20:05.947
+State 23: Checking 4 state invariants                             I@00:20:05.975
+State 23: state invariant 0 holds.                                I@00:20:05.984
+State 23: state invariant 1 holds.                                I@00:20:06.001
+State 23: state invariant 2 holds.                                I@00:20:06.036
+State 23: state invariant 3 holds.                                I@00:20:06.086
+Step 23: randomly picked transition #70                           I@00:20:06.088
+Step 23: picking a transition out of 1 transition(s)              I@00:20:06.088
+Step 24: Transition #46 is disabled                               I@00:20:06.125
+Step 24: Transition #80 is disabled                               I@00:20:06.160
+Step 24: Transition #66 is disabled                               I@00:20:06.192
+State 24: Checking 4 state invariants                             I@00:20:06.233
+State 24: state invariant 0 holds.                                I@00:20:06.243
+State 24: state invariant 1 holds.                                I@00:20:06.263
+State 24: state invariant 2 holds.                                I@00:20:06.292
+State 24: state invariant 3 holds.                                I@00:20:06.329
+Step 24: randomly picked transition #82                           I@00:20:06.330
+Step 24: picking a transition out of 1 transition(s)              I@00:20:06.330
+Step 25: Transition #57 is disabled                               I@00:20:06.341
+Step 25: Transition #19 is disabled                               I@00:20:06.364
+Step 25: Transition #61 is disabled                               I@00:20:06.386
+Step 25: Transition #27 is disabled                               I@00:20:06.411
+Step 25: Transition #83 is disabled                               I@00:20:06.429
+Step 25: Transition #6 is disabled                                I@00:20:06.450
+Step 25: Transition #3 is disabled                                I@00:20:06.474
+Step 25: Transition #15 is disabled                               I@00:20:06.481
+Step 25: Transition #31 is disabled                               I@00:20:06.504
+Step 25: Transition #78 is disabled                               I@00:20:06.526
+Step 25: Transition #62 is disabled                               I@00:20:06.547
+Step 25: Transition #34 is disabled                               I@00:20:06.572
+Step 25: Transition #35 is disabled                               I@00:20:06.579
+Step 25: Transition #63 is disabled                               I@00:20:06.589
+Step 25: Transition #21 is disabled                               I@00:20:06.607
+Step 25: Transition #54 is disabled                               I@00:20:06.632
+Step 25: Transition #86 is disabled                               I@00:20:06.657
+Step 25: Transition #41 is disabled                               I@00:20:06.674
+Step 25: Transition #13 is disabled                               I@00:20:06.692
+Step 25: Transition #80 is disabled                               I@00:20:06.715
+Step 25: Transition #67 is disabled                               I@00:20:06.727
+Step 25: Transition #29 is disabled                               I@00:20:06.757
+Step 25: Transition #0 is disabled                                I@00:20:06.764
+Step 25: Transition #66 is disabled                               I@00:20:06.785
+Step 25: Transition #26 is disabled                               I@00:20:06.792
+Step 25: Transition #76 is disabled                               I@00:20:06.814
+Step 25: Transition #64 is disabled                               I@00:20:06.834
+State 25: Checking 4 state invariants                             I@00:20:06.845
+Check the trace in: /tmp/apa-sim2-Cfg2_OptionC_HrtimerSelfDeadlock-s4/RtSpinTrylockDeadlock.tla/2026-12-07T00-19-39_11316690895894835924/violation1.tla, /tmp/apa-sim2-Cfg2_OptionC_HrtimerSelfDeadlock-s4/RtSpinTrylockDeadlock.tla/2026-12-07T00-19-39_11316690895894835924/MCviolation1.out, /tmp/apa-sim2-Cfg2_OptionC_HrtimerSelfDeadlock-s4/RtSpinTrylockDeadlock.tla/2026-12-07T00-19-39_11316690895894835924/violation1.json, /tmp/apa-sim2-Cfg2_OptionC_HrtimerSelfDeadlock-s4/RtSpinTrylockDeadlock.tla/2026-12-07T00-19-39_11316690895894835924/violation1.itf.json I@00:20:08.041
+State 25: state invariant 0 violated.                             I@00:20:08.041
+Found 1 error(s)                                                  I@00:20:08.044
+The outcome is: Error                                             I@00:20:08.133
+Checker has found an error                                        I@00:20:08.186
+It took me 0 days  0 hours  0 min 28 sec                          I@00:20:08.187
+Total time: 28.571 sec                                            I@00:20:08.187
+EXITCODE: ERROR (12)

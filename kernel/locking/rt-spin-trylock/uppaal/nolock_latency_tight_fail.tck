@@ -1,0 +1,40 @@
+system:nolock_latency_tight_fail
+
+# P9.1 Tighter-Budget Negative Control (B_TIGHT = 8 us -> MUST VIOLATE!)
+# Equivalent TChecker encoding of `nolock_latency_budget.xml` + `nolock_latency_tight_fail.q`.
+#
+# Because C_ALLOC_FAST(2) + C_RAW_HOLD(3) + C_IRQ_INTERF(5) = 10 us > 8 us,
+# `tck-reach -a covreach -l budget_exceeded` MUST report REACHABLE true!
+
+event:tau
+event:enter_cs
+event:enter_raw
+event:enter_irq
+event:enter_defer
+event:exit_cs
+event:violate
+
+process:Allocation
+clock:1:x
+clock:1:seg
+int:1:0:1:0:irq_count
+
+location:Allocation:Idle{initial:}
+location:Allocation:CriticalSection{invariant: seg <= 2}
+location:Allocation:RawLockHold{invariant: seg <= 3}
+location:Allocation:IrqPreempted{invariant: seg <= 5}
+location:Allocation:DeferredFallback{invariant: seg <= 1}
+location:Allocation:Violated{labels: budget_exceeded}
+
+edge:Allocation:Idle:CriticalSection:enter_cs{do: x=0; seg=0; irq_count=0}
+edge:Allocation:CriticalSection:RawLockHold:enter_raw{do: seg=0}
+edge:Allocation:RawLockHold:IrqPreempted:enter_irq{provided: irq_count < 1 : do: seg=0; irq_count=irq_count+1}
+edge:Allocation:IrqPreempted:Idle:exit_cs{do: seg=0}
+edge:Allocation:RawLockHold:Idle:exit_cs{do: seg=0}
+edge:Allocation:CriticalSection:DeferredFallback:enter_defer{do: seg=0}
+edge:Allocation:DeferredFallback:Idle:exit_cs{do: seg=0}
+
+# Tight negative-control budget B_TIGHT = 8 us (reachable via 2 + 3 + 5 = 10 > 8!)
+edge:Allocation:CriticalSection:Violated:violate{provided: x > 8}
+edge:Allocation:RawLockHold:Violated:violate{provided: x > 8}
+edge:Allocation:IrqPreempted:Violated:violate{provided: x > 8}

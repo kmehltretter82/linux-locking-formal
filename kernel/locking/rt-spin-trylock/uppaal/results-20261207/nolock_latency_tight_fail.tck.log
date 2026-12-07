@@ -1,0 +1,18 @@
+COVERED_STATES 3
+MEMORY_MAX_RSS 9088
+REACHABLE true
+RUNNING_TIME_SECONDS 6.4147e-05
+STORED_STATES 7
+VISITED_STATES 7
+VISITED_TRANSITIONS 9
+digraph nolock_latency_tight_fail {
+  0 [initial="true", intval="irq_count=0", labels="", vloc="<Idle>", zone="(x==0 && seg==0 && x==seg)"]
+  1 [intval="irq_count=0", labels="", vloc="<CriticalSection>", zone="(x==0 && seg==0 && x==seg)"]
+  2 [intval="irq_count=0", labels="", vloc="<RawLockHold>", zone="(0<=x<=2 && seg==0 && 0<=x-seg<=2)"]
+  3 [intval="irq_count=1", labels="", vloc="<IrqPreempted>", zone="(0<=x<=5 && seg==0 && 0<=x-seg<=5)"]
+  4 [final="true", intval="irq_count=1", labels="budget_exceeded", vloc="<Violated>", zone="(8<x<=10 && 3<seg<=5 && 3<x-seg<=5)"]
+  0 -> 1 [guard="", reset="x=0; seg=0", src_invariant="", sync="", tgt_invariant="seg<=2", vedge="<Allocation@enter_cs>"]
+  1 -> 2 [guard="", reset="seg=0", src_invariant="seg<=2", sync="", tgt_invariant="seg<=3", vedge="<Allocation@enter_raw>"]
+  2 -> 3 [guard="", reset="seg=0", src_invariant="seg<=3", sync="", tgt_invariant="seg<=5", vedge="<Allocation@enter_irq>"]
+  3 -> 4 [guard="x>8", reset="", src_invariant="seg<=5", sync="", tgt_invariant="", vedge="<Allocation@violate>"]
+}

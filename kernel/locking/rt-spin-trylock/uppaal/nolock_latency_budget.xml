@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_2.dtd'>
+<nta>
+  <declaration>
+    // P9.1 Timed-Automata Latency-Budget Model for PREEMPT_RT Nolock Allocation
+    //
+    // Worst-case execution / interference assumptions (microseconds, integer ticks):
+    //   C_ALLOC_FAST   = 2  (per-CPU sheaf critical section)
+    //   C_RAW_HOLD     = 3  (O(1) barn/raw_spinlock hold duration)
+    //   C_IRQ_INTERF   = 5  (bounded single hardirq/NMI preemption window, at most 1 per CS)
+    //   C_PI_HOP       = 4  (single PI chain hop, max 2 hops = 8 us)
+    //   C_DEFER_ENQ    = 1  (llist_add + irq_work_queue fallback)
+    //
+    // Safe critical-section bound:
+    //   B_SAFE  = C_ALLOC_FAST + C_RAW_HOLD + C_IRQ_INTERF = 10 us
+    // Tight negative-control bound:
+    //   B_TIGHT = 8 us (violated when alloc + raw_hold + 1 irq preemption reach 10 us!)
+    const int C_ALLOC_FAST = 2;
+    const int C_RAW_HOLD   = 3;
+    const int C_IRQ_INTERF = 5;
+    const int C_PI_HOP     = 4;
+    const int C_DEFER_ENQ  = 1;
+
+    chan raw_enter, raw_exit, irq_preempt, irq_done, pi_step, defer_enq;
+  </declaration>
+
+  <template>
+    <name>Allocation</name>
+    <declaration>
+      clock x;        // total critical-section elapsed time
+      clock seg;      // current phase duration
+      int irq_count;  // bounded interference assumption: &lt;= 1 IRQ per critical section
+    </declaration>
+    <location id="id0" x="0" y="0">
+      <name>Idle</name>
+    </location>
+    <location id="id1" x="200" y="0">
+      <name>CriticalSection</name>
+      <label kind="invariant">seg &lt;= C_ALLOC_FAST</label>
+    </location>
+    <location id="id2" x="400" y="0">
+      <name>RawLockHold</name>
+      <label kind="invariant">seg &lt;= C_RAW_HOLD</label>
+    </location>
+    <location id="id3" x="400" y="160">
+      <name>IrqPreempted</name>
+      <label kind="invariant">seg &lt;= C_IRQ_INTERF</label>
+    </location>
+    <location id="id4" x="200" y="160">
+      <name>DeferredFallback</name>
+      <label kind="invariant">seg &lt;= C_DEFER_ENQ</label>
+    </location>
+    <init ref="id0"/>
+    <transition>
+      <source ref="id0"/>
+      <target ref="id1"/>
+      <label kind="assignment">x = 0, seg = 0, irq_count = 0</label>
+    </transition>
+    <transition>
+      <source ref="id1"/>
+      <target ref="id2"/>
+      <label kind="synchronisation">raw_enter!</label>
+      <label kind="assignment">seg = 0</label>
+    </transition>
+    <transition>
+      <source ref="id2"/>
+      <target ref="id3"/>
+      <label kind="guard">irq_count &lt; 1</label>
+      <label kind="synchronisation">irq_preempt!</label>
+      <label kind="assignment">seg = 0, irq_count = irq_count + 1</label>
+    </transition>
+    <transition>
+      <source ref="id3"/>
+      <target ref="id0"/>
+      <label kind="synchronisation">irq_done!</label>
+      <label kind="assignment">seg = 0</label>
+    </transition>
+    <transition>
+      <source ref="id2"/>
+      <target ref="id0"/>
+      <label kind="synchronisation">raw_exit!</label>
+      <label kind="assignment">seg = 0</label>
+    </transition>
+    <transition>
+      <source ref="id1"/>
+      <target ref="id4"/>
+      <label kind="synchronisation">defer_enq!</label>
+      <label kind="assignment">seg = 0</label>
+    </transition>
+    <transition>
+      <source ref="id4"/>
+      <target ref="id0"/>
+      <label kind="assignment">seg = 0</label>
+    </transition>
+  </template>
+
+  <template>
+    <name>PiChain</name>
+    <declaration>
+      clock p;
+      int hops;
+    </declaration>
+    <location id="p0" x="0" y="0">
+      <name>Idle</name>
+    </location>
+    <location id="p1" x="200" y="0">
+      <name>Walking</name>
+      <label kind="invariant">p &lt;= C_PI_HOP * 2</label>
+    </location>
+    <init ref="p0"/>
+    <transition>
+      <source ref="p0"/>
+      <target ref="p1"/>
+      <label kind="assignment">p = 0, hops = 0</label>
+    </transition>
+    <transition>
+      <source ref="p1"/>
+      <target ref="p1"/>
+      <label kind="guard">hops &lt; 2 &amp;&amp; p &lt;= C_PI_HOP * (hops + 1)</label>
+      <label kind="assignment">hops = hops + 1</label>
+    </transition>
+    <transition>
+      <source ref="p1"/>
+      <target ref="p0"/>
+      <label kind="guard">hops == 2</label>
+    </transition>
+  </template>
+
+  <system>
+    Alloc = Allocation();
+    PI = PiChain();
+    system Alloc, PI;
+  </system>
+</nta>

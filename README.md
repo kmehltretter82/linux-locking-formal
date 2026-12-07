@@ -73,8 +73,8 @@ Locking, [`kernel/locking/`](kernel/locking/):
 
 | Model | What it models | Methods | Status |
 |---|---|---|---|
-| [`rt-spin-trylock/`](kernel/locking/rt-spin-trylock/) | rt_spin_trylock() and rt_spin_unlock() reached from kmalloc_nolock() under the scheduler's and the hrtimer's raw locks | TLA+, QEMU, Z3, Lean | mainline at v7.4-rc5 |
-| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, generated code, litmus | proposed |
+| [`rt-spin-trylock/`](kernel/locking/rt-spin-trylock/) | rt_spin_trylock() and rt_spin_unlock() reached from kmalloc_nolock() under the scheduler's and the hrtimer's raw locks | TLA+ (TLC, Apalache), QEMU, Z3, Lean | mainline at v7.4-rc5 |
+| [`raw-local-trylock/`](kernel/locking/raw-local-trylock/) | a per-CPU trylock with an acquired flag across task, hardirq and NMI | TLA+, generated code (LTO/sanitizers), E1 counting, litmus | proposed |
 | [`execution-context/`](kernel/locking/execution-context/) | which operations each context of a PREEMPT_RT CPU may perform | TLA+ | proposed |
 
 Memory management, [`kernel/mm/`](kernel/mm/):
@@ -88,7 +88,7 @@ BPF, [`kernel/bpf/`](kernel/bpf/):
 
 | Model | What it models | Methods | Status |
 |---|---|---|---|
-| [`arena-range-tree/`](kernel/bpf/arena-range-tree/) | range_tree.c under allocation failure, and the lifecycle of an arena slot | CBMC, differential, KUnit, TLA+, Lean | mainline at v7.4-rc5 |
+| [`arena-range-tree/`](kernel/bpf/arena-range-tree/) | range_tree.c under allocation failure, and the lifecycle of an arena slot | CBMC, KLEE, differential, KUnit, TLA+, Lean | mainline at v7.4-rc5 |
 
 ## What the models found
 

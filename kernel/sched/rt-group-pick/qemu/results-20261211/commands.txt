@@ -1,0 +1,53 @@
+# Drivers that produced this directory, 2026-12-11, on macOS arm64 with Homebrew QEMU 11.1.4 (TCG).
+# $A = ~/codex/linux-work/rtg-artifacts-20261211 (kernels.sha256 lists its files).
+
+## Main matrix: campaign.sh (initramfs v1)
+#!/bin/zsh
+cd ~/codex/linux-work && . scripts/env.sh
+Q=~/codex/collaboration/linux-locking-formal/kernel/sched/rt-group-pick/qemu
+$Q/run_campaign.sh ~/codex/linux-work/rtg-artifacts-20261211 ~/codex/linux-work/rtg-artifacts-20261211/initramfs.cpio.gz ~/codex/collaboration/linux-locking-formal/kernel/sched/rt-group-pick/qemu/results-20261211 5 10 \
+  rc6-nonrt-base:nice rc6-nonrt-base:setsched rc6-nonrt-base:preempt \
+  rc6-rt-base:nice rc6-rt-base:setsched rc6-rt-base:preempt \
+  rc6-nonrt-fixA:nice rc6-nonrt-fixA:setsched \
+  rc6-rt-fixA:nice rc6-rt-fixA:setsched rc6-rt-fixA:preempt \
+  schedcore-nonrt-base:nice schedcore-nonrt-base:setsched \
+  schedcore-rt-base:nice schedcore-rt-base:setsched schedcore-rt-base:preempt \
+  schedcore-nonrt-fixA:nice schedcore-nonrt-fixA:setsched \
+  schedcore-rt-fixA:nice schedcore-rt-fixA:setsched schedcore-rt-fixA:preempt \
+  rc6-nonrt-fixC:nice rc6-nonrt-fixC:setsched \
+  rc6-rt-fixC:nice rc6-rt-fixC:setsched rc6-rt-fixC:preempt
+$Q/run_campaign.sh ~/codex/linux-work/rtg-artifacts-20261211 ~/codex/linux-work/rtg-artifacts-20261211/initramfs.cpio.gz ~/codex/collaboration/linux-locking-formal/kernel/sched/rt-group-pick/qemu/results-20261211 2 10 \
+  rc6-nonrt-fixAprobe:nice rc6-nonrt-fixAprobe:setsched \
+  rc6-rt-fixAprobe:nice rc6-rt-fixAprobe:setsched rc6-rt-fixAprobe:preempt
+echo CAMPAIGN DONE
+
+## Controls: controls.sh (initramfs v2)
+#!/bin/zsh
+cd ~/codex/linux-work && . scripts/env.sh
+A=~/codex/linux-work/rtg-artifacts-20261211
+Q=~/codex/collaboration/linux-locking-formal/kernel/sched/rt-group-pick/qemu
+R=$Q/results-20261211/controls
+$Q/run_campaign.sh $A $A/initramfs-v2.cpio.gz $R 10 10 rc6-nonrt-base:preempt
+$Q/run_campaign.sh $A $A/initramfs-v2.cpio.gz $R 5 10 \
+  rc6-nonrt-fixA:preempt schedcore-nonrt-base:preempt schedcore-nonrt-fixA:preempt
+$Q/run_campaign.sh $A $A/initramfs-v2.cpio.gz $R 2 10 \
+  rc6-nonrt-fixAprobe:preempt rc6-nonrt-base:nice rc6-rt-base:preempt rc6-rt-fixA:setsched
+echo CONTROLS DONE
+
+## Kernel build per variant: buildsave.sh <tree> <variant>
+#!/bin/zsh
+# usage: buildsave.sh <tree-tag> <variant>   e.g. rc6 fixA  -> artifacts/rc6-{nonrt,rt}-fixA
+cd ~/codex/linux-work && . scripts/env.sh
+tag=$1 var=$2 A=$WORK/rtg-artifacts-20261211
+for v in nonrt rt; do
+  B=$WORK/casefs/build/rtg-rc6-$v
+  echo "=== $(date -u +%FT%TZ) build $tag $v $var"
+  make -s -C $WORK/src/rtg-pick-20261211 O=$B ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- HOSTCFLAGS="$HOSTCFLAGS" -j8 Image 2>&1 | grep -v "^  " | tail -15
+  rc=$pipestatus[1]
+  d=$A/$tag-$v-$var; mkdir -p $d
+  git -C $WORK/src/rtg-pick-20261211 diff > $d/source.diff
+  git -C $WORK/src/rtg-pick-20261211 rev-parse HEAD > $d/source-commit.txt
+  cp $B/arch/arm64/boot/Image $B/.config $B/System.map $B/include/config/kernel.release $d/
+  echo "=== $(date -u +%FT%TZ) rc=$rc $(shasum -a 256 $d/Image)"
+done
+QEMU emulator version 11.1.4

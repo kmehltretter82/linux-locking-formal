@@ -1,0 +1,93 @@
+To: Ingo Molnar <mingo@redhat.com>, Peter Zijlstra <peterz@infradead.org>, Juri Lelli <juri.lelli@redhat.com>, Vincent Guittot <vincent.guittot@linaro.org>
+Cc: Dietmar Eggemann <dietmar.eggemann@arm.com>, Steven Rostedt <rostedt@goodmis.org>, Ben Segall <bsegall@google.com>, Mel Gorman <mgorman@suse.de>, Valentin Schneider <vschneid@redhat.com>, K Prateek Nayak <kprateek.nayak@amd.com>, Sebastian Andrzej Siewior <bigeasy@linutronix.de>, Clark Williams <clrkwllms@kernel.org>, linux-rt-devel@lists.linux.dev, linux-kernel@vger.kernel.org
+Subject: [PATCH] sched/rt: Fix group entity lost across DEQUEUE_SAVE/ENQUEUE_RESTORE
+
+With CONFIG_RT_GROUP_SCHED, a throttled group keeps running while it has
+a PI-boosted task. Requeueing that task without DEQUEUE_MOVE can leave
+the group's entity queued but on no list. With G a throttled group, H a
+SCHED_FIFO task in G and L the boosted task in G:
+
+  set_user_nice(L)                       sched_change, DEQUEUE_SAVE
+    dequeue_rt_entity(L)
+      L leaves G: rt_nr_boosted 1 -> 0, G is throttled again
+      G still has H, so its entity is re-enqueued:
+        __enqueue_rt_entity(G)           throttled: __delist_rt_entity()
+    enqueue_rt_entity(L, ENQUEUE_RESTORE)
+      L joins G: rt_nr_boosted 0 -> 1, G is no longer throttled
+      __enqueue_rt_entity(G)             !move_entity(): on_rq = 1,
+                                         not on a list
+
+If nothing else is listed on that CPU, the root rt_rq's bitmap is empty
+while rt_queued is set, and the next pick hits the BUG_ON in
+pick_next_rt_entity():
+
+  kernel BUG at kernel/sched/rt.c:1694!
+  Internal error: Oops - BUG: 00000000f2000800 [#1]  SMP
+  CPU: 1 UID: 0 PID: 47 Comm: init Not tainted 7.4.0-rc6 #1 PREEMPT
+  pc : pick_task_rt+0x78/0x7c
+  lr : __schedule+0x2c4/0x5a0
+  Call trace:
+   pick_task_rt+0x78/0x7c (P)
+   schedule+0x44/0x7c
+   __arm64_sys_sched_yield+0x78/0x88
+
+migrate_disable_switch() on PREEMPT_RT requeues the same way.
+__sched_setscheduler() does too, and there the RESTORE can be the first
+to see the group unthrottled: switching boosted L to SCHED_FIFO at its
+boosted priority stops counting it as boosted, so G throttles and is
+delisted; switching L back to SCHED_OTHER keeps its effective priority,
+so DEQUEUE_MOVE is dropped. Even a sched_setscheduler(SCHED_OTHER) that
+changes nothing on a boosted SCHED_OTHER task gets there, because
+_sched_setscheduler() leaves sched_runtime at 0, which differs from the
+default slice.
+
+List the entity on enqueue whenever it is not on a list.
+
+Fixes: ff77e4685359 ("sched/rt: Fix PI handling vs. sched_setscheduler()")
+---
+I found this with a test program (about 500 lines, nolibc) run as /init
+of an arm64 allnoconfig kernel with SMP, CGROUPS, CGROUP_SCHED,
+FAIR_GROUP_SCHED and RT_GROUP_SCHED, under QEMU virt with 4 CPUs. It sets
+a cgroup-v1 cpu group to cpu.rt_runtime_us=10000 and runs a SCHED_FIFO
+hog and a SCHED_OTHER task that owns a PI futex in it on CPU 1; a
+SCHED_FIFO task in the root group blocks on the futex from CPU 0. The
+program, with the build command in its header:
+
+  https://github.com/kmehltretter82/linux-locking-formal/blob/rtg-pick-repro-20261211/kernel/sched/rt-group-pick/repro/rtg_pi_requeue.c
+
+Without this patch, every trigger crashed 5 of 5 boots within 7 seconds,
+on v7.4-rc6 and tip sched/core (af472be82873, where the BUG_ON is at
+rt.c:1703), with PREEMPT and PREEMPT_RT (migrate_disable_switch() on
+PREEMPT_RT only). With it, 10-second runs of every trigger passed 5 of 5
+boots on both trees and both preemption models, and a debug printk
+showed the new branch running for each of them.
+
+I also tried keeping the entity listed instead, by delisting a throttled
+group in __enqueue_rt_entity() only when move_entity(). That fixes
+set_user_nice() and migrate_disable_switch(), but not the
+sched_setscheduler() case, where the group was delisted when it
+throttled and has no list position to keep. It still crashed in 9 of 10
+boots there.
+
+From reading the code, do_set_cpus_allowed() from an affinity change
+requeues the same way; I have not triggered it.
+
+diff --git a/kernel/sched/rt.c b/kernel/sched/rt.c
+index 1535046a23f..2abc3fa864f 100644
+--- a/kernel/sched/rt.c
++++ b/kernel/sched/rt.c
+@@ -1347,7 +1347,13 @@ static void __enqueue_rt_entity(struct sched_rt_entity *rt_se, unsigned int flag
+ 		return;
+ 	}
+ 
+-	if (move_entity(flags)) {
++	/*
++	 * ENQUEUE_RESTORE without ENQUEUE_MOVE expects @rt_se to have kept
++	 * its list position. A group entity has none if the branch above
++	 * delisted it while the group was throttled, and a boosted task
++	 * enqueued below it has since unthrottled the group.
++	 */
++	if (move_entity(flags) || !rt_se->on_list) {
+ 		WARN_ON_ONCE(rt_se->on_list);
+ 		if (flags & ENQUEUE_HEAD)
+ 			list_add(&rt_se->run_list, queue);

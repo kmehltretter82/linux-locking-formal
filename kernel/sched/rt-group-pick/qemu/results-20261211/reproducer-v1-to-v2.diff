@@ -1,0 +1,47 @@
+--- a/repro/rtg_pi_requeue.c
++++ b/repro/rtg_pi_requeue.c
+@@ -38,6 +38,8 @@
+  * end.
+  *
+  * Build:  gcc -O2 -static -o rtg_pi_requeue rtg_pi_requeue.c
++ *         (tested only against the kernel's tools/include/nolibc, as in
++ *         ../qemu/build_initramfs.sh)
+  * Run:    ./rtg_pi_requeue [-m nice|preempt|setsched] [-t seconds] [cgroup-v1-cpu-dir]
+  *         (default: -m nice -t 30 /sys/fs/cgroup/cpu)
+  *
+@@ -470,17 +472,29 @@
+ 	/*
+ 	 * The owner's boosted run time is charged to G, so G can stay
+ 	 * throttled for minutes and its RT tasks would not get to handle
+-	 * SIGKILL.  Make them SCHED_OTHER first.
++	 * SIGKILL.  Make them SCHED_OTHER first: the hog, then the waiter,
++	 * which ends the owner's boost, then the owner if -m setsched left
++	 * it SCHED_FIFO.  Stop the preempter or changer before that, so the
++	 * owner's policy stays put.  sched_setscheduler(SCHED_OTHER) on the
++	 * boosted owner would itself requeue it without DEQUEUE_MOVE, even
++	 * when it is SCHED_OTHER already.
+ 	 */
+ 	__atomic_store_n(&sh->stop, 1, __ATOMIC_RELEASE);
+-	for (i = 0; i < 2; i++)	/* owner and hog */
+-		syscall(__NR_sched_setscheduler, pids[i], 0 /* SCHED_OTHER */, nop);
+-	for (i = 0; i < npids; i++)
++	if (npids > 3) {
++		kill(pids[3], SIGKILL);
++		waitpid(pids[3], NULL, 0);
++		pids[3] = -pids[3];
++	}
++	syscall(__NR_sched_setscheduler, pids[1], 0 /* SCHED_OTHER */, nop);
++	syscall(__NR_sched_setscheduler, pids[2], 0, nop);
++	if (syscall(__NR_sched_getscheduler, pids[0]) != 0)
++		syscall(__NR_sched_setscheduler, pids[0], 0, nop);
++	for (i = 0; i < 3; i++)
+ 		kill(pids[i], SIGKILL);
+-	left = reap(pids, npids, 20);
++	left = reap(pids, 3, 20);
+ 	if (left) {
+ 		printf("RESULT: STUCK: %d task(s) did not exit 20 s after SIGKILL\n", left);
+-		dump_stuck(pids, npids);
++		dump_stuck(pids, 3);
+ 	} else {
+ 		printf("RESULT: no crash after %d s: %ld triggers, %ld with the owner boosted\n",
+ 		       secs, sh->iters, sh->boosted);

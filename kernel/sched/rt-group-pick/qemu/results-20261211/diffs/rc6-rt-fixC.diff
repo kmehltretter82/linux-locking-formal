@@ -1,0 +1,14 @@
+diff --git a/kernel/sched/rt.c b/kernel/sched/rt.c
+index 1535046a23f..24e4302014b 100644
+--- a/kernel/sched/rt.c
++++ b/kernel/sched/rt.c
+@@ -1342,7 +1342,8 @@ static void __enqueue_rt_entity(struct sched_rt_entity *rt_se, unsigned int flag
+ 	 * active members.
+ 	 */
+ 	if (group_rq && (rt_rq_throttled(group_rq) || !group_rq->rt_nr_running)) {
+-		if (rt_se->on_list)
++		/* Candidate C: keep the list position across SAVE/RESTORE. */
++		if (rt_se->on_list && move_entity(flags))
+ 			__delist_rt_entity(rt_se, array);
+ 		return;
+ 	}

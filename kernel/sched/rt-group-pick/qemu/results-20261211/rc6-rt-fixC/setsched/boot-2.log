@@ -1,0 +1,136 @@
+Booting Linux on physical CPU 0x0000000000 [0x000f0510]
+Linux version 7.4.0-rc6-dirty (kmehltretter@MacBook-Pro-von-Karl) (Homebrew clang version 23.1.7, Homebrew LLD 23.1.7) #3 SMP PREEMPT_RT Fri Dec 11 07:06:15 CET 2026
+random: crng init done
+Machine model: linux,dummy-virt
+OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+psci: probing for conduit method from DT.
+psci: PSCIv1.1 detected in firmware.
+psci: Using standard PSCI v0.2 function IDs
+psci: Trusted OS migration not required
+psci: SMC Calling Convention v1.0
+Zone ranges:
+  Normal   [mem 0x0000000040000000-0x000000005fffffff]
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000040000000-0x000000005fffffff]
+Initmem setup node 0 [mem 0x0000000040000000-0x000000005fffffff]
+percpu: Embedded 14 pages/cpu s26784 r0 d30560 u57344
+CPU features: detected: Stage-1 Permission Indirection Extension (S1PIE)
+CPU features: detected: 52-bit Virtual Addressing (LPA2)
+CPU features: detected: Spectre-v4
+CPU features: kernel page table isolation disabled by kernel configuration
+alternatives: applying boot alternatives
+Kernel command line: console=ttyAMA0 panic=-1 -- -m setsched -t 10
+printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+software IO TLB: area num 4.
+software IO TLB: SWIOTLB bounce buffer size roundup to 1MB
+software IO TLB: mapped [mem 0x000000005f300000-0x000000005f400000] (1MB)
+Built 1 zonelists, mobility grouping on.  Total pages: 131072
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+rcu: Preemptible hierarchical RCU implementation.
+rcu: 	RCU_SOFTIRQ processing moved to rcuc kthreads.
+	No expedited grace period (rcu_normal_after_boot).
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+Root IRQ handler: gic_handle_irq
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+arch_timer: cp15 timer running at 1000.00MHz (virt).
+clocksource: arch_sys_counter: mask: 0x1fffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+sched_clock: 61 bits at 1000MHz, resolution 1ns, wraps every 4398046511103ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 2000.00 BogoMIPS (lpj=4000000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+VFS: Finished mounting rootfs on nullfs
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+smp: Bringing up secondary CPUs ...
+CPU1: Booted secondary processor 0x0000000001 [0x000f0510]
+CPU2: Booted secondary processor 0x0000000002 [0x000f0510]
+CPU3: Booted secondary processor 0x0000000003 [0x000f0510]
+smp: Brought up 1 node, 4 CPUs
+SMP: Total of 4 processors activated.
+CPU: All CPU(s) started at EL1
+CPU features: detected: 32-bit EL0 Support
+CPU features: detected: ARMv8.4 Translation Table Level
+CPU features: detected: Instruction cache invalidation not required for I/D coherence
+CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+CPU features: detected: CRC32 instructions
+CPU features: detected: Data independent timing control (DIT)
+CPU features: detected: Enhanced Counter Virtualization
+CPU features: detected: Enhanced Counter Virtualization (CNTPOFF)
+CPU features: detected: Enhanced Virtualization Traps
+CPU features: detected: FPMR
+CPU features: detected: Fine Grained Traps
+CPU features: detected: RCpc load-acquire (LDAPR)
+CPU features: detected: 52-bit Virtual-Physical Addressing for S1 and S2 (LPA2)
+CPU features: detected: LSE atomic instructions
+CPU features: detected: Memory Copy and Memory Set instructions
+CPU features: detected: Privileged Access Never
+CPU features: detected: SCTLR2
+CPU features: detected: Random Number Generator
+CPU features: detected: Speculation barrier (SB)
+CPU features: detected: Stage-2 Force Write-Back
+CPU features: detected: Trap EL0 IMPLEMENTATION DEFINED functionality
+CPU features: detected: TLB range maintenance instructions
+CPU features: detected: WFx with timeout
+CPU features: detected: XNX
+CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+alternatives: applying system-wide alternatives
+Memory: 503728K/524288K available (2368K kernel code, 616K rwdata, 544K rodata, 448K init, 199K bss, 17732K reserved, 0K cma-reserved)
+devtmpfs: initialized
+posixtimers hash table entries: 2048 (order: 5, 81920 bytes, linear)
+futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+ASID allocator initialised with 65536 entries
+Serial: AMBA PL011 UART driver
+9000000.pl011: ttyAMA0 MMIO:0x0000000009000000 (irq = 13, base_baud = 0) is a PL011 rev1
+printk: console [ttyAMA0] enabled
+clocksource: Switched to clocksource arch_sys_counter
+Unpacking initramfs...
+workingset: timestamp_bits=62 (anon: 57) max_order=17 bucket_order=0 (anon: 0)
+Freeing initrd memory: 4K
+clk: Disabling unused clocks
+Freeing unused kernel memory: 448K
+Run /init as init process
+rtg: mode=setsched group=/cg/rtg rt_runtime_us=10000/1000000 cpu=1 waiter_cpu=0
+sched: RT throttling activated
+------------[ cut here ]------------
+kernel BUG at kernel/sched/rt.c:1695!
+Internal error: Oops - BUG: 00000000f2000800 [#1]  SMP
+CPU: 1 UID: 0 PID: 0 Comm: swapper/1 Not tainted 7.4.0-rc6-dirty #3 PREEMPT_{RT,LAZY} 
+Hardware name: linux,dummy-virt (DT)
+pstate: 614020c5 (nZCv daIF +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+pc : pick_task_rt+0x78/0x7c
+lr : __schedule+0x2ac/0x588
+sp : ffff80008054bd60
+x29: ffff80008054bdb0 x28: 0000000000000000 x27: 0000000000000000
+x26: ffff80008034a008 x25: ffff8000802d9870 x24: fff00000008aa340
+x23: ffff8000802d9b28 x22: fff00000008aa8c0 x21: ffff8000802d9a40
+x20: fff00000008aa340 x19: fff000001fdc6800 x18: 0000000000002000
+x17: 0000000000000000 x16: 0000000000000182 x15: 0000000000000008
+x14: 0000000087c6e260 x13: 000000000000018a x12: 0000000000000000
+x11: 0000000000000000 x10: ffff800080268a20 x9 : 0000000000000024
+x8 : fff000001fdc6a00 x7 : 0000000000000000 x6 : 0000000000000064
+x5 : 0a0a0a0a0a0a0a0a x4 : ffff800080593d4c x3 : 0000000000000001
+x2 : 0000000000000001 x1 : ffff80008054bd68 x0 : fff000001fdc6800
+Call trace:
+ pick_task_rt+0x78/0x7c (P)
+ schedule_idle+0x20/0x3c
+ do_idle+0x9c/0xc0
+ cpu_startup_entry+0x30/0x34
+ secondary_start_kernel+0x1a8/0x1c8
+ __secondary_switched+0x74/0x78
+Code: d65f03c0 aa1f03e0 d4210000 d65f03c0 (d4210000) 
+---[ end trace 0000000000000000 ]---
+Kernel panic - not syncing: Oops - BUG: Fatal exception
+SMP: stopping secondary CPUs
+SMP: failed to stop secondary CPUs 0,3
+Kernel Offset: disabled
+CPU features: 0x0,00000000,00a0001b,f9510e00,0bb4b40b
+Memory Limit: none

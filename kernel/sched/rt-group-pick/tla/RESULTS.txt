@@ -1,0 +1,9 @@
+config                                                     expected   result     states   time   check
+Cfg1_V74rc6_NoSaveOnlyRequeueSafe                          pass       pass       16       2s     ok
+Cfg2_V74rc6_SaveRestore_PickBug                            violation  violation  9        1s     ok
+Cfg3_V74rc6_SaveRestore_GroupDelisted                      violation  violation  9        0s     ok
+Cfg4_V74rc6_Setsched_PickBug                               violation  violation  17       0s     ok
+Cfg5_Relist_AllTriggersSafe                                pass       pass       32       1s     ok
+Cfg6_KeepListed_SaveRestoreSafe                            pass       pass       16       1s     ok
+Cfg7_KeepListed_Setsched_ThrottledListed                   violation  violation  15       1s     ok
+Cfg8_KeepListed_Setsched_PickBug                           violation  violation  21       1s     ok

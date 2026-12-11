@@ -1,0 +1,53 @@
+Subject: [PATCH] sched/rt: Fix group entity lost across DEQUEUE_SAVE/ENQUEUE_RESTORE
+
+With CONFIG_RT_GROUP_SCHED, a throttled group keeps running while it has
+a PI-boosted task. Requeueing that task with DEQUEUE_SAVE, as
+set_user_nice() does, drops the group's rt_nr_boosted to 0. If the group
+has other queued tasks, dequeue_rt_entity() re-enqueues its entity, finds
+the group throttled and delists it. ENQUEUE_RESTORE unthrottles the group
+again, but __enqueue_rt_entity() lists an entity only if move_entity(),
+so the group is queued off its list. If nothing else is listed, the next
+pick hits:
+
+  kernel BUG at kernel/sched/rt.c:1694!
+
+The RESTORE can also be the first to see the group unthrottled, when
+sched_setscheduler() switches a boosted task between SCHED_OTHER and its
+boosted SCHED_FIFO priority.
+
+List the entity on enqueue whenever it is not on a list.
+
+Fixes: ff77e4685359 ("sched/rt: Fix PI handling vs. sched_setscheduler()")
+---
+Reported with a reproducer in <@@REPORT-MESSAGE-ID@@>.
+
+I also tried keeping the entity listed instead, by delisting a throttled
+group in __enqueue_rt_entity() only when move_entity(). That fixes
+set_user_nice() and migrate_disable_switch(), but not the
+sched_setscheduler() case, where the group was delisted when it
+throttled and has no list position to keep. It still crashed in 9 of 10
+boots there.
+
+With this patch, 10-second runs of every mode passed 5 of 5 boots on
+v7.4-rc6 and tip sched/core, with and without PREEMPT_RT. A debug
+printk showed the new branch running in every mode.
+
+diff --git a/kernel/sched/rt.c b/kernel/sched/rt.c
+index 1535046a23f..2abc3fa864f 100644
+--- a/kernel/sched/rt.c
++++ b/kernel/sched/rt.c
+@@ -1347,7 +1347,13 @@ static void __enqueue_rt_entity(struct sched_rt_entity *rt_se, unsigned int flag
+ 		return;
+ 	}
+ 
+-	if (move_entity(flags)) {
++	/*
++	 * ENQUEUE_RESTORE without ENQUEUE_MOVE expects @rt_se to have kept
++	 * its list position. A group entity has none if the branch above
++	 * delisted it while the group was throttled, and a boosted task
++	 * enqueued below it has since unthrottled the group.
++	 */
++	if (move_entity(flags) || !rt_se->on_list) {
+ 		WARN_ON_ONCE(rt_se->on_list);
+ 		if (flags & ENQUEUE_HEAD)
+ 			list_add(&rt_se->run_list, queue);

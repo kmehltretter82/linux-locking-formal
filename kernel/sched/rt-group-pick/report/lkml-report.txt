@@ -1,0 +1,78 @@
+To: Ingo Molnar <mingo@redhat.com>, Peter Zijlstra <peterz@infradead.org>, Juri Lelli <juri.lelli@redhat.com>, Vincent Guittot <vincent.guittot@linaro.org>
+Cc: Dietmar Eggemann <dietmar.eggemann@arm.com>, Steven Rostedt <rostedt@goodmis.org>, Ben Segall <bsegall@google.com>, Mel Gorman <mgorman@suse.de>, Valentin Schneider <vschneid@redhat.com>, K Prateek Nayak <kprateek.nayak@amd.com>, linux-rt-devel@lists.linux.dev, linux-kernel@vger.kernel.org
+Subject: [BUG] sched/rt: BUG in pick_next_rt_entity() after requeueing a boosted task in a throttled group
+Attachment: rtg_pi_requeue.c
+
+Hi,
+
+With CONFIG_RT_GROUP_SCHED, v7.4-rc6 and tip sched/core (af472be82873)
+hit the BUG_ON in pick_next_rt_entity() when a PI-boosted task in a
+throttled RT group is requeued without DEQUEUE_MOVE. The attached test
+does this on arm64 QEMU, with and without PREEMPT_RT:
+
+  sched: RT throttling activated
+  ------------[ cut here ]------------
+  kernel BUG at kernel/sched/rt.c:1694!
+  Internal error: Oops - BUG: 00000000f2000800 [#1]  SMP
+  CPU: 1 UID: 0 PID: 47 Comm: init Not tainted 7.4.0-rc6 #1 PREEMPT
+  pc : pick_task_rt+0x78/0x7c
+  lr : __schedule+0x2c4/0x5a0
+  Call trace:
+   pick_task_rt+0x78/0x7c (P)
+   schedule+0x44/0x7c
+   __arm64_sys_sched_yield+0x78/0x88
+   do_el0_svc+0x88/0xd4
+   el0_svc+0x20/0x54
+
+The test puts a cgroup-v1 cpu group G at cpu.rt_runtime_us=10000. In G,
+a SCHED_FIFO hog H and a SCHED_OTHER task L run on CPU 1. L owns a PI
+futex, and a SCHED_FIFO task in the root group blocks on it from CPU 0.
+H throttles G, L's boost keeps G runnable, and L calls setpriority()
+and sched_yield():
+
+  set_user_nice(L)                       sched_change, DEQUEUE_SAVE
+    dequeue_rt_entity(L)
+      L leaves G: rt_nr_boosted 1 -> 0, G is throttled again
+      G still has H, so its entity is re-enqueued:
+        __enqueue_rt_entity(G)           throttled: __delist_rt_entity()
+    enqueue_rt_entity(L, ENQUEUE_RESTORE)
+      L joins G: rt_nr_boosted 0 -> 1, G is no longer throttled
+      __enqueue_rt_entity(G)             !move_entity(): on_rq = 1,
+                                         rt_queued = 1, not on a list
+
+The root's bitmap is then empty while rt_queued is set, and the next
+pick on that CPU hits the BUG_ON.
+
+Two other requeues without DEQUEUE_MOVE reach the same state in the
+test:
+
+  -m preempt    migrate_disable_switch() on PREEMPT_RT, when L is
+                preempted inside fork()
+  -m setsched   __sched_setscheduler() on boosted L. Switching L to
+                SCHED_FIFO at the waiter's priority stops counting it as
+                boosted, so G throttles and is delisted. Switching it
+                back to SCHED_OTHER keeps its effective priority, so
+                DEQUEUE_MOVE is dropped and ENQUEUE_RESTORE unthrottles
+                G without listing it.
+
+An unchanged sched_setscheduler(SCHED_OTHER) on a boosted SCHED_OTHER
+task takes the same path. _sched_setscheduler() leaves sched_runtime at
+0, which differs from the default slice, so the call does not return
+early. An earlier version of the test hit this in its cleanup.
+
+From reading the code, do_set_cpus_allowed() from an affinity change
+requeues the same way; I have not triggered it.
+
+On_list and move_entity() came with ff77e4685359 ("sched/rt: Fix PI
+handling vs. sched_setscheduler()").
+
+I ran it as /init of an arm64 allnoconfig kernel with SMP, CGROUPS,
+CGROUP_SCHED, FAIR_GROUP_SCHED and RT_GROUP_SCHED (not disabled by
+default), under QEMU virt with 4 CPUs. Every mode crashed 5 of 5 boots,
+within 7 seconds of boot, on both trees with PREEMPT and PREEMPT_RT (-m
+preempt on PREEMPT_RT only). On sched/core the BUG_ON is at rt.c:1703.
+
+I'll follow up with a patch.
+
+Thanks,
+Karl

@@ -1,0 +1,20 @@
+diff --git a/kernel/sched/rt.c b/kernel/sched/rt.c
+index 1535046a23f..242f3b07108 100644
+--- a/kernel/sched/rt.c
++++ b/kernel/sched/rt.c
+@@ -1347,7 +1347,14 @@ static void __enqueue_rt_entity(struct sched_rt_entity *rt_se, unsigned int flag
+ 		return;
+ 	}
+ 
+-	if (move_entity(flags)) {
++	/*
++	 * ENQUEUE_RESTORE without ENQUEUE_MOVE normally finds @rt_se still on
++	 * its list. Not so for a group entity whose group was throttled at the
++	 * matching DEQUEUE_SAVE, as happens when that took out the group's
++	 * only boosted task: the branch above delisted it then. List it again,
++	 * or the parent counts an entity that pick_next_rt_entity() cannot find.
++	 */
++	if (move_entity(flags) || !rt_se->on_list) {
+ 		WARN_ON_ONCE(rt_se->on_list);
+ 		if (flags & ENQUEUE_HEAD)
+ 			list_add(&rt_se->run_list, queue);

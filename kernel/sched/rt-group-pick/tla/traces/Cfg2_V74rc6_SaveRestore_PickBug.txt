@@ -1,0 +1,82 @@
+Error: Invariant NoPickBug is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+s = [ lPi |-> FALSE,
+  lPolicyRT |-> FALSE,
+  hi |-> [root |-> 4, grp |-> 4],
+  nr |-> [root |-> 0, grp |-> 0],
+  nrB |-> [root |-> 0, grp |-> 0],
+  thr |-> FALSE,
+  queue |->
+      [root |-> <<<<>>, <<>>, <<>>, <<>>>>, grp |-> <<<<>>, <<>>, <<>>, <<>>>>],
+  bitmap |-> [root |-> {}, grp |-> {}],
+  onList |-> [H |-> FALSE, L |-> FALSE, P |-> FALSE, G |-> FALSE],
+  warned |-> FALSE,
+  onRq |-> [H |-> FALSE, L |-> FALSE, P |-> FALSE, G |-> FALSE],
+  queued |-> FALSE ]
+
+State 2: <HogWake line 196, col 12 to line 196, col 59 of module RtGroupPick>
+s = [ lPi |-> FALSE,
+  lPolicyRT |-> FALSE,
+  hi |-> [root |-> 3, grp |-> 3],
+  nr |-> [root |-> 1, grp |-> 1],
+  nrB |-> [root |-> 0, grp |-> 0],
+  thr |-> FALSE,
+  queue |->
+      [ root |-> <<<<>>, <<>>, <<"G">>, <<>>>>,
+        grp |-> <<<<>>, <<>>, <<"H">>, <<>>>> ],
+  bitmap |-> [root |-> {3}, grp |-> {3}],
+  onList |-> [H |-> TRUE, L |-> FALSE, P |-> FALSE, G |-> TRUE],
+  warned |-> FALSE,
+  onRq |-> [H |-> TRUE, L |-> FALSE, P |-> FALSE, G |-> TRUE],
+  queued |-> TRUE ]
+
+State 3: <Throttle line 202, col 5 to line 205, col 56 of module RtGroupPick>
+s = [ lPi |-> FALSE,
+  lPolicyRT |-> FALSE,
+  hi |-> [root |-> 4, grp |-> 3],
+  nr |-> [root |-> 0, grp |-> 1],
+  nrB |-> [root |-> 0, grp |-> 0],
+  thr |-> TRUE,
+  queue |->
+      [ root |-> <<<<>>, <<>>, <<>>, <<>>>>,
+        grp |-> <<<<>>, <<>>, <<"H">>, <<>>>> ],
+  bitmap |-> [root |-> {}, grp |-> {3}],
+  onList |-> [H |-> TRUE, L |-> FALSE, P |-> FALSE, G |-> FALSE],
+  warned |-> FALSE,
+  onRq |-> [H |-> TRUE, L |-> FALSE, P |-> FALSE, G |-> FALSE],
+  queued |-> FALSE ]
+
+State 4: <Boost line 217, col 5 to line 220, col 80 of module RtGroupPick>
+s = [ lPi |-> TRUE,
+  lPolicyRT |-> FALSE,
+  hi |-> [root |-> 2, grp |-> 2],
+  nr |-> [root |-> 2, grp |-> 2],
+  nrB |-> [root |-> 1, grp |-> 1],
+  thr |-> TRUE,
+  queue |->
+      [ root |-> <<<<>>, <<"G">>, <<>>, <<>>>>,
+        grp |-> <<<<>>, <<"L">>, <<"H">>, <<>>>> ],
+  bitmap |-> [root |-> {2}, grp |-> {2, 3}],
+  onList |-> [H |-> TRUE, L |-> TRUE, P |-> FALSE, G |-> TRUE],
+  warned |-> FALSE,
+  onRq |-> [H |-> TRUE, L |-> TRUE, P |-> FALSE, G |-> TRUE],
+  queued |-> TRUE ]
+
+State 5: <Next line 259, col 8 to line 259, col 64 of module RtGroupPick>
+s = [ lPi |-> TRUE,
+  lPolicyRT |-> FALSE,
+  hi |-> [root |-> 2, grp |-> 2],
+  nr |-> [root |-> 2, grp |-> 2],
+  nrB |-> [root |-> 1, grp |-> 1],
+  thr |-> TRUE,
+  queue |->
+      [ root |-> <<<<>>, <<>>, <<>>, <<>>>>,
+        grp |-> <<<<>>, <<"L">>, <<"H">>, <<>>>> ],
+  bitmap |-> [root |-> {}, grp |-> {2, 3}],
+  onList |-> [H |-> TRUE, L |-> TRUE, P |-> FALSE, G |-> FALSE],
+  warned |-> FALSE,
+  onRq |-> [H |-> TRUE, L |-> TRUE, P |-> FALSE, G |-> TRUE],
+  queued |-> TRUE ]
+
+32 states generated, 9 distinct states found, 0 states left on queue.

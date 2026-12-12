@@ -1,6 +1,7 @@
 # Research & Formal Verification Plan (`linux-locking-formal`)
 
-See the [12 December project review and next milestones](ROADMAP.md) for the current priorities and evidence gaps.
+The current priority is the [BPF RT PI RFC v4 plan](RFC-V4-PLAN.md).
+The [12 December project review](ROADMAP.md) covers the other milestones and evidence gaps.
 
 Date: 2026-12-02, revised 2026-12-05 (Incorporating technical review of `1f5b978` + `P5`–`P10` second-generation research architecture)
 Pinned Kernel Reference: **Linux `v7.4-rc5` (`fe6ff8d5d67`)** (plus `slab/for-next` `94fa741f681` for upstream comparison)

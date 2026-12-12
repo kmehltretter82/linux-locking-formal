@@ -2,16 +2,17 @@
 
 12 December 2026 · Reviewed `7441716` and the local working tree.
 
-**Make the RT group scheduler case the first result a new reviewer can
-reproduce.** All 111 checks met expectations in an isolated export of the
-working tree. The scheduler case has a small model, two competing fixes, controls that
-distinguish them and results across kernel branches. The main obstacle is
-that these pieces currently live in different snapshots. For the next
-research milestone, test what happens to deferred frees during CPU teardown.
+**Prioritize [RFC v4 for BPF allocation under PREEMPT_RT scheduler locks](RFC-V4-PLAN.md).**
+Start with the original `sched_waking` case. Compare targeted refusal with
+a cache-only raw local trylock path. Require TLA+ checks, independent
+runtime verification and evidence of useful output before selecting a
+kernel patch. The perf work can proceed independently.
 
-Start with the baseline and scheduler benchmark this week. Perf validation
-and proof work can proceed independently after that. Revisit HCBS when a
-new revision is available for comparison. [PLAN.md](PLAN.md) records the
+All 111 existing checks met expectations in an isolated working-tree
+export. Preserve that baseline alongside the v4 work. Keep RT group pick
+as a stable-kernel regression benchmark. Its future upstream role is
+uncertain. Revisit HCBS when a new revision is available for comparison.
+[PLAN.md](PLAN.md) records the
 research history and maintainer constraints. [PLAN-NEXT-SUBMISSION.md](PLAN-NEXT-SUBMISSION.md)
 tracks the perf and allocator decisions. Several links below refer to local
 files absent from `7441716`. Upstream status comes from the repository
@@ -21,6 +22,7 @@ records and needs refreshing before submission.
 
 | Area | Strongest result | Limit |
 |---|---|---|
+| [BPF allocation and priority inheritance](../kernel/locking/rt-spin-trylock/README.md) | The PI model and kernel captures cover slow trylock and unlock/wakeup cycles. [Nine production hangs](../kernel/locking/rt-spin-trylock/qemu/results-20261204/README.md) were recorded in 48 `sched_waking` boots. | Existing controls assume a known lock context. The proposed cache-only transaction and its detection still need validation together. |
 | [RT group pick](../kernel/sched/rt-group-pick/README.md) | In the arm64 main matrix, all 50 affected baseline boots hit the BUG. Relisting passed 50 ordinary and 10 instrumented boots. The alternative still failed 9 of 10 policy-change boots. [Four stable branches](../kernel/sched/rt-group-pick/lts/README.md) add 70 baseline failures and 70 patched passes on x86. | The [model](../kernel/sched/rt-group-pick/tla/README.md) has one CPU and one group level. Keep the separate teardown controls out of the affected-case counts. |
 | [CPU hotplug](../kernel/sched/hotplug-push/README.md) | Nineteen TLC configurations, Lean field-stability proofs and QEMU tests distinguish candidate fixes on migration, runqueue locking and clock updates. | The kernel tests used injected delays. They establish feasibility, with no estimate of production frequency. |
 | [BPF range tree](../kernel/bpf/arena-range-tree/README.md) | The differential test covers 38,912 cases. [KLEE](../kernel/bpf/arena-range-tree/klee/results-20261206/README.md) completed 18,559 paths at eight slots on the actual tagged-pointer trees. KUnit distinguishes the two reverted fixes. | Single-threaded and bounded. The five-slot CBMC matrix uses tree shims. |
@@ -64,7 +66,10 @@ and reproduce all expected verdicts in a clean export with `KERNEL_SOURCE`
 set. Automate the inventory and archive checks on each change. Run the full
 suite on a prepared host before tagging a result.
 
-## 2. Finish the scheduler case and make it the benchmark standard
+## 2. Retain the RT group case as a historical benchmark
+
+These are maintenance tasks for affected kernels. They can wait until
+the v4 comparison is ready.
 
 - [ ] Extend [benchmark B08](../benchmarks/run_benchmarks.py) beyond the
   original `SchedulerWakeup` observation. Include `RtGroupPick` configurations
@@ -119,7 +124,7 @@ context cannot be inferred from the attach point.
 
 ## 4. Strengthen the proofs behind the claims
 
-**First research experiment — deferred frees at CPU offline.** In a temporary
+**Follow-up for the v4 cleanup path.** In a temporary
 copy of [DeferredFree.tla](../kernel/mm/deferred-free/tla/DeferredFree.tla),
 adding `ProbeOfflineDrained == ~cpuOnline => pending = {}` and checking
 `INVARIANT ProbeOfflineDrained` in the [fair, live-worker configuration](../kernel/mm/deferred-free/tla/Cfg_DeferredFreeLivenessSafe.cfg)

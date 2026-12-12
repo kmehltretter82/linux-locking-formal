@@ -31,6 +31,8 @@ if [[ -f $d/modules.tar.gz && ! -d /lib/modules/$rel ]]; then
     rm -rf "$m"
 fi
 root=$(tr ' ' '\n' < "$boot/cmdline.txt" | grep '^root=PARTUUID=')
+# A test may carry extra arguments (they win: the kernel keeps the last).
+if [[ -f $d/extra_cmdline ]]; then EXTRA_CMDLINE="${EXTRA_CMDLINE:+$EXTRA_CMDLINE }$(cat "$d/extra_cmdline")"; fi
 # Same cmdline for every test: the P13 form plus memcg and netconsole over
 # eth0 from the .201 recovery address.
 printf 'console=tty1 %s rootfstype=ext4 fsck.repair=yes rootwait=60 oops=panic panic=10 loglevel=7 ignore_loglevel log_buf_len=8M sysrq_always_enabled=1 cfg80211.ieee80211_regdom=DE cgroup_enable=memory netconsole=6666@192.168.1.201/eth0,6666@192.168.1.128/%s\n' \

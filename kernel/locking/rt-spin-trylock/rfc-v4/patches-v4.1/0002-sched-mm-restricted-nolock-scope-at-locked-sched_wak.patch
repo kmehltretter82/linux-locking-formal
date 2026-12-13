@@ -1,0 +1,167 @@
+From 6c2b1e4a1187d65062dc16b48eb639d5d7a8ef1b Mon Sep 17 00:00:00 2001
+From: Karl Mehltretter <kmehltretter@gmail.com>
+Date: Sun, 13 Dec 2026 05:25:08 +0100
+Subject: [PATCH 2/6] sched-mm-restricted-nolock-scope-at-locked-sched_waking
+
+Imported from rfc-v4/patches/0002-sched-mm-restricted-nolock-scope-at-locked-sched_waking.diff (RFC v4 draft as tested 2026-12-12).
+---
+ include/linux/sched/mm.h | 48 ++++++++++++++++++++++++++++++++++++++++
+ kernel/sched/core.c      |  8 ++++++-
+ kernel/sched/sched.h     | 23 +++++++++++++++++++
+ mm/internal.h            |  9 ++++++++
+ 4 files changed, 87 insertions(+), 1 deletion(-)
+
+diff --git a/include/linux/sched/mm.h b/include/linux/sched/mm.h
+index d7c6a942aa7..4518604869d 100644
+--- a/include/linux/sched/mm.h
++++ b/include/linux/sched/mm.h
+@@ -9,6 +9,8 @@
+ #include <linux/gfp.h>
+ #include <linux/sync_core.h>
+ #include <linux/sched/coredump.h>
++#include <linux/jump_label.h>
++#include <linux/percpu.h>
+ 
+ /*
+  * Routines for handling mm_structs
+@@ -341,6 +343,52 @@ static inline void memalloc_flags_restore(unsigned flags)
+ 	current->flags &= ~flags;
+ }
+ 
++#ifdef CONFIG_PREEMPT_RT
++DECLARE_PER_CPU(unsigned int, nolock_restrict_depth);
++extern struct static_key_true nolock_restrict_key;
++
++/**
++ * nolock_restrict_enter - Mark a restricted scope for kmalloc_nolock() and friends
++ *
++ * For a callback that runs with a scheduler raw lock held and interrupts
++ * disabled, such as the sched_waking tracepoint under the wakee's
++ * p->pi_lock. Inside the scope the _nolock() allocator functions on
++ * PREEMPT_RT must not enter an rt_mutex slow path: kmalloc_nolock() only
++ * serves objects and memcg credit cached on this CPU, the page allocator
++ * refuses, and frees are deferred.
++ *
++ * The depth is per CPU. The scope cannot be preempted, so no other task
++ * runs on this CPU before nolock_restrict_exit(). Scopes nest.
++ *
++ * The depth is counted unconditionally, so that enter and exit always pair
++ * even if nolock_restrict_key changes inside a scope; the key only decides
++ * whether nolock_restricted() reports the scope.
++ */
++static __always_inline void nolock_restrict_enter(void)
++{
++	lockdep_assert_irqs_disabled();
++	lockdep_assert_preemption_disabled();
++	__this_cpu_inc(nolock_restrict_depth);
++}
++
++static __always_inline void nolock_restrict_exit(void)
++{
++	WARN_ON_ONCE(!__this_cpu_read(nolock_restrict_depth));
++	__this_cpu_dec(nolock_restrict_depth);
++}
++
++/* True inside a scope marked by nolock_restrict_enter() on this CPU. */
++static __always_inline bool nolock_restricted(void)
++{
++	return static_branch_likely(&nolock_restrict_key) &&
++	       this_cpu_read(nolock_restrict_depth);
++}
++#else
++static inline void nolock_restrict_enter(void) { }
++static inline void nolock_restrict_exit(void) { }
++static inline bool nolock_restricted(void) { return false; }
++#endif
++
+ /**
+  * memalloc_noio_save - Marks implicit GFP_NOIO allocation scope.
+  *
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index 514c4b52902..ba217da62a6 100644
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -128,6 +128,12 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(sched_dl_server_start_tp);
+ EXPORT_TRACEPOINT_SYMBOL_GPL(sched_dl_server_stop_tp);
+ 
+ DEFINE_PER_CPU_SHARED_ALIGNED(struct rq, runqueues);
++
++#ifdef CONFIG_PREEMPT_RT
++/* See nolock_restrict_enter(). */
++DEFINE_PER_CPU(unsigned int, nolock_restrict_depth);
++DEFINE_STATIC_KEY_TRUE(nolock_restrict_key);
++#endif
+ DEFINE_PER_CPU(struct rnd_state, sched_rnd_state);
+ 
+ #ifdef CONFIG_SCHED_PROXY_EXEC
+@@ -4393,7 +4399,7 @@ int try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
+ 		if (!ttwu_state_match(p, state, &success))
+ 			break;
+ 
+-		trace_sched_waking(p);
++		trace_sched_waking_restricted(p);
+ 
+ 		/*
+ 		 * Ensure we load p->on_rq _after_ p->state, otherwise it would
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 804c7031763..5a1092bd1e5 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -4366,4 +4366,27 @@ void sched_push_current_non_preferred_cpu(struct rq *rq);
+ static inline void sched_push_current_non_preferred_cpu(struct rq *rq) { }
+ #endif
+ 
++#ifdef CONFIG_PREEMPT_RT
++/* Test only: scope events for the nolock_slowpath RV monitor. */
++#include <trace/events/nolock_rv.h>
++
++/*
++ * try_to_wake_up() fires sched_waking under the wakee's pi_lock. A BPF
++ * program attached there must not reach an rt_mutex slow path: mark the
++ * call as a restricted scope for kmalloc_nolock() and friends.
++ */
++static __always_inline void trace_sched_waking_restricted(struct task_struct *p)
++{
++	if (!trace_sched_waking_enabled())
++		return;
++	trace_nolock_cb_enter(p->pid, static_key_enabled(&nolock_restrict_key));
++	nolock_restrict_enter();
++	trace_sched_waking(p);
++	nolock_restrict_exit();
++	trace_nolock_cb_exit(p->pid);
++}
++#else
++#define trace_sched_waking_restricted(p) trace_sched_waking(p)
++#endif
++
+ #endif /* _KERNEL_SCHED_SCHED_H */
+diff --git a/mm/internal.h b/mm/internal.h
+index 7f360bb2b6a..a3c450662ba 100644
+--- a/mm/internal.h
++++ b/mm/internal.h
+@@ -16,6 +16,7 @@
+ #include <linux/pagemap.h>
+ #include <linux/pagewalk.h>
+ #include <linux/rmap.h>
++#include <linux/sched/mm.h>
+ #include <linux/swap.h>
+ #include <linux/leafops.h>
+ #include <linux/tracepoint-defs.h>
+@@ -1682,6 +1683,14 @@ static inline bool can_spin_trylock(void)
+ 	if (IS_ENABLED(CONFIG_PREEMPT_RT) && (in_nmi() || in_hardirq()))
+ 		return false;
+ 
++	/*
++	 * Under a scheduler raw lock marked by nolock_restrict_enter() an
++	 * rt_mutex slow path could deadlock on that lock or the wakee's
++	 * pi_lock: refuse, as from hard IRQ.
++	 */
++	if (nolock_restricted())
++		return false;
++
+ 	/* On UP, spin_trylock() always succeeds even when it is locked */
+ 	if (!IS_ENABLED(CONFIG_SMP) && in_nmi())
+ 		return false;
+-- 
+2.39.5 (Apple Git-154)
+

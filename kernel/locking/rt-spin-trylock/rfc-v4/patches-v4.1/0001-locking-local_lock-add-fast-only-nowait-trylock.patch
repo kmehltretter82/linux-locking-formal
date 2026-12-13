@@ -1,0 +1,160 @@
+From 85387321bb3e5dfb1bc81fce6cdd63249560a54f Mon Sep 17 00:00:00 2001
+From: Karl Mehltretter <kmehltretter@gmail.com>
+Date: Sun, 13 Dec 2026 05:25:07 +0100
+Subject: [PATCH 1/6] locking-local_lock-add-fast-only-nowait-trylock
+
+Imported from rfc-v4/patches/0001-locking-local_lock-add-fast-only-nowait-trylock.diff (RFC v4 draft as tested 2026-12-12).
+---
+ include/linux/local_lock.h          | 18 ++++++++++
+ include/linux/local_lock_internal.h | 18 ++++++++++
+ include/linux/spinlock_rt.h         |  2 ++
+ kernel/locking/spinlock_rt.c        | 55 +++++++++++++++++++++++++++++
+ 4 files changed, 93 insertions(+)
+
+diff --git a/include/linux/local_lock.h b/include/linux/local_lock.h
+index b8830148a85..a05133c1291 100644
+--- a/include/linux/local_lock.h
++++ b/include/linux/local_lock.h
+@@ -68,6 +68,24 @@
+  */
+ #define local_trylock(lock)		__local_trylock(__this_cpu_local_lock(lock))
+ 
++/**
++ * local_trylock_nowait - Try to acquire a per CPU local lock without waiting
++ * @lock:	The lock variable
++ *
++ * Only for a caller that holds a raw spinlock with interrupts disabled,
++ * and only for a per-CPU local_lock whose every other user takes it on its
++ * own CPU after migrate_disable(). On PREEMPT_RT it fails if the lock has an owner or waiters and
++ * never enters an rt_mutex slow path. Otherwise it is local_trylock().
++ * Release with local_unlock_nowait().
++ */
++#define local_trylock_nowait(lock)	__local_trylock_nowait(__this_cpu_local_lock(lock))
++
++/**
++ * local_unlock_nowait - Release a lock taken by local_trylock_nowait()
++ * @lock:	The lock variable
++ */
++#define local_unlock_nowait(lock)	__local_unlock_nowait(__this_cpu_local_lock(lock))
++
+ #define local_lock_is_locked(lock)	__local_lock_is_locked(lock)
+ 
+ /**
+diff --git a/include/linux/local_lock_internal.h b/include/linux/local_lock_internal.h
+index 234be7f12c1..6950ce232ed 100644
+--- a/include/linux/local_lock_internal.h
++++ b/include/linux/local_lock_internal.h
+@@ -229,6 +229,9 @@ do {								\
+ 		local_lock_release((lock));			\
+ 	} while (0)
+ 
++#define __local_trylock_nowait(lock)	__local_trylock(lock)
++#define __local_unlock_nowait(lock)	__local_unlock(lock)
++
+ #else /* !CONFIG_PREEMPT_RT */
+ 
+ #include <linux/sched.h>
+@@ -309,6 +312,21 @@ do {								\
+ 		__local_trylock(lock);				\
+ 	}))
+ 
++/*
++ * Only for a caller that cannot be preempted: the rt_mutex fast path, no
++ * wait_lock, no PI and no wakeup. See rt_spin_trylock_nowait().
++ */
++#define __local_trylock_nowait(lock)				\
++	__try_acquire_ctx_lock(lock, context_unsafe(({		\
++		int __locked = 0;				\
++								\
++		if (!(in_nmi() | in_hardirq()))			\
++			__locked = rt_spin_trylock_nowait((lock));	\
++		__locked;					\
++	})))
++
++#define __local_unlock_nowait(lock)	rt_spin_unlock_nowait((lock))
++
+ /* migration must be disabled before calling __local_lock_is_locked */
+ #define __local_lock_is_locked(__lock)					\
+ 	(rt_mutex_owner(&this_cpu_ptr(__lock)->lock) == current)
+diff --git a/include/linux/spinlock_rt.h b/include/linux/spinlock_rt.h
+index 560d06384e0..13650674aa3 100644
+--- a/include/linux/spinlock_rt.h
++++ b/include/linux/spinlock_rt.h
+@@ -38,6 +38,8 @@ extern void rt_spin_unlock(spinlock_t *lock)	__releases(lock);
+ extern void rt_spin_lock_unlock(spinlock_t *lock);
+ extern int rt_spin_trylock_bh(spinlock_t *lock) __cond_acquires(true, lock);
+ extern int rt_spin_trylock(spinlock_t *lock) __cond_acquires(true, lock);
++extern int rt_spin_trylock_nowait(spinlock_t *lock) __cond_acquires(true, lock);
++extern void rt_spin_unlock_nowait(spinlock_t *lock) __releases(lock);
+ 
+ static __always_inline void spin_lock(spinlock_t *lock)
+ 	__acquires(lock)
+diff --git a/kernel/locking/spinlock_rt.c b/kernel/locking/spinlock_rt.c
+index 1d5e1b3c60b..f806878ff2d 100644
+--- a/kernel/locking/spinlock_rt.c
++++ b/kernel/locking/spinlock_rt.c
+@@ -136,6 +136,61 @@ int __sched rt_spin_trylock(spinlock_t *lock)
+ }
+ EXPORT_SYMBOL(rt_spin_trylock);
+ 
++/**
++ * rt_spin_trylock_nowait - take a spinlock_t only through the cmpxchg fast path
++ * @lock: the lock, which must be a per-CPU local_lock of this CPU
++ *
++ * For a caller that cannot be preempted (it holds a raw spinlock with
++ * interrupts disabled). The lock is taken only if it has neither an owner
++ * nor waiters. lock->wait_lock is never touched, nobody is boosted or
++ * woken. Every other locker of a per-CPU local_lock runs on this CPU and
++ * cannot run until the caller has released it, so no waiter can appear
++ * and rt_spin_unlock_nowait() can always release through the fast path.
++ */
++int rt_spin_trylock_nowait(spinlock_t *lock)
++{
++	struct task_struct *old = NULL;
++
++	lockdep_assert_irqs_disabled();
++	lockdep_assert_preemption_disabled();
++
++	/*
++	 * Deliberately the raw owner cmpxchg, also under
++	 * CONFIG_DEBUG_RT_MUTEXES (which disables rt_mutex_cmpxchg_acquire()
++	 * so that every operation takes the debug slow path): the slow path
++	 * takes wait_lock and is exactly what this caller must not enter.
++	 * Lockdep still sees the acquisition below.
++	 */
++	if (!try_cmpxchg_acquire(&lock->lock.owner, &old, current))
++		return 0;
++
++	spin_acquire(&lock->dep_map, 0, 1, _RET_IP_);
++	rcu_read_lock();
++	return 1;
++}
++
++/**
++ * rt_spin_unlock_nowait - release a lock taken by rt_spin_trylock_nowait()
++ * @lock: the lock
++ */
++void rt_spin_unlock_nowait(spinlock_t *lock)
++{
++	struct task_struct *cur = current;
++
++	lockdep_assert_irqs_disabled();
++	spin_release(&lock->dep_map, _RET_IP_);
++	/*
++	 * Any other owner value (a waiter bit) means the contract of
++	 * rt_spin_trylock_nowait() was broken: a locker that does not run on
++	 * this CPU, or one that preempted this caller. Warn, and release
++	 * through the slow path so that the waiter is woken. Reaching it is a
++	 * bug; see RtSpinTrylockV4.tla, PerCpuExclusive.
++	 */
++	if (WARN_ON_ONCE(!try_cmpxchg_release(&lock->lock.owner, &cur, NULL)))
++		rt_mutex_slowunlock(&lock->lock);
++	rcu_read_unlock();
++}
++
+ int __sched rt_spin_trylock_bh(spinlock_t *lock)
+ {
+ 	int ret;
+-- 
+2.39.5 (Apple Git-154)
+

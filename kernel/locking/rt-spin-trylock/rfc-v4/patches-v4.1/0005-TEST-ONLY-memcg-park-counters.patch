@@ -1,0 +1,72 @@
+From 269b0be1b0dea4c32ce61f5e47d5bf8b0714ceba Mon Sep 17 00:00:00 2001
+From: Karl Mehltretter <kmehltretter@gmail.com>
+Date: Sun, 13 Dec 2026 05:25:10 +0100
+Subject: [PATCH 5/6] TEST-ONLY-memcg-park-counters
+
+Imported from rfc-v4/patches/0005-TEST-ONLY-memcg-park-counters.diff (RFC v4 draft as tested 2026-12-12).
+---
+ mm/memcontrol.c | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+
+diff --git a/mm/memcontrol.c b/mm/memcontrol.c
+index ded25fbd589..016e309427c 100644
+--- a/mm/memcontrol.c
++++ b/mm/memcontrol.c
+@@ -3477,6 +3477,27 @@ static void drain_obj_stock_stats(struct obj_stock_pcp *stock)
+ 	stock->node_id = NUMA_NO_NODE;
+ }
+ 
++/* RFC4 DEBUG ONLY: where objcg->nr_charged_bytes credit is parked and pulled. */
++enum { PK_NOSTOCK_RESTRICTED, PK_NOSTOCK_OTHER, PK_EVICT, PK_PULL, PK_NR };
++static atomic_long_t pk_cnt[PK_NR], pk_bytes[PK_NR];
++static __always_inline void pk(int i, long bytes)
++{
++	atomic_long_inc(&pk_cnt[i]);
++	atomic_long_add(bytes, &pk_bytes[i]);
++}
++static int pk_get(char *buf, const struct kernel_param *kp)
++{
++	static const char * const n[PK_NR] = { "nostock_restricted", "nostock_other", "evict", "pull" };
++	int i, len = 0;
++
++	for (i = 0; i < PK_NR; i++)
++		len += sysfs_emit_at(buf, len, "%s %ld %ld\n", n[i],
++				     atomic_long_read(&pk_cnt[i]), atomic_long_read(&pk_bytes[i]));
++	return len;
++}
++static const struct kernel_param_ops pk_ops = { .get = pk_get };
++module_param_cb(nolock_park_stats, &pk_ops, NULL, 0444);
++
+ static void drain_obj_stock_slot(struct obj_stock_pcp *stock, int i)
+ {
+ 	struct obj_cgroup *old = READ_ONCE(stock->cached[i]);
+@@ -3509,6 +3530,8 @@ static void drain_obj_stock_slot(struct obj_stock_pcp *stock, int i)
+ 		 * so it might be changed in the future.
+ 		 */
+ 		atomic_add(nr_bytes, &old->nr_charged_bytes);
++		if (nr_bytes)
++			pk(PK_EVICT, nr_bytes);
+ 		stock->nr_bytes[i] = 0;
+ 	}
+ 
+@@ -3567,6 +3590,8 @@ static void __refill_obj_stock(struct obj_cgroup *objcg,
+ 		nr_pages = nr_bytes >> PAGE_SHIFT;
+ 		nr_bytes = nr_bytes & (PAGE_SIZE - 1);
+ 		atomic_add(nr_bytes, &objcg->nr_charged_bytes);
++		if (nr_bytes)
++			pk(PK_NOSTOCK_OTHER, nr_bytes);
+ 		goto out;
+ 	}
+ 
+@@ -3601,6 +3626,8 @@ static void __refill_obj_stock(struct obj_cgroup *objcg,
+ 		 */
+ 		stock_nr_bytes = atomic_read(&objcg->nr_charged_bytes)
+ 				? atomic_xchg(&objcg->nr_charged_bytes, 0) : 0;
++		if (stock_nr_bytes)
++			pk(PK_PULL, stock_nr_bytes);
+ 		WRITE_ONCE(stock->cached[slot], objcg);
+ 
+ 		allow_uncharge = true;	/* Allow uncharge when objcg changes */
+-- 
+2.39.5 (Apple Git-154)
+

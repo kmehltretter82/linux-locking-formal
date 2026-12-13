@@ -1,0 +1,41 @@
+From f8be95b0179389c86fa7206320d14285f2802b10 Mon Sep 17 00:00:00 2001
+From: Karl Mehltretter <kmehltretter@gmail.com>
+Date: Sun, 13 Dec 2026 05:26:11 +0100
+Subject: [PATCH 6/6] TEST-ONLY memcg park counters: count the no-stock pull,
+ attribute restricted parks
+
+With 'memcg: flush nr_charged_bytes when the obj stock trylock fails' the
+no-stock branch also pulls parked bytes; count that as PK_PULL so the
+park/pull balance stays complete. Folds in 0006 (scope sampled at the park).
+---
+ mm/memcontrol.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/mm/memcontrol.c b/mm/memcontrol.c
+index 016e309427c..722a4a7c06b 100644
+--- a/mm/memcontrol.c
++++ b/mm/memcontrol.c
+@@ -3585,13 +3585,18 @@ static void __refill_obj_stock(struct obj_cgroup *objcg,
+ 	int i, slot = -1, empty_slot = -1;
+ 
+ 	if (!stock) {
+-		nr_bytes += atomic_read(&objcg->nr_charged_bytes)
++		unsigned int pulled = atomic_read(&objcg->nr_charged_bytes)
+ 			? atomic_xchg(&objcg->nr_charged_bytes, 0) : 0;
++
++		if (pulled)
++			pk(PK_PULL, pulled);
++		nr_bytes += pulled;
+ 		nr_pages = nr_bytes >> PAGE_SHIFT;
+ 		nr_bytes = nr_bytes & (PAGE_SIZE - 1);
+ 		atomic_add(nr_bytes, &objcg->nr_charged_bytes);
+ 		if (nr_bytes)
+-			pk(PK_NOSTOCK_OTHER, nr_bytes);
++			pk(nolock_restricted() ? PK_NOSTOCK_RESTRICTED :
++			   PK_NOSTOCK_OTHER, nr_bytes);
+ 		goto out;
+ 	}
+ 
+-- 
+2.39.5 (Apple Git-154)
+

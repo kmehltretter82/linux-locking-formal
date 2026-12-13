@@ -1,0 +1,401 @@
+From f7fa67bd2d01bb84483a2090ba8257911ae0ede6 Mon Sep 17 00:00:00 2001
+From: Karl Mehltretter <kmehltretter@gmail.com>
+Date: Sun, 13 Dec 2026 05:25:08 +0100
+Subject: [PATCH 3/6] slub-memcg-cache-only-kmalloc_nolock-in-restricted-scope
+
+Imported from rfc-v4/patches/0003-slub-memcg-cache-only-kmalloc_nolock-in-restricted-scope.diff (RFC v4 draft as tested 2026-12-12).
+---
+ mm/memcontrol.c  |  64 ++++++++++++++-
+ mm/slab.h        |   2 +
+ mm/slab_common.c |   4 +
+ mm/slub.c        | 207 ++++++++++++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 274 insertions(+), 3 deletions(-)
+
+diff --git a/mm/memcontrol.c b/mm/memcontrol.c
+index d6ee70f0df5..ded25fbd589 100644
+--- a/mm/memcontrol.c
++++ b/mm/memcontrol.c
+@@ -2184,7 +2184,7 @@ static bool consume_stock(struct mem_cgroup *memcg, unsigned int nr_pages)
+ 	bool ret = false;
+ 	int i;
+ 
+-	if (nr_pages > MEMCG_CHARGE_BATCH ||
++	if (nr_pages > MEMCG_CHARGE_BATCH || nolock_restricted() ||
+ 	    !local_trylock(&memcg_stock.lock))
+ 		return ret;
+ 
+@@ -2299,11 +2299,13 @@ static void refill_stock(struct mem_cgroup *memcg, unsigned int nr_pages)
+ 
+ 	VM_WARN_ON_ONCE(mem_cgroup_is_root(memcg));
+ 
+-	if (nr_pages > MEMCG_CHARGE_BATCH ||
++	if (nr_pages > MEMCG_CHARGE_BATCH || nolock_restricted() ||
+ 	    !local_trylock(&memcg_stock.lock)) {
+ 		/*
+ 		 * In case of larger than batch refill or unlikely failure to
+ 		 * lock the percpu memcg_stock.lock, uncharge memcg directly.
++		 * Under a restricted scheduler raw lock (nolock_restrict_enter())
++		 * the stock is not touched at all.
+ 		 */
+ 		memcg_uncharge(memcg, nr_pages);
+ 		return;
+@@ -3323,6 +3325,13 @@ void __memcg_kmem_uncharge_page(struct page *page, int order)
+ 
+ static struct obj_stock_pcp *trylock_stock(void)
+ {
++	/*
++	 * Under a restricted scheduler raw lock the callers fall back to
++	 * objcg->nr_charged_bytes and direct (NMI-safe) stat updates.
++	 */
++	if (nolock_restricted())
++		return NULL;
++
+ 	if (local_trylock(&obj_stock.lock))
+ 		return this_cpu_ptr(&obj_stock);
+ 
+@@ -3782,6 +3791,57 @@ bool __memcg_slab_post_alloc_hook(struct kmem_cache *s, struct list_lru *lru,
+ 	return true;
+ }
+ 
++#ifdef CONFIG_PREEMPT_RT
++/*
++ * Charge @p, still in this CPU's sheaf, for kmalloc_nolock() under a scope
++ * marked by nolock_restrict_enter(): only from a matching obj_stock slot of
++ * this CPU, taken through the rt_mutex fast path. Called with the sheaf
++ * lock held. Returns 0, -EBUSY (stock lock busy), -ENOENT (no obj_exts
++ * vector yet), -EINVAL (a vector without objcg slots) or -ENOSPC (no
++ * matching credit). Nothing to undo on error.
++ */
++int __memcg_slab_charge_restricted(struct kmem_cache *s, void *p)
++{
++	size_t obj_size = obj_full_size(s);
++	struct obj_cgroup *objcg;
++	struct slabobj_ext *obj_ext;
++	struct obj_stock_pcp *stock;
++	unsigned long obj_exts;
++	struct slab *slab;
++
++	objcg = current_obj_cgroup();
++	if (!objcg || obj_cgroup_is_root(objcg))
++		return 0;
++
++	slab = virt_to_slab(p);
++	obj_exts = slab_obj_exts(slab);
++	if (!obj_exts)
++		return -ENOENT;
++	if (!slab_needs_objcg(slab))
++		return -EINVAL;
++
++	if (!local_trylock_nowait(&obj_stock.lock))
++		return -EBUSY;
++
++	stock = this_cpu_ptr(&obj_stock);
++	if (!__consume_obj_stock(objcg, stock, obj_size)) {
++		local_unlock_nowait(&obj_stock.lock);
++		return -ENOSPC;
++	}
++	__account_obj_stock(objcg, stock, obj_size, slab_pgdat(slab),
++			    cache_vmstat_idx(s));
++	local_unlock_nowait(&obj_stock.lock);
++
++	get_slab_obj_exts(obj_exts);
++	obj_ext = slab_obj_ext(s, slab, obj_exts, p);
++	obj_cgroup_get(objcg);
++	slab_obj_ext_set_objcg(slab, obj_ext, objcg);
++	put_slab_obj_exts(obj_exts);
++
++	return 0;
++}
++#endif
++
+ void __memcg_slab_free_hook(struct kmem_cache *s, struct slab *slab,
+ 			    void **p, int objects, unsigned long obj_exts)
+ {
+diff --git a/mm/slab.h b/mm/slab.h
+index 47a6cc8b22f..5c3388a1cf8 100644
+--- a/mm/slab.h
++++ b/mm/slab.h
+@@ -24,6 +24,7 @@
+ #define SLAB_ALLOC_NO_RECURSE	0x04 /* prevent kmalloc() recursion */
+ #define SLAB_ALLOC_NO_OBJ_EXT	0x08 /* prevent obj_exts array allocation */
+ #define SLAB_ALLOC_NO_LEAKTRACE	0x10 /* skip kmemleak tracking */
++#define SLAB_ALLOC_CHARGED	0x20 /* memcg charge already done */
+ 
+ #define SLAB_FREE_DEFAULT		0x00 /* no flags */
+ #define SLAB_FREE_NOLOCK		0x01 /* spinning not allowed */
+@@ -854,6 +855,7 @@ bool __memcg_slab_post_alloc_hook(struct kmem_cache *s, struct list_lru *lru,
+ 				  size_t size, void **p);
+ void __memcg_slab_free_hook(struct kmem_cache *s, struct slab *slab,
+ 			    void **p, int objects, unsigned long obj_exts);
++int __memcg_slab_charge_restricted(struct kmem_cache *s, void *p);
+ #endif
+ 
+ void kvfree_rcu_cb(struct rcu_head *head);
+diff --git a/mm/slab_common.c b/mm/slab_common.c
+index 18299b13a18..5e4e243ed3d 100644
+--- a/mm/slab_common.c
++++ b/mm/slab_common.c
+@@ -1327,6 +1327,10 @@ void kfree_call_rcu_nolock(struct kvfree_rcu_head *head, void *ptr)
+ 	if (unlikely(IS_ENABLED(CONFIG_NUMA) && slab_nid(slab) != numa_mem_id()))
+ 		goto fallback;
+ 
++	/* No sheaf lock under a restricted scheduler raw lock. */
++	if (unlikely(nolock_restricted()))
++		goto fallback;
++
+ 	if (unlikely(!__kfree_rcu_sheaf(slab->slab_cache, ptr, SLAB_FREE_NOLOCK)))
+ 		goto fallback;
+ 
+diff --git a/mm/slub.c b/mm/slub.c
+index a5f4d55b77d..d4dc2f1b07e 100644
+--- a/mm/slub.c
++++ b/mm/slub.c
+@@ -2553,6 +2553,9 @@ bool memcg_slab_post_alloc_hook(struct kmem_cache *s, gfp_t flags,
+ 	if (likely(!(flags & __GFP_ACCOUNT) && !(s->flags & SLAB_ACCOUNT)))
+ 		return true;
+ 
++	if (IS_ENABLED(CONFIG_PREEMPT_RT) && (ac->alloc_flags & SLAB_ALLOC_CHARGED))
++		return true;
++
+ 	if (likely(__memcg_slab_post_alloc_hook(s, ac->lru, flags,
+ 						ac->alloc_flags, size, p)))
+ 		return true;
+@@ -5594,9 +5597,186 @@ void *__kmalloc_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t flags)
+ }
+ EXPORT_SYMBOL(__kmalloc_noprof);
+ 
++#ifdef CONFIG_PREEMPT_RT
++/*
++ * Test knobs of the RFC: slub.nolock_cached=0 makes the restricted scope
++ * refuse every kmalloc_nolock(), slub.nolock_restrict=0 stops marking it.
++ */
++static bool nolock_cached = true;
++module_param(nolock_cached, bool, 0644);
++
++static int nolock_restrict_set(const char *val, const struct kernel_param *kp)
++{
++	bool on;
++	int ret = kstrtobool(val, &on);
++
++	if (ret)
++		return ret;
++	if (on)
++		static_branch_enable(&nolock_restrict_key);
++	else
++		static_branch_disable(&nolock_restrict_key);
++	return 0;
++}
++
++static int nolock_restrict_get(char *buf, const struct kernel_param *kp)
++{
++	return sysfs_emit(buf, "%d\n", static_key_enabled(&nolock_restrict_key));
++}
++
++static const struct kernel_param_ops nolock_restrict_ops = {
++	.set = nolock_restrict_set,
++	.get = nolock_restrict_get,
++};
++module_param_cb(nolock_restrict, &nolock_restrict_ops, NULL, 0644);
++
++enum nolock_restricted_stat {
++	NR_HIT,			/* object and credit from this CPU */
++	NR_REFUSED,		/* nolock_cached=0, or no cache for this size */
++	NR_SHEAF_BUSY,		/* sheaf lock owned or contended */
++	NR_SHEAF_EMPTY,		/* main and spare sheaf empty */
++	NR_NODE,		/* another NUMA node requested */
++	NR_STOCK_BUSY,		/* obj_stock lock owned or contended */
++	NR_NO_CREDIT,		/* no matching memcg credit on this CPU */
++	NR_NO_OBJ_EXTS,		/* no obj_exts vector and none could be allocated */
++	NR_OBJ_EXTS_ALLOC,	/* obj_exts vector allocated in scope, then retried */
++	NR_FREE_DEFERRED,	/* kfree_nolock() deferred */
++	NR_HARDIRQ,		/* hard IRQ or NMI: refused as before */
++	NR_STAT_COUNT
++};
++
++static const char * const nolock_restricted_names[NR_STAT_COUNT] = {
++	"hit", "refused", "sheaf_busy", "sheaf_empty", "node", "stock_busy",
++	"no_credit", "no_obj_exts", "obj_exts_alloc", "free_deferred", "hardirq",
++};
++
++static DEFINE_PER_CPU(unsigned long [NR_STAT_COUNT], nolock_restricted_stats);
++
++static __always_inline void nolock_stat(enum nolock_restricted_stat i)
++{
++	this_cpu_inc(nolock_restricted_stats[i]);
++}
++
++static int nolock_stats_get(char *buf, const struct kernel_param *kp)
++{
++	int len = 0;
++
++	for (int i = 0; i < NR_STAT_COUNT; i++) {
++		unsigned long sum = 0;
++		int cpu;
++
++		for_each_possible_cpu(cpu)
++			sum += per_cpu(nolock_restricted_stats[i], cpu);
++		len += sysfs_emit_at(buf, len, "%s %lu\n", nolock_restricted_names[i], sum);
++	}
++	return len;
++}
++
++static const struct kernel_param_ops nolock_stats_ops = {
++	.get = nolock_stats_get,
++};
++module_param_cb(nolock_stats, &nolock_stats_ops, NULL, 0444);
++
++/*
++ * kmalloc_nolock() inside a scope marked by nolock_restrict_enter(): the
++ * caller holds a scheduler raw lock and cannot be preempted. Take an object
++ * from this CPU's sheaves and, for an accounted cache, the matching memcg
++ * credit from this CPU's obj_stock, both under locks taken only through
++ * the rt_mutex fast path. Anything else (barn, slab pages, page charge)
++ * refuses with NULL. The credit is debited and the object popped in the
++ * same critical section, so a refusal leaves nothing to undo.
++ */
++static void *alloc_from_pcs_restricted(struct kmem_cache *s, gfp_t gfp, int node)
++{
++	struct slub_percpu_sheaves *pcs;
++	bool retried = false;
++	void *object;
++	int ret;
++
++	if (IS_ENABLED(CONFIG_NUMA) && node != NUMA_NO_NODE && node != numa_mem_id()) {
++		nolock_stat(NR_NODE);
++		return NULL;
++	}
++
++retry:
++	if (!local_trylock_nowait(&s->cpu_sheaves->lock)) {
++		nolock_stat(NR_SHEAF_BUSY);
++		return NULL;
++	}
++
++	pcs = this_cpu_ptr(s->cpu_sheaves);
++
++	if (unlikely(!pcs->main->size)) {
++		if (!pcs->spare || !pcs->spare->size) {
++			nolock_stat(NR_SHEAF_EMPTY);
++			goto fail;
++		}
++		swap(pcs->main, pcs->spare);
++	}
++
++	object = pcs->main->objects[pcs->main->size - 1];
++
++	if (IS_ENABLED(CONFIG_NUMA) && node != NUMA_NO_NODE &&
++	    page_to_nid(virt_to_page(object)) != node) {
++		nolock_stat(NR_NODE);
++		goto fail;
++	}
++
++#ifdef CONFIG_MEMCG
++	if (memcg_kmem_online() && ((gfp & __GFP_ACCOUNT) || (s->flags & SLAB_ACCOUNT))) {
++		ret = __memcg_slab_charge_restricted(s, object);
++		if (ret == -ENOENT && !retried) {
++			struct slab *slab = virt_to_slab(object);
++
++			/*
++			 * First charge from this slab: allocate its obj_exts
++			 * vector as the normal path does, after unlocking. It
++			 * comes from a non-accounted kmalloc cache through this
++			 * same restricted path. The object stays in this CPU's
++			 * sheaf and pins the slab; nothing else can run on this
++			 * CPU before the retry.
++			 */
++			local_unlock_nowait(&s->cpu_sheaves->lock);
++			retried = true;
++			if (alloc_slab_obj_exts(slab, s, gfp, SLAB_ALLOC_NOLOCK)) {
++				nolock_stat(NR_NO_OBJ_EXTS);
++				return NULL;
++			}
++			nolock_stat(NR_OBJ_EXTS_ALLOC);
++			goto retry;
++		}
++		if (ret) {
++			nolock_stat(ret == -EBUSY ? NR_STOCK_BUSY :
++				    ret == -ENOSPC ? NR_NO_CREDIT : NR_NO_OBJ_EXTS);
++			goto fail;
++		}
++	}
++#endif
++
++	pcs->main->size--;
++	local_unlock_nowait(&s->cpu_sheaves->lock);
++	stat(s, ALLOC_FASTPATH);
++	nolock_stat(NR_HIT);
++	return object;
++
++fail:
++	local_unlock_nowait(&s->cpu_sheaves->lock);
++	return NULL;
++}
++#else
++#define nolock_stat(i) do { } while (0)
++static inline void *alloc_from_pcs_restricted(struct kmem_cache *s, gfp_t gfp, int node)
++{
++	return NULL;
++}
++#define nolock_cached false
++#endif
++
+ static void *__kmalloc_nolock_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t gfp_flags,
+ 				     int node, const struct slab_alloc_context *ac)
+ {
++	struct slab_alloc_context charged = *ac;
++	bool restricted = nolock_restricted();
+ 	struct kmem_cache *s;
+ 	bool can_retry = true;
+ 	void *ret;
+@@ -5610,8 +5790,17 @@ static void *__kmalloc_nolock_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t gfp_f
+ 	if (unlikely(!size))
+ 		return ZERO_SIZE_PTR;
+ 
+-	if (!can_spin_trylock())
++	if (!can_spin_trylock()) {
++		/* Hard IRQ or NMI on RT, inside a scope or not: refuse first. */
++		if (restricted)
++			nolock_stat(NR_HARDIRQ);
++		return NULL;
++	}
++
++	if (restricted && !nolock_cached) {
++		nolock_stat(NR_REFUSED);
+ 		return NULL;
++	}
+ 
+ 	node = apply_strict_numa_policy(node);
+ 
+@@ -5634,6 +5823,15 @@ static void *__kmalloc_nolock_noprof(DECL_TOKEN_PARAMS(size, token), gfp_t gfp_f
+ 		 */
+ 		return NULL;
+ 
++	if (restricted) {
++		ret = alloc_from_pcs_restricted(s, gfp_flags, node);
++		if (!ret)
++			return NULL;
++		charged.alloc_flags |= SLAB_ALLOC_CHARGED;
++		ac = &charged;
++		goto success;
++	}
++
+ 	ret = alloc_from_pcs(s, gfp_flags, ac->alloc_flags, node);
+ 	if (ret)
+ 		goto success;
+@@ -7017,6 +7215,13 @@ void kfree_nolock(const void *object)
+ 	if (unlikely(!slab_free_hook(s, x, free_flags)))
+ 		return;
+ 
++	/* No sheaf or barn lock under a restricted scheduler raw lock. */
++	if (unlikely(nolock_restricted())) {
++		nolock_stat(NR_FREE_DEFERRED);
++		defer_free(s, x);
++		return;
++	}
++
+ 	if (likely(free_to_pcs(s, slab, x, free_flags)))
+ 		return;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

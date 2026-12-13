@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 t=$1; limit=${2:-360}
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=5 -o HostKeyAlias=pi500plus.local)
-pi() { local ip; for ip in 192.168.1.201 192.168.1.17; do "${SSH[@]}" karl@$ip "$@" 2>/dev/null && return 0; done; return 1; }
+pi() { local ip; for ip in 192.168.1.201 192.168.1.13; do "${SSH[@]}" karl@$ip "$@" 2>/dev/null && return 0; done; return 1; }
 n=$(printf '%02d' $(( $(ls -d results/[0-9]* 2>/dev/null | wc -l) + 1 )))
 out=results/$n-$t; mkdir -p "$out"
 rel=$(pi cat "rfc4/bisect/$t/release")

@@ -1,0 +1,598 @@
+1797136277.358 192.168.1.201 [    0.000000] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+1797136277.361 192.168.1.201 [    0.000000] Linux version 7.4.0-rc3-rfc4-pi-cand (build@pi500) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #2 SMP PREEMPT_RT Sat Dec 12 22:29:32 CET 2026
+1797136277.364 192.168.1.201 [    0.000000] KASLR enabled
+1797136277.364 192.168.1.201 [    0.000000] random: crng init done
+1797136277.364 192.168.1.201 [    0.000000] Machine model: Raspberry Pi 500 Rev 1.0
+1797136277.364 192.168.1.201 [    0.000000] printk: debug: ignoring loglevel setting.
+1797136277.472 192.168.1.201 [    0.000000] efi: UEFI not found.
+1797136277.474 192.168.1.201 [    0.000000] Reserved memory: created CMA memory pool at 0x000000003bc00000, size 64 MiB
+1797136277.474 192.168.1.201 [    0.000000] OF: reserved mem: initialized node linux,cma, compatible id shared-dma-pool
+1797136277.474 192.168.1.201 [    0.000000] OF: reserved mem: 0x000000003bc00000..0x000000003fbfffff (65536 KiB) map reusable linux,cma
+1797136277.474 192.168.1.201 [    0.000000] OF: reserved mem: 0x0000000000000000..0x000000000007ffff (512 KiB) nomap non-reusable atf@0
+1797136277.474 192.168.1.201 [    0.000000] NUMA: Faking a node at [mem 0x0000000000000000-0x00000003ffffffff]
+1797136277.575 192.168.1.201 [    0.000000] NODE_DATA(0) allocated [mem 0x3fdfc4580-0x3fdfc6f3f]
+1797136277.575 192.168.1.201 [    0.000000] psci: probing for conduit method from DT.
+1797136277.575 192.168.1.201 [    0.000000] psci: PSCIv1.1 detected in firmware.
+1797136277.575 192.168.1.201 [    0.000000] psci: Using standard PSCI v0.2 function IDs
+1797136277.575 192.168.1.201 [    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+1797136277.576 192.168.1.201 [    0.000000] psci: SMC Calling Convention v1.2
+1797136277.576 192.168.1.201 [    0.000000] Zone ranges:
+1797136277.680 192.168.1.201 [    0.000000]   DMA      [mem 0x0000000000000000-0x00000000ffffffff]
+1797136277.680 192.168.1.201 [    0.000000]   DMA32    empty
+1797136277.680 192.168.1.201 [    0.000000]   Normal   [mem 0x0000000100000000-0x00000003ffffffff]
+1797136277.680 192.168.1.201 [    0.000000] Movable zone start for each node
+1797136277.680 192.168.1.201 [    0.000000] Early memory node ranges
+1797136277.681 192.168.1.201 [    0.000000]   node   0: [mem 0x0000000000000000-0x000000000007ffff]
+1797136277.681 192.168.1.201 [    0.000000]   node   0: [mem 0x0000000000080000-0x000000003fbfffff]
+1797136277.681 192.168.1.201 [    0.000000]   node   0: [mem 0x0000000040000000-0x00000003ffffffff]
+1797136277.681 192.168.1.201 [    0.000000] Initmem setup node 0 [mem 0x0000000000000000-0x00000003ffffffff]
+1797136277.681 192.168.1.201 [    0.000000] On node 0, zone DMA: 1024 pages in unavailable ranges
+1797136277.681 192.168.1.201 [    0.000000] percpu: Embedded 36 pages/cpu s107184 r8192 d32080 u147456
+1797136277.681 192.168.1.201 [    0.000000] pcpu-alloc: s107184 r8192 d32080 u147456 alloc=36*4096
+1797136277.682 192.168.1.201 [    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+1797136277.682 192.168.1.201 [    0.000000] CPU features: detected: Virtualization Host Extensions
+1797136277.682 192.168.1.201 [    0.000000] CPU features: detected: Spectre-v4
+1797136277.682 192.168.1.201 [    0.000000] CPU features: detected: Spectre-BHB
+1797136277.683 192.168.1.201 [    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+1797136277.684 192.168.1.201 [    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+1797136277.684 192.168.1.201 [    0.000000] CPU features: detected: Broken broadcast TLBI completion
+1797136277.684 192.168.1.201 [    0.000000] CPU features: detected: SSBS not fully self-synchronizing
+1797136277.684 192.168.1.201 [    0.000000] alternatives: applying boot alternatives
+1797136277.684 192.168.1.201 [    0.000000] Kernel command line:  smsc95xx.macaddr=88:A2:9E:C6:3E:C9 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  console=tty1 root=PARTUUID=3959e5e0-02 rootfstype=ext4 fsck.repair=yes rootwait=60 oops=panic panic=10 loglevel=7 ignore_loglevel log_buf_len=8M sysrq_always_enabled=1 cfg80211.ieee80211_regdom=DE cgroup_enable=memory netconsole=6666@192.168.1.201/eth0,6666@192.168.1.128/
+1797136277.684 192.168.1.201 [    0.000000] sysrq: sysrq always enabled.
+1797136277.684 192.168.1.201 [    0.000000] Unknown kernel command line parameters "cgroup_enable=memory", will be passed to user space.
+1797136277.818 192.168.1.201 [    0.000000] printk: log buffer data + meta data: 8388608 + 35651584 = 44040192 bytes
+1797136277.818 192.168.1.201 [    0.000000] printk: early log buf free: 128072(97%)
+1797136277.818 192.168.1.201 [    0.000000] Dentry cache hash table entries: 2097152 (order: 12, 16777216 bytes, linear)
+1797136277.819 192.168.1.201 [    0.000000] Inode-cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+1797136277.819 192.168.1.201 [    0.000000] software IO TLB: area num 4.
+1797136277.819 192.168.1.201 [    0.000000] software IO TLB: mapped [mem 0x00000000fbfff000-0x00000000fffff000] (64MB)
+1797136277.888 192.168.1.201 [    0.000000] Fallback order for Node 0: 0 
+1797136277.888 192.168.1.201 [    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 4193280
+1797136277.888 192.168.1.201 [    0.000000] Policy zone: Normal
+1797136277.888 192.168.1.201 [    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+1797136277.888 192.168.1.201 [    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+1797136277.888 192.168.1.201 [    0.000000] ftrace: allocating 69816 entries in 274 pages
+1797136277.889 192.168.1.201 [    0.000000] ftrace: allocated 274 pages with 3 groups
+1797136277.889 192.168.1.201 [    0.000000] rcu: Preemptible hierarchical RCU implementation.
+1797136277.889 192.168.1.201 [    0.000000] rcu: 	RCU event tracing is enabled.
+1797136277.889 192.168.1.201 [    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=4.
+1797136277.889 192.168.1.201 [    0.000000] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+1797136277.889 192.168.1.201 [    0.000000] rcu: 	RCU_SOFTIRQ processing moved to rcuc kthreads.
+1797136277.889 192.168.1.201 [    0.000000] 	No expedited grace period (rcu_normal_after_boot).
+1797136277.889 192.168.1.201 [    0.000000] 	Trampoline variant of Tasks RCU enabled.
+1797136277.890 192.168.1.201 [    0.000000] 	Rude variant of Tasks RCU enabled.
+1797136277.890 192.168.1.201 [    0.000000] 	Tracing variant of Tasks RCU enabled.
+1797136277.890 192.168.1.201 [    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+1797136277.890 192.168.1.201 [    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+1797136277.890 192.168.1.201 [    0.000000] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+1797136277.890 192.168.1.201 [    0.000000] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+1797136277.890 192.168.1.201 [    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+1797136277.891 192.168.1.201 [    0.000000] Root IRQ handler: gic_handle_irq
+1797136278.015 192.168.1.201 [    0.000000] GIC: Using split EOI/Deactivate mode
+1797136278.016 192.168.1.201 [    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+1797136278.016 192.168.1.201 [    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+1797136278.016 192.168.1.201 [    0.000000] arch_timer: [Firmware Bug]: VHE-capable CPU without EL2 virtual timer interrupt
+1797136278.016 192.168.1.201 [    0.000000] arch_timer: cp15 timer running at 54.00MHz (hyp-phys).
+1797136278.016 192.168.1.201 [    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0xc743ce346, max_idle_ns: 440795203123 ns
+1797136278.096 192.168.1.201 [    0.000000] sched_clock: 56 bits at 54MHz, resolution 18ns, wraps every 4398046511102ns
+1797136278.096 192.168.1.201 [    0.000149] Console: colour dummy device 80x25
+1797136278.096 192.168.1.201 [    0.000154] printk: legacy console [tty1] enabled
+1797136278.096 192.168.1.201 [    0.000191] Calibrating delay loop (skipped), value calculated using timer frequency.. 108.00 BogoMIPS (lpj=216000)
+1797136278.096 192.168.1.201 [    0.000194] pid_max: default: 32768 minimum: 301
+1797136278.096 192.168.1.201 [    0.000328] VFS: Disk quotas dquot_6.6.0
+1797136278.097 192.168.1.201 [    0.000331] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+1797136278.200 192.168.1.201 [    0.000380] Mount-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+1797136278.200 192.168.1.201 [    0.000422] Mountpoint-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+1797136278.200 192.168.1.201 [    0.000548] VFS: Finished mounting rootfs on nullfs
+1797136278.200 192.168.1.201 [    0.001319] rcu: Hierarchical SRCU implementation.
+1797136278.200 192.168.1.201 [    0.001321] rcu: 	Max phase no-delay instances is 1000.
+1797136278.200 192.168.1.201 [    0.001448] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+1797136278.200 192.168.1.201 [    0.001998] EFI services will not be available.
+1797136278.201 192.168.1.201 [    0.002070] smp: Bringing up secondary CPUs ...
+1797136278.201 192.168.1.201 [    0.002374] CPU1: Booted secondary processor 0x0000000100 [0x414fd0b1]
+1797136278.201 192.168.1.201 [    0.002712] CPU2: Booted secondary processor 0x0000000200 [0x414fd0b1]
+1797136278.201 192.168.1.201 [    0.003037] CPU3: Booted secondary processor 0x0000000300 [0x414fd0b1]
+1797136278.201 192.168.1.201 [    0.003093] smp: Brought up 1 node, 4 CPUs
+1797136278.201 192.168.1.201 [    0.003096] SMP: Total of 4 processors activated.
+1797136278.201 192.168.1.201 [    0.003097] CPU: All CPU(s) started at EL2
+1797136278.307 192.168.1.201 [    0.003099] CPU features: detected: 32-bit EL0 Support
+1797136278.307 192.168.1.201 [    0.003101] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+1797136278.307 192.168.1.201 [    0.003102] CPU features: detected: Common not Private translations
+1797136278.307 192.168.1.201 [    0.003103] CPU features: detected: CRC32 instructions
+1797136278.307 192.168.1.201 [    0.003106] CPU features: detected: RCpc load-acquire (LDAPR)
+1797136278.307 192.168.1.201 [    0.003107] CPU features: detected: LSE atomic instructions
+1797136278.307 192.168.1.201 [    0.003109] CPU features: detected: Privileged Access Never
+1797136278.307 192.168.1.201 [    0.003110] CPU features: detected: PMUv3
+1797136278.307 192.168.1.201 [    0.003111] CPU features: detected: RAS Extension Support
+1797136278.307 192.168.1.201 [    0.003112] CPU features: detected: XNX
+1797136278.307 192.168.1.201 [    0.003114] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+1797136278.307 192.168.1.201 [    0.003138] alternatives: applying system-wide alternatives
+1797136278.307 192.168.1.201 [    0.005058] CPU features: detected: Hardware dirty bit management on CPU0-3
+1797136278.307 192.168.1.201 [    0.005313] Memory: 16212444K/16773120K available (21312K kernel code, 7194K rwdata, 24040K rodata, 4416K init, 760K bss, 488244K reserved, 65536K cma-reserved)
+1797136278.410 192.168.1.201 [    0.005542] devtmpfs: initialized
+1797136278.410 192.168.1.201 [    0.013688] posixtimers hash table entries: 2048 (order: 5, 81920 bytes, linear)
+1797136278.410 192.168.1.201 [    0.013750] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+1797136278.410 192.168.1.201 [    0.014154] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+1797136278.410 192.168.1.201 [    0.014158] 0 pages in range for non-PLT usage
+1797136278.410 192.168.1.201 [    0.014159] 509792 pages in range for PLT usage
+1797136278.410 192.168.1.201 [    0.015893] DMI: not present or invalid.
+1797136278.410 192.168.1.201 [    0.017078] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+1797136278.410 192.168.1.201 [    0.017496] DMA: preallocated 2048 KiB GFP_KERNEL pool for atomic allocations
+1797136278.410 192.168.1.201 [    0.017568] DMA: preallocated 2048 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+1797136278.410 192.168.1.201 [    0.017586] audit: initializing netlink subsys (disabled)
+1797136278.411 192.168.1.201 [    0.017626] audit: type=2000 audit(0.016:1): state=initialized audit_enabled=0 res=1
+1797136278.411 192.168.1.201 [    0.036125] thermal_sys: Registered thermal governor 'step_wise'
+1797136278.512 192.168.1.201 [    0.036128] thermal_sys: Registered thermal governor 'power_allocator'
+1797136278.512 192.168.1.201 [    0.036184] cpuidle: using governor menu
+1797136278.512 192.168.1.201 [    0.036316] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+1797136278.512 192.168.1.201 [    0.036349] ASID allocator initialised with 32768 entries
+1797136278.515 192.168.1.201 [    0.038641] Serial: AMBA PL011 UART driver
+1797136278.515 192.168.1.201 [    0.040576] /soc@107c000000/interrupt-controller@7fff9000: Fixed dependency cycle(s) with /soc@107c000000/interrupt-controller@7fff9000
+1797136278.616 192.168.1.201 [    0.042045] 107d001000.serial: ttyAMA10 MMIO:0x000000107d001000 (irq = 14, base_baud = 0) is a PL011 rev3
+1797136278.616 192.168.1.201 [    0.052136] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+1797136278.616 192.168.1.201 [    0.052139] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+1797136278.616 192.168.1.201 [    0.052141] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+1797136278.616 192.168.1.201 [    0.052142] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+1797136278.616 192.168.1.201 [    0.052143] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+1797136278.719 192.168.1.201 [    0.052144] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+1797136278.720 192.168.1.201 [    0.052145] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+1797136278.720 192.168.1.201 [    0.052146] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+1797136278.720 192.168.1.201 [    0.052886] ACPI: Interpreter disabled.
+1797136278.720 192.168.1.201 [    0.055125] iommu: Default domain type: Translated
+1797136278.720 192.168.1.201 [    0.055127] iommu: DMA domain TLB invalidation policy: strict mode
+1797136278.720 192.168.1.201 [    0.055280] SCSI subsystem initialized
+1797136278.721 192.168.1.201 [    0.055318] libata version 3.00 loaded.
+1797136278.721 192.168.1.201 [    0.055433] usbcore: registered new interface driver usbfs
+1797136278.722 192.168.1.201 [    0.055454] usbcore: registered new interface driver hub
+1797136278.722 192.168.1.201 [    0.055474] usbcore: registered new device driver usb
+1797136278.722 192.168.1.201 [    0.055543] usb_phy_generic phy: dummy supplies not allowed for exclusive requests (id=vbus)
+1797136278.722 192.168.1.201 [    0.055989] pps_core: LinuxPPS API ver. 1 registered
+1797136278.722 192.168.1.201 [    0.055990] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+1797136278.722 192.168.1.201 [    0.055995] PTP clock support registered
+1797136278.722 192.168.1.201 [    0.056074] EDAC MC: Ver: 3.0.0
+1797136278.722 192.168.1.201 [    0.056364] scmi_core: SCMI protocol bus registered
+1797136278.723 192.168.1.201 [    0.056869] FPGA manager framework
+1797136278.825 192.168.1.201 [    0.057560] vgaarb: loaded
+1797136278.827 192.168.1.201 [    0.057713] clocksource: Switched to clocksource arch_sys_counter
+1797136278.827 192.168.1.201 [    0.060884] pnp: PnP ACPI: disabled
+1797136278.827 192.168.1.201 [    0.060990] NET: Registered PF_INET protocol family
+1797136278.827 192.168.1.201 [    0.061363] IP idents hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+1797136278.827 192.168.1.201 [    0.064507] tcp_listen_portaddr_hash hash table entries: 8192 (order: 7, 327680 bytes, linear)
+1797136278.827 192.168.1.201 [    0.064708] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+1797136278.827 192.168.1.201 [    0.064721] TCP established hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+1797136278.827 192.168.1.201 [    0.065123] TCP bind hash table entries: 65536 (order: 11, 5242880 bytes, vmalloc hugepage)
+1797136278.827 192.168.1.201 [    0.069540] TCP: Hash tables configured (established 131072 bind 65536)
+1797136278.827 192.168.1.201 [    0.069690] UDP hash table entries: 8192 (order: 9, 1310720 bytes, linear)
+1797136278.928 192.168.1.201 [    0.071065] NET: Registered PF_UNIX/PF_LOCAL protocol family
+1797136278.928 192.168.1.201 [    0.071365] RPC: Registered named UNIX socket transport module.
+1797136278.928 192.168.1.201 [    0.071367] RPC: Registered udp transport module.
+1797136278.928 192.168.1.201 [    0.071368] RPC: Registered tcp transport module.
+1797136278.928 192.168.1.201 [    0.071369] RPC: Registered tcp-with-tls transport module.
+1797136278.929 192.168.1.201 [    0.071370] RPC: Registered tcp NFSv4.1 backchannel transport module.
+1797136278.929 192.168.1.201 [    0.071378] PCI: CLS 0 bytes, default 64
+1797136278.929 192.168.1.201 [    0.071403] NET: Registered PF_INET6 protocol family
+1797136278.929 192.168.1.201 [    0.071710] Segment Routing with IPv6
+1797136278.929 192.168.1.201 [    0.071723] In-situ OAM (IOAM) with IPv6
+1797136278.929 192.168.1.201 [    0.073994] kvm [1]: nv: 571 coarse grained trap handlers
+1797136278.930 192.168.1.201 [    0.074212] kvm [1]: nv: 710 fine grained trap handlers
+1797136278.930 192.168.1.201 [    0.074339] kvm [1]: IPA Size Limit: 40 bits
+1797136278.930 192.168.1.201 [    0.074398] kvm [1]: vgic interrupt IRQ9
+1797136278.930 192.168.1.201 [    0.074420] kvm [1]: VHE mode initialized successfully
+1797136278.930 192.168.1.201 [    0.075454] Initialise system trusted keyrings
+1797136278.930 192.168.1.201 [    0.075550] workingset: timestamp_bits=42 (anon: 37) max_order=22 bucket_order=0 (anon: 0)
+1797136278.930 192.168.1.201 [    0.075728] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+1797136278.931 192.168.1.201 [    0.075772] Key type nfs_keyring registered
+1797136278.931 192.168.1.201 [    0.075869] NFS: Registering the id_resolver key type
+1797136278.931 192.168.1.201 [    0.075873] Key type id_resolver registered
+1797136279.034 192.168.1.201 [    0.075874] Key type id_legacy registered
+1797136279.036 192.168.1.201 [    0.075882] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+1797136279.036 192.168.1.201 [    0.075884] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+1797136279.036 192.168.1.201 [    0.076054] Key type asymmetric registered
+1797136279.036 192.168.1.201 [    0.076057] Asymmetric key parser 'x509' registered
+1797136279.036 192.168.1.201 [    0.076073] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+1797136279.036 192.168.1.201 [    0.076075] io scheduler mq-deadline registered
+1797136279.036 192.168.1.201 [    0.076077] io scheduler kyber registered
+1797136279.036 192.168.1.201 [    0.076094] io scheduler bfq registered
+1797136279.036 192.168.1.201 [    0.076978] irq_brcmstb_l2: registered L2 intc (/soc@107c000000/interrupt-controller@7d517000, parent irq: 15)
+1797136279.036 192.168.1.201 [    0.077058] irq_brcmstb_l2: registered L2 intc (/soc@107c000000/interrupt-controller@7d510600, parent irq: 16)
+1797136279.037 192.168.1.201 [    0.077133] irq_brcmstb_l2: registered L2 intc (/soc@107c000000/interrupt-controller@7c502000, parent irq: 17)
+1797136279.037 192.168.1.201 [    0.077206] irq_brcmstb_l2: registered L2 intc (/soc@107c000000/interrupt-controller@7d508380, parent irq: 18)
+1797136279.037 192.168.1.201 [    0.077279] irq_brcmstb_l2: registered L2 intc (/soc@107c000000/interrupt-controller@7d508400, parent irq: 19)
+1797136279.135 192.168.1.201 [    0.107413] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+1797136279.136 192.168.1.201 [    0.108931] 107d50c000.serial: ttyS0 MMIO32:0x000000107d50c000 (irq = 21, base_baud = 6000000) is a Broadcom BCM7271 UART
+1797136279.136 192.168.1.201 [    0.109083] serial serial0: tty port ttyS0 registered
+1797136279.136 192.168.1.201 [    0.110390] msm_serial: driver initialized
+1797136279.136 192.168.1.201 [    0.110710] SuperH (H)SCI(F) driver initialized
+1797136279.136 192.168.1.201 [    0.110805] STM32 USART driver initialized
+1797136279.136 192.168.1.201 [    0.111689] iproc-rng200 107d208000.rng: hwrng registered
+1797136279.136 192.168.1.201 [    0.115937] loop: module loaded
+1797136279.137 192.168.1.201 [    0.116207] zram: Added device: zram0
+1797136279.138 192.168.1.201 [    0.117197] bcm2835-power bcm2835-power: Broadcom BCM2835 power domains driver
+1797136279.138 192.168.1.201 [    0.117829] megasas: 07.734.00.00-rc1
+1797136279.138 192.168.1.201 [    0.122112] tun: Universal TUN/TAP device driver, 1.6
+1797136279.138 192.168.1.201 [    0.122455] VFIO - User Level meta-driver version: 0.3
+1797136279.138 192.168.1.201 [    0.124610] usbcore: registered new interface driver usb-storage
+1797136279.139 192.168.1.201 [    0.126642] i2c_dev: i2c /dev entries driver
+1797136279.139 192.168.1.201 [    0.127863] brcmstb-i2c 107d508200.i2c:  @97500hz registered in interrupt mode
+1797136279.139 192.168.1.201 [    0.128039] brcmstb-i2c 107d508280.i2c:  @97500hz registered in interrupt mode
+1797136279.139 192.168.1.201 [    0.130673] bcm2835-wdt bcm2835-wdt: Broadcom BCM2835 watchdog timer
+1797136279.140 192.168.1.201 [    0.134798] SMCCC: SOC_ID: ARCH_SOC_ID not implemented, skipping ....
+1797136279.141 192.168.1.201 [    0.135425] usbcore: registered new interface driver usbhid
+1797136279.141 192.168.1.201 [    0.135426] usbhid: USB HID core driver
+1797136279.141 192.168.1.201 [    0.137659] hw perfevents: enabled with armv8_cortex_a76 PMU driver, 7 (0,8000003f) counters available
+1797136279.141 192.168.1.201 [    0.140467] NET: Registered PF_PACKET protocol family
+1797136279.142 192.168.1.201 [    0.140500] Key type dns_resolver registered
+1797136279.142 192.168.1.201 [    0.152903] registered taskstats version 1
+1797136279.142 192.168.1.201 [    0.153141] Loading compiled-in X.509 certificates
+1797136279.142 192.168.1.201 [    0.171272] Demotion targets for Node 0: null
+1797136279.142 192.168.1.201 [    0.175618] raspberrypi-firmware firmware:rpi-firmware: Attached to firmware from 2026-05-26T15:01:25
+1797136279.142 192.168.1.201 [    0.185813] raspberrypi-rtc raspberrypi-rtc: registered as rtc0
+1797136279.142 192.168.1.201 [    0.187155] raspberrypi-rtc raspberrypi-rtc: setting system clock to 2026-12-13T04:31:14 UTC (1797136274)
+1797136279.142 192.168.1.201 [    0.187503] brcm-pcie 1000110000.pcie: host bridge /axi/pcie@1000110000 ranges:
+1797136279.142 192.168.1.201 [    0.187521] brcm-pcie 1000110000.pcie:      MEM 0x1b00000000..0x1bfffffffb -> 0x0000000000
+1797136279.142 192.168.1.201 [    0.187531] brcm-pcie 1000110000.pcie:      MEM 0x1800000000..0x1affffffff -> 0x0400000000
+1797136279.143 192.168.1.201 [    0.187548] brcm-pcie 1000110000.pcie:   IB MEM 0x0000000000..0x0fffffffff -> 0x1000000000
+1797136279.143 192.168.1.201 [    0.187557] brcm-pcie 1000110000.pcie:   IB MEM 0x1000131000..0x1000131fff -> 0xfffffff000
+1797136279.143 192.168.1.201 [    0.188935] brcm-pcie 1000110000.pcie: PCI host bridge to bus 0001:00
+1797136279.143 192.168.1.201 [    0.188939] pci_bus 0001:00: root bus resource [bus 00-ff]
+1797136279.143 192.168.1.201 [    0.188943] pci_bus 0001:00: root bus resource [mem 0x1b00000000-0x1bfffffffb] (bus address [0x00000000-0xfffffffb])
+1797136279.143 192.168.1.201 [    0.188945] pci_bus 0001:00: root bus resource [mem 0x1800000000-0x1affffffff pref] (bus address [0x400000000-0x6ffffffff])
+1797136279.143 192.168.1.201 [    0.188963] pci 0001:00:00.0: [14e4:2712] type 01 class 0x060400 PCIe Root Port
+1797136279.144 192.168.1.201 [    0.188973] pci 0001:00:00.0: PCI bridge to [bus 00]
+1797136279.144 192.168.1.201 [    0.188977] pci 0001:00:00.0:   bridge window [mem 0x1b80000000-0x1bbfffffff]
+1797136279.144 192.168.1.201 [    0.189009] pci 0001:00:00.0: PME# supported from D0 D3hot
+1797136279.144 192.168.1.201 [    0.189511] pci 0001:00:00.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+1797136279.144 192.168.1.201 [    0.289722] brcm-pcie 1000110000.pcie: clkreq-mode set to default
+1797136279.144 192.168.1.201 [    0.289725] brcm-pcie 1000110000.pcie: link up, 5.0 GT/s PCIe x1 (!SSC)
+1797136279.147 192.168.1.201 [    0.289763] pci 0001:01:00.0: [144d:a809] type 00 class 0x010802 PCIe Endpoint
+1797136279.147 192.168.1.201 [    0.289803] pci 0001:01:00.0: BAR 0 [mem 0x1b00000000-0x1b00003fff 64bit]
+1797136279.147 192.168.1.201 [    0.289979] pci 0001:01:00.0: 4.000 Gb/s available PCIe bandwidth, limited by 5.0 GT/s PCIe x1 link at 0001:00:00.0 (capable of 31.504 Gb/s with 8.0 GT/s PCIe x4 link)
+1797136279.147 192.168.1.201 [    0.297735] pci 0001:01:00.0: ASPM: default states L1
+1797136279.147 192.168.1.201 [    0.297777] pci_bus 0001:01: busn_res: [bus 01-ff] end is updated to 01
+1797136279.147 192.168.1.201 [    0.297787] pci 0001:00:00.0: bridge window [mem 0x1b00000000-0x1b000fffff]: assigned
+1797136279.147 192.168.1.201 [    0.297791] pci 0001:01:00.0: BAR 0 [mem 0x1b00000000-0x1b00003fff 64bit]: assigned
+1797136279.147 192.168.1.201 [    0.297800] pci 0001:00:00.0: PCI bridge to [bus 01]
+1797136279.147 192.168.1.201 [    0.297803] pci 0001:00:00.0:   bridge window [mem 0x1b00000000-0x1b000fffff]
+1797136279.147 192.168.1.201 [    0.297806] pci_bus 0001:00: resource 4 [mem 0x1b00000000-0x1bfffffffb]
+1797136279.147 192.168.1.201 [    0.297808] pci_bus 0001:00: resource 5 [mem 0x1800000000-0x1affffffff pref]
+1797136279.147 192.168.1.201 [    0.297809] pci_bus 0001:01: resource 1 [mem 0x1b00000000-0x1b000fffff]
+1797136279.268 192.168.1.201 [    0.297928] pcieport 0001:00:00.0: enabling device (0000 -> 0002)
+1797136279.269 192.168.1.201 [    0.298035] pcieport 0001:00:00.0: PME: Signaling with IRQ 29
+1797136279.269 192.168.1.201 [    0.298174] pcieport 0001:00:00.0: AER: enabled with IRQ 29
+1797136279.269 192.168.1.201 [    0.298562] nvme nvme0: pci function 0001:01:00.0
+1797136279.269 192.168.1.201 [    0.298567] nvme 0001:01:00.0: enabling device (0000 -> 0002)
+1797136279.269 192.168.1.201 [    0.298835] brcm-pcie 1000120000.pcie: host bridge /axi/pcie@1000120000 ranges:
+1797136279.269 192.168.1.201 [    0.298853] brcm-pcie 1000120000.pcie:      MEM 0x1f00000000..0x1ffffffffb -> 0x0000000000
+1797136279.343 192.168.1.201 [    0.298862] brcm-pcie 1000120000.pcie:      MEM 0x1c00000000..0x1effffffff -> 0x0400000000
+1797136279.343 192.168.1.201 [    0.298879] brcm-pcie 1000120000.pcie:   IB MEM 0x1f00000000..0x1f003fffff -> 0x0000000000
+1797136279.344 192.168.1.201 [    0.298895] brcm-pcie 1000120000.pcie:   IB MEM 0x0000000000..0x0fffffffff -> 0x1000000000
+1797136279.344 192.168.1.201 [    0.298903] brcm-pcie 1000120000.pcie:   IB MEM 0x1000130000..0x1000130fff -> 0xfffffff000
+1797136279.344 192.168.1.201 [    0.300141] brcm-pcie 1000120000.pcie: PCI host bridge to bus 0002:00
+1797136279.449 192.168.1.201 [    0.300147] pci_bus 0002:00: root bus resource [bus 00-ff]
+1797136279.449 192.168.1.201 [    0.300149] pci_bus 0002:00: root bus resource [mem 0x1f00000000-0x1ffffffffb] (bus address [0x00000000-0xfffffffb])
+1797136279.449 192.168.1.201 [    0.300152] pci_bus 0002:00: root bus resource [mem 0x1c00000000-0x1effffffff pref] (bus address [0x400000000-0x6ffffffff])
+1797136279.449 192.168.1.201 [    0.300178] pci 0002:00:00.0: [14e4:2712] type 01 class 0x060400 PCIe Root Port
+1797136279.449 192.168.1.201 [    0.300188] pci 0002:00:00.0: PCI bridge to [bus 00]
+1797136279.551 192.168.1.201 [    0.300192] pci 0002:00:00.0:   bridge window [mem 0x1f80000000-0x1fbfffffff]
+1797136279.552 192.168.1.201 [    0.300221] pci 0002:00:00.0: PME# supported from D0 D3hot
+1797136279.552 192.168.1.201 [    0.300849] pci 0002:00:00.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+1797136279.552 192.168.1.201 [    0.300939] pci_bus 0002:01: supply vpcie3v3 not found, using dummy regulator
+1797136279.553 192.168.1.201 [    0.301032] pci_bus 0002:01: supply vpcie3v3aux not found, using dummy regulator
+1797136279.553 192.168.1.201 [    0.301072] pci_bus 0002:01: supply vpcie12v not found, using dummy regulator
+1797136279.655 192.168.1.201 [    0.301555] nvme nvme0: D3 entry latency set to 8 seconds
+1797136279.655 192.168.1.201 [    0.307316] nvme nvme0: passthrough uses implicit buffer lengths
+1797136279.656 192.168.1.201 [    0.308925] nvme nvme0: allocated 64 MiB host memory buffer (16 segments).
+1797136279.656 192.168.1.201 [    0.401721] brcm-pcie 1000120000.pcie: clkreq-mode set to default
+1797136279.656 192.168.1.201 [    0.401724] brcm-pcie 1000120000.pcie: link up, 5.0 GT/s PCIe x4 (!SSC)
+1797136279.656 192.168.1.201 [    0.401763] pci 0002:01:00.0: [1de4:0001] type 00 class 0x020000 PCIe Endpoint
+1797136279.759 192.168.1.201 [    0.401804] pci 0002:01:00.0: BAR 0 [mem 0xffffc000-0xffffffff]
+1797136279.760 192.168.1.201 [    0.401807] pci 0002:01:00.0: BAR 1 [mem 0xffc00000-0xffffffff]
+1797136279.760 192.168.1.201 [    0.401809] pci 0002:01:00.0: BAR 2 [mem 0xffff0000-0xffffffff]
+1797136279.761 192.168.1.201 [    0.401872] pci 0002:01:00.0: supports D1
+1797136279.761 192.168.1.201 [    0.401873] pci 0002:01:00.0: PME# supported from D0 D1 D3hot D3cold
+1797136279.761 192.168.1.201 [    0.409724] pci 0002:01:00.0: ASPM: default states L1
+1797136279.761 192.168.1.201 [    0.409746] pci_bus 0002:01: busn_res: [bus 01-ff] end is updated to 01
+1797136279.761 192.168.1.201 [    0.409756] pci 0002:00:00.0: bridge window [mem 0x1f00000000-0x1f004fffff]: assigned
+1797136279.761 192.168.1.201 [    0.409759] pci 0002:01:00.0: BAR 1 [mem 0x1f00000000-0x1f003fffff]: assigned
+1797136279.761 192.168.1.201 [    0.409764] pci 0002:01:00.0: BAR 2 [mem 0x1f00400000-0x1f0040ffff]: assigned
+1797136279.761 192.168.1.201 [    0.409768] pci 0002:01:00.0: BAR 0 [mem 0x1f00410000-0x1f00413fff]: assigned
+1797136279.761 192.168.1.201 [    0.409772] pci 0002:00:00.0: PCI bridge to [bus 01]
+1797136279.762 192.168.1.201 [    0.409774] pci 0002:00:00.0:   bridge window [mem 0x1f00000000-0x1f004fffff]
+1797136279.762 192.168.1.201 [    0.409778] pci_bus 0002:00: resource 4 [mem 0x1f00000000-0x1ffffffffb]
+1797136279.762 192.168.1.201 [    0.409780] pci_bus 0002:00: resource 5 [mem 0x1c00000000-0x1effffffff pref]
+1797136279.762 192.168.1.201 [    0.409781] pci_bus 0002:01: resource 1 [mem 0x1f00000000-0x1f004fffff]
+1797136279.763 192.168.1.201 [    0.409857] pcieport 0002:00:00.0: enabling device (0000 -> 0002)
+1797136279.763 192.168.1.201 [    0.409958] pcieport 0002:00:00.0: PME: Signaling with IRQ 31
+1797136279.763 192.168.1.201 [    0.410083] pcieport 0002:00:00.0: AER: enabled with IRQ 31
+1797136279.763 192.168.1.201 [    0.410294] rp1_pci 0002:01:00.0: enabling device (0000 -> 0002)
+1797136279.763 192.168.1.201 [    0.464185] dwc2 1000480000.usb: supply vusb_d not found, using dummy regulator
+1797136279.763 192.168.1.201 [    0.464243] dwc2 1000480000.usb: supply vusb_a not found, using dummy regulator
+1797136279.765 192.168.1.201 [    0.467602] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 4 pages, ret: -16
+1797136279.765 192.168.1.201 [    0.467605] cma: number of available pages: 
+1797136279.765 192.168.1.201 [    0.467606] cma: range 0: 
+1797136279.765 192.168.1.201 [    0.467607] cma: 
+1797136279.765 192.168.1.201 [    0.467608] => 0 free of 16384 total pages
+1797136279.765 192.168.1.201 [    0.467617] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 16 pages, ret: -16
+1797136279.765 192.168.1.201 [    0.467619] cma: number of available pages: 
+1797136279.765 192.168.1.201 [    0.467619] cma: range 0: 
+1797136279.766 192.168.1.201 [    0.467620] cma: 
+1797136279.766 192.168.1.201 [    0.467621] => 0 free of 16384 total pages
+1797136279.766 192.168.1.201 [    0.467632] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 4 pages, ret: -16
+1797136279.766 192.168.1.201 [    0.467633] cma: number of available pages: 
+1797136279.766 192.168.1.201 [    0.467634] cma: range 0: 
+1797136279.766 192.168.1.201 [    0.467635] cma: 
+1797136279.766 192.168.1.201 [    0.467635] => 0 free of 16384 total pages
+1797136279.766 192.168.1.201 [    0.467640] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 16 pages, ret: -16
+1797136279.879 192.168.1.201 [    0.467641] cma: number of available pages: 
+1797136279.879 192.168.1.201 [    0.467642] cma: range 0: 
+1797136279.879 192.168.1.201 [    0.467643] cma: 
+1797136279.879 192.168.1.201 [    0.467644] => 0 free of 16384 total pages
+1797136279.879 192.168.1.201 [    0.467652] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 4 pages, ret: -16
+1797136279.879 192.168.1.201 [    0.467653] cma: number of available pages: 
+1797136279.879 192.168.1.201 [    0.467654] cma: range 0: 
+1797136279.879 192.168.1.201 [    0.467655] cma: 
+1797136279.967 192.168.1.201 [    0.467656] => 0 free of 16384 total pages
+1797136279.968 192.168.1.201 [    0.467660] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 16 pages, ret: -16
+1797136279.968 192.168.1.201 [    0.467661] cma: number of available pages: 
+1797136279.968 192.168.1.201 [    0.467662] cma: range 0: 
+1797136279.968 192.168.1.201 [    0.467663] cma: 
+1797136279.968 192.168.1.201 [    0.467664] => 0 free of 16384 total pages
+1797136279.968 192.168.1.201 [    0.467672] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 4 pages, ret: -16
+1797136280.071 192.168.1.201 [    0.467673] cma: number of available pages: 
+1797136280.071 192.168.1.201 [    0.467674] cma: range 0: 
+1797136280.071 192.168.1.201 [    0.467675] cma: 
+1797136280.071 192.168.1.201 [    0.467675] => 0 free of 16384 total pages
+1797136280.071 192.168.1.201 [    0.467679] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 16 pages, ret: -16
+1797136280.072 192.168.1.201 [    0.467680] cma: number of available pages: 
+1797136280.072 192.168.1.201 [    0.467681] cma: range 0: 
+1797136280.072 192.168.1.201 [    0.467682] cma: 
+1797136280.180 192.168.1.201 [    0.467683] => 0 free of 16384 total pages
+1797136280.180 192.168.1.201 [    0.475115] nvme nvme0: 4/0/0 default/read/poll queues
+1797136280.180 192.168.1.201 [    0.484994]  nvme0n1: p1 p2
+1797136280.180 192.168.1.201 [    0.669729] dwc2 1000480000.usb: dwc2_check_params: Invalid parameter g_np_tx_fifo_size=1024
+1797136280.180 192.168.1.201 [    0.669737] dwc2 1000480000.usb: EPs: 8, dedicated fifos, 4080 entries in SPRAM
+1797136280.180 192.168.1.201 [    0.669820] dwc2 1000480000.usb: DWC OTG Controller
+1797136280.180 192.168.1.201 [    0.669827] dwc2 1000480000.usb: new USB bus registered, assigned bus number 1
+1797136280.287 192.168.1.201 [    0.669861] dwc2 1000480000.usb: irq 158, io mem 0x1000480000
+1797136280.288 192.168.1.201 [    0.670164] hub 1-0:1.0: USB hub found
+1797136280.288 192.168.1.201 [    0.670173] hub 1-0:1.0: 1 port detected
+1797136280.288 192.168.1.201 [    0.672605] sdhci-brcmstb 1000fff000.mmc: Got CD GPIO
+1797136280.288 192.168.1.201 [    0.707096] macb 1f00100000.ethernet eth0: Cadence GEM rev 0x00070109 at 0x1f00100000 irq 99 (88:a2:9e:c6:3e:c9)
+1797136280.288 192.168.1.201 [    0.708151] xhci-hcd xhci-hcd.1.auto: xHCI Host Controller
+1797136280.391 192.168.1.201 [    0.708159] xhci-hcd xhci-hcd.1.auto: new USB bus registered, assigned bus number 2
+1797136280.394 192.168.1.201 [    0.708583] xhci-hcd xhci-hcd.1.auto: hcc params 0x0240fe6d hci version 0x110 quirks 0x0000808000000810
+1797136280.394 192.168.1.201 [    0.708648] xhci-hcd xhci-hcd.1.auto: irq 124, io mem 0x1f00200000
+1797136280.394 192.168.1.201 [    0.708736] xhci-hcd xhci-hcd.1.auto: xHCI Host Controller
+1797136280.499 192.168.1.201 [    0.708738] xhci-hcd xhci-hcd.1.auto: new USB bus registered, assigned bus number 3
+1797136280.500 192.168.1.201 [    0.708741] xhci-hcd xhci-hcd.1.auto: Host supports USB 3.0 SuperSpeed
+1797136280.500 192.168.1.201 [    0.709062] hub 2-0:1.0: USB hub found
+1797136280.500 192.168.1.201 [    0.709077] hub 2-0:1.0: 2 ports detected
+1797136280.501 192.168.1.201 [    0.709566] hub 3-0:1.0: USB hub found
+1797136280.603 192.168.1.201 [    0.709580] hub 3-0:1.0: 1 port detected
+1797136280.603 192.168.1.201 [    0.710020] mmc0: SDHCI controller on 1000fff000.mmc [1000fff000.mmc] using ADMA 64-bit
+1797136280.603 192.168.1.201 [    0.710659] xhci-hcd xhci-hcd.2.auto: xHCI Host Controller
+1797136280.603 192.168.1.201 [    0.710665] xhci-hcd xhci-hcd.2.auto: new USB bus registered, assigned bus number 4
+1797136280.708 192.168.1.201 [    0.711087] xhci-hcd xhci-hcd.2.auto: hcc params 0x0240fe6d hci version 0x110 quirks 0x0000808000000810
+1797136280.708 192.168.1.201 [    0.711143] xhci-hcd xhci-hcd.2.auto: irq 129, io mem 0x1f00300000
+1797136280.708 192.168.1.201 [    0.711228] xhci-hcd xhci-hcd.2.auto: xHCI Host Controller
+1797136280.708 192.168.1.201 [    0.711230] xhci-hcd xhci-hcd.2.auto: new USB bus registered, assigned bus number 5
+1797136280.708 192.168.1.201 [    0.711233] xhci-hcd xhci-hcd.2.auto: Host supports USB 3.0 SuperSpeed
+1797136280.709 192.168.1.201 [    0.711542] hub 4-0:1.0: USB hub found
+1797136280.709 192.168.1.201 [    0.711557] hub 4-0:1.0: 2 ports detected
+1797136280.709 192.168.1.201 [    0.712038] hub 5-0:1.0: USB hub found
+1797136280.709 192.168.1.201 [    0.712051] hub 5-0:1.0: 1 port detected
+1797136280.811 192.168.1.201 [    0.712245] netconsole: netconsole: local port 6666
+1797136280.812 192.168.1.201 [    0.712248] netconsole: netconsole: local IPv4 address 192.168.1.201
+1797136280.812 192.168.1.201 [    0.712250] netconsole: netconsole: interface name 'eth0'
+1797136280.812 192.168.1.201 [    0.712251] netconsole: netconsole: local ethernet address 'ff:ff:ff:ff:ff:ff'
+1797136280.812 192.168.1.201 [    0.712252] netconsole: netconsole: remote port 6666
+1797136280.812 192.168.1.201 [    0.712253] netconsole: netconsole: remote IPv4 address 192.168.1.128
+1797136280.812 192.168.1.201 [    0.712254] netconsole: netconsole: remote ethernet address ff:ff:ff:ff:ff:ff
+1797136280.812 192.168.1.201 [    0.712285] netconsole: netconsole: device eth0 not up yet, forcing it
+1797136280.812 192.168.1.201 [    0.712295] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 3 pages, ret: -16
+1797136280.915 192.168.1.201 [    0.712297] cma: number of available pages: 
+1797136280.916 192.168.1.201 [    0.712298] cma: range 0: 
+1797136280.916 192.168.1.201 [    0.712299] cma: 
+1797136280.916 192.168.1.201 [    0.712300] => 0 free of 16384 total pages
+1797136280.916 192.168.1.201 [    0.712307] cma: __cma_alloc_frozen: linux,cma: alloc failed, req-size: 3 pages, ret: -16
+1797136280.917 192.168.1.201 [    0.712308] cma: number of available pages: 
+1797136280.917 192.168.1.201 [    0.712308] cma: range 0: 
+1797136280.917 192.168.1.201 [    0.712309] cma: 
+1797136280.917 192.168.1.201 [    0.712310] => 0 free of 16384 total pages
+1797136280.917 192.168.1.201 [    0.716167] macb 1f00100000.ethernet eth0: PHY [1f00100000.ethernet-ffffffff:01] driver [Broadcom BCM54210E] (irq=POLL)
+1797136281.020 192.168.1.201 [    0.716605] macb 1f00100000.ethernet eth0: configuring for phy/rgmii-id link mode
+1797136281.020 192.168.1.201 [    0.719648] macb 1f00100000.ethernet: gem-ptp-timer ptp clock registered.
+1797136281.020 192.168.1.201 [    0.868266] mmc1: SDHCI controller on 1001100000.mmc [1001100000.mmc] using ADMA 64-bit
+1797136281.020 192.168.1.201 [    0.873874] mmc1: cannot verify signal voltage switch
+1797136281.020 192.168.1.201 [    0.901012] mmc1: new UHS-I speed DDR50 SDIO card at address 0001
+1797136281.021 192.168.1.201 [    0.961722] usb 4-2: new full-speed USB device number 2 using xhci-hcd
+1797136281.021 192.168.1.201 [    1.137756] input: Raspberry Pi Ltd Pi 500+ Keyboard (ISO) as /devices/platform/axi/1000120000.pcie/pci0002:00/0002:00:00.0/0002:01:00.0/1000120000.pcie:pci@0,0:dev@0,0:pci-ep-bus@1/1f00300000.usb/xhci-hcd.2.auto/usb4/4-2/4-2:1.0/0003:2E8A:0011.0001/input/input0
+1797136281.123 192.168.1.201 [    1.194073] hid-generic 0003:2E8A:0011.0001: input: USB HID v1.11 Keyboard [Raspberry Pi Ltd Pi 500+ Keyboard (ISO)] on usb-xhci-hcd.2.auto-2/input0
+1797136281.124 192.168.1.201 [    1.201872] input: Raspberry Pi Ltd Pi 500+ Keyboard (ISO) System Control as /devices/platform/axi/1000120000.pcie/pci0002:00/0002:00:00.0/0002:01:00.0/1000120000.pcie:pci@0,0:dev@0,0:pci-ep-bus@1/1f00300000.usb/xhci-hcd.2.auto/usb4/4-2/4-2:1.1/0003:2E8A:0011.0002/input/input1
+1797136281.124 192.168.1.201 [    1.257894] input: Raspberry Pi Ltd Pi 500+ Keyboard (ISO) Consumer Control as /devices/platform/axi/1000120000.pcie/pci0002:00/0002:00:00.0/0002:01:00.0/1000120000.pcie:pci@0,0:dev@0,0:pci-ep-bus@1/1f00300000.usb/xhci-hcd.2.auto/usb4/4-2/4-2:1.1/0003:2E8A:0011.0002/input/input2
+1797136281.124 192.168.1.201 [    1.258039] input: Raspberry Pi Ltd Pi 500+ Keyboard (ISO) Keyboard as /devices/platform/axi/1000120000.pcie/pci0002:00/0002:00:00.0/0002:01:00.0/1000120000.pcie:pci@0,0:dev@0,0:pci-ep-bus@1/1f00300000.usb/xhci-hcd.2.auto/usb4/4-2/4-2:1.1/0003:2E8A:0011.0002/input/input3
+1797136281.227 192.168.1.201 [    1.258431] hid-generic 0003:2E8A:0011.0002: input: USB HID v1.11 Keyboard [Raspberry Pi Ltd Pi 500+ Keyboard (ISO)] on usb-xhci-hcd.2.auto-2/input1
+1797136281.228 192.168.1.201 [    2.754159] macb 1f00100000.ethernet eth0: Link is Up - 100Mbps/Full - flow control off
+1797136281.228 192.168.1.201 [    2.761796] printk: console [netcon0] enabled
+1797136281.228 192.168.1.201 [    2.761798] netconsole: network logging started
+1797136281.229 192.168.1.201 [    2.762155] input: gpio-keys as /devices/platform/gpio-keys/input/input4
+1797136281.229 192.168.1.201 [    2.762759] clk: Disabling unused clocks
+1797136281.229 192.168.1.201 [    2.779910] PM: genpd: Disabling unused power domains
+1797136281.229 192.168.1.201 [    2.801869] EXT4-fs (nvme0n1p2): mounted filesystem 8abab6b9-ef90-4fee-ae3d-91079bfae7c1 ro with ordered data mode. Quota mode: none.
+1797136281.332 192.168.1.201 [    2.801897] VFS: Mounted root (ext4 filesystem) readonly on device 259:2.
+1797136281.332 192.168.1.201 [    2.802095] devtmpfs: mounted
+1797136281.332 192.168.1.201 [    2.802145] VFS: Pivoted into new rootfs
+1797136281.332 192.168.1.201 [    2.806208] Freeing unused kernel memory: 4416K
+1797136281.332 192.168.1.201 [    2.848812] Checked W+X mappings: passed, no W+X pages found
+1797136281.332 192.168.1.201 [    2.848823] Run /sbin/init as init process
+1797136281.332 192.168.1.201 [    2.848825]   with arguments:
+1797136281.332 192.168.1.201 [    2.848826]     /sbin/init
+1797136281.332 192.168.1.201 [    2.848826]   with environment:
+1797136281.333 192.168.1.201 [    2.848827]     HOME=/
+1797136281.333 192.168.1.201 [    2.848828]     TERM=linux
+1797136281.333 192.168.1.201 [    2.848829]     cgroup_enable=memory
+1797136281.333 192.168.1.201 [    2.959177] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+1797136281.333 192.168.1.201 [    2.959187] systemd[1]: Detected architecture arm64.
+1797136281.334 192.168.1.201 [    2.960118] systemd[1]: Hostname set to <pi500plus>.
+1797136281.334 192.168.1.201 [    3.045844] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+1797136281.436 192.168.1.201 [    3.046055] systemd[1]: Using hardware watchdog 'Broadcom BCM2835 Watchdog timer', version 0, device /dev/watchdog0
+1797136281.436 192.168.1.201 [    3.046067] systemd[1]: Watchdog running with a hardware timeout of 1min.
+1797136281.436 192.168.1.201 [    3.100920] zram_generator::config[169]: zram0: system has too much memory (15907MB), limit is 0MB, ignoring.
+1797136281.436 192.168.1.201 [    3.372418] systemd[1]: Queued start job for default target graphical.target.
+1797136281.436 192.168.1.201 [    3.395261] systemd[1]: Created slice system-getty.slice - Slice /system/getty.
+1797136281.436 192.168.1.201 [    3.395933] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+1797136281.436 192.168.1.201 [    3.396419] systemd[1]: Created slice system-rpi\x2dsetup\x2dloop.slice - Slice /system/rpi-setup-loop.
+1797136281.539 192.168.1.201 [    3.396904] systemd[1]: Created slice system-systemd\x2dfsck.slice - Slice /system/systemd-fsck.
+1797136281.539 192.168.1.201 [    3.397367] systemd[1]: Created slice system-systemd\x2dzram\x2dsetup.slice - Slice /system/systemd-zram-setup.
+1797136281.539 192.168.1.201 [    3.397792] systemd[1]: Created slice user.slice - User and Session Slice.
+1797136281.539 192.168.1.201 [    3.397924] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+1797136281.541 192.168.1.201 [    3.398022] systemd[1]: proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point skipped, unmet condition check ConditionPathExists=/proc/sys/fs/binfmt_misc
+1797136281.541 192.168.1.201 [    3.398046] systemd[1]: Expecting device dev-disk-by\x2dpartuuid-3959e5e0\x2d01.device - /dev/disk/by-partuuid/3959e5e0-01...
+1797136281.643 192.168.1.201 [    3.398094] systemd[1]: Expecting device dev-dri-card0.device - /dev/dri/card0...
+1797136281.644 192.168.1.201 [    3.398134] systemd[1]: Expecting device dev-dri-renderD128.device - /dev/dri/renderD128...
+1797136281.644 192.168.1.201 [    3.398174] systemd[1]: Expecting device dev-zram0.device - /dev/zram0...
+1797136281.644 192.168.1.201 [    3.398284] systemd[1]: Reached target nss-user-lookup.target - User and Group Name Lookups.
+1797136281.644 192.168.1.201 [    3.398358] systemd[1]: Reached target slices.target - Slice Units.
+1797136281.644 192.168.1.201 [    3.403389] systemd[1]: Listening on rpcbind.socket - RPCbind Server Activation Socket.
+1797136281.644 192.168.1.201 [    3.404481] systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+1797136281.747 192.168.1.201 [    3.404641] systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+1797136281.748 192.168.1.201 [    3.404846] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+1797136281.748 192.168.1.201 [    3.405033] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+1797136281.748 192.168.1.201 [    3.405113] systemd[1]: systemd-pcrextend.socket - TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-uki
+1797136281.748 192.168.1.201 [    3.405133] systemd[1]: systemd-pcrlock.socket - Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+1797136281.748 192.168.1.201 [    3.405230] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+1797136281.853 192.168.1.201 [    3.405341] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+1797136281.853 192.168.1.201 [    3.406665] systemd[1]: Mounting dev-hugepages.mount - Huge Pages File System...
+1797136281.853 192.168.1.201 [    3.407678] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+1797136281.854 192.168.1.201 [    3.410903] systemd[1]: Mounting run-lock.mount - Legacy Locks Directory /run/lock...
+1797136281.854 192.168.1.201 [    3.413388] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+1797136281.854 192.168.1.201 [    3.417917] systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+1797136281.854 192.168.1.201 [    3.420147] systemd[1]: auth-rpcgss-module.service - Kernel Module supporting RPCSEC_GSS skipped, unmet condition check ConditionPathExists=/etc/krb5.keytab
+1797136281.955 192.168.1.201 [    3.424988] systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...
+1797136281.955 192.168.1.201 [    3.428558] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+1797136281.955 192.168.1.201 [    3.434121] systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+1797136281.955 192.168.1.201 [    3.438876] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+1797136281.956 192.168.1.201 [    3.447331] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+1797136281.957 192.168.1.201 [    3.450061] systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+1797136281.957 192.168.1.201 [    3.458911] systemd[1]: Starting systemd-fsck-root.service - File System Check on Root Device...
+1797136282.059 192.168.1.201 [    3.459708] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+1797136282.060 192.168.1.201 [    3.474064] systemd[1]: Starting systemd-journald.service - Journal Service...
+1797136282.060 192.168.1.201 [    3.476711] fuse: init (API version 7.47)
+1797136282.060 192.168.1.201 [    3.478353] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+1797136282.060 192.168.1.201 [    3.478466] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+1797136282.060 192.168.1.201 [    3.478581] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+1797136282.163 192.168.1.201 [    3.486244] systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+1797136282.164 192.168.1.201 [    3.490513] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+1797136282.164 192.168.1.201 [    3.494181] systemd[1]: Mounted dev-hugepages.mount - Huge Pages File System.
+1797136282.164 192.168.1.201 [    3.494729] systemd[1]: Mounted dev-mqueue.mount - POSIX Message Queue File System.
+1797136282.164 192.168.1.201 [    3.495091] systemd[1]: Mounted run-lock.mount - Legacy Locks Directory /run/lock.
+1797136282.164 192.168.1.201 [    3.495426] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+1797136282.164 192.168.1.201 [    3.495691] systemd[1]: Mounted sys-kernel-tracing.mount - Kernel Trace File System.
+1797136282.273 192.168.1.201 [    3.496628] systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+1797136282.274 192.168.1.201 [    3.497291] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+1797136282.274 192.168.1.201 [    3.497699] systemd[1]: Finished modprobe@configfs.service - Load Kernel Module configfs.
+1797136282.274 192.168.1.201 [    3.498447] systemd[1]: modprobe@drm.service: Deactivated successfully.
+1797136282.274 192.168.1.201 [    3.498868] systemd[1]: Finished modprobe@drm.service - Load Kernel Module drm.
+1797136282.274 192.168.1.201 [    3.500070] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+1797136282.274 192.168.1.201 [    3.500452] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+1797136282.371 192.168.1.201 [    3.501052] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+1797136282.371 192.168.1.201 [    3.501374] systemd[1]: Finished modprobe@fuse.service - Load Kernel Module fuse.
+1797136282.376 192.168.1.201 [    3.506044] systemd[1]: Mounting sys-fs-fuse-connections.mount - FUSE Control File System...
+1797136282.376 192.168.1.201 [    3.516282] systemd[1]: Mounting sys-kernel-config.mount - Kernel Configuration File System...
+1797136282.376 192.168.1.201 [    3.518142] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+1797136282.376 192.168.1.201 [    3.525882] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+1797136282.376 192.168.1.201 [    3.526748] systemd[1]: Mounted sys-fs-fuse-connections.mount - FUSE Control File System.
+1797136282.376 192.168.1.201 [    3.528593] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+1797136282.376 192.168.1.201 [    3.538976] systemd[1]: Finished keyboard-setup.service - Set the console keyboard layout.
+1797136282.504 192.168.1.201 [    3.539710] systemd[1]: Mounted sys-kernel-config.mount - Kernel Configuration File System.
+1797136282.504 192.168.1.201 [    3.569891] systemd[1]: Finished systemd-udev-load-credentials.service - Load udev Rules from Credentials.
+1797136282.504 192.168.1.201 [    3.571776] systemd[1]: Finished systemd-fsck-root.service - File System Check on Root Device.
+1797136282.504 192.168.1.201 [    3.573897] systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+1797136282.504 192.168.1.201 [    3.589990] systemd-journald[252]: Collecting audit messages is disabled.
+1797136282.505 192.168.1.201 [    3.625898] systemd[1]: Finished systemd-sysctl.service - Apply Kernel Variables.
+1797136282.505 192.168.1.201 [    3.626342] systemd[1]: Started systemd-journald.service - Journal Service.
+1797136282.596 192.168.1.201 [    3.634496] EXT4-fs (nvme0n1p2): re-mounted 8abab6b9-ef90-4fee-ae3d-91079bfae7c1 r/w.
+1797136282.596 192.168.1.201 [    3.691894] systemd-journald[252]: Received client request to flush runtime journal.
+1797136282.596 192.168.1.201 [    3.803910] loop0: detected capacity change from 0 to 4194304
+1797136282.596 192.168.1.201 [    4.244693] zram_generator::setup[376]: Warning: writeback-device=/sys/block/zram0/backing_dev set for zram0, but system doesn't support write-back. Ignoring.
+1797136282.596 192.168.1.201 [    4.248097] zram0: detected capacity change from 0 to 4194304
+1797136282.596 192.168.1.201 [    4.315368] Adding 2097148k swap on /dev/zram0.  Priority:100 extents:1 across:2097148k SS
+1797136282.596 192.168.1.201 [    4.963414] v3d 1002000000.gpu: [drm] Transparent Hugepage support is recommended for optimal performance on this platform!
+1797136282.701 192.168.1.201 [    4.990297] [drm] Initialized v3d 1.0.0 for 1002000000.gpu on minor 0
+1797136282.701 192.168.1.201 [    5.030196] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+1797136282.701 192.168.1.201 [    5.040411] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+1797136282.701 192.168.1.201 [    5.040613] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+1797136282.701 192.168.1.201 [    5.058054] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43455-sdio for chip BCM4345/6
+1797136282.701 192.168.1.201 [    5.098578] Bluetooth: Core ver 2.22
+1797136282.701 192.168.1.201 [    5.098666] NET: Registered PF_BLUETOOTH protocol family
+1797136282.701 192.168.1.201 [    5.098669] Bluetooth: HCI device and connection manager initialized
+1797136282.701 192.168.1.201 [    5.098687] Bluetooth: HCI socket layer initialized
+1797136282.701 192.168.1.201 [    5.098694] Bluetooth: L2CAP socket layer initialized
+1797136282.701 192.168.1.201 [    5.098704] Bluetooth: SCO socket layer initialized
+1797136282.807 192.168.1.201 [    5.107707] Bluetooth: HCI UART driver ver 2.3
+1797136282.807 192.168.1.201 [    5.107716] Bluetooth: HCI UART protocol H4 registered
+1797136282.807 192.168.1.201 [    5.107771] Bluetooth: HCI UART protocol LL registered
+1797136282.807 192.168.1.201 [    5.108004] Bluetooth: HCI UART protocol Broadcom registered
+1797136282.807 192.168.1.201 [    5.108044] Bluetooth: HCI UART protocol QCA registered
+1797136282.807 192.168.1.201 [    5.108065] Bluetooth: HCI UART protocol Marvell registered
+1797136282.899 192.168.1.201 [    5.108352] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+1797136282.899 192.168.1.201 [    5.108435] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+1797136282.899 192.168.1.201 [    5.360698] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+1797136282.899 192.168.1.201 [    5.360995] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+1797136282.899 192.168.1.201 [    5.462187] Bluetooth: hci0: BCM: chip id 107
+1797136283.002 192.168.1.201 [    5.462408] Bluetooth: hci0: BCM: features 0x2f
+1797136283.002 192.168.1.201 [    5.463527] Bluetooth: hci0: BCM4345C0
+1797136283.002 192.168.1.201 [    5.463529] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+1797136283.002 192.168.1.201 [    5.464163] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.hcd' Patch
+1797136283.002 192.168.1.201 [    6.126444] Bluetooth: hci0: BCM: features 0x2f
+1797136283.002 192.168.1.201 [    6.127841] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+1797136283.002 192.168.1.201 [    6.127843] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+1797136283.002 192.168.1.201 [    6.146243] Bluetooth: MGMT ver 1.23
+1797136283.002 192.168.1.201 [    6.149986] NET: Registered PF_ALG protocol family
+1797136289.923 192.168.1.201 [   15.326626] vc4_hvs 107c580000.hvs: deferred probe timeout, ignoring dependency
+1797136289.927 192.168.1.201 [   15.330050] vc4-drm gpu: bound 107c580000.hvs (ops vc4_hvs_ops [vc4])
+1797136289.927 192.168.1.201 [   15.333157] vc4_hdmi 107c701400.hdmi: 'dmas' DT property is missing or empty, no HDMI audio
+1797136289.927 192.168.1.201 [   15.333166] vc4-drm gpu: bound 107c701400.hdmi (ops vc4_hdmi_ops [vc4])
+1797136289.931 192.168.1.201 [   15.334538] vc4_hdmi 107c706400.hdmi: 'dmas' DT property is missing or empty, no HDMI audio
+1797136289.931 192.168.1.201 [   15.334547] vc4-drm gpu: bound 107c706400.hdmi (ops vc4_hdmi_ops [vc4])
+1797136289.931 192.168.1.201 [   15.334668] vc4-drm gpu: bound 107c500000.mop (ops vc4_txp_ops [vc4])
+1797136289.931 192.168.1.201 [   15.334764] vc4-drm gpu: bound 107c501000.moplet (ops vc4_txp_ops [vc4])
+1797136289.931 192.168.1.201 [   15.334866] vc4-drm gpu: bound 107c410000.pixelvalve (ops vc4_crtc_ops [vc4])
+1797136289.931 192.168.1.201 [   15.334956] vc4-drm gpu: bound 107c411000.pixelvalve (ops vc4_crtc_ops [vc4])
+1797136289.932 192.168.1.201 [   15.335989] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+1797136289.935 192.168.1.201 [   15.337892] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+1797136300.168 192.168.1.201 [   25.567435] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+1797137059.273 192.168.1.201 [  784.659640] zram0: detected capacity change from 4194304 to 0
+1797137059.382 192.168.1.201 [  784.770702] watchdog: watchdog0: watchdog did not stop!
+1797137059.397 192.168.1.201 [  784.786564] systemd-shutdown[1]: Using hardware watchdog 'Broadcom BCM2835 Watchdog timer', version 0, device /dev/watchdog0
+1797137059.403 192.168.1.201 [  784.786578] systemd-shutdown[1]: Watchdog running with a hardware timeout of 2min.
+1797137059.408 192.168.1.201 [  784.793432] systemd-shutdown[1]: Syncing filesystems and block devices.
+1797137059.416 192.168.1.201 [  784.795757] systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+1797137059.437 192.168.1.201 [  784.802206] systemd-journald[252]: Received SIGTERM from PID 1 (systemd-shutdow).
+1797137059.454 192.168.1.201 [  784.842122] systemd-shutdown[1]: Sending SIGKILL to remaining processes...
+1797137059.459 192.168.1.201 [  784.848205] systemd-shutdown[1]: Unmounting file systems.
+1797137059.464 192.168.1.201 [  784.849057] (sd-umount)[2184]: Unmounting '/run/credentials/systemd-journald.service'.
+1797137059.474 192.168.1.201 [  784.862725] (sd-remount)[2185]: Remounting '/' read-only with options ''.
+1797137059.479 192.168.1.201 [  784.867652] (sd-remount)[2185]: Failed to remount '/' read-only: Device or resource busy
+1797137059.484 192.168.1.201 [  784.868860] (sd-remount)[2186]: Remounting '/' read-only with options ''.
+1797137059.490 192.168.1.201 [  784.868886] (sd-remount)[2186]: Failed to remount '/' read-only: Device or resource busy
+1797137059.495 192.168.1.201 [  784.869144] systemd-shutdown[1]: Not all file systems unmounted, 1 left.
+1797137059.500 192.168.1.201 [  784.869149] systemd-shutdown[1]: Deactivating swaps.
+1797137059.505 192.168.1.201 [  784.869182] systemd-shutdown[1]: All swaps deactivated.
+1797137059.510 192.168.1.201 [  784.869185] systemd-shutdown[1]: Detaching loop devices.
+1797137059.523 192.168.1.201 [  784.870956] systemd-shutdown[1]: Detaching loopback /dev/loop0.
+1797137059.523 192.168.1.201 [  784.871288] systemd-shutdown[1]: Syncing /dev/loop0.
+1797137059.571 192.168.1.201 [  784.871827] systemd-shutdown[1]: All loop devices detached.
+1797137059.571 192.168.1.201 [  784.871830] systemd-shutdown[1]: Stopping MD devices.
+1797137059.571 192.168.1.201 [  784.871938] systemd-shutdown[1]: All MD devices stopped.
+1797137059.571 192.168.1.201 [  784.871941] systemd-shutdown[1]: Detaching DM devices.
+1797137059.571 192.168.1.201 [  784.871996] systemd-shutdown[1]: All DM devices detached.
+1797137059.571 192.168.1.201 [  784.872050] systemd-shutdown[1]: Unmounting file systems.
+1797137059.571 192.168.1.201 [  784.872762] (sd-remount)[2188]: Remounting '/' read-only with options ''.
+1797137059.571 192.168.1.201 [  784.889915] EXT4-fs (nvme0n1p2): re-mounted 8abab6b9-ef90-4fee-ae3d-91079bfae7c1 ro.
+1797137059.571 192.168.1.201 [  784.897745] systemd-shutdown[1]: All filesystems unmounted.
+1797137059.571 192.168.1.201 [  784.897753] systemd-shutdown[1]: All filesystems, swaps, loop devices, MD devices and DM devices detached.
+1797137059.575 192.168.1.201 [  784.897758] watchdog: watchdog0: watchdog did not stop!
+1797137059.580 192.168.1.201 [  784.898389] systemd-shutdown[1]: Syncing filesystems and block devices.
+1797137059.585 192.168.1.201 [  784.898869] systemd-shutdown[1]: Rebooting.

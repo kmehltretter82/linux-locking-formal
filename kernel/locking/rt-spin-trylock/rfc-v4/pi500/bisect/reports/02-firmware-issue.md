@@ -1,19 +1,7 @@
 <!--
-DRAFT for github.com/raspberrypi/firmware (or rpi-eeprom). DO NOT FILE YET.
-
-Gate before filing, on the Pi 500+ (one tryboot each, Delock recovery):
-  1. Note the EEPROM version: `vcgencmd bootloader_version`, `rpi-eeprom-update`.
-  2. Current EEPROM firmware, unchanged config: does the -d0 DTB still hang?
-  3. With `upstream_kernel=1` in the tryboot config (the 2026-10-30 EEPROM
-     notes: "Use bcm2712-d processor name in board_info for
-     upstream_kernel=1 on D0 devices"; we never set it).
-  4. Update to the latest EEPROM (2026-12-02 or newer) only with Karl's OK,
-     then repeat 2 and 3.
-File only if it still hangs with the latest EEPROM, with and without
-upstream_kernel=1. If upstream_kernel=1 fixes it, there is no firmware
-bug: document it in our harness instead.
-Related, closed: raspberrypi/firmware#2044 (wrong DTB picked on D0, fixed
-in EEPROM 2026-10-21).
+DRAFT for github.com/raspberrypi/firmware. Gate passed 2026-12-13: still hangs
+with bootloader 2026-12-02, with and without upstream_kernel=1 (RESULTS.md,
+"Firmware gate"). Ready for Karl to review and file.
 -->
 
 # Pi 500+ (BCM2712 D0): firmware never starts the kernel when the DTB root compatible is "brcm,bcm2712-d0"
@@ -32,11 +20,11 @@ with the root compatible changed to
 ## Versions
 
 - Board: Raspberry Pi 500+, revision 0x00e04190, BCM2712 D0, 16 GB, NVMe boot
-- Firmware: 2026-05-26T15:01:25, variant start_cd, hash 086b83e3
-- EEPROM: TODO (`vcgencmd bootloader_version`)
+- Bootloader/firmware: 2026-12-02 07:14:07 (rpi-eeprom 28.41-1, latest
+  release); first seen with 2026-05-26 (hash 086b83e3)
 - config: one-shot `tryboot.txt` = the stock config.txt without
   `dtoverlay=`/`dtparam=`/display lines, plus `kernel=`, `device_tree=`,
-  `cmdline=`. `upstream_kernel=` not set. TODO: result with `upstream_kernel=1`.
+  `cmdline=`. Same result with and without `upstream_kernel=1`.
 
 ## Steps
 
@@ -52,6 +40,9 @@ of Linux (Linux arm64 Image header, then):
 - an 84-byte image that only calls PSCI SYSTEM_RESET;
 - a 120-byte image that only resets through the PM watchdog
   (PM_WDOG/PM_RSTC at 0x107d200000, as bcm2835_wdt does).
+
+Results with bootloader 2026-05-26 (Linux also checked on 2026-12-02, with
+and without `upstream_kernel=1`: same):
 
 | DTB root compatible | Linux | PSCI reset image | watchdog reset image |
 |---|---|---|---|

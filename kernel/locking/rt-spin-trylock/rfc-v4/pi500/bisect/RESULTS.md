@@ -80,3 +80,24 @@ clk-uart, vc_mem, /system, /chosen/{bootloader,power}).
   Patch draft in `reports/01-kernel-rpi-rtc-d0.patch.txt`. The arch timer's
   `broken_el2_vtimer` list has the same blind spot but is not reached with
   current DTs; that is a question, not a patch.
+
+## Firmware gate (2026-12-13)
+
+Unmodified v7.4-rc3 `bcm2712-d-rpi-5-b.dtb` (`raspberrypi,5-model-b-d0`,
+`brcm,bcm2712-d0`), stock 7.4 kernel, same harness as above:
+
+| Test | Bootloader | `upstream_kernel=1` | Result |
+|---|---|---|---|
+| t4 (bisect) | 2026-05-26 | no | hangs |
+| u1 | 2026-05-26 | yes | hangs, no netconsole |
+| e1 | 2026-12-02 | no | hangs, no netconsole |
+| e2 | 2026-12-02 | yes | hangs, no netconsole |
+| e3 control (`brcm,bcm2712`, panic-on-purpose) | 2026-12-02 | no | kernel runs (26 KB netconsole), falls back as designed |
+
+The EEPROM was updated with the rpi-eeprom package (28.27-1 -> 28.41-1,
+`rpi-eeprom-update -a`, A/B update); `vcgencmd bootloader_version` now
+reports 2026/12/02 07:14:07. Backup of the old image and config:
+`~/codex/pi500-eeprom-backup-20261213/`. Neither the latest bootloader nor
+`upstream_kernel=1` makes the firmware start a kernel with the upstream D0
+device tree, so the firmware issue in `reports/02-firmware-issue.md` is no
+longer gated.

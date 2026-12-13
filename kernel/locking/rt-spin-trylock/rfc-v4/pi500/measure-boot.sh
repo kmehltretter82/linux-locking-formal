@@ -11,7 +11,7 @@ variant=$1; n=$2
 case $variant in stock|cand) ;; *) exit 2 ;; esac
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=15 -o HostKeyAlias=pi500plus.local)
 # Try Wi-Fi only if ssh itself fails (255), never rerun a command that ran.
-pi() { local ip rc=255; for ip in 192.168.1.201 192.168.1.17; do "${SSH[@]}" karl@$ip "$@"; rc=$?; [ $rc -ne 255 ] && return $rc; done; return $rc; }
+pi() { local ip rc=255; for ip in 192.168.1.201 192.168.1.13; do "${SSH[@]}" karl@$ip "$@"; rc=$?; [ $rc -ne 255 ] && return $rc; done; return $rc; }
 W=rfc4/pi-1212b
 out=results-20261213/boot-$n-$variant
 mkdir -p "$out"

@@ -1,0 +1,17 @@
+RFC4_SETUP mode=cached replenish=1 secs=30
+RFC4_KNOBS restrict=1 cached=Y
+RFC4_BASELINE current=0 kernel=0 slab_reclaimable=0 slab_unreclaimable=0 
+RFC4 phase=run pairs=4 cpus=4 secs=30 delete_every=16 replenish=1 replenish_us=2000 fifo=0 sleepers=4 sleep_us=1000 sleeper_fifo=0
+RFC4 elapsed_ms=30000 wakeups=27536510
+RFC4 events=27682541 hits=5073473 creates=338234 create_fail=22270834 deletes=338229 delete_fail=0
+RFC4 requests=338241 served=338234 open_at_end=7 max_consecutive_fail=24229 lost_observations=22270834
+RFC4 prog_ns_avg=169 prog_ns_max=9241
+RFC4 prog_ns_log2_hist=0,0,0,0,0,2278558,2322332,22141498,605173,334749,225,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+RFC4 wake_lat_us p50=4 p99=11 p999=19 max_ns=398683 n=27536510 over_20ms=0 negative=0
+RFC4_KIND kind=pair events=27569455 hits=5006706 creates=333781 create_fail=22228968 requests=333787 served=333781 max_consecutive_fail=24229 lat_p50_us=4 lat_p99_us=11 lat_max_ns=398683
+RFC4_KIND kind=timer events=113086 hits=66767 creates=4453 create_fail=41866 requests=4454 served=4453 max_consecutive_fail=438 lat_p50_us=61 lat_p99_us=72 lat_max_ns=364142
+RFC4 replenish_ok=57982 replenish_err=0
+RFC4 phase=closed
+RFC4_BEFORE current=851968 kernel=184320 slab_reclaimable=0 slab_unreclaimable=78216 
+RFC4_FINAL current=184320 kernel=8192 slab_reclaimable=0 slab_unreclaimable=0 
+RFC4_PI_DONE

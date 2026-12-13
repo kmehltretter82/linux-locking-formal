@@ -40,6 +40,8 @@ printf 'console=tty1 %s rootfstype=ext4 fsck.repair=yes rootwait=60 oops=panic p
 {
     grep -vE '^(kernel=|dtoverlay=|dtparam=|camera_auto_detect|display_auto_detect|max_framebuffers|disable_fw_kms_setup|auto_initramfs)' "$boot/config.txt"
     printf '\n# bisect one-shot boot: %s (%s)\nkernel=bisect.img\ndevice_tree=bisect.dtb\ncmdline=bisect.txt\n' "$(basename "$d")" "$rel"
+    # A test may add firmware settings, e.g. upstream_kernel=1.
+    if [[ -f $d/extra_config ]]; then cat "$d/extra_config"; fi
 } > "$d/tryboot.txt"
 for f in Image:bisect.img board.dtb:bisect.dtb cmdline.txt:bisect.txt tryboot.txt:tryboot.txt; do
     sudo -n cp "$d/${f%%:*}" "$boot/${f##*:}"

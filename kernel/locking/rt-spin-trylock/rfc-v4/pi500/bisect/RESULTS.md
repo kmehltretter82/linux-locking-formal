@@ -61,10 +61,22 @@ clk-uart, vc_mem, /system, /chosen/{bootloader,power}).
 * The BCM2712 QEMU model (qemu-pi5) now refuses such a DTB as the
   firmware does.
 
-## Who to tell
+## Who to tell (updated 2026-12-13)
 
-The firmware behaviour is Raspberry Pi's (firmware / rpi-eeprom). The
-compatible change is upstream (bcm2835.yaml lists the D0 boards with
-`brcm,bcm2712-d0` and no `brcm,bcm2712` fallback). Before reporting:
-search both issue trackers and lore, and if possible confirm on a plain
-Pi 5 D0 board.
+* The compatible change is deliberate upstream: Gregor Herburger's
+  "arm64: dts: broadcom: bcm2712-d-rpi-5-b: add compatible" v4 (Aug 2026,
+  Fixes: 44839e2ac8ec, reviewed by Stefan Wahren and Krzysztof Kozlowski,
+  applied by Florian Fainelli). Krzysztof: "Different SoC means different
+  SoC-compatible"; a brcm,bcm2712 fallback was rejected. So the DTS is
+  not the bug.
+* The board's firmware (2026-05-26) predates that change. The 2026-10-30
+  EEPROM adds "bcm2712-d processor name in board_info for
+  upstream_kernel=1 on D0 devices", and our tryboots never set
+  `upstream_kernel=1`. A firmware issue is drafted in
+  `reports/02-firmware-issue.md`, gated on testing `upstream_kernel=1` and
+  the latest EEPROM first.
+* Kernel fallout that is real: `rpi_register_rtc_driver()` checks only
+  "brcm,bcm2712", so a -d0 DTB gets no RTC (confirmed in QEMU).
+  Patch draft in `reports/01-kernel-rpi-rtc-d0.patch.txt`. The arch timer's
+  `broken_el2_vtimer` list has the same blind spot but is not reached with
+  current DTs; that is a question, not a patch.

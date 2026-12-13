@@ -1,0 +1,65 @@
+DRAFT, not sent. Before sending:
+  - regenerate as a real patch with `git format-patch` on the current
+    stblinux/mainline tree (line numbers and context below are from
+    v7.4-rc3, drivers/firmware/raspberrypi.c around line 243);
+  - fill in the Fixes: tag (the commit that added rpi_register_rtc_driver(),
+    from the "Raspberry Pi 5 RTC driver" series, Sep 2026);
+  - run scripts/checkpatch.pl and get_maintainer.pl on it.
+Recipients (get_maintainer.pl on drivers/firmware/raspberrypi.c):
+  To: Florian Fainelli <florian.fainelli@broadcom.com>
+  Cc: Broadcom internal kernel review list <bcm-kernel-feedback-list@broadcom.com>,
+      linux-rpi-kernel@lists.infradead.org,
+      linux-arm-kernel@lists.infradead.org,
+      linux-kernel@vger.kernel.org,
+      Gregor Herburger (author of the D0 compatible change), Stefan Wahren,
+      the author of the RTC series
+
+----------------------------------------------------------------------
+Subject: [PATCH] firmware: raspberrypi: register the RTC on BCM2712 D0 boards
+
+Since commit XXXXXXXXXXXX ("arm64: dts: broadcom: bcm2712-d-rpi-5-b: add
+compatible"), the root compatible of D0-stepping Raspberry Pi 5 class
+boards is "raspberrypi,5-model-b-d0", "brcm,bcm2712-d0", without
+"brcm,bcm2712". rpi_register_rtc_driver() only checks for
+"brcm,bcm2712", so on these boards the raspberrypi-rtc device is never
+registered and the board's RTC is unusable.
+
+Check for both SoC compatibles.
+
+Seen with v7.4-rc3 and the upstream bcm2712-d-rpi-5-b.dtb on a BCM2712
+D0 model: with "brcm,bcm2712-d0" there is no rtc0; with
+"brcm,bcm2712" the kernel logs "raspberrypi-rtc raspberrypi-rtc:
+registered as rtc0". [On hardware: TODO, see below.]
+
+Fixes: XXXXXXXXXXXX ("<RTC registration commit>")
+Signed-off-by: Karl Mehltretter <kmehltretter@gmail.com>
+---
+ drivers/firmware/raspberrypi.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+--- a/drivers/firmware/raspberrypi.c
++++ b/drivers/firmware/raspberrypi.c
+@@ static void rpi_register_rtc_driver(struct device *dev)
+ 	/*
+ 	 * Check if our model of Raspberry Pi board is from the 5th gen
+ 	 * as the RTC is only present on that model.
+ 	 */
+-	if (!of_machine_is_compatible("brcm,bcm2712"))
++	if (!of_machine_is_compatible("brcm,bcm2712") &&
++	    !of_machine_is_compatible("brcm,bcm2712-d0"))
+ 		return;
+----------------------------------------------------------------------
+
+Evidence so far: QEMU raspi500p (qemu-pi5 b85ee9e, firmware-fixups=off),
+stock 7.4.0-rc3 Image, upstream DTB: no rtc0; same DTB with
+"brcm,bcm2712": rtc0 registered. A hardware confirmation needs firmware
+that boots the -d0 DTB (see 03-firmware-issue.md); until then say "found
+by inspection, confirmed in emulation" rather than claiming a hardware test.
+
+Same pattern, for the cover note or a separate question to the arch
+timer maintainers (Mark Rutland, Marc Zyngier, Daniel Lezcano):
+drivers/clocksource/arm_arch_timer.c has_broken_el2_vtimer() lists only
+"brcm,bcm2712". With the current DTs this is not reached (the timer node
+has no hyp-virt PPI), but if D0 still has the broken EL2 virtual timer,
+"brcm,bcm2712-d0" should be listed too. That is a question for Broadcom /
+Raspberry Pi; do not send a patch for it without their answer.

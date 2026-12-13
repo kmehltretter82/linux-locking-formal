@@ -62,6 +62,14 @@ copy_new() {
     cmp "$1" "$2"
 }
 copy_new "$variant/Image" "$boot/$prefix.img"
+# The Pi 500+ firmware (2026-05-26) never starts a kernel whose DTB root
+# compatible lacks "brcm,bcm2712"; the 7.4 bcm2712-d-rpi-5-b.dtb has only
+# "brcm,bcm2712-d0" (pi500/bisect/RESULTS.md). Stage it with the compatible
+# that booted there (test v5); nothing else in the DTB changes.
+cp "$variant/$dtb" "$variant/$dtb.fwcompat"
+fdtput -t s "$variant/$dtb.fwcompat" / compatible raspberrypi,5-model-b-d0 brcm,bcm2712
+test "$(fdtget "$variant/$dtb.fwcompat" / compatible)" = "raspberrypi,5-model-b-d0 brcm,bcm2712"
+dtb=$dtb.fwcompat
 if [[ ${NO_L2INTC_7D517000:-} == 1 ]]; then
     node=/soc@107c000000/interrupt-controller@7d517000
     test "$(fdtget "$variant/$dtb" $node compatible)" = brcm,bcm7271-l2-intc
